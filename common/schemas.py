@@ -11,7 +11,7 @@ from decimal import Decimal, InvalidOperation
 from enum import Enum
 from typing import Annotated, Any, ClassVar, Literal
 
-from pydantic import BaseModel, BeforeValidator, Field, field_validator, model_validator
+from pydantic import AfterValidator, BaseModel, BeforeValidator, Field, field_validator, model_validator
 
 ID_PATTERN = r"^[A-Za-z0-9_\-]{1,64}$"
 FILENAME_PATTERN = r"^[A-Za-z0-9_\-. ]{1,128}\.(pdf|docx|xlsx)$"
@@ -204,6 +204,8 @@ def _parse_currency(v: Any) -> Any:
 
 Money = Annotated[Decimal, BeforeValidator(_parse_money)]
 Day = Annotated[date, BeforeValidator(_parse_date)]
+# Models often write a discount as -100; the amount is what matters, so it is stored as 100.
+Discount = Annotated[Decimal, BeforeValidator(_parse_money), AfterValidator(abs)]
 Currency = Annotated[str, BeforeValidator(_parse_currency), Field(pattern=r"^[A-Z]{3}$")]
 
 
@@ -232,7 +234,7 @@ class TradeDocument(BaseModel):
     currency: Currency | None = None
     lines: list[LineItem] = Field(default_factory=list, max_length=500)
     subtotal: Money | None = None
-    discount: Money | None = Field(default=None, ge=0)   # an overall discount printed below the lines, as a positive amount
+    discount: Discount | None = None   # an overall discount printed below the lines, as a positive amount
     tax: Money | None = Field(default=None, ge=0)
     total: Money | None = None
 

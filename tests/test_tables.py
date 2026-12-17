@@ -88,3 +88,76 @@ def test_xlsx_header_row_labels_lines_but_a_title_row_does_not(tmp_path):
     pages = parse_file(path).pages
     assert "Description: A4 paper boxes | Qty: 10 | Unit price: 12.5" in pages[0][1]
     assert "Total | 125" in pages[1][1] and "INVOICE INV-1001:" not in pages[1][1]
+
+
+# ---------------- scanned tables (OCR word boxes) ----------------
+
+def _words(row_y, *cells):
+    """Word boxes for one visual row: cells are (x0, text); words inside a cell are 4 pt apart."""
+    out = []
+    for x, text in cells:
+        for word in text.split():
+            out.append((x, row_y, x + 6 * len(word), row_y + 10, word))
+            x += 6 * len(word) + 4
+    return out
+
+
+def test_ocr_rows_are_rebuilt_and_labelled_under_their_header():
+    from document_processing.tables import ocr_lines
+
+    # OCR reports each column as its own block; only the coordinates tie a row together.
+    words = (_words(100, (50, "Item"), (180, "Description"), (400, "Unit Price"), (520, "Quantity"), (620, "Amount"))
+             + _words(130, (50, "Service"), (180, "Example of service"), (420, "25.00"), (540, "4.00"), (630, "100.00"))
+             + _words(160, (50, "Discount"), (180, "Example of discount"), (410, "-100.00"), (540, "1.00"), (625, "-100.00"))
+             + _words(200, (50, "NOTES: thank you for your business"))
+             + _words(230, (400, "Total"), (630, "500.00")))
+    import random
+    random.Random(1).shuffle(words)  # block order from OCR is arbitrary
+    assert ocr_lines(words) == [
+        "Item | Description | Unit Price | Quantity | Amount",
+        "Item: Service | Description: Example of service | Unit Price: 25.00 | Quantity: 4.00 | Amount: 100.00",
+        "Item: Discount | Description: Example of discount | Unit Price: -100.00 | Quantity: 1.00 | Amount: -100.00",
+        "NOTES: thank you for your business",   # a single-cell line ends the table
+        "Total | 500.00",                       # not labelled with the item columns
+    ]
+
+
+def test_ocr_rows_with_digits_are_not_mistaken_for_a_header():
+    from document_processing.tables import ocr_lines
+
+    words = _words(100, (50, "456 Example Street"), (300, "Invoice Date"), (450, "08/19/2020")) + \
+        _words(130, (50, "Boston"), (300, "Due Date"), (450, "09/19/2020"))
+    assert ocr_lines(words) == ["456 Example Street | Invoice Date | 08/19/2020", "Boston | Due Date | 09/19/2020"]
+
+
+def test_scanned_table_keeps_its_rows(tmp_path):
+    """End to end with Tesseract: a ruled table rendered to an image-only PDF."""
+    import shutil
+
+    import pymupdf
+    import pytest
+
+    if not shutil.which("tesseract"):
+        pytest.skip("tesseract not installed")
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle
+
+    src = tmp_path / "src.pdf"
+    t = Table([["Item", "Description", "Unit Price", "Quantity", "Amount"],
+               ["Service", "Consulting hours", "25.00", "4.00", "100.00"],
+               ["Discount", "Loyalty discount", "-100.00", "1.00", "-100.00"]], colWidths=[70, 160, 80, 70, 80])
+    t.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.5, colors.black)]))
+    SimpleDocTemplate(str(src), pagesize=A4).build([t])
+    pix = pymupdf.open(src)[0].get_pixmap(dpi=200)
+    out = pymupdf.open()
+    page = out.new_page()
+    page.insert_image(page.rect, stream=pix.tobytes("jpeg"))
+    scan = tmp_path / "scan.pdf"
+    out.save(scan)
+
+    res = parse_file(scan)
+    assert res.ocr_pages == [1]
+    text = res.pages[0][1]
+    assert "Item: Service | Description: Consulting hours | Unit Price: 25.00 | Quantity: 4.00 | Amount: 100.00" in text
+    assert "Unit Price: -100.00" in text and "Amount: -100.00" in text

@@ -166,6 +166,13 @@ def validate_plan(workflow: str, raw: Any, files: list[str]) -> list[dict]:
         steps.append({"tool": tool, "args": args})
     if not any(s["tool"] == REQUIRED_TOOL[workflow] for s in steps):
         raise PlanError(f"the {workflow} workflow needs a {REQUIRED_TOOL[workflow]} step")
+    if workflow == "extract":
+        # Checking the arithmetic is the point of an extraction: add calculate_totals where the model left it out.
+        checked = {s["args"]["file"] for s in steps if s["tool"] == "calculate_totals"}
+        for s in list(steps):
+            if s["tool"] == "extract_fields" and s["args"]["file"] not in checked and len(steps) < MAX_PLAN_STEPS:
+                steps.append({"tool": "calculate_totals", "args": {"file": s["args"]["file"]}, "added_by": "code"})
+                checked.add(s["args"]["file"])
     return steps
 
 

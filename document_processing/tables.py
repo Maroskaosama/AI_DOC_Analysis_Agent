@@ -107,3 +107,69 @@ def _row_mid(row_boxes: list) -> float | None:
 
 def _same(a: list[str], b: list[str]) -> bool:
     return [x.strip() for x in a] == [(y or "").strip() for y in b]
+
+
+# ---------------- scanned pages (OCR) ----------------
+# OCR returns each table column as its own text block, so plain OCR text lists cells one per line
+# and a row's values drift apart (seen on a real scanned invoice). ocr_lines rebuilds the visual rows
+# from word positions: words on the same baseline form a row, wide gaps split it into cells, and a
+# header row (3+ cells, no digits) labels the rows under it like a digital table.
+
+ROW_TOLERANCE = 0.5   # x median word height: words whose centres are closer than this share a row
+CELL_GAP = 1.2        # x median word height: a wider horizontal gap starts a new cell
+
+
+def ocr_lines(words: list[tuple[float, float, float, float, str]]) -> list[str]:
+    """words: (x0, y0, x1, y1, text) in page coordinates. Returns one line per visual row."""
+    words = [(*w[:4], w[4].strip().strip("|").strip()) for w in words]
+    words = [w for w in words if w[4]]  # OCR reads leftover table borders as '|'
+    if not words:
+        return []
+    heights = sorted(w[3] - w[1] for w in words)
+    h = heights[len(heights) // 2] or 1.0
+    rows: list[list[tuple]] = []
+    for w in sorted(words, key=lambda w: (w[1] + w[3]) / 2):
+        cy = (w[1] + w[3]) / 2
+        if rows and abs(cy - sum((r[1] + r[3]) / 2 for r in rows[-1]) / len(rows[-1])) <= ROW_TOLERANCE * h:
+            rows[-1].append(w)
+        else:
+            rows.append([w])
+    cell_rows = [_cells(sorted(r, key=lambda w: w[0]), h) for r in rows]
+
+    out: list[str] = []
+    header: list[tuple[float, float, str]] | None = None
+    for cells in cell_rows:
+        texts = [c[2] for c in cells]
+        if len(cells) >= 3 and not any(ch.isdigit() for t in texts for ch in t):
+            header = cells  # a new table starts
+            out.append(" | ".join(texts))
+            continue
+        if header and len(cells) >= 2:
+            out.extend(rows_to_lines([c[2] for c in header], [_align(cells, header)]))
+            continue
+        header = None  # a single-cell line (notes, a title) ends the table
+        out.append(" | ".join(texts))
+    return out
+
+
+def _cells(row: list[tuple], h: float) -> list[tuple[float, float, str]]:
+    """Split a left-to-right row of words into (x0, x1, text) cells at wide gaps."""
+    cells: list[list[tuple]] = [[row[0]]]
+    for prev, w in zip(row, row[1:]):
+        if w[0] - prev[2] > CELL_GAP * h:
+            cells.append([w])
+        else:
+            cells[-1].append(w)
+    return [(c[0][0], c[-1][2], " ".join(w[4] for w in c)) for c in cells]
+
+
+def _align(cells: list[tuple[float, float, str]], header: list[tuple[float, float, str]]) -> list[str]:
+    """Place each cell under the header column it overlaps most (or whose centre is nearest)."""
+    out = [""] * len(header)
+    for x0, x1, text in cells:
+        def score(col: tuple[float, float, str]) -> tuple[float, float]:
+            overlap = min(x1, col[1]) - max(x0, col[0])
+            return (max(overlap, 0.0), -abs((x0 + x1) / 2 - (col[0] + col[1]) / 2))
+        i = max(range(len(header)), key=lambda k: score(header[k]))
+        out[i] = f"{out[i]} {text}".strip()
+    return out
