@@ -14,7 +14,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from document_processing.tables import pdf_table_lines, rows_to_lines
+from document_processing.tables import ocr_lines, pdf_table_lines, rows_to_lines
 
 MIN_TEXT_CHARS = 20  # a page with less text than this and an image is treated as scanned
 OCR_DPI = 300
@@ -37,9 +37,53 @@ def ocr_available() -> bool:
     return shutil.which("tesseract") is not None and os.getenv("OCR_ENABLED", "1") != "0"
 
 
+RULE_MIN_CM = 1.5  # dark runs at least this long are table ruling lines, not text strokes
+
+
 def _ocr_page(page) -> str:
-    tp = page.get_textpage_ocr(dpi=OCR_DPI, full=True, language="eng")
-    return page.get_text("text", textpage=tp)
+    """OCR text with visual rows rebuilt, so a scanned table keeps one line per row."""
+    try:
+        words = _ocr_words_without_rules(page)
+    except Exception:  # best effort: plain OCR below
+        words = []
+    if not words:
+        tp = page.get_textpage_ocr(dpi=OCR_DPI, full=True, language="eng")
+        words = [w[:5] for w in page.get_text("words", textpage=tp)]
+    lines = ocr_lines(words)
+    return "\n".join(lines)
+
+
+def _ocr_words_without_rules(page) -> list[tuple]:
+    """Tesseract skips words that touch table ruling lines (seen on a ruled invoice table: the header
+    row and whole columns vanished). Erase long horizontal and vertical dark runs from the page image,
+    then OCR the cleaned image. Coordinates are in image points; ocr_lines only needs relative positions."""
+    import numpy as np
+    import pymupdf
+
+    pix = page.get_pixmap(dpi=OCR_DPI, colorspace=pymupdf.csGRAY, alpha=False)
+    img = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.stride)[:, : pix.width].copy()
+    min_run = int(RULE_MIN_CM / 2.54 * OCR_DPI)
+    dark = img < 128
+    _erase_runs(img, dark, min_run)        # horizontal rules
+    _erase_runs(img.T, dark.T, min_run)    # vertical rules (views, so img is edited in place)
+    clean = pymupdf.Pixmap(pymupdf.csGRAY, pix.width, pix.height, img.tobytes(), False)
+    clean = pymupdf.Pixmap(pymupdf.csRGB, clean)  # Tesseract via pdfocr returns no text for a grayscale pixmap
+    ocr = pymupdf.open("pdf", clean.pdfocr_tobytes(language="eng"))
+    return [w[:5] for w in ocr[0].get_text("words") if w[4].strip("|")]  # a lone '|' is a border remnant
+
+
+def _erase_runs(img, dark, min_run: int) -> None:
+    """Paint white every run of dark pixels along a row that is at least min_run long, plus 2 px either side
+    (scanned borders are blurred, and a leftover sliver is read as '|')."""
+    import numpy as np
+
+    rows = np.nonzero(dark.sum(axis=1) >= min_run)[0]
+    for r in rows:
+        d = np.diff(np.concatenate(([0], dark[r].astype(np.int8), [0])))
+        starts, ends = np.nonzero(d == 1)[0], np.nonzero(d == -1)[0]
+        for s, e in zip(starts, ends):
+            if e - s >= min_run:
+                img[max(r - 2, 0): r + 3, max(s - 2, 0): e + 2] = 255
 
 
 def _page_text_with_tables(page, budget: list[float]) -> str:

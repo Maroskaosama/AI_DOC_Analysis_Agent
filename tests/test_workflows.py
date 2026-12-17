@@ -202,6 +202,11 @@ def test_plan_validation_rules():
             planning.validate_plan("compare", steps, files)
 
 
+def test_extract_plan_always_checks_the_arithmetic():
+    steps = planning.validate_plan("extract", [{"tool": "extract_fields", "file": "a.pdf", "kind": "invoice"}], ["a.pdf"])
+    assert [(s["tool"], s.get("added_by")) for s in steps] == [("extract_fields", None), ("calculate_totals", "code")]
+
+
 def test_kind_guess_and_requirement_parsing():
     assert planning.guess_kind("scan1.pdf", "PURCHASE ORDER PO-77 Supplier: ...") == "purchase_order"
     assert planning.guess_kind("x.pdf", "INVOICE INV-1 PO number: PO-77") == "invoice"  # heading wins over "PO"

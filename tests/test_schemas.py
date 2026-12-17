@@ -67,7 +67,6 @@ def test_currency_is_normalized(raw, expected):
         {"currency": "Egyptian pounds"},                                  # not a 3-letter code
         {"tax": "-5"},                                                    # negative tax
         {"lines": [{"description": "Paper", "quantity": 0, "unit_price": 1}]},    # zero quantity
-        {"discount": "-10"},                                              # overall discount is a positive amount
         {"lines": [{"description": "", "quantity": 1}]},                  # empty description
     ],
 )
@@ -81,6 +80,8 @@ def test_discount_rows_may_be_negative():
     inv = InvoiceSchema.model_validate({**INVOICE, "lines": [
         *INVOICE["lines"], {"description": "Discount", "quantity": 1, "unit_price": "-100.00", "line_total": "-100.00"}]})
     assert inv.lines[-1].line_total == Decimal("-100.00")
+    # seen live: qwen2.5:3b writes the overall discount as -100 too; the amount is kept as 100
+    assert InvoiceSchema.model_validate({**INVOICE, "discount": "-100.00"}).discount == Decimal("100.00")
 
 
 def test_missing_core_fields_are_reported_not_guessed():
