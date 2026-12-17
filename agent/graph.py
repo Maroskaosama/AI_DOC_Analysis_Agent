@@ -1,7 +1,12 @@
-r"""LangGraph orchestrator (Phase 0: question answering end to end).
+r"""LangGraph orchestrator: classify -> plan -> execute (loop) -> report.
 
-classify -> ingest -> retrieve -> answer -> END
-              \-> unsupported (compare / extract / verify arrive in Phase 1)
+classify  picks the workflow (qa / compare / extract / verify)
+plan      builds a bounded list of tool steps
+execute   runs one step, inspects the result, and adjusts the plan
+          (stop if no upload is readable, one query rewrite if search is empty)
+report    writes the answer from cited evidence only
+
+Phase 0 implements the QA workflow; the others report "not implemented yet".
 
 Guards enforced here: max steps, repeated-call loop guard, token budget for
 context, bounded query rewrite, citation check (no citation, no claim).
@@ -32,7 +37,10 @@ class AgentState(TypedDict, total=False):
     filenames: list[str]
     autonomy_mode: str
     workflow: Workflow
+    plan: list[dict]
+    rewrites_left: int
     doc_ids: list[str]
+    ocr_pages: dict[str, list[int]]
     chunks: list[dict]
     tool_calls: list[dict]
     step_count: int
@@ -101,38 +109,70 @@ async def classify(state: AgentState) -> AgentState:
         return state
 
 
-async def ingest(state: AgentState) -> AgentState:
-    with span("node.ingest", files=len(state.get("filenames", []))):
-        doc_ids = []
-        for fn in state.get("filenames", []):
-            res = await _tool(state, "parse_document", {"filename": fn})
-            if res["ok"]:
-                doc_ids.append(res["data"]["doc_id"])
-        state["doc_ids"] = doc_ids
-        return state
+async def plan(state: AgentState) -> AgentState:
+    """Build a bounded list of steps for the chosen workflow.
 
-
-async def retrieve(state: AgentState) -> AgentState:
+    Phase 0 plans the QA workflow from a template; Phase 1 adds the other
+    workflows and lets the model choose steps within an allowlist.
+    """
     s = get_settings()
-    with span("node.retrieve"):
-        query = state["request"]
-        args = {"query": query, "top_k": s.search_top_k, "doc_ids": state.get("doc_ids") or None}
-        res = await _tool(state, "search_document", args)
-        chunks = res["data"]["chunks"] if res["ok"] else []
-        if res["ok"] and not chunks:  # one bounded rewrite, then give up
-            r = llm.complete([_system(), {"role": "user", "content": prompts.render("rewrite_query", question=query)}], "rewrite_query", json_mode=True)
-            _track(state, r)
-            try:
-                new_q = llm.parse_json(r.text).get("query") or query
-            except ValueError:
-                new_q = query
-            if new_q != query:
-                res = await _tool(state, "search_document", {**args, "query": new_q})
-                chunks = res["data"]["chunks"] if res["ok"] else []
-        state["chunks"] = _fit_budget(chunks, s.token_budget)
-        if not res["ok"]:
-            state["status"] = "failed"
+    with span("node.plan", workflow=state["workflow"]) as sp:
+        if state["workflow"] != "qa":
+            state["status"] = "unsupported"
+            state["plan"] = []
+            return state
+        steps: list[dict] = [{"tool": "parse_document", "args": {"filename": fn}} for fn in state.get("filenames", [])]
+        steps.append({"tool": "search_document", "args": {"query": state["request"], "top_k": s.search_top_k}})
+        state["plan"] = steps[: s.max_steps]
+        state["rewrites_left"] = 1
+        sp.set_attribute("plan.steps", len(state["plan"]))
         return state
+
+
+async def execute(state: AgentState) -> AgentState:
+    """Run the next planned step, then inspect its result and adjust the plan."""
+    step = state["plan"].pop(0)
+    with span("node.execute", **{"step.tool": step["tool"]}):
+        args = dict(step["args"])
+        if step["tool"] == "search_document":
+            args["doc_ids"] = state.get("doc_ids") or None
+        res = await _tool(state, step["tool"], args)
+
+        if step["tool"] == "parse_document":
+            if res["ok"]:
+                state.setdefault("doc_ids", []).append(res["data"]["doc_id"])
+                if res["data"].get("ocr_pages"):
+                    state.setdefault("ocr_pages", {})[step["args"]["filename"]] = res["data"]["ocr_pages"]
+            last_parse = not any(st["tool"] == "parse_document" for st in state["plan"])
+            if last_parse and state.get("filenames") and not state.get("doc_ids"):
+                # Every uploaded file failed to parse: stop instead of searching
+                # older documents and spending LLM calls on a query rewrite.
+                state["status"] = "failed"
+                state["plan"] = []
+
+        elif step["tool"] == "search_document":
+            if not res["ok"]:
+                state["status"] = "failed"
+                state["plan"] = []
+                return state
+            chunks = res["data"]["chunks"]
+            if chunks:
+                state["chunks"] = _fit_budget(chunks, get_settings().token_budget)
+            elif state.get("rewrites_left", 0) > 0:  # one bounded rewrite, then give up
+                state["rewrites_left"] -= 1
+                new_q = _rewrite_query(state, step["args"]["query"])
+                if new_q != step["args"]["query"]:
+                    state["plan"].insert(0, {"tool": "search_document", "args": {**step["args"], "query": new_q}})
+        return state
+
+
+def _rewrite_query(state: AgentState, query: str) -> str:
+    r = llm.complete([_system(), {"role": "user", "content": prompts.render("rewrite_query", question=query)}], "rewrite_query", json_mode=True)
+    _track(state, r)
+    try:
+        return llm.parse_json(r.text).get("query") or query
+    except ValueError:
+        return query
 
 
 def _fit_budget(chunks: list[dict], budget_tokens: int) -> list[dict]:
@@ -147,13 +187,18 @@ def _fit_budget(chunks: list[dict], budget_tokens: int) -> list[dict]:
     return out
 
 
-async def answer(state: AgentState) -> AgentState:
-    with span("node.answer") as sp:
+async def report(state: AgentState) -> AgentState:
+    """Compose the answer from retrieved evidence; drop any claim without a valid citation."""
+    with span("node.report") as sp:
+        if state.get("status") == "unsupported":
+            state["answer"] = f"The '{state['workflow']}' workflow is planned for Phase 1 and not implemented yet."
+            return state
+        if state.get("status") == "failed":
+            state.update(answer=None, citations=[], confidence=0.0)
+            return state
         chunks = [Chunk(**c) for c in state.get("chunks", [])]
         if not chunks:
-            state.update(answer=None, citations=[], confidence=0.0, status=state.get("status") or "not_found")
-            if state["status"] == "running":
-                state["status"] = "not_found"
+            state.update(answer=None, citations=[], confidence=0.0, status="not_found")
             return state
         ids = {f"C{i + 1}": c for i, c in enumerate(chunks)}
         context = "\n\n".join(f"[{cid}] ({c.cite()})\n<<<\n{c.text}\n>>>" for cid, c in ids.items())
@@ -171,37 +216,39 @@ async def answer(state: AgentState) -> AgentState:
         ans = out.get("answer")
         if ans and not cited:  # no citation, no claim
             ans = None
+        ocr = state.get("ocr_pages", {})
+        from_ocr = [c for c in cited if c.page in ocr.get(c.filename, [])]
+        state["citations"] = [
+            {"id": c.chunk_id, "source": c.cite() + (" (OCR)" if c in from_ocr else ""), "text": c.text[:300]} for c in cited
+        ]
+        conf = float(out.get("confidence") or 0.0) if ans else 0.0
+        if from_ocr:  # OCR can misread digits, so OCR-only evidence never counts as high confidence
+            conf = min(conf, 0.7)
         state["answer"] = ans
-        state["citations"] = [{"id": c.chunk_id, "source": c.cite(), "text": c.text[:300]} for c in cited]
-        state["confidence"] = float(out.get("confidence") or 0.0) if ans else 0.0
+        state["confidence"] = conf
         state["status"] = "answered" if ans else "not_found"
         sp.set_attribute("answer.status", state["status"])
         return state
 
 
-async def unsupported(state: AgentState) -> AgentState:
-    state["status"] = "unsupported"
-    state["answer"] = f"The '{state['workflow']}' workflow is planned for Phase 1 and not implemented yet."
-    return state
-
-
-def _route(state: AgentState) -> str:
-    return "ingest" if state["workflow"] == "qa" else "unsupported"
+def _next(state: AgentState) -> str:
+    if state.get("status") == "running" and state.get("plan"):
+        return "execute"
+    return "report"
 
 
 def build_graph():
     g = StateGraph(AgentState)
     g.add_node("classify", classify)
-    g.add_node("ingest", ingest)
-    g.add_node("retrieve", retrieve)
-    g.add_node("answer", answer)
-    g.add_node("unsupported", unsupported)
+    g.add_node("plan", plan)
+    g.add_node("execute", execute)
+    g.add_node("report", report)
     g.add_edge(START, "classify")
-    g.add_conditional_edges("classify", _route, {"ingest": "ingest", "unsupported": "unsupported"})
-    g.add_edge("ingest", "retrieve")
-    g.add_edge("retrieve", "answer")
-    g.add_edge("answer", END)
-    g.add_edge("unsupported", END)
+    g.add_edge("classify", "plan")
+    g.add_conditional_edges("plan", _next, {"execute": "execute", "report": "report"})
+    g.add_conditional_edges("execute", _next, {"execute": "execute", "report": "report"})
+    g.add_edge("report", END)
+    # Recursion limit backs up the step guard in _tool.
     return g.compile()
 
 
@@ -215,12 +262,12 @@ async def run_task(user_id: str, request: str, filenames: list[str], session_id:
     state: AgentState = {
         "user_id": user_id, "session_id": session_id or uuid.uuid4().hex[:12], "request": request,
         "filenames": filenames, "autonomy_mode": autonomy_mode, "step_count": 0, "tool_calls": [],
-        "tokens_used": 0, "cost_usd": 0.0, "status": "running", "errors": [],
+        "tokens_used": 0, "cost_usd": 0.0, "status": "running", "errors": [], "doc_ids": [], "ocr_pages": {},
     }
     start = time.perf_counter()
     with span("agent.task", **{"session.id": state["session_id"], "user.hash": hashlib.sha256(user_id.encode()).hexdigest()[:12]}) as sp:
         try:
-            state = await _GRAPH.ainvoke(state)
+            state = await _GRAPH.ainvoke(state, {"recursion_limit": 4 * get_settings().max_steps})
         except GuardStop as e:
             state.update(status="guard_stop", answer=None)
             state.setdefault("errors", []).append(str(e))

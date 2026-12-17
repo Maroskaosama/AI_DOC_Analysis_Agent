@@ -90,3 +90,4 @@ class ParsedDocument(BaseModel):
     filename: str
     pages: int
     chunks: int
+    ocr_pages: list[int] = Field(default_factory=list)

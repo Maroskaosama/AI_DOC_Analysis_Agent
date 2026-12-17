@@ -55,3 +55,28 @@ def test_injected_fault_is_retryable(isolated_settings):
     (isolated_settings / "faults.json").write_text(json.dumps({"search_document": "error"}))
     r = tools.search_document({"user_id": "u1", "query": "x"})
     assert r.error.code == ErrorCode.INTERNAL and r.error.retryable
+
+
+def test_scanned_pdf_uses_ocr(isolated_settings):
+    import shutil
+
+    import pymupdf
+    import pytest
+
+    if not shutil.which("tesseract"):
+        pytest.skip("tesseract not installed")
+    # Build an image-only PDF: render a text PDF to a picture and embed just the picture.
+    src = make_invoice_pdf(isolated_settings / "src.pdf")
+    pix = pymupdf.open(src)[0].get_pixmap(dpi=200)
+    out = pymupdf.open()
+    page = out.new_page()
+    page.insert_image(page.rect, stream=pix.tobytes("jpeg"))
+    target = isolated_settings / "uploads" / "u1" / "scan.pdf"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    out.save(target, deflate=True, garbage=3)
+    assert pymupdf.open(target)[0].get_text().strip() == ""  # really no text layer
+
+    r = tools.parse_document({"user_id": "u1", "filename": "scan.pdf"})
+    assert r.ok and r.data["ocr_pages"] == [1]
+    s = tools.search_document({"user_id": "u1", "query": "payment due date"})
+    assert "January" in s.data["chunks"][0]["text"]

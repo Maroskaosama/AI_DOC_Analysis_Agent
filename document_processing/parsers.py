@@ -2,17 +2,43 @@
 
 "Page" means: a real page for PDF, a block of ~40 paragraphs for DOCX
 (DOCX has no fixed pages), and one sheet for XLSX.
+
+Scanned PDF pages (an image with no text layer) fall back to Tesseract OCR
+through PyMuPDF. OCR pages are reported so the UI and citations can flag them
+as lower-confidence evidence.
 """
 from __future__ import annotations
 
+import os
+from dataclasses import dataclass, field
 from pathlib import Path
+
+MIN_TEXT_CHARS = 20  # a page with less text than this and an image is treated as scanned
+OCR_DPI = 300
+
+
+@dataclass
+class ParseResult:
+    pages: list[tuple[int, str]]
+    ocr_pages: list[int] = field(default_factory=list)
 
 
 class ParseError(Exception):
     pass
 
 
-def parse_pdf(path: Path, max_pages: int) -> list[tuple[int, str]]:
+def ocr_available() -> bool:
+    import shutil
+
+    return shutil.which("tesseract") is not None and os.getenv("OCR_ENABLED", "1") != "0"
+
+
+def _ocr_page(page) -> str:
+    tp = page.get_textpage_ocr(dpi=OCR_DPI, full=True, language="eng")
+    return page.get_text("text", textpage=tp)
+
+
+def parse_pdf(path: Path, max_pages: int) -> ParseResult:
     import pymupdf
 
     try:
@@ -21,9 +47,19 @@ def parse_pdf(path: Path, max_pages: int) -> list[tuple[int, str]]:
         raise ParseError(f"cannot open PDF: {e}") from e
     if doc.page_count > max_pages:
         raise ParseError(f"PDF has {doc.page_count} pages, limit is {max_pages}")
-    pages = [(i + 1, page.get_text("text")) for i, page in enumerate(doc)]
+    result = ParseResult(pages=[])
+    for i, page in enumerate(doc):
+        text = page.get_text("text")
+        if len(text.strip()) < MIN_TEXT_CHARS and page.get_images() and ocr_available():
+            try:
+                text = _ocr_page(page)
+                result.ocr_pages.append(i + 1)
+            except Exception as e:  # OCR is best effort; keep the (empty) text layer
+                text = text or ""
+                _ = e
+        result.pages.append((i + 1, text))
     doc.close()
-    return pages
+    return result
 
 
 def parse_docx(path: Path, max_pages: int, paras_per_page: int = 40) -> list[tuple[int, str]]:
@@ -83,10 +119,11 @@ def sniff_ok(path: Path) -> bool:
     return any(head.startswith(m) for m in MAGIC.get(path.suffix.lower(), []))
 
 
-def parse_file(path: Path, max_pages: int = 200) -> list[tuple[int, str]]:
+def parse_file(path: Path, max_pages: int = 200) -> ParseResult:
     ext = path.suffix.lower()
     if ext not in PARSERS:
         raise ParseError(f"unsupported extension {ext}")
     if not sniff_ok(path):
         raise ParseError("file content does not match its extension")
-    return PARSERS[ext](path, max_pages)
+    out = PARSERS[ext](path, max_pages)
+    return out if isinstance(out, ParseResult) else ParseResult(pages=out)

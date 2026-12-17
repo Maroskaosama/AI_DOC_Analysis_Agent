@@ -29,7 +29,7 @@ from common.schemas import (
 )
 from common.telemetry import span, tool_calls
 from document_processing.chunking import chunk_pages
-from document_processing.parsers import ParseError, parse_file
+from document_processing.parsers import ParseError, ocr_available, parse_file
 from mcp_server.retrieval import search
 
 
@@ -105,32 +105,39 @@ def _parse_document(args: ParseDocumentInput, s: Settings) -> dict:
     init_db(s.db_path)
     with connect(s.db_path) as conn:
         row = conn.execute(
-            "SELECT doc_id, pages FROM documents WHERE user_id=? AND sha256=?", (args.user_id, sha)
+            "SELECT doc_id, pages, ocr_pages FROM documents WHERE user_id=? AND sha256=?", (args.user_id, sha)
         ).fetchone()
         if row:  # idempotent: same file already parsed for this user
             n = conn.execute("SELECT COUNT(*) FROM chunks WHERE doc_id=?", (row["doc_id"],)).fetchone()[0]
-            return ParsedDocument(doc_id=row["doc_id"], filename=args.filename, pages=row["pages"], chunks=n).model_dump()
+            return ParsedDocument(
+                doc_id=row["doc_id"], filename=args.filename, pages=row["pages"], chunks=n,
+                ocr_pages=json.loads(row["ocr_pages"] or "[]"),
+            ).model_dump()
 
     try:
-        pages = parse_file(path, s.max_pages)
+        parsed = parse_file(path, s.max_pages)
     except ParseError as e:
         raise ToolFailure(ErrorCode.PARSE_FAILED, str(e)) from e
+    pages = parsed.pages
     chunks = chunk_pages(pages)
     if not chunks:
-        raise ToolFailure(ErrorCode.PARSE_FAILED, "no extractable text (scanned documents are not supported)")
+        hint = "" if ocr_available() else " (scanned PDF and OCR is not installed)"
+        raise ToolFailure(ErrorCode.PARSE_FAILED, f"no extractable text{hint}")
 
     doc_id = "d_" + uuid.uuid4().hex[:12]
     now = datetime.now(timezone.utc).isoformat()
     with connect(s.db_path) as conn:
         conn.execute(
-            "INSERT INTO documents (doc_id, user_id, filename, sha256, pages, created_at, expires_at) VALUES (?,?,?,?,?,?,?)",
-            (doc_id, args.user_id, args.filename, sha, len(pages), now, doc_expiry()),
+            "INSERT INTO documents (doc_id, user_id, filename, sha256, pages, ocr_pages, created_at, expires_at) VALUES (?,?,?,?,?,?,?,?)",
+            (doc_id, args.user_id, args.filename, sha, len(pages), json.dumps(parsed.ocr_pages), now, doc_expiry()),
         )
         conn.executemany(
             "INSERT INTO chunks (chunk_id, doc_id, user_id, page, text) VALUES (?,?,?,?,?)",
             [(f"{doc_id}_c{i}", doc_id, args.user_id, p, t) for i, (p, t) in enumerate(chunks)],
         )
-    return ParsedDocument(doc_id=doc_id, filename=args.filename, pages=len(pages), chunks=len(chunks)).model_dump()
+    return ParsedDocument(
+        doc_id=doc_id, filename=args.filename, pages=len(pages), chunks=len(chunks), ocr_pages=parsed.ocr_pages
+    ).model_dump()
 
 
 def parse_document(raw: dict[str, Any]) -> ToolResponse:
