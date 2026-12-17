@@ -50,3 +50,13 @@ async def test_other_workflows_not_yet_supported(isolated_settings):
 @pytest.fixture
 def anyio_backend():
     return "asyncio"
+
+
+@pytest.mark.anyio
+async def test_unreadable_upload_stops_before_search(isolated_settings):
+    p = isolated_settings / "uploads" / "u1" / "bad.pdf"
+    p.parent.mkdir(parents=True)
+    p.write_bytes(b"%PDF-1.7 broken")
+    st = await graph.run_task("u1", "What is the total?", ["bad.pdf"])
+    assert st["status"] == "failed"
+    assert [c["tool"] for c in st["tool_calls"]] == ["parse_document"]

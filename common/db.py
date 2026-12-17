@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS documents (
     filename    TEXT NOT NULL,
     sha256      TEXT NOT NULL,
     pages       INTEGER NOT NULL,
+    ocr_pages   TEXT NOT NULL DEFAULT '[]',   -- JSON list of page numbers read by OCR
     created_at  TEXT NOT NULL,
     expires_at  TEXT NOT NULL,
     UNIQUE (user_id, sha256)
@@ -78,6 +79,9 @@ def connect(db_path: Path) -> Iterator[sqlite3.Connection]:
 def init_db(db_path: Path) -> None:
     with connect(db_path) as conn:
         conn.executescript(SCHEMA)
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(documents)")}
+        if "ocr_pages" not in cols:  # databases created before OCR support
+            conn.execute("ALTER TABLE documents ADD COLUMN ocr_pages TEXT NOT NULL DEFAULT '[]'")
 
 
 def purge_expired(db_path: Path) -> int:
