@@ -9,11 +9,11 @@ Rubric targets this phase: C1, C3, C4, C5, C13 fully; foundations for C6, C9, C1
 - CI job: `docker compose up` with `LLM_MODEL=fake` plus one Q&A smoke (protects the must-have "one-command startup")
 - Confirm the 5 testers are booked (C3 needs "tested with 5+ users")
 
-## 1. Shared contracts (both members, first)
+## 1. Shared contracts (first)
 - Pydantic `InvoiceSchema`, `POSchema`, `ReceiptSchema`, `Finding`, `RequirementResult` in `common/schemas.py`
 - `AgentState` gains `findings`, `evidence`, `escalation`, `context_tokens` (C5 context budget)
 
-## 2. Tools on the MCP server (Member 2) — C4, Ch 4
+## 2. Tools on the MCP server — C4, Ch 4
 - Table-aware parsing: PyMuPDF `find_tables`, merged-cell fill-down, one row per chunk line (found on the exam schedule; invoices need it for line items)
 - `extract_fields`: LLM to schema, Pydantic validation, one retry with the errors, partial result marks missing fields
 - `calculate_totals`: pure Python, no LLM (Ch 1 "plain code where code suffices")
@@ -22,7 +22,7 @@ Rubric targets this phase: C1, C3, C4, C5, C13 fully; foundations for C6, C9, C1
 - `record_decision`: refuses without a human approval token; enforced in tool code (least power, Ch 4/12)
 - All tools: typed schemas, `ToolError`, timeouts, backoff retries, `FAULT_<TOOL>` switch; unit tests per tool (happy + adversarial, Ch 9)
 
-## 3. Agent (Member 1) — C5 Ch 5, C13 Ch 13
+## 3. Agent — C5 Ch 5, C13 Ch 13
 - Planner-executor with a per-workflow tool allowlist (hierarchical tool selection), max 8 steps; ADR names the archetype and why not ReAct
 - `inspect` node: replan on failed/empty steps, fallback tool when one is broken
 - `verify` node (reflection pattern): each claim's numbers, dates and names must appear in its cited chunk; replaces today's lexical check
@@ -30,17 +30,17 @@ Rubric targets this phase: C1, C3, C4, C5, C13 fully; foundations for C6, C9, C1
 - Escalation: confidence < 0.7, total diff > 1%, critical requirement Unclear, or any guard trip; carries findings, evidence, reason
 - Autonomy modes enforced in code: Manual = plan only, Assist = read-only tools, Agent = full workflow but never `record_decision`
 
-## 4. UI (Member 2) — C3, Ch 3
+## 4. UI — C3, Ch 3
 - Autonomy slider wired to the modes; confidence badges per finding; failure card per broken tool
 - Escalation card with Approve / Reject calling `record_decision`; audit log viewer (C13)
 
-## 5. Evaluation foundation (Member 2 builds, Member 1 labels) — C9, Ch 9
+## 5. Evaluation foundation — C9, Ch 9
 - `evaluation/generate.py`: seeded invoice/PO/receipt/contract sets (PDF, DOCX, XLSX), injected defects, merged-cell tables, ground truth
 - 30 dev cases in the plan's format (state, conversation, expected tool calls + params); 20% edge/adversarial from day one
 - `make eval`: tool recall, tool precision, parameter accuracy, task success, escalation accuracy into `results/<run_id>.json`
 - Held-out folder created now, kept empty of prompts and exemplars (leakage cap)
 
-## 6. C1 use case (Member 1) — Ch 1, FDE
+## 6. C1 use case — Ch 1, FDE
 - `docs/use_case.md`: timed manual baseline (3–5 people, invoice vs PO); code vs workflow vs agent justification; 4 scenarios with numeric targets
 
 ## 7. Demo-check readiness built in this phase
