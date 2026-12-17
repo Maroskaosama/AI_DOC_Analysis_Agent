@@ -258,6 +258,9 @@ def test_findings_are_dropped_or_downgraded_by_their_evidence():
     assert check_finding(f, ev) == "ok"
     assert check_finding({**f, "right": "11.00"}, ev) == "unverified"
     assert check_finding({**f, "chunk_ids": ["c9"]}, ev) == "uncited"
+    # arithmetic findings: only the printed value (left) is in the text; the right side was computed
+    arith = {"type": "arithmetic_error", "left": "12.50", "right": "999.00", "chunk_ids": ["c1"]}
+    assert check_finding(arith, ev) == "ok"
 
 
 @pytest.mark.anyio
@@ -296,3 +299,18 @@ def test_routers():
     assert graph._after_inspect({"status": "failed", "plan": [{}]}) == "compose"
     assert graph._after_verify({"escalation_reasons": ["guard_stop"]}) == "escalate"
     assert graph._after_verify({"escalation_reasons": []}) == "report"
+
+
+@pytest.mark.anyio
+async def test_partial_extraction_is_named_in_the_summary_and_escalates(isolated_settings, monkeypatch):
+    real = llm._fake
+    bad = {"invoice_number": "123456", "supplier": None, "currency": "USD", "total": "500.00",
+           "lines": [{"description": "Service", "quantity": 4, "unit_price": 25, "line_total": 100},
+                     {"description": "Freight", "quantity": 0, "unit_price": 10, "line_total": 0}]}
+    monkeypatch.setattr(llm, "_fake", lambda m, p: json.dumps(bad) if p == "extract" else real(m, p))
+    files = [_pdf(isolated_settings, "inv.pdf", INVOICE)]
+    st = await graph.run_task("u1", "Extract all invoice fields", files, autonomy_mode="agent")
+    (ext,) = st["extracted"].values()
+    assert ext["confidence"] == 0.5 and st["confidence"] <= 0.5
+    assert "line 2 (Freight) quantity" in st["answer"] and "not guessed" in st["answer"]
+    assert st["status"] == "escalated" and "low_confidence" in st["escalation"]["reasons"]

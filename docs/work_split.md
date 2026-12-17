@@ -14,6 +14,12 @@ Design: `docs/adr/0001-planner-executor.md`.
 
 Shared files (`common/`, `mcp_server/`, `document_processing/`, `Makefile`, `requirements*.txt`, CI): tell the other person before editing.
 
+**Contract change (agreed, PR #9):** line items may have a **negative** `unit_price` / `line_total` (discount and
+credit rows), and invoices/POs/receipts have a new optional `discount` field (an overall discount below the
+subtotal, positive). `calculate_totals` accepts a subtotal printed before or after discount rows. The generator
+should include discount rows and overall discounts; `extract_fields` results now also carry `invalid_details`
+(why a value was dropped) and `corrections` (discount signs made consistent).
+
 **Frozen contracts** (change only after agreeing, the eval scoring depends on them):
 - `FindingType` names in `common/schemas.py` (`unit_price_mismatch`, `quantity_mismatch`, `total_mismatch`, `supplier_mismatch`, `currency_mismatch`, `date_mismatch`, `po_reference_mismatch`, `missing_line`, `extra_line`, `arithmetic_error`, `missing_field`)
 - Tool names and input fields in `common/schemas.py` (`*Input` classes)
