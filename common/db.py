@@ -43,6 +43,21 @@ CREATE TABLE IF NOT EXISTS corrections (
     created_at  TEXT NOT NULL,
     expires_at  TEXT NOT NULL
 );
+-- Latest validated extract_fields result per document. Later tools read values from here by
+-- doc_id, so the model never passes (or alters) numbers between tools. Expires with its document.
+CREATE TABLE IF NOT EXISTS extractions (
+    doc_id      TEXT PRIMARY KEY REFERENCES documents(doc_id) ON DELETE CASCADE,
+    user_id     TEXT NOT NULL,
+    kind        TEXT NOT NULL,
+    payload     TEXT NOT NULL,
+    created_at  TEXT NOT NULL
+);
+-- Approval tokens are single use: a replayed token is refused.
+CREATE TABLE IF NOT EXISTS used_approvals (
+    token_sha   TEXT PRIMARY KEY,
+    user_id     TEXT NOT NULL,
+    used_at     TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS audit_log (
     audit_id    INTEGER PRIMARY KEY AUTOINCREMENT,
     ts          TEXT NOT NULL,
@@ -97,9 +112,10 @@ def doc_expiry() -> str:
     return (_now() + timedelta(days=DOC_TTL_DAYS)).isoformat()
 
 
-def audit(db_path: Path, *, user_id: str, session_id: str, actor: str, action: str, detail: dict) -> None:
+def audit(db_path: Path, *, user_id: str, session_id: str, actor: str, action: str, detail: dict) -> int:
     with connect(db_path) as conn:
-        conn.execute(
+        cur = conn.execute(
             "INSERT INTO audit_log (ts, user_id, session_id, actor, action, detail) VALUES (?,?,?,?,?,?)",
             (_now().isoformat(), user_id, session_id, actor, action, json.dumps(detail, default=str)),
         )
+        return int(cur.lastrowid)

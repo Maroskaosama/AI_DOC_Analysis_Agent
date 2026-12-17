@@ -87,4 +87,88 @@ def _fake(messages: list[dict], purpose: str) -> str:
         cid = m.group(1)
         snippet = user.split(f"[{cid}]", 1)[1].split("<<<", 1)[-1].split(">>>", 1)[0].strip()[:200]
         return json.dumps({"answer": snippet, "citations": [cid], "confidence": 0.6})
+    if purpose == "extract":  # on a retry the last message is the error note; the document is earlier
+        doc_msg = next((m["content"] for m in reversed(messages) if "DOCUMENT:" in m["content"]), user)
+        return json.dumps(_fake_extract(doc_msg))
+    if purpose == "check_requirement":
+        return json.dumps(_fake_requirement(user))
     return "{}"
+
+
+_LABELS = {
+    "invoice_number": ("invoice number", "invoice no", "invoice #"),
+    "po_number": ("po number", "po no", "po #", "purchase order number", "po reference"),
+    "receipt_number": ("receipt number", "grn number", "delivery note number"),
+    "supplier": ("supplier", "vendor", "seller"),
+    "buyer": ("buyer", "customer", "bill to"),
+    "currency": ("currency",),
+    "invoice_date": ("invoice date",),
+    "due_date": ("payment due date", "due date"),
+    "order_date": ("order date",),
+    "delivery_date": ("delivery date",),
+    "received_date": ("received date", "date received"),
+    "subtotal": ("subtotal", "sub total"),
+    "tax": ("tax", "vat"),
+    "total": ("total", "grand total", "total amount"),
+}
+_HEADINGS = {"invoice_number": "invoice", "po_number": "purchase order", "receipt_number": "delivery receipt"}
+_ITEM = re.compile(
+    r"item:\s*(?P<d>.+?)\s+qty\s+(?P<q>[\d.,]+)(?:\s+unit price\s+(?P<p>[\d.,]+))?(?:\s+\w{3})?(?:\s+line total\s+(?P<t>[\d.,]+))?",
+    re.I,
+)
+_ROW_KEYS = {"description": ("description", "item"), "sku": ("sku", "code"), "quantity": ("qty", "quantity"),
+             "unit_price": ("unit price", "price"), "line_total": ("line total", "amount", "total")}
+
+
+def _fake_extract(prompt: str) -> dict:
+    """Rule-based stand-in for extraction: reads 'Label: value' lines and table rows."""
+    wanted = re.findall(r"^- (\w+):", prompt.split("DOCUMENT:")[0], re.M)
+    doc = prompt.split("<<<", 1)[-1].split(">>>", 1)[0]
+    out: dict = {}
+    lines: list[dict] = []
+    for raw in doc.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if m := _ITEM.search(line):
+            lines.append({"description": m["d"].strip(), "quantity": m["q"], "unit_price": m["p"], "line_total": m["t"]})
+            continue
+        if "|" in line:  # a table row from the parser: "Description: x | Qty: 10 | Unit price: 12.5"
+            cells = dict(_split_label(c) for c in line.split("|") if ":" in c)
+            row = {k: next((cells[a] for a in aliases if a in cells), None) for k, aliases in _ROW_KEYS.items()}
+            if row["description"] and row["quantity"]:
+                lines.append(row)
+            continue
+        low = line.lower()
+        for field, heading in _HEADINGS.items():
+            if low.startswith(heading + " ") and ":" not in line and field not in out:
+                out[field] = line[len(heading):].strip()
+        if ":" in line:
+            label, value = _split_label(line)
+            for field, aliases in _LABELS.items():
+                if label in aliases and field not in out:
+                    out[field] = value
+                    if field == "total" and (cur := re.search(r"\b([A-Z]{3})\b", value)):
+                        out.setdefault("currency", cur.group(1))
+    out["lines"] = lines
+    return {k: out.get(k) for k in wanted} if wanted else out
+
+
+def _split_label(text: str) -> tuple[str, str]:
+    label, _, value = text.partition(":")
+    return label.strip().lower(), value.strip()
+
+
+def _fake_requirement(prompt: str) -> dict:
+    """Satisfied when an excerpt contains most of the requirement's content words, else unclear."""
+    req = prompt.split("REQUIREMENT:", 1)[-1].split("\n", 1)[0]
+    words = {w for w in re.findall(r"[a-z0-9]+", req.lower()) if len(w) > 3}
+    best, best_id = 0.0, None
+    for eid, text in re.findall(r"\[(E\d+)\][^\n]*\n<<<\n(.*?)\n>>>", prompt, re.S):
+        found = set(re.findall(r"[a-z0-9]+", text.lower()))
+        score = len(words & found) / len(words) if words else 0.0
+        if score > best:
+            best, best_id = score, eid
+    if best >= 0.6:
+        return {"status": "satisfied", "evidence": [best_id], "reason": "excerpt contains the requirement terms", "confidence": 0.8}
+    return {"status": "unclear", "evidence": [], "reason": "no excerpt clearly addresses it", "confidence": 0.3}

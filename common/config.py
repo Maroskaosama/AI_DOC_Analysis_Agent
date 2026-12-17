@@ -26,7 +26,20 @@ class Settings(BaseSettings):
     mcp_host: str = "0.0.0.0"
     mcp_port: int = 8000
     tool_timeout_s: float = 15.0
+    llm_tool_timeout_s: float = 120.0   # extract_fields / check_requirements call the model (slow on CPU)
     tool_max_retries: int = 2
+
+    # Business rules for calculate_totals / compare_documents
+    price_tolerance: float = 0.005      # currency units; smaller unit price differences are rounding
+    amount_tolerance: float = 0.01      # currency units for line totals, subtotals and totals
+    total_tolerance_pct: float = 1.0    # total differences above this are critical (escalated)
+    extract_max_chars: int = 12_000     # document text sent to the model for extraction
+    max_requirements: int = 10          # one model call each; bounded so the tool stays inside its timeout
+
+    # Human approval for record_decision. Empty = a random secret generated in the data volume,
+    # shared by the app and MCP containers; nothing secret is committed.
+    approval_secret: str = ""
+    approval_ttl_s: int = 900
 
     # Agent guards
     max_steps: int = 10
@@ -48,6 +61,11 @@ class Settings(BaseSettings):
     @property
     def upload_dir(self) -> Path:
         return self.data_dir / "uploads"
+
+    def timeout_for(self, tool: str) -> float:
+        from common.schemas import LLM_TOOLS
+
+        return self.llm_tool_timeout_s if tool in LLM_TOOLS else self.tool_timeout_s
 
 
 @lru_cache
