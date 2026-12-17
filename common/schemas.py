@@ -6,10 +6,12 @@ structured ToolError. The agent never has to parse free-text exceptions.
 from __future__ import annotations
 
 import re
+from datetime import date, datetime
+from decimal import Decimal, InvalidOperation
 from enum import Enum
-from typing import Any
+from typing import Annotated, Any, ClassVar, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, BeforeValidator, Field, field_validator, model_validator
 
 ID_PATTERN = r"^[A-Za-z0-9_\-]{1,64}$"
 FILENAME_PATTERN = r"^[A-Za-z0-9_\-. ]{1,128}\.(pdf|docx|xlsx)$"
@@ -91,3 +93,201 @@ class ParsedDocument(BaseModel):
     pages: int
     chunks: int
     ocr_pages: list[int] = Field(default_factory=list)
+
+
+# ---------- lenient parsing of LLM output ----------
+# Small models return "1,250.00 EGP" or "15 January 2027" where we need a number or a date.
+# These validators normalize the common forms; anything else still fails validation,
+# so extract_fields can retry with the error message.
+
+_MONEY_JUNK = re.compile(r"[^\d.\-]")
+_DATE_FORMATS = ("%Y-%m-%d", "%d %B %Y", "%d %b %Y", "%d-%b-%Y", "%d/%m/%Y", "%d.%m.%Y", "%B %d, %Y", "%b %d, %Y")
+
+
+def _parse_money(v: Any) -> Any:
+    """'1,250.00 EGP' -> Decimal('1250.00'). Commas are thousands separators (no '1.250,00' form)."""
+    if isinstance(v, str):
+        cleaned = _MONEY_JUNK.sub("", v.replace(",", ""))
+        if not cleaned or cleaned in {"-", "."}:
+            raise ValueError(f"not a number: {v!r}")
+        try:
+            return Decimal(cleaned)
+        except InvalidOperation as e:
+            raise ValueError(f"not a number: {v!r}") from e
+    if isinstance(v, float):
+        return Decimal(str(v))  # avoid binary float artefacts like 12.499999
+    return v
+
+
+def _parse_date(v: Any) -> Any:
+    """Accept ISO and common written forms; numeric dates are read day-first (15/01/2027)."""
+    if isinstance(v, str):
+        s = " ".join(v.replace("Sept", "Sep").split())
+        for fmt in _DATE_FORMATS:
+            try:
+                return datetime.strptime(s, fmt).date()
+            except ValueError:
+                continue
+        raise ValueError(f"unrecognized date: {v!r}")
+    return v
+
+
+def _parse_currency(v: Any) -> Any:
+    symbols = {"$": "USD", "€": "EUR", "£": "GBP", "E£": "EGP", "LE": "EGP", "L.E.": "EGP"}
+    if isinstance(v, str):
+        s = v.strip()
+        return symbols.get(s, s.upper())
+    return v
+
+
+Money = Annotated[Decimal, BeforeValidator(_parse_money)]
+Day = Annotated[date, BeforeValidator(_parse_date)]
+Currency = Annotated[str, BeforeValidator(_parse_currency), Field(pattern=r"^[A-Z]{3}$")]
+
+
+# ---------- business documents (extract_fields output, compare_documents input) ----------
+# Fields are optional because a document may genuinely lack them and extraction must never
+# guess: a missing value stays None and is reported by missing_fields(). Validation still
+# rejects wrong types and impossible values (negative quantity, bad currency code).
+
+class LineItem(BaseModel):
+    description: str = Field(min_length=1, max_length=300)
+    sku: str | None = Field(default=None, max_length=64)
+    quantity: Money = Field(gt=0)
+    unit_price: Money | None = Field(default=None, ge=0)   # None: not printed (e.g. delivery receipts)
+    line_total: Money | None = Field(default=None, ge=0)
+
+
+class TradeDocument(BaseModel):
+    """Fields shared by invoices, purchase orders and delivery receipts."""
+
+    doc_type: ClassVar[str]
+    core_fields: ClassVar[tuple[str, ...]]   # needed for the comparison workflow
+
+    supplier: str | None = Field(default=None, max_length=200)
+    buyer: str | None = Field(default=None, max_length=200)
+    currency: Currency | None = None
+    lines: list[LineItem] = Field(default_factory=list, max_length=500)
+    subtotal: Money | None = None
+    tax: Money | None = Field(default=None, ge=0)
+    total: Money | None = None
+
+    def missing_fields(self) -> list[str]:
+        """Core fields the extraction could not find; reported to the user, never guessed."""
+        return [f for f in self.core_fields if getattr(self, f) in (None, [], "")]
+
+
+class InvoiceSchema(TradeDocument):
+    doc_type: ClassVar[str] = "invoice"
+    core_fields: ClassVar[tuple[str, ...]] = ("invoice_number", "supplier", "currency", "lines", "total")
+
+    invoice_number: str | None = Field(default=None, max_length=64)
+    po_number: str | None = Field(default=None, max_length=64)   # links the invoice to its PO
+    invoice_date: Day | None = None
+    due_date: Day | None = None
+
+
+class POSchema(TradeDocument):
+    doc_type: ClassVar[str] = "purchase_order"
+    core_fields: ClassVar[tuple[str, ...]] = ("po_number", "supplier", "currency", "lines", "total")
+
+    po_number: str | None = Field(default=None, max_length=64)
+    order_date: Day | None = None
+    delivery_date: Day | None = None
+
+
+class ReceiptSchema(TradeDocument):
+    """Delivery receipt (goods received note): quantities matter, prices often absent."""
+
+    doc_type: ClassVar[str] = "delivery_receipt"
+    core_fields: ClassVar[tuple[str, ...]] = ("receipt_number", "supplier", "lines")
+
+    receipt_number: str | None = Field(default=None, max_length=64)
+    po_number: str | None = Field(default=None, max_length=64)
+    received_date: Day | None = None
+
+
+DocumentKind = Literal["invoice", "purchase_order", "delivery_receipt"]
+DOCUMENT_SCHEMAS: dict[str, type[TradeDocument]] = {
+    s.doc_type: s for s in (InvoiceSchema, POSchema, ReceiptSchema)
+}
+
+
+# ---------- results: findings, requirement checks, escalation ----------
+
+AutonomyMode = Literal["manual", "assist", "agent"]
+
+
+class FindingType(str, Enum):
+    UNIT_PRICE_MISMATCH = "unit_price_mismatch"
+    QUANTITY_MISMATCH = "quantity_mismatch"
+    TOTAL_MISMATCH = "total_mismatch"
+    SUPPLIER_MISMATCH = "supplier_mismatch"
+    CURRENCY_MISMATCH = "currency_mismatch"
+    DATE_MISMATCH = "date_mismatch"
+    PO_REFERENCE_MISMATCH = "po_reference_mismatch"
+    MISSING_LINE = "missing_line"        # on the PO, not on the invoice
+    EXTRA_LINE = "extra_line"            # on the invoice, not on the PO
+    ARITHMETIC_ERROR = "arithmetic_error"  # lines + tax do not add up to the printed total
+    MISSING_FIELD = "missing_field"
+
+
+Value = Decimal | str | None
+
+
+class Finding(BaseModel):
+    """One discrepancy, with the values from each side and the chunks that show them."""
+
+    type: FindingType
+    field: str | None = Field(default=None, max_length=64)   # e.g. "unit_price", "total"
+    line: str | None = Field(default=None, max_length=300)   # line item description, if line-level
+    left: Value = None    # value in the first document (e.g. invoice)
+    right: Value = None   # value in the second document (e.g. PO); None for single-document findings
+    doc_ids: list[str] = Field(default_factory=list, max_length=4)
+    severity: Literal["info", "warning", "critical"] = "warning"
+    confidence: float = Field(ge=0.0, le=1.0)
+    chunk_ids: list[str] = Field(default_factory=list)   # evidence; the verifier drops findings without it
+    message: str = Field(default="", max_length=500)
+
+    @property
+    def is_cited(self) -> bool:
+        return bool(self.chunk_ids)
+
+
+RequirementStatus = Literal["satisfied", "not_satisfied", "unclear"]
+
+
+class RequirementResult(BaseModel):
+    requirement: str = Field(min_length=1, max_length=500)
+    critical: bool = False
+    status: RequirementStatus
+    confidence: float = Field(ge=0.0, le=1.0)
+    chunk_ids: list[str] = Field(default_factory=list)
+    reason: str = Field(default="", max_length=500)
+
+    @model_validator(mode="after")
+    def _no_evidence_means_unclear(self) -> "RequirementResult":
+        # No citation, no claim: a verdict without evidence is downgraded, not trusted.
+        if self.status != "unclear" and not self.chunk_ids:
+            self.reason = f"no evidence cited; was {self.status}. {self.reason}".strip()
+            self.status = "unclear"
+        return self
+
+
+class EscalationReason(str, Enum):
+    LOW_CONFIDENCE = "low_confidence"            # any finding below the confidence threshold
+    TOTAL_DIFFERENCE = "total_difference"        # totals differ by more than the tolerance
+    SUPPLIER_MISMATCH = "supplier_mismatch"
+    CRITICAL_UNCLEAR = "critical_requirement_unclear"
+    GUARD_STOP = "guard_stop"                    # step limit, budget or loop guard fired
+    APPROVAL_REQUESTED = "approval_requested"    # user asked to approve or record a decision
+
+
+class Escalation(BaseModel):
+    """Hand-off to a human: everything they need to decide without re-reading the documents."""
+
+    reasons: list[EscalationReason] = Field(min_length=1)
+    summary: str = Field(min_length=1, max_length=1000)
+    findings: list[Finding] = Field(default_factory=list)
+    requirements: list[RequirementResult] = Field(default_factory=list)
+    evidence: list[Chunk] = Field(default_factory=list)
