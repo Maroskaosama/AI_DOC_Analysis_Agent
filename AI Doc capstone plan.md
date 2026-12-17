@@ -26,7 +26,7 @@ AI Doc is a good capstone because invoice-vs-PO checking has a deterministic gro
 
 Missing any one of these four caps the whole project at 50/100, so each gets built and checked before any polish.
 
-- [ ] `docker compose up` starts everything: app, MCP server, monitoring stack, with no manual steps
+- [x] `docker compose up` starts everything: app, MCP server, monitoring stack, with no manual steps
 - [ ] Evaluation set committed in the repo (`evaluation/dataset/`)
 - [ ] Traffic simulator runs 300+ sessions with injected faults, and its traffic shows up live in Grafana
 - [ ] No secrets in Git history: `.env` in `.gitignore` from the first commit, `.env.example` only, gitleaks in CI
@@ -160,7 +160,7 @@ Generate the documents with code so every case has exact ground truth; this is t
 
 **LLM judge:** used only for free-text answers (Q&A, summaries). Both students label the same 60 judge outputs blind; compute Cohen’s kappa judge vs human with scikit-learn. If below 0.6, tighten the rubric prompt and relabel on fresh outputs.
 
-**CI:** GitHub Actions on every PR: unit tests, tool schema tests, leakage check, gitleaks, then the dev eval with the cheap model on a 15-case smoke subset. Fail the job if task success or tool recall drops more than 5 points below `results/baseline.json`. The API key lives in GitHub Secrets.
+**CI:** GitHub Actions on every PR: unit tests, tool schema tests, leakage check, gitleaks, then the dev eval with the cheap model on a 15-case smoke subset. Fail the job if task success or tool recall drops more than 5 points below `results/baseline.json`. No API key is needed: models run locally in Ollama (decided Dec 17), so CI uses the fake model for smoke tests and a local Ollama for the eval subset.
 
 **Leakage prevention:** held-out cases sit in `evaluation/dataset/heldout/`; prompts and exemplars are built only from `dev/`; a test fails if any held-out document text or question appears in `prompts/` or exemplar files. Nobody looks at held-out failures until the final run.
 
@@ -262,8 +262,10 @@ The seven days run as six phases, each closed by an exit gate that must pass bef
 
 We work through these in order; each step ends with something committed to the repo.
 
-- [ ] Step 1: Setup decisions (LLM provider and two models, GitHub repo, start day, who is Member 1 and 2)
-- [ ] Step 2: Repo skeleton, compose with app + mcp + otel-lgtm, gitleaks, CI (must-haves)
+- [x] Step 1: Setup decisions (LLM provider and two models, GitHub repo, start day, who is Member 1 and 2)
+  - Provider: local Ollama in compose, no API key and $0 per task. Models: `qwen2.5:3b` (default) vs `llama3.2:3b` for the C2 comparison. Cost is reported as tokens and CPU latency instead of $.
+  - Repo: github.com/Maroskaosama/AI_DOC_Analysis_Agent. Still to record here: start day, who is Member 1 and Member 2.
+- [x] Step 2: Repo skeleton, compose with app + mcp + otel-lgtm, gitleaks, CI (must-haves). Phase 0 gate passed Dec 17 (cited Q&A 5/5 with `qwen2.5:3b`, Grafana traces, CI green; compose smoke runs in CI).
 - [ ] Step 3: C1 use case: baseline timing study plan and 4 scenarios with targets
 - [ ] Step 4: MCP tools with typed schemas, errors, timeouts, retries (C4)
 - [ ] Step 5: LangGraph agent, four workflows, guards, escalation (C5, C13)

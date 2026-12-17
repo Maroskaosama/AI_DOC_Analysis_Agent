@@ -32,3 +32,16 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker compose config -q
       - run: docker compose build app
+      # Must-have "one-command startup": prove the stack answers a cited question.
+      # Fake model, so no 4 GB model download; --no-deps skips the ollama services.
+      - name: compose smoke Q&A
+        env: {LLM_MODEL: fake}
+        run: |
+          docker compose up -d --no-deps otel-lgtm mcp app
+          for i in $(seq 1 20); do
+            docker compose exec -T app python -m scripts.smoke_qa && exit 0
+            sleep 3
+          done
+          exit 1
+      - if: failure()
+        run: docker compose logs app mcp

@@ -11,6 +11,8 @@ RUN apt-get update \
 
 RUN useradd --create-home --uid 10001 aidoc
 COPY requirements.txt .
+# Optional PyPI mirror for slow networks: docker compose build --build-arg PIP_INDEX_URL=<mirror>/simple
+ARG PIP_INDEX_URL
 RUN pip install -r requirements.txt
 
 COPY --chown=aidoc:aidoc . .
