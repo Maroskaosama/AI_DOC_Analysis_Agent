@@ -1,0 +1,16 @@
+# secrets
+.env
+*.pem
+*.key
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+# runtime data
+data/
+*.sqlite3
+# editors / OS
+.idea/
+.vscode/
+.DS_Store
