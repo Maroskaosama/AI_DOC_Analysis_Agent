@@ -3,7 +3,7 @@
 Exit gate: compare, extract and verify run end to end; a broken tool shows a retry, then a failure card; an escalation reaches the approval card; `make eval` scores 30 cases.
 Rubric targets this phase: C1, C3, C4, C5, C13 fully; foundations for C6, C9, C12.
 
-## 0. Carry-over (first ~1 h)
+## 0. Carry-over: DONE in PR #3 (Dec 17), except booking the testers
 - Commit today's fixes on a branch + PR (prompts, support check, Dockerfile mirror arg, CLAUDE.md)
 - `app` waits for `ollama-pull` (`service_completed_successfully`); fixes the first-question failure
 - CI job: `docker compose up` with `LLM_MODEL=fake` plus one Q&A smoke (protects the must-have "one-command startup")
