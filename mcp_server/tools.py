@@ -11,25 +11,38 @@ import os
 import time
 import uuid
 from datetime import datetime, timezone
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Callable
 
 from pydantic import BaseModel, ValidationError
 
+from common import approval
 from common.config import Settings, get_settings
-from common.db import connect, doc_expiry, init_db
+from common.db import audit, connect, doc_expiry, init_db
 from common.schemas import (
     ALLOWED_EXTENSIONS,
+    DOCUMENT_SCHEMAS,
+    CalculateTotalsInput,
+    CheckRequirementsInput,
+    CompareDocumentsInput,
     ErrorCode,
+    ExtractFieldsInput,
+    Finding,
     ParseDocumentInput,
     ParsedDocument,
+    RecordDecisionInput,
+    RequirementResult,
     SearchDocumentInput,
     ToolError,
     ToolResponse,
+    TradeDocument,
+    field_outline,
 )
 from common.telemetry import span, tool_calls
 from document_processing.chunking import chunk_pages
 from document_processing.parsers import ParseError, ocr_available, parse_file
+from mcp_server import business
 from mcp_server.retrieval import search
 
 
@@ -60,7 +73,7 @@ def run_tool(name: str, model: type[BaseModel], raw: dict[str, Any], fn: Callabl
         try:
             fault = _active_fault(name, s)
             if fault == "timeout":
-                time.sleep(s.tool_timeout_s + 5)
+                time.sleep(s.timeout_for(name) + 5)
             elif fault == "error":
                 raise ToolFailure(ErrorCode.INTERNAL, "injected fault")
             args = model.model_validate(raw)
@@ -166,3 +179,280 @@ def _search_document(args: SearchDocumentInput, s: Settings) -> dict:
 
 def search_document(raw: dict[str, Any]) -> ToolResponse:
     return run_tool("search_document", SearchDocumentInput, raw, _search_document)
+
+
+# ---------------- shared helpers for the Phase 1 tools ----------------
+
+def _owned_doc(s: Settings, user_id: str, doc_id: str) -> dict:
+    """The document row if this user owns it. Same error for "someone else's" and "does not exist"."""
+    init_db(s.db_path)
+    with connect(s.db_path) as conn:
+        row = conn.execute(
+            "SELECT doc_id, filename FROM documents WHERE user_id=? AND doc_id=?", (user_id, doc_id)
+        ).fetchone()
+    if not row:
+        raise ToolFailure(ErrorCode.NOT_FOUND, f"document {doc_id} not found; call parse_document first")
+    return dict(row)
+
+
+def _doc_chunks(s: Settings, user_id: str, doc_id: str) -> list[dict]:
+    with connect(s.db_path) as conn:
+        rows = conn.execute(
+            "SELECT chunk_id, page, text FROM chunks WHERE user_id=? AND doc_id=? ORDER BY rowid", (user_id, doc_id)
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def _load_extraction(s: Settings, user_id: str, doc_id: str) -> tuple[TradeDocument, dict]:
+    _owned_doc(s, user_id, doc_id)
+    with connect(s.db_path) as conn:
+        row = conn.execute("SELECT kind, payload FROM extractions WHERE user_id=? AND doc_id=?", (user_id, doc_id)).fetchone()
+    if not row:
+        raise ToolFailure(ErrorCode.NOT_FOUND, f"no extracted fields for {doc_id}; call extract_fields first")
+    payload = json.loads(row["payload"])
+    return DOCUMENT_SCHEMAS[row["kind"]].model_validate(payload["fields"]), payload
+
+
+def _rules(s: Settings, *extractions: dict) -> business.Rules:
+    # A retried or partial extraction makes every downstream finding less certain.
+    clean = all(e.get("valid") and e.get("attempts") == 1 for e in extractions)
+    return business.Rules(
+        price_tolerance=Decimal(str(s.price_tolerance)),
+        amount_tolerance=Decimal(str(s.amount_tolerance)),
+        total_tolerance_pct=Decimal(str(s.total_tolerance_pct)),
+        base_confidence=0.95 if clean else 0.75,
+    )
+
+
+def _needles(value: Any) -> list[str]:
+    """Ways a value may be printed: 1250, 1250.00, 1,250.00 for numbers; the text itself otherwise."""
+    if value is None:
+        return []
+    if isinstance(value, Decimal):
+        return list(dict.fromkeys([f"{value:,.2f}", f"{value:.2f}", format(value.normalize(), "f")]))
+    return [str(value)]
+
+
+def _locate(chunks: list[dict], *values: Any, near: str | None = None) -> list[str]:
+    """Evidence for a finding: the chunk showing the value, preferring one that also names the line item."""
+    needles = [n.lower() for v in values for n in _needles(v)]
+    hits = [c for c in chunks if any(n in c["text"].lower() for n in needles)]
+    if near:
+        both = [c for c in hits if near.lower() in c["text"].lower()]
+        hits = both or hits or [c for c in chunks if near.lower() in c["text"].lower()]
+    return [hits[0]["chunk_id"]] if hits else []
+
+
+def _jsonable(v: Any) -> Any:
+    """Tool data goes over MCP as JSON: Decimals become strings so no precision is lost."""
+    if isinstance(v, Decimal):
+        return str(v)
+    if isinstance(v, Finding):
+        return v.model_dump(mode="json")
+    if isinstance(v, dict):
+        return {k: _jsonable(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [_jsonable(x) for x in v]
+    return v
+
+
+def _llm(messages: list[dict], purpose: str):
+    """Model call from inside a tool; provider failures become retryable tool errors."""
+    from agent import llm
+
+    try:
+        return llm.complete(messages, purpose, json_mode=True)
+    except Exception as e:
+        timeout = "timeout" in type(e).__name__.lower()
+        raise ToolFailure(ErrorCode.TIMEOUT if timeout else ErrorCode.INTERNAL, f"model call failed: {type(e).__name__}") from e
+
+
+def _system() -> dict:
+    from agent import prompts
+
+    return {"role": "system", "content": prompts.load("system")}
+
+
+# ---------------- extract_fields ----------------
+
+def _partial(cls: type[TradeDocument], data: dict) -> tuple[TradeDocument, list[str]]:
+    """Keep every field that validates; drop (and report) the ones that do not. Never guess."""
+    data = {k: v for k, v in data.items() if k in cls.model_fields}
+    lines = data.get("lines") if isinstance(data.get("lines"), list) else []
+    dropped: list[str] = []
+    for _ in range(len(cls.model_fields) + len(lines) + 1):
+        try:
+            return cls.model_validate({**data, "lines": lines}), dropped
+        except ValidationError as e:
+            loc = e.errors()[0]["loc"]
+            if loc[0] == "lines" and len(loc) > 1 and isinstance(loc[1], int):
+                dropped.append(f"lines[{loc[1]}]")
+                lines = [ln for i, ln in enumerate(lines) if i != loc[1]]
+            else:
+                dropped.append(str(loc[0]))
+                data.pop(loc[0], None)
+                if loc[0] == "lines":
+                    lines = []
+    return cls(), dropped + ["(all)"]
+
+
+def _extract_fields(args: ExtractFieldsInput, s: Settings) -> dict:
+    from agent import prompts
+    from agent.llm import parse_json
+
+    doc = _owned_doc(s, args.user_id, args.doc_id)
+    chunks = _doc_chunks(s, args.user_id, args.doc_id)
+    text = _dedupe_text(chunks)[: s.extract_max_chars]
+    cls = DOCUMENT_SCHEMAS[args.kind]
+    messages = [_system(), {"role": "user", "content": prompts.render(
+        "extract", kind=args.kind.replace("_", " "), fields=field_outline(cls), document=text)}]
+
+    tokens, attempts, data, model = 0, 0, {}, None
+    for attempts in (1, 2):  # one retry, with the validation errors, then a partial result
+        r = _llm(messages, "extract")
+        tokens += r.input_tokens + r.output_tokens
+        try:
+            data = parse_json(r.text)
+            model = cls.model_validate(data)
+            break
+        except (ValueError, ValidationError) as e:
+            errors = _short(e) if isinstance(e, ValidationError) else str(e)
+            messages += [{"role": "assistant", "content": r.text[:2000]},
+                         {"role": "user", "content": f"That JSON is invalid: {errors}\nReturn the corrected JSON only."}]
+    invalid: list[str] = []
+    if model is None:
+        model, invalid = _partial(cls, data if isinstance(data, dict) else {})
+    fields = model.model_dump(mode="json")
+    result = {"valid": not invalid, "attempts": attempts, "fields": fields}
+    with connect(s.db_path) as conn:
+        conn.execute(
+            "INSERT OR REPLACE INTO extractions (doc_id, user_id, kind, payload, created_at) VALUES (?,?,?,?,?)",
+            (args.doc_id, args.user_id, args.kind, json.dumps(result), datetime.now(timezone.utc).isoformat()),
+        )
+    return {"doc_id": args.doc_id, "filename": doc["filename"], "kind": args.kind, "fields": fields,
+            "missing": model.missing_fields(), "invalid": invalid, "valid": not invalid,
+            "attempts": attempts, "llm_tokens": tokens}
+
+
+def _dedupe_text(chunks: list[dict]) -> str:
+    """Rebuild page text from chunks. Consecutive chunks on a page repeat the previous chunk's last
+    lines (the overlap); drop exactly that repeated prefix, so genuinely identical rows survive."""
+    out: list[str] = []
+    page, prev = None, []
+    for c in chunks:
+        lines = c["text"].splitlines()
+        if c["page"] != page:
+            out.append(f"--- page {c['page']} ---")
+            page, prev = c["page"], []
+        k = next((n for n in range(min(len(prev), len(lines)), 0, -1) if prev[-n:] == lines[:n]), 0)
+        out.extend(lines[k:])
+        prev = lines
+    return "\n".join(out)
+
+
+def extract_fields(raw: dict[str, Any]) -> ToolResponse:
+    return run_tool("extract_fields", ExtractFieldsInput, raw, _extract_fields)
+
+
+# ---------------- calculate_totals ----------------
+
+def _calculate_totals(args: CalculateTotalsInput, s: Settings) -> dict:
+    doc, meta = _load_extraction(s, args.user_id, args.doc_id)
+    out = business.calculate_totals(doc, _rules(s, meta))
+    chunks = _doc_chunks(s, args.user_id, args.doc_id)
+    for f in out["findings"]:
+        f.doc_ids = [args.doc_id]
+        f.chunk_ids = _locate(chunks, f.left, near=f.line)
+    return _jsonable({"doc_id": args.doc_id, **out})
+
+
+def calculate_totals(raw: dict[str, Any]) -> ToolResponse:
+    return run_tool("calculate_totals", CalculateTotalsInput, raw, _calculate_totals)
+
+
+# ---------------- compare_documents ----------------
+
+def _compare_documents(args: CompareDocumentsInput, s: Settings) -> dict:
+    left, lmeta = _load_extraction(s, args.user_id, args.left_doc_id)
+    right, rmeta = _load_extraction(s, args.user_id, args.right_doc_id)
+    out = business.compare(left, right, _rules(s, lmeta, rmeta))
+    lchunks = _doc_chunks(s, args.user_id, args.left_doc_id)
+    rchunks = _doc_chunks(s, args.user_id, args.right_doc_id)
+    for f in out["findings"]:
+        f.doc_ids = [args.left_doc_id, args.right_doc_id]
+        f.chunk_ids = _locate(lchunks, f.left, near=f.line) + _locate(rchunks, f.right, near=f.line)
+    return _jsonable({"left_doc_id": args.left_doc_id, "right_doc_id": args.right_doc_id, **out})
+
+
+def compare_documents(raw: dict[str, Any]) -> ToolResponse:
+    return run_tool("compare_documents", CompareDocumentsInput, raw, _compare_documents)
+
+
+# ---------------- check_requirements ----------------
+
+def _check_requirements(args: CheckRequirementsInput, s: Settings) -> dict:
+    from agent import prompts
+    from agent.llm import parse_json
+
+    if len(args.requirements) > s.max_requirements:
+        raise ToolFailure(ErrorCode.VALIDATION, f"at most {s.max_requirements} requirements per call")
+    for d in args.doc_ids or []:
+        _owned_doc(s, args.user_id, d)
+    results, evidence, tokens = [], {}, 0
+    for req in args.requirements:
+        hits = search(s.db_path, args.user_id, req.text, 3, args.doc_ids)
+        if not hits:
+            results.append(RequirementResult(requirement=req.text, critical=req.critical, status="unclear",
+                                             confidence=0.0, reason="no relevant text found in the documents"))
+            continue
+        ids = {f"E{i + 1}": h for i, h in enumerate(hits)}
+        block = "\n\n".join(f"[{eid}] ({h.cite()})\n<<<\n{h.text}\n>>>" for eid, h in ids.items())
+        r = _llm([_system(), {"role": "user", "content": prompts.render(
+            "check_requirement", requirement=req.text, evidence=block)}], "check_requirement")
+        tokens += r.input_tokens + r.output_tokens
+        try:
+            out = parse_json(r.text)
+            cited = [ids[e].chunk_id for e in out.get("evidence", []) if e in ids]  # drop invented ids
+            res = RequirementResult(requirement=req.text, critical=req.critical, status=out.get("status", "unclear"),
+                                    confidence=float(out.get("confidence", 0.0)), chunk_ids=cited,
+                                    reason=str(out.get("reason", ""))[:400])
+        except (ValueError, TypeError, ValidationError):
+            res = RequirementResult(requirement=req.text, critical=req.critical, status="unclear",
+                                    confidence=0.0, reason="model answer was not valid")
+        results.append(res)
+        for h in hits:
+            if h.chunk_id in res.chunk_ids:
+                evidence[h.chunk_id] = h.model_dump()
+    return {"results": [r.model_dump(mode="json") for r in results], "evidence": list(evidence.values()),
+            "llm_tokens": tokens}
+
+
+def check_requirements(raw: dict[str, Any]) -> ToolResponse:
+    return run_tool("check_requirements", CheckRequirementsInput, raw, _check_requirements)
+
+
+# ---------------- record_decision (irreversible, human-gated) ----------------
+
+def _record_decision(args: RecordDecisionInput, s: Settings) -> dict:
+    try:
+        approval.verify(args.approval_token, user_id=args.user_id, session_id=args.session_id,
+                        decision=args.decision, subject=args.subject)
+    except approval.ApprovalError as e:
+        raise ToolFailure(ErrorCode.FORBIDDEN, str(e)) from e
+    init_db(s.db_path)
+    sha = approval.token_sha(args.approval_token)
+    now = datetime.now(timezone.utc).isoformat()
+    with connect(s.db_path) as conn:
+        claimed = conn.execute(
+            "INSERT OR IGNORE INTO used_approvals (token_sha, user_id, used_at) VALUES (?,?,?)", (sha, args.user_id, now)
+        ).rowcount
+    if not claimed:
+        raise ToolFailure(ErrorCode.FORBIDDEN, "approval token already used")
+    audit_id = audit(s.db_path, user_id=args.user_id, session_id=args.session_id, actor=f"human:{args.approver}",
+                     action=f"decision.{args.decision}",
+                     detail={"subject": args.subject, "note": args.note, "token_sha": sha[:16]})
+    return {"audit_id": audit_id, "decision": args.decision, "subject": args.subject, "recorded_at": now}
+
+
+def record_decision(raw: dict[str, Any]) -> ToolResponse:
+    return run_tool("record_decision", RecordDecisionInput, raw, _record_decision)

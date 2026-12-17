@@ -66,11 +66,72 @@ class SearchDocumentInput(BaseModel):
     @field_validator("doc_ids")
     @classmethod
     def _check_ids(cls, v: list[str] | None) -> list[str] | None:
-        if v is not None:
-            for d in v:
-                if not re.fullmatch(ID_PATTERN, d):
-                    raise ValueError(f"invalid doc_id: {d!r}")
-        return v
+        return _valid_doc_ids(v)
+
+
+def _valid_doc_ids(v: list[str] | None) -> list[str] | None:
+    if v is not None:
+        for d in v:
+            if not re.fullmatch(ID_PATTERN, d):
+                raise ValueError(f"invalid doc_id: {d!r}")
+    return v
+
+
+class _UserDoc(BaseModel):
+    user_id: str = Field(pattern=ID_PATTERN)
+    doc_id: str = Field(pattern=ID_PATTERN)
+
+
+class ExtractFieldsInput(_UserDoc):
+    kind: Literal["invoice", "purchase_order", "delivery_receipt"]
+
+
+class CalculateTotalsInput(_UserDoc):
+    pass
+
+
+class CompareDocumentsInput(BaseModel):
+    user_id: str = Field(pattern=ID_PATTERN)
+    left_doc_id: str = Field(pattern=ID_PATTERN)    # e.g. the invoice
+    right_doc_id: str = Field(pattern=ID_PATTERN)   # e.g. the purchase order
+
+    @model_validator(mode="after")
+    def _distinct(self) -> "CompareDocumentsInput":
+        if self.left_doc_id == self.right_doc_id:
+            raise ValueError("left_doc_id and right_doc_id must differ")
+        return self
+
+
+class Requirement(BaseModel):
+    text: str = Field(min_length=3, max_length=500)
+    critical: bool = False
+
+
+class CheckRequirementsInput(BaseModel):
+    user_id: str = Field(pattern=ID_PATTERN)
+    requirements: list[Requirement] = Field(min_length=1, max_length=20)
+    doc_ids: list[str] | None = Field(default=None, max_length=10)
+
+    @field_validator("doc_ids")
+    @classmethod
+    def _check_ids(cls, v: list[str] | None) -> list[str] | None:
+        return _valid_doc_ids(v)
+
+
+class RecordDecisionInput(BaseModel):
+    """Irreversible action. Needs a token the UI issues when a human clicks Approve/Reject;
+    the agent cannot create one, so a prompt cannot make it record a decision."""
+
+    user_id: str = Field(pattern=ID_PATTERN)
+    session_id: str = Field(pattern=ID_PATTERN)
+    decision: Literal["approve", "reject"]
+    subject: str = Field(min_length=1, max_length=200)   # what is decided, e.g. "INV-1001 vs PO-77"
+    approver: str = Field(pattern=ID_PATTERN)
+    note: str = Field(default="", max_length=500)
+    approval_token: str = Field(min_length=1, max_length=512)
+
+
+LLM_TOOLS = frozenset({"extract_fields", "check_requirements"})  # get the longer timeout
 
 
 # ---------- tool outputs ----------
@@ -211,6 +272,28 @@ DocumentKind = Literal["invoice", "purchase_order", "delivery_receipt"]
 DOCUMENT_SCHEMAS: dict[str, type[TradeDocument]] = {
     s.doc_type: s for s in (InvoiceSchema, POSchema, ReceiptSchema)
 }
+
+
+def field_outline(cls: type[TradeDocument]) -> str:
+    """Compact field list for the extraction prompt (a 3B model copes better than with JSON Schema)."""
+    def kind(name: str) -> str:
+        ann = str(cls.model_fields[name].annotation)
+        if name == "lines":
+            return ('list of {"description": text, "sku": text or null, "quantity": number, '
+                    '"unit_price": number or null, "line_total": number or null}')
+        if "Decimal" in ann:
+            return "number or null"
+        if "date" in ann:
+            return "date YYYY-MM-DD or null"
+        if name == "currency":
+            return "3-letter code like EGP, USD, or null"
+        return "text or null"
+
+    # The document's own identifiers and dates first: a small model listed after the long "lines"
+    # description tended to skip them (PO number missed in a live qwen2.5:3b test).
+    own = [n for n in cls.model_fields if n not in TradeDocument.model_fields]
+    shared = [n for n in cls.model_fields if n in TradeDocument.model_fields]
+    return "\n".join(f"- {name}: {kind(name)}" for name in own + shared)
 
 
 # ---------- results: findings, requirement checks, escalation ----------

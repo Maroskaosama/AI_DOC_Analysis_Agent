@@ -17,11 +17,12 @@ async def call_tool(name: str, arguments: dict, server=None) -> ToolResponse:
     """`server` defaults to the MCP URL; tests pass the in-process MCPServer."""
     s = get_settings()
     target = server if server is not None else s.mcp_url
+    timeout = s.timeout_for(name)  # tools that call the model get longer
     last: ToolResponse | None = None
     for attempt in range(1, s.tool_max_retries + 2):
         with span("mcp.call_tool", **{"tool.name": name, "tool.attempt": attempt}) as sp:
             try:
-                with anyio.fail_after(s.tool_timeout_s):
+                with anyio.fail_after(timeout):
                     async with Client(target) as client:
                         result = await client.call_tool(name, arguments)
                 if result.is_error or result.structured_content is None:
@@ -32,7 +33,7 @@ async def call_tool(name: str, arguments: dict, server=None) -> ToolResponse:
                     payload = payload.get("result", payload) if "ok" not in payload else payload
                     last = ToolResponse.model_validate(payload)
             except TimeoutError:
-                last = ToolResponse(ok=False, tool=name, error=ToolError.of(ErrorCode.TIMEOUT, f"no answer in {s.tool_timeout_s}s"))
+                last = ToolResponse(ok=False, tool=name, error=ToolError.of(ErrorCode.TIMEOUT, f"no answer in {timeout}s"))
             except Exception as e:  # connection refused, server down
                 last = ToolResponse(ok=False, tool=name, error=ToolError.of(ErrorCode.INTERNAL, f"{type(e).__name__}: {e}"[:300]))
             last.attempts = attempt
