@@ -1,11 +1,15 @@
 # Work split: parallel tracks (from Dec 17)
 
-Phase 1 steps 1 (shared contracts) and 2 (MCP tools) are merged into `main`. From here two tracks run in parallel.
-This is a deliberate deviation from "start a phase only after the previous gate": the evaluation work does not depend on the unfinished agent workflows.
+Phase 1 steps 1 (shared contracts), 2 (MCP tools) and **3 (agent workflows)** are merged into `main`. Two tracks run in parallel.
+This is a deliberate deviation from "start a phase only after the previous gate": the evaluation work does not depend on the UI.
+
+**Update (step 3 merged, PR #7):** `agent.graph.run_task` now runs all four workflows (qa, compare, extract, verify)
+with planning, verification and escalation, so the eval runner scores every scenario through the real agent.
+Design: `docs/adr/0001-planner-executor.md`.
 
 | Track | Work | Owns these files |
 | --- | --- | --- |
-| A: agent and UI | Phase 1 steps 3 (agent workflows), 4 (UI), 6 (use case) | `agent/`, `app/`, `docs/use_case.md` |
+| A: agent and UI | Phase 1 step 3 (done), 4 (UI), 6 (use case) | `agent/`, `app/`, `docs/use_case.md` |
 | B: evaluation | Phase 1 step 5 + Phase 2 evaluation work (below) | `evaluation/`, `results/`, new `tests/test_eval_*.py`, `tests/test_leakage.py`, `tests/test_fuzz.py`, `tests/test_hallucination.py` |
 
 Shared files (`common/`, `mcp_server/`, `document_processing/`, `Makefile`, `requirements*.txt`, CI): tell the other person before editing.
@@ -84,10 +88,27 @@ One JSON object per line:
 ### 5. Task B3: eval runner + `make eval` → `evaluation/run_eval.py`
 - `make eval SPLIT=dev MODEL=fake SEED=42` writes `results/<run_id>.json` with git commit, prompt version, model id
 - Metrics: tool recall, tool precision (multiset of tool names), parameter accuracy, task success (expected findings present, no extra ones), escalation accuracy, latency
-- **For now** (until track A finishes the agent workflows):
-  - `qa` cases run through the agent: `agent.graph.run_task(user_id, request, filenames)`
-  - other scenarios are scored at **tool level**: call the expected tools directly from `mcp_server.tools` and check `expected_result`
-  - When track A lands step 3, switch these to `run_task` too; the tool-call metrics then compare the agent's real calls with `expected_tool_calls`
+- Every case runs through the agent:
+  ```python
+  from agent.graph import run_task
+  st = await run_task(user_id, request, filenames, autonomy_mode="agent")   # filenames under data/uploads/<user_id>/
+  ```
+  The returned state has everything to score:
+  | Key | Use |
+  | --- | --- |
+  | `workflow` | routing accuracy (did classify pick the right scenario?) |
+  | `tool_calls` | list of `{"tool", "args", "ok", "attempts"}`: compare with `expected_tool_calls` (map `doc_id` args back to file names via `st["docs"]`) |
+  | `findings` | list of `Finding` dicts: `type`, `field`, `left`, `right`, `confidence`, `chunk_ids` |
+  | `requirements` | list of `RequirementResult` dicts (`status`: satisfied / not_satisfied / unclear) |
+  | `extracted` | `doc_id` → `{"kind", "fields", "valid", "missing", "invalid"}` |
+  | `escalation` | `None` or `{"reasons": [...], ...}`: escalation accuracy = `(escalation is not None) == expected_escalation` |
+  | `status` | answered / not_found / escalated / failed / guard_stop / planned |
+  | `answer`, `citations` | QA answer and its sources |
+  | `latency_s`, `tokens_used`, `plan_source` | cost, latency, whether the model's plan was accepted or the template was used |
+- Score tool calls as a **multiset** (recall / precision), not an exact sequence: the model may legitimately skip
+  `calculate_totals` (seen live) or order steps differently. `parse_document` is always called once per file.
+- Score with `LLM_MODEL=fake` first (fast, deterministic, good for CI), then with `ollama/qwen2.5:3b` on a subset
+  (a compare case takes ~75 s on CPU)
 - Add a `results/baseline.json` from the first good run
 
 ### 6. Task B4: recall@k (C6) → `evaluation/recall_at_k.py`
@@ -109,7 +130,7 @@ One JSON object per line:
 - Run extraction on the generated documents with `LLM_MODEL=ollama/qwen2.5:3b` and `LLM_MODEL=ollama/llama3.2:3b`
 - Report field accuracy, valid-on-first-try rate, latency per document, tokens → `results/models_extract.json`
 - Note: extraction takes ~30–40 s per document on CPU, so run this on a subset first
-- Part 2 (full workflows) waits for track A's step 3
+- Part 2 (full workflows): run `make eval` on the dev set with each model and compare task success, tool recall, latency, tokens
 
 ---
 
@@ -117,4 +138,4 @@ One JSON object per line:
 1. B1 generator → B2 30 cases → B3 runner (this also closes Phase 1 step 5)
 2. B4 recall@k, B5 tests
 3. B6 60 cases, B7 model comparison
-4. When track A merges step 3: B3 runner switches to full workflows, then turn on the CI gate (fail if task success or tool recall drops more than 5 points below `results/baseline.json`)
+4. Turn on the CI gate once `results/baseline.json` exists (fail if task success or tool recall drops more than 5 points below it; CI uses the fake model)
