@@ -24,6 +24,7 @@ from common.schemas import (
     ALLOWED_EXTENSIONS,
     DOCUMENT_SCHEMAS,
     CalculateTotalsInput,
+    Chunk,
     CheckRequirementsInput,
     CompareDocumentsInput,
     ErrorCode,
@@ -122,9 +123,10 @@ def _parse_document(args: ParseDocumentInput, s: Settings) -> dict:
         ).fetchone()
         if row:  # idempotent: same file already parsed for this user
             n = conn.execute("SELECT COUNT(*) FROM chunks WHERE doc_id=?", (row["doc_id"],)).fetchone()[0]
+            first = conn.execute("SELECT text FROM chunks WHERE doc_id=? ORDER BY rowid LIMIT 1", (row["doc_id"],)).fetchone()
             return ParsedDocument(
                 doc_id=row["doc_id"], filename=args.filename, pages=row["pages"], chunks=n,
-                ocr_pages=json.loads(row["ocr_pages"] or "[]"),
+                ocr_pages=json.loads(row["ocr_pages"] or "[]"), preview=_preview(first["text"] if first else ""),
             ).model_dump()
 
     try:
@@ -149,8 +151,13 @@ def _parse_document(args: ParseDocumentInput, s: Settings) -> dict:
             [(f"{doc_id}_c{i}", doc_id, args.user_id, p, t) for i, (p, t) in enumerate(chunks)],
         )
     return ParsedDocument(
-        doc_id=doc_id, filename=args.filename, pages=len(pages), chunks=len(chunks), ocr_pages=parsed.ocr_pages
+        doc_id=doc_id, filename=args.filename, pages=len(pages), chunks=len(chunks), ocr_pages=parsed.ocr_pages,
+        preview=_preview(chunks[0][1]),
     ).model_dump()
+
+
+def _preview(text: str, chars: int = 200) -> str:
+    return " ".join(text.split())[:chars]
 
 
 def parse_document(raw: dict[str, Any]) -> ToolResponse:
@@ -231,6 +238,13 @@ def _needles(value: Any) -> list[str]:
     if isinstance(value, Decimal):
         return list(dict.fromkeys([f"{value:,.2f}", f"{value:.2f}", format(value.normalize(), "f")]))
     return [str(value)]
+
+
+def _evidence(chunks: list[dict], doc: dict, findings: list[Finding]) -> list[dict]:
+    """The cited chunks with their text, so the agent's verifier can check each value against its source."""
+    cited = {cid for f in findings for cid in f.chunk_ids}
+    return [Chunk(chunk_id=c["chunk_id"], doc_id=doc["doc_id"], filename=doc["filename"], page=c["page"],
+                  text=c["text"]).model_dump() for c in chunks if c["chunk_id"] in cited]
 
 
 def _locate(chunks: list[dict], *values: Any, near: str | None = None) -> list[str]:
@@ -363,7 +377,8 @@ def _calculate_totals(args: CalculateTotalsInput, s: Settings) -> dict:
     for f in out["findings"]:
         f.doc_ids = [args.doc_id]
         f.chunk_ids = _locate(chunks, f.left, near=f.line)
-    return _jsonable({"doc_id": args.doc_id, **out})
+    evidence = _evidence(chunks, _owned_doc(s, args.user_id, args.doc_id), out["findings"])
+    return _jsonable({"doc_id": args.doc_id, **out, "evidence": evidence})
 
 
 def calculate_totals(raw: dict[str, Any]) -> ToolResponse:
@@ -381,7 +396,9 @@ def _compare_documents(args: CompareDocumentsInput, s: Settings) -> dict:
     for f in out["findings"]:
         f.doc_ids = [args.left_doc_id, args.right_doc_id]
         f.chunk_ids = _locate(lchunks, f.left, near=f.line) + _locate(rchunks, f.right, near=f.line)
-    return _jsonable({"left_doc_id": args.left_doc_id, "right_doc_id": args.right_doc_id, **out})
+    evidence = (_evidence(lchunks, _owned_doc(s, args.user_id, args.left_doc_id), out["findings"])
+                + _evidence(rchunks, _owned_doc(s, args.user_id, args.right_doc_id), out["findings"]))
+    return _jsonable({"left_doc_id": args.left_doc_id, "right_doc_id": args.right_doc_id, **out, "evidence": evidence})
 
 
 def compare_documents(raw: dict[str, Any]) -> ToolResponse:

@@ -22,13 +22,13 @@ Rubric targets this phase: C1, C3, C4, C5, C13 fully; foundations for C6, C9, C1
 - `record_decision`: refuses without a human approval token; enforced in tool code (least power, Ch 4/12)
 - All tools: typed schemas, `ToolError`, timeouts, backoff retries, `FAULT_<TOOL>` switch; unit tests per tool (happy + adversarial, Ch 9)
 
-## 3. Agent — C5 Ch 5, C13 Ch 13
+## 3. Agent — C5 Ch 5, C13 Ch 13: DONE (Dec 17), see `docs/adr/0001-planner-executor.md`
 - Planner-executor with a per-workflow tool allowlist (hierarchical tool selection), max 8 steps; ADR names the archetype and why not ReAct
 - `inspect` node: replan on failed/empty steps, fallback tool when one is broken
 - `verify` node (reflection pattern): each claim's numbers, dates and names must appear in its cited chunk; replaces today's lexical check
 - Guards: step limit, token budget, loop guard (replan on 2nd repeat, stop on 3rd); a unit test per router and guard
 - Escalation: confidence < 0.7, total diff > 1%, critical requirement Unclear, or any guard trip; carries findings, evidence, reason
-- Autonomy modes enforced in code: Manual = plan only, Assist = read-only tools, Agent = full workflow but never `record_decision`
+- Autonomy modes enforced in code: Manual = plan only, Assist = runs the plan but stops at the first failure, Agent = also recovers (replan, fallback tool); no mode can call `record_decision` (ADR 0001 explains the change from "read-only tools")
 
 ## 4. UI — C3, Ch 3
 - Autonomy slider wired to the modes; confidence badges per finding; failure card per broken tool

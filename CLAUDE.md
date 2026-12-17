@@ -10,7 +10,7 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 ## Status
 - Phase 0 (foundation): exit gate passed (cited Q&A through compose with the real model, Grafana traces, CI green).
 - Phase 0 carry-over: merged (PR #3).
-- Phase 1: step 1 shared contracts (PR #4) and step 2 MCP tools + table-aware parsing (PR #5) merged; real qwen2.5:3b extraction verified on an invoice/PO pair (~30-40 s per document on CPU).
+- Phase 1: step 1 shared contracts (PR #4) and step 2 MCP tools + table-aware parsing (PR #5) merged; step 3 agent workflows on `phase-1-agent` (live compare with qwen2.5:3b ~76 s, escalates correctly); real qwen2.5:3b extraction verified on an invoice/PO pair (~30-40 s per document on CPU).
 - Work now runs in two parallel tracks, see `docs/work_split.md`: track A = agent workflows, UI, use case (`agent/`, `app/`); track B = evaluation (`evaluation/`, `results/`, eval tests). Frozen: `FindingType` names, tool input fields, eval case format.
 - Open items only the team can do: book 5 real user testers (C3, sessions in Phase 3); record the start day in the plan's Step 1; time 3-5 people for the C1 baseline.
 
@@ -22,7 +22,7 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 - Switch model: `LLM_MODEL=ollama/llama3.2:3b docker compose up`
 
 ## Architecture
-- `agent/graph.py`: LangGraph classify → plan → execute (loop) → report. Only QA is implemented; other workflows return `unsupported`.
+- `agent/graph.py`: planner-executor in LangGraph: classify → ingest → plan → execute ⇄ inspect → compose → verify → [escalate] → report; all four workflows. `agent/planning.py`: tool allowlists, autonomy policy, plan validation + template fallback. `agent/verify.py`: claim-level checks. Why: `docs/adr/0001-planner-executor.md`.
 - `agent/llm.py`: LiteLLM wrapper; every call records tokens, cost, latency, model on an `llm.call` span. `fake` model = deterministic stand-in for tests/CI.
 - `agent/mcp_client.py`: MCP calls with timeout and 2 retries with backoff, retrying only retryable errors.
 - `agent/prompts/v1/*.md`: versioned prompts (`PROMPT_VERSION`). New versions go in `v2/`, never edit v1 in place once results depend on it.

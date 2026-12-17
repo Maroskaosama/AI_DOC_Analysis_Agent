@@ -41,12 +41,6 @@ async def test_broken_tool_retries_then_fails_gracefully(isolated_settings):
     assert st["status"] == "failed" and st["answer"] is None
 
 
-@pytest.mark.anyio
-async def test_other_workflows_not_yet_supported(isolated_settings):
-    st = await graph.run_task("u1", "Compare the invoice with the purchase order", [])
-    assert st["status"] == "unsupported"
-
-
 @pytest.fixture
 def anyio_backend():
     return "asyncio"
@@ -100,6 +94,6 @@ def test_supported_requires_overlap_with_cited_text():
     assert not graph._supported("The invoice was paid in March 2025 by wire transfer.", chunk)
 
 
-def test_graph_shape_is_classify_plan_execute_report():
+def test_graph_shape_is_planner_executor_with_inspect_verify_escalate():
     nodes = set(graph.build_graph().get_graph().nodes)
-    assert {"classify", "plan", "execute", "report"} <= nodes
+    assert {"classify", "ingest", "plan", "execute", "inspect", "compose", "verify", "escalate", "report"} <= nodes

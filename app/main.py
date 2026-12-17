@@ -34,7 +34,7 @@ with st.sidebar:
     st.session_state["user_id"] = user_id
     st.session_state.setdefault("session_id", uuid.uuid4().hex[:12])
     autonomy = st.radio("Autonomy", ["manual", "assist", "agent"], index=1,
-                        help="Manual: agent only suggests steps. Assist: agent runs read-only tools. Agent: full workflow, still no irreversible actions without approval.")
+                        help="Manual: the agent only proposes a plan. Assist: it runs the plan and stops at the first problem. Agent: it also recovers on its own (replans, fallback tools). No mode can approve or record a decision: that needs you.")
     st.caption(f"Model: `{s.llm_model}` · prompts `{s.prompt_version}`")
 
 uploaded = st.file_uploader("Upload documents", type=[e.strip(".") for e in ALLOWED_EXTENSIONS], accept_multiple_files=True)
@@ -66,13 +66,31 @@ if st.button("Run", type="primary", disabled=not question):
                 st.text(c["text"])
     elif status == "not_found":
         st.warning("I could not find this in your documents. Nothing was guessed.")
+    elif status == "planned":
+        st.info(result["answer"])
+    elif status == "escalated":
+        st.warning(result["answer"])
     elif status == "unsupported":
         st.info(result["answer"])
     else:
         st.error("The task could not finish. Partial details are below; no result was invented.")
+    if status in ("answered", "escalated") and result.get("workflow") != "qa":
+        for f in result.get("findings", []):
+            st.markdown(f"- **{f['type'].replace('_', ' ')}** ({f['severity']}, confidence {f['confidence']:.2f}): {f['message']}")
+        for r in result.get("requirements", []):
+            st.markdown(f"- **{r['status'].replace('_', ' ')}**: {r['requirement']}")
+        if result.get("citations"):
+            st.subheader("Evidence")
+            for c in result["citations"]:
+                with st.expander(c["source"]):
+                    st.text(c["text"])
+    if result.get("escalation"):
+        st.caption("Escalated to a human: " + ", ".join(result["escalation"]["reasons"]).replace("_", " ")
+                   + ". The approval card comes in Phase 1 step 4.")
     for e in result.get("errors", []):
         st.caption(f"⚠ {e}")
     with st.expander("Agent trace"):
         st.json({"workflow": result.get("workflow"), "steps": result.get("step_count"),
                  "tokens": result.get("tokens_used"), "latency_s": result.get("latency_s"),
+                 "plan_source": result.get("plan_source"), "plan_error": result.get("plan_error"),
                  "tool_calls": result.get("tool_calls")})
