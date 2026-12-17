@@ -22,6 +22,7 @@ services:
       mcp: {condition: service_started}
       otel-lgtm: {condition: service_started}
       ollama: {condition: service_healthy}
+      ollama-pull: {condition: service_completed_successfully}   # never answer before the model exists
 
   mcp:
     build: .
@@ -50,12 +51,20 @@ services:
       timeout: 5s
       retries: 12
 
-  # Pulls the two candidate models once, loads the default one into memory, then exits.
+  # Pulls the two candidate models once (skipped when already in the volume, so restarts work offline),
+  # loads the default one into memory, then exits. The app starts only after this succeeds.
   ollama-pull:
     image: ollama/ollama:latest
     environment: {OLLAMA_HOST: "ollama:11434"}
     volumes: [ollama-models:/root/.ollama]
-    entrypoint: ["sh", "-c", "ollama pull qwen2.5:3b && ollama pull llama3.2:3b && ollama run qwen2.5:3b 'Say OK' > /dev/null"]
+    entrypoint:
+      - sh
+      - -c
+      - |
+        for m in qwen2.5:3b llama3.2:3b; do
+          ollama list | grep -q "^$$m " || ollama pull "$$m" || exit 1
+        done
+        ollama run qwen2.5:3b 'Say OK' > /dev/null
     depends_on:
       ollama: {condition: service_healthy}
     restart: "no"

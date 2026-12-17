@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import time
 import uuid
 from typing import Any, Literal, TypedDict
@@ -28,6 +29,9 @@ from common.schemas import Chunk
 from common.telemetry import span, task_latency, tasks
 
 Workflow = Literal["qa", "compare", "extract", "verify"]
+
+CLASSIFY_MIN_CONFIDENCE = 0.7  # below this, fall back to qa
+SUPPORT_MIN_OVERLAP = 0.5  # share of answer words that must appear in the cited chunks
 
 
 class AgentState(TypedDict, total=False):
@@ -102,10 +106,18 @@ async def classify(state: AgentState) -> AgentState:
         r = llm.complete([_system(), {"role": "user", "content": prompts.render("classify", request=state["request"])}], "classify", json_mode=True)
         _track(state, r)
         try:
-            wf = llm.parse_json(r.text).get("workflow", "qa")
+            out = llm.parse_json(r.text)
         except ValueError:
+            out = {}
+        wf = out.get("workflow", "qa")
+        try:
+            conf = float(out.get("confidence", 1.0))
+        except (TypeError, ValueError):
+            conf = 0.0
+        # Small models misroute plain questions; qa is the safe default when unsure.
+        if wf not in ("qa", "compare", "extract", "verify") or conf < CLASSIFY_MIN_CONFIDENCE:
             wf = "qa"
-        state["workflow"] = wf if wf in ("qa", "compare", "extract", "verify") else "qa"
+        state["workflow"] = wf
         return state
 
 
@@ -216,6 +228,10 @@ async def report(state: AgentState) -> AgentState:
         ans = out.get("answer")
         if ans and not cited:  # no citation, no claim
             ans = None
+        if ans and not _supported(str(ans), [c.text for c in cited]):
+            # e.g. the model echoed a prompt placeholder: the cited text does not back the answer
+            state.setdefault("errors", []).append("answer not supported by its citations; dropped")
+            ans = None
         ocr = state.get("ocr_pages", {})
         from_ocr = [c for c in cited if c.page in ocr.get(c.filename, [])]
         state["citations"] = [
@@ -229,6 +245,24 @@ async def report(state: AgentState) -> AgentState:
         state["status"] = "answered" if ans else "not_found"
         sp.set_attribute("answer.status", state["status"])
         return state
+
+
+_WORD = re.compile(r"[a-z0-9]+")
+_FILLER = frozenset("a an and are as at be by for from in is it of on or that the this to was were with".split())
+
+
+def _supported(answer: str, cited_texts: list[str]) -> bool:
+    """Most of the answer's content words must appear in the cited text.
+
+    shortcut: lexical overlap, not entailment; Phase 1's verify node should check
+    each claim (numbers, dates, names) against its chunk instead."""
+    if re.search(r"<[^>]+>", answer):  # template placeholder like <answer ...>
+        return False
+    words = [w for w in _WORD.findall(answer.lower()) if w not in _FILLER]
+    if not words:
+        return False
+    source = set(_WORD.findall(" ".join(cited_texts).lower()))
+    return sum(w in source for w in words) / len(words) >= SUPPORT_MIN_OVERLAP
 
 
 def _next(state: AgentState) -> str:
