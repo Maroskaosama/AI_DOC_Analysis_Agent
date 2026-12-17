@@ -33,6 +33,7 @@ class AgentState(TypedDict, total=False):
     autonomy_mode: str
     workflow: Workflow
     doc_ids: list[str]
+    ocr_pages: dict[str, list[int]]
     chunks: list[dict]
     tool_calls: list[dict]
     step_count: int
@@ -103,12 +104,19 @@ async def classify(state: AgentState) -> AgentState:
 
 async def ingest(state: AgentState) -> AgentState:
     with span("node.ingest", files=len(state.get("filenames", []))):
-        doc_ids = []
+        doc_ids, ocr = [], {}
         for fn in state.get("filenames", []):
             res = await _tool(state, "parse_document", {"filename": fn})
             if res["ok"]:
                 doc_ids.append(res["data"]["doc_id"])
+                if res["data"].get("ocr_pages"):
+                    ocr[fn] = res["data"]["ocr_pages"]
         state["doc_ids"] = doc_ids
+        state["ocr_pages"] = ocr
+        if state.get("filenames") and not doc_ids:
+            # Every uploaded file failed to parse: stop here instead of searching
+            # older documents and spending LLM calls on a query rewrite.
+            state["status"] = "failed"
         return state
 
 
@@ -172,8 +180,15 @@ async def answer(state: AgentState) -> AgentState:
         if ans and not cited:  # no citation, no claim
             ans = None
         state["answer"] = ans
-        state["citations"] = [{"id": c.chunk_id, "source": c.cite(), "text": c.text[:300]} for c in cited]
-        state["confidence"] = float(out.get("confidence") or 0.0) if ans else 0.0
+        ocr = state.get("ocr_pages", {})
+        from_ocr = [c for c in cited if c.page in ocr.get(c.filename, [])]
+        state["citations"] = [
+            {"id": c.chunk_id, "source": c.cite() + (" (OCR)" if c in from_ocr else ""), "text": c.text[:300]} for c in cited
+        ]
+        conf = float(out.get("confidence") or 0.0) if ans else 0.0
+        if from_ocr:  # OCR can misread digits, so OCR-only evidence never counts as high confidence
+            conf = min(conf, 0.7)
+        state["confidence"] = conf
         state["status"] = "answered" if ans else "not_found"
         sp.set_attribute("answer.status", state["status"])
         return state
@@ -189,6 +204,10 @@ def _route(state: AgentState) -> str:
     return "ingest" if state["workflow"] == "qa" else "unsupported"
 
 
+def _after_ingest(state: AgentState) -> str:
+    return "end" if state.get("status") == "failed" else "retrieve"
+
+
 def build_graph():
     g = StateGraph(AgentState)
     g.add_node("classify", classify)
@@ -198,7 +217,7 @@ def build_graph():
     g.add_node("unsupported", unsupported)
     g.add_edge(START, "classify")
     g.add_conditional_edges("classify", _route, {"ingest": "ingest", "unsupported": "unsupported"})
-    g.add_edge("ingest", "retrieve")
+    g.add_conditional_edges("ingest", _after_ingest, {"retrieve": "retrieve", "end": END})
     g.add_edge("retrieve", "answer")
     g.add_edge("answer", END)
     g.add_edge("unsupported", END)
