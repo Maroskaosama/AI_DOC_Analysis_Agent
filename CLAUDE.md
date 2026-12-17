@@ -9,8 +9,9 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 
 ## Status
 - Phase 0 (foundation): exit gate passed (cited Q&A through compose with the real model, Grafana traces, CI green).
-- Phase 0 carry-over: `app` should wait for `ollama-pull` (startup race); CI has no compose smoke test yet; autonomy toggle is not enforced; user testers not confirmed booked.
-- Next: Phase 1 (four workflows, remaining tools, guards, escalation, approval gate, generator, `make eval` on 30 cases).
+- Phase 0 carry-over: done in PR #3 (`phase-0-carryover`, CI green incl. compose smoke): prompt fixes + support check, app waits for `ollama-pull`, `make smoke`, CI compose smoke. Merge it before starting Phase 1 work.
+- Open items only the team can do: book 5 real user testers (C3, sessions in Phase 3); record start day and who is Member 1 / Member 2 in the plan's Step 1.
+- Next: Phase 1, following `docs/phase1_plan.md` sections 1–7 (section 0 is done). Known gaps it covers: tables lose structure in parsing (merged cells), the support check is lexical only (needs a claim-level `verify` node), the autonomy toggle is not enforced.
 
 ## Commands
 - Run everything: `docker compose up -d --build` (app :8501, Grafana :3000 admin/admin). First start pulls ~4 GB of models.
