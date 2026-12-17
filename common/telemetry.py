@@ -20,15 +20,17 @@ _initialised = False
 
 
 class RedactingSpanProcessor(SpanProcessor):
-    """Masks PII in string attributes before spans are exported."""
+    """Masks PII in string attributes. Runs on_start-free: attributes are made
+    immutable when a span ends, so redaction is applied when they are set,
+    by wrapping set_attribute on every new span."""
 
-    def on_end(self, span) -> None:  # type: ignore[override]
-        attrs = getattr(span, "_attributes", None)
-        if not attrs:
-            return
-        for key, value in list(attrs.items()):
-            if isinstance(value, str):
-                attrs[key] = redact(value)
+    def on_start(self, span, parent_context=None) -> None:  # type: ignore[override]
+        original = span.set_attribute
+
+        def set_attribute(key, value):
+            return original(key, redact(value) if isinstance(value, str) else value)
+
+        span.set_attribute = set_attribute  # type: ignore[method-assign]
 
 
 def setup_telemetry(service_name: str) -> None:
@@ -49,7 +51,7 @@ def setup_telemetry(service_name: str) -> None:
         {"service.name": service_name, "service.version": s.app_version, "deployment.environment": os.getenv("APP_ENV", "dev")}
     )
     tp = TracerProvider(resource=resource)
-    tp.add_span_processor(RedactingSpanProcessor())  # must run before the exporter
+    tp.add_span_processor(RedactingSpanProcessor())
     tp.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
     trace.set_tracer_provider(tp)
     reader = PeriodicExportingMetricReader(OTLPMetricExporter(), export_interval_millis=10_000)

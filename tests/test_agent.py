@@ -60,3 +60,8 @@ async def test_unreadable_upload_stops_before_search(isolated_settings):
     st = await graph.run_task("u1", "What is the total?", ["bad.pdf"])
     assert st["status"] == "failed"
     assert [c["tool"] for c in st["tool_calls"]] == ["parse_document"]
+
+
+def test_graph_shape_is_classify_plan_execute_report():
+    nodes = set(graph.build_graph().get_graph().nodes)
+    assert {"classify", "plan", "execute", "report"} <= nodes
