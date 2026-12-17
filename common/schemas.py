@@ -154,6 +154,7 @@ class ParsedDocument(BaseModel):
     pages: int
     chunks: int
     ocr_pages: list[int] = Field(default_factory=list)
+    preview: str = ""  # first lines of the document, so the planner can tell an invoice from a PO
 
 
 # ---------- lenient parsing of LLM output ----------
@@ -364,6 +365,8 @@ class EscalationReason(str, Enum):
     CRITICAL_UNCLEAR = "critical_requirement_unclear"
     GUARD_STOP = "guard_stop"                    # step limit, budget or loop guard fired
     APPROVAL_REQUESTED = "approval_requested"    # user asked to approve or record a decision
+    TOOL_FAILURE = "tool_failure"                # a required tool failed after its retries
+    UNVERIFIED = "unverified"                    # a finding's values are not in its cited text
 
 
 class Escalation(BaseModel):

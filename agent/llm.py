@@ -92,6 +92,8 @@ def _fake(messages: list[dict], purpose: str) -> str:
         return json.dumps(_fake_extract(doc_msg))
     if purpose == "check_requirement":
         return json.dumps(_fake_requirement(user))
+    if purpose == "plan":
+        return json.dumps({"steps": _fake_plan(user)})
     return "{}"
 
 
@@ -172,3 +174,16 @@ def _fake_requirement(prompt: str) -> dict:
     if best >= 0.6:
         return {"status": "satisfied", "evidence": [best_id], "reason": "excerpt contains the requirement terms", "confidence": 0.8}
     return {"status": "unclear", "evidence": [], "reason": "no excerpt clearly addresses it", "confidence": 0.3}
+
+
+def _fake_plan(prompt: str) -> list[dict]:
+    """Reads the plan prompt back (workflow, files with their first lines, request) and returns the
+    template plan, which is what a well-behaved model would write."""
+    from agent.planning import template_plan
+
+    wf = re.search(r'for a "(\w+)" task', prompt)
+    files = prompt.split("FILES", 1)[-1].split("REQUEST:", 1)[0]
+    docs = [{"filename": m.group(1).strip(), "preview": m.group(2)}
+            for m in re.finditer(r"^- (.+?) \| (.*)$", files, re.M)]
+    request = prompt.split("REQUEST:", 1)[-1].split("\n\nRules:", 1)[0].strip()
+    return template_plan(wf.group(1) if wf else "qa", request, docs)
