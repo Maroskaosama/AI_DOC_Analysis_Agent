@@ -289,7 +289,11 @@ def field_outline(cls: type[TradeDocument]) -> str:
             return "3-letter code like EGP, USD, or null"
         return "text or null"
 
-    return "\n".join(f"- {name}: {kind(name)}" for name in cls.model_fields)
+    # The document's own identifiers and dates first: a small model listed after the long "lines"
+    # description tended to skip them (PO number missed in a live qwen2.5:3b test).
+    own = [n for n in cls.model_fields if n not in TradeDocument.model_fields]
+    shared = [n for n in cls.model_fields if n in TradeDocument.model_fields]
+    return "\n".join(f"- {name}: {kind(name)}" for name in own + shared)
 
 
 # ---------- results: findings, requirement checks, escalation ----------
