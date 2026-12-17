@@ -25,7 +25,7 @@ from langgraph.graph import END, START, StateGraph
 from agent import llm, prompts
 from agent.mcp_client import call_tool
 from common.config import get_settings
-from common.schemas import Chunk
+from common.schemas import AutonomyMode, Chunk
 from common.telemetry import span, task_latency, tasks
 
 Workflow = Literal["qa", "compare", "extract", "verify"]
@@ -39,7 +39,7 @@ class AgentState(TypedDict, total=False):
     session_id: str
     request: str
     filenames: list[str]
-    autonomy_mode: str
+    autonomy_mode: AutonomyMode
     workflow: Workflow
     plan: list[dict]
     rewrites_left: int
@@ -50,10 +50,18 @@ class AgentState(TypedDict, total=False):
     step_count: int
     tokens_used: int
     cost_usd: float
+    context_tokens: int                   # tokens of document text placed in the prompt (context budget)
+    # Phase 1 workflows. Values are model_dump(mode="json") of the common.schemas models,
+    # so the state stays JSON-serializable for checkpointing and the multi-agent ablation.
+    extracted: dict[str, dict]            # doc_id -> InvoiceSchema / POSchema / ReceiptSchema
+    evidence: list[dict]                  # Chunk: the cited source text for findings
+    findings: list[dict]                  # Finding
+    requirements: list[dict]              # RequirementResult
+    escalation: dict | None               # Escalation, when a human must decide
     answer: str | None
     citations: list[dict]
     confidence: float
-    status: Literal["running", "answered", "not_found", "failed", "unsupported", "guard_stop"]
+    status: Literal["running", "answered", "not_found", "failed", "unsupported", "guard_stop", "escalated"]
     errors: list[str]
 
 
@@ -170,6 +178,7 @@ async def execute(state: AgentState) -> AgentState:
             chunks = res["data"]["chunks"]
             if chunks:
                 state["chunks"] = _fit_budget(chunks, get_settings().token_budget)
+                state["context_tokens"] = sum(_est_tokens(c["text"]) for c in state["chunks"])
             elif state.get("rewrites_left", 0) > 0:  # one bounded rewrite, then give up
                 state["rewrites_left"] -= 1
                 new_q = _rewrite_query(state, step["args"]["query"])
@@ -187,11 +196,15 @@ def _rewrite_query(state: AgentState, query: str) -> str:
         return query
 
 
+def _est_tokens(text: str) -> int:
+    return int(len(text.split()) / 0.75)  # ~0.75 words per token
+
+
 def _fit_budget(chunks: list[dict], budget_tokens: int) -> list[dict]:
     """Keep the highest-scoring chunks that fit the context budget (~0.75 words per token)."""
     out, used = [], 0
     for c in chunks:
-        cost = int(len(c["text"].split()) / 0.75)
+        cost = _est_tokens(c["text"])
         if used + cost > budget_tokens * 0.5:  # half the budget for context, half for everything else
             break
         out.append(c)
