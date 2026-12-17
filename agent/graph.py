@@ -337,7 +337,9 @@ def _absorb(state: AgentState, step: dict, data: dict) -> None:
     tool = step["tool"]
     if tool == "extract_fields":
         state.setdefault("extracted", {})[data["doc_id"]] = {
-            k: data[k] for k in ("filename", "kind", "fields", "valid", "attempts", "missing", "invalid")}
+            **{k: data[k] for k in ("filename", "kind", "fields", "valid", "attempts", "missing", "invalid")},
+            "invalid_details": data.get("invalid_details", []), "corrections": data.get("corrections", []),
+            "confidence": _extraction_confidence(data)}
         state["tokens_used"] = state.get("tokens_used", 0) + int(data.get("llm_tokens", 0))
     elif tool in ("calculate_totals", "compare_documents"):
         state.setdefault("findings", []).extend(data["findings"])
@@ -380,6 +382,13 @@ def _on_failure(state: AgentState, step: dict) -> None:
     elif tool == "check_requirements":
         for r in a["requirements"][:3]:
             state["plan"].append({"tool": "search_document", "fallback": True, "args": {"query": r["text"], "top_k": 1}})
+
+
+def _extraction_confidence(data: dict) -> float:
+    """Valid on the first try: high. Needed the retry: medium. Values dropped: low (escalates)."""
+    if not data["valid"]:
+        return 0.5
+    return 0.95 if data.get("attempts") == 1 else 0.75
 
 
 def _add_evidence(state: AgentState, chunks: list[dict]) -> None:
@@ -498,7 +507,7 @@ def _escalation_reasons(state: AgentState, unverified: int) -> list[str]:
         reasons.append(R.TOOL_FAILURE)
     findings = state.get("findings", [])
     low = any(f["confidence"] < ESCALATE_BELOW_CONFIDENCE for f in findings)
-    low = low or any(not e["valid"] for e in state.get("extracted", {}).values())
+    low = low or any(e.get("confidence", 0.95) < ESCALATE_BELOW_CONFIDENCE for e in state.get("extracted", {}).values())
     if low:
         reasons.append(R.LOW_CONFIDENCE)
     if unverified:
@@ -534,7 +543,7 @@ async def escalate(state: AgentState) -> AgentState:
 _REASON_TEXT = {
     "guard_stop": "a safety limit stopped the task",
     "tool_failure": "a tool failed after its retries",
-    "low_confidence": "some results are uncertain",
+    "low_confidence": "some values could not be read reliably",
     "unverified": "a value could not be found in its cited source",
     "total_difference": "the totals differ by more than the tolerance",
     "supplier_mismatch": "the suppliers do not match",
@@ -548,8 +557,13 @@ def _summary(state: AgentState) -> str:
     parts: list[str] = []
     if wf in ("compare", "extract"):
         for e in state.get("extracted", {}).values():
-            miss = f"; missing: {', '.join(e['missing'])}" if e["missing"] else ""
+            miss = f"; not in the document: {', '.join(e['missing'])}" if e["missing"] else ""
             parts.append(f"{e['filename']}: {e['kind'].replace('_', ' ')} fields extracted{miss}.")
+            if e.get("corrections"):
+                parts.append("Corrected: " + "; ".join(e["corrections"]) + ".")
+            if e.get("invalid_details") or e.get("invalid"):
+                parts.append(f"Could not read from {e['filename']} (left out, not guessed): "
+                             + "; ".join(e.get("invalid_details") or e["invalid"]) + ".")
         findings = state.get("findings", [])
         if findings:
             parts.append(f"{len(findings)} issue(s) found: " + "; ".join(f["message"] for f in findings[:6]) + ".")
@@ -587,7 +601,8 @@ async def report(state: AgentState) -> AgentState:
         else:
             state["answer"] = _summary(state)
             confs = [f["confidence"] for f in state.get("findings", [])] + \
-                    [r["confidence"] for r in state.get("requirements", [])]
+                    [r["confidence"] for r in state.get("requirements", [])] + \
+                    [e.get("confidence", 0.95) for e in state.get("extracted", {}).values()]
             done = bool({"compare": state.get("comparisons"), "extract": state.get("extracted"),
                          "verify": state.get("requirements")}[wf])
             state["confidence"] = min(confs) if confs else (0.95 if done else 0.0)

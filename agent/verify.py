@@ -66,7 +66,9 @@ def check_finding(finding: dict, evidence: dict[str, str]) -> str:
     if not texts:
         return "uncited"
     joined = "\n".join(texts)
-    for side in ("left", "right"):
+    # An arithmetic finding's right side is the value the tool computed, which is not printed anywhere.
+    sides = ("left",) if finding.get("type") == "arithmetic_error" else ("left", "right")
+    for side in sides:
         if not value_in_text(finding.get(side), joined):
             return "unverified"
     return "ok"

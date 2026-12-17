@@ -211,13 +211,14 @@ Currency = Annotated[str, BeforeValidator(_parse_currency), Field(pattern=r"^[A-
 # Fields are optional because a document may genuinely lack them and extraction must never
 # guess: a missing value stays None and is reported by missing_fields(). Validation still
 # rejects wrong types and impossible values (negative quantity, bad currency code).
+# Prices and line totals may be negative: discount and credit rows are printed as line items (-100.00).
 
 class LineItem(BaseModel):
     description: str = Field(min_length=1, max_length=300)
     sku: str | None = Field(default=None, max_length=64)
     quantity: Money = Field(gt=0)
-    unit_price: Money | None = Field(default=None, ge=0)   # None: not printed (e.g. delivery receipts)
-    line_total: Money | None = Field(default=None, ge=0)
+    unit_price: Money | None = None   # None: not printed (e.g. delivery receipts); negative for a discount row
+    line_total: Money | None = None
 
 
 class TradeDocument(BaseModel):
@@ -231,6 +232,7 @@ class TradeDocument(BaseModel):
     currency: Currency | None = None
     lines: list[LineItem] = Field(default_factory=list, max_length=500)
     subtotal: Money | None = None
+    discount: Money | None = Field(default=None, ge=0)   # an overall discount printed below the lines, as a positive amount
     tax: Money | None = Field(default=None, ge=0)
     total: Money | None = None
 

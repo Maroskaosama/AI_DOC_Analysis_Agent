@@ -289,25 +289,35 @@ def _system() -> dict:
 
 # ---------------- extract_fields ----------------
 
-def _partial(cls: type[TradeDocument], data: dict) -> tuple[TradeDocument, list[str]]:
+def _partial(cls: type[TradeDocument], data: dict) -> tuple[TradeDocument, list[str], list[str]]:
     """Keep every field that validates; drop (and report) the ones that do not. Never guess."""
     data = {k: v for k, v in data.items() if k in cls.model_fields}
     lines = data.get("lines") if isinstance(data.get("lines"), list) else []
     dropped: list[str] = []
+    details: list[str] = []  # human-readable: which value was dropped and why
+    original = list(range(len(lines)))  # line index in the model's answer, so "lines[2]" names the printed row
     for _ in range(len(cls.model_fields) + len(lines) + 1):
         try:
-            return cls.model_validate({**data, "lines": lines}), dropped
+            return cls.model_validate({**data, "lines": lines}), dropped, details
         except ValidationError as e:
-            loc = e.errors()[0]["loc"]
+            err = e.errors()[0]
+            loc = err["loc"]
             if loc[0] == "lines" and len(loc) > 1 and isinstance(loc[1], int):
-                dropped.append(f"lines[{loc[1]}]")
-                lines = [ln for i, ln in enumerate(lines) if i != loc[1]]
+                i = loc[1]
+                row = lines[i] if isinstance(lines[i], dict) else {}
+                name = str(row.get("description") or f"row {original[i] + 1}")[:60]
+                field = f" {loc[2]}" if len(loc) > 2 else ""
+                dropped.append(f"lines[{original[i]}]")
+                details.append(f"line {original[i] + 1} ({name}){field}: {err['msg']}")
+                lines = [ln for k, ln in enumerate(lines) if k != i]
+                original = [o for k, o in enumerate(original) if k != i]
             else:
                 dropped.append(str(loc[0]))
+                details.append(f"{loc[0]}: {err['msg']}")
                 data.pop(loc[0], None)
                 if loc[0] == "lines":
                     lines = []
-    return cls(), dropped + ["(all)"]
+    return cls(), dropped + ["(all)"], details + ["nothing could be validated"]
 
 
 def _extract_fields(args: ExtractFieldsInput, s: Settings) -> dict:
@@ -334,8 +344,10 @@ def _extract_fields(args: ExtractFieldsInput, s: Settings) -> dict:
             messages += [{"role": "assistant", "content": r.text[:2000]},
                          {"role": "user", "content": f"That JSON is invalid: {errors}\nReturn the corrected JSON only."}]
     invalid: list[str] = []
+    invalid_details: list[str] = []
     if model is None:
-        model, invalid = _partial(cls, data if isinstance(data, dict) else {})
+        model, invalid, invalid_details = _partial(cls, data if isinstance(data, dict) else {})
+    corrections = _fix_discount_signs(model)
     fields = model.model_dump(mode="json")
     result = {"valid": not invalid, "attempts": attempts, "fields": fields}
     with connect(s.db_path) as conn:
@@ -344,8 +356,25 @@ def _extract_fields(args: ExtractFieldsInput, s: Settings) -> dict:
             (args.doc_id, args.user_id, args.kind, json.dumps(result), datetime.now(timezone.utc).isoformat()),
         )
     return {"doc_id": args.doc_id, "filename": doc["filename"], "kind": args.kind, "fields": fields,
-            "missing": model.missing_fields(), "invalid": invalid, "valid": not invalid,
+            "missing": model.missing_fields(), "invalid": invalid, "invalid_details": invalid_details,
+            "corrections": corrections, "valid": not invalid,
             "attempts": attempts, "llm_tokens": tokens}
+
+
+def _fix_discount_signs(doc: TradeDocument) -> list[str]:
+    """A discount row printed as -100.00 is sometimes extracted as unit_price -100 but line_total 100 (seen live
+    with qwen2.5:3b). When the two have the same size and opposite signs, it is one discount: make both negative.
+    Every correction is reported; amounts are never changed otherwise."""
+    notes = []
+    for i, ln in enumerate(doc.lines):
+        if ln.unit_price is None or ln.line_total is None or (ln.unit_price < 0) == (ln.line_total < 0):
+            continue
+        if ln.unit_price == 0 or ln.line_total == 0:
+            continue
+        if abs(abs(ln.quantity * ln.unit_price) - abs(ln.line_total)) <= Decimal("0.01"):
+            ln.unit_price, ln.line_total = -abs(ln.unit_price), -abs(ln.line_total)
+            notes.append(f"line {i + 1} ({ln.description[:60]}): discount row, sign made consistent ({ln.line_total})")
+    return notes
 
 
 def _dedupe_text(chunks: list[dict]) -> str:

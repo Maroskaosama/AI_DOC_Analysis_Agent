@@ -50,6 +50,7 @@ def calculate_totals(doc: TradeDocument, rules: Rules) -> dict:
     findings: list[Finding] = []
     lines_out = []
     subtotal = Decimal("0")
+    line_discounts = Decimal("0")  # negative rows (discounts, credits), summed as a negative amount
     complete = True
     for item in doc.lines:
         computed = item.quantity * item.unit_price if item.unit_price is not None else None
@@ -64,17 +65,31 @@ def calculate_totals(doc: TradeDocument, rules: Rules) -> dict:
             complete = False
         else:
             subtotal += amount
+            if amount < 0:
+                line_discounts += amount
         lines_out.append({"description": item.description, "quantity": item.quantity, "unit_price": item.unit_price,
                           "printed_total": item.line_total, "computed_total": computed})
 
+    # Discounts appear two ways: as negative rows (included in the printed subtotal or applied after it)
+    # and as an overall discount below the subtotal. Accept either convention for the subtotal.
     tax = doc.tax or Decimal("0")
-    computed_total = subtotal + tax if complete and doc.lines else None
-    if complete and doc.lines and doc.subtotal is not None and abs(doc.subtotal - subtotal) > rules.amount_tolerance:
-        findings.append(Finding(
-            type=FindingType.ARITHMETIC_ERROR, field="subtotal", left=doc.subtotal, right=subtotal,
-            severity="warning", confidence=rules.base_confidence,
-            message=f"printed subtotal {doc.subtotal} but the lines add up to {subtotal}",
-        ))
+    overall_discount = doc.discount or Decimal("0")
+    if line_discounts and abs(overall_discount + line_discounts) <= rules.amount_tolerance:
+        overall_discount = Decimal("0")  # the same discount reported both as a row and as "discount": count it once
+    net = subtotal  # every row, discounts included
+    computed_total = None
+    if complete and doc.lines:
+        before_discounts = net - line_discounts
+        if (doc.subtotal is not None and line_discounts and abs(doc.subtotal - net) > rules.amount_tolerance
+                and abs(doc.subtotal - before_discounts) <= rules.amount_tolerance):
+            subtotal = before_discounts  # printed subtotal is before the discount rows; they apply after it
+        elif doc.subtotal is not None and abs(doc.subtotal - net) > rules.amount_tolerance:
+            findings.append(Finding(
+                type=FindingType.ARITHMETIC_ERROR, field="subtotal", left=doc.subtotal, right=net,
+                severity="warning", confidence=rules.base_confidence,
+                message=f"printed subtotal {doc.subtotal} but the lines add up to {net}",
+            ))
+        computed_total = net - overall_discount + tax
     difference = pct = None
     if computed_total is not None and doc.total is not None:
         difference = doc.total - computed_total
@@ -83,10 +98,10 @@ def calculate_totals(doc: TradeDocument, rules: Rules) -> dict:
             findings.append(Finding(
                 type=FindingType.ARITHMETIC_ERROR, field="total", left=doc.total, right=computed_total,
                 severity="critical" if pct > rules.total_tolerance_pct else "warning", confidence=rules.base_confidence,
-                message=f"printed total {doc.total} but lines + tax = {computed_total} ({pct:.2f}% off)",
+                message=f"printed total {doc.total} but lines - discounts + tax = {computed_total} ({pct:.2f}% off)",
             ))
     return {
-        "lines": lines_out, "subtotal": subtotal if complete else None, "tax": tax,
+        "lines": lines_out, "subtotal": subtotal if complete else None, "discounts": line_discounts - overall_discount, "tax": tax,
         "computed_total": computed_total, "printed_total": doc.total, "difference": difference,
         "difference_pct": pct, "complete": complete, "findings": findings,
     }

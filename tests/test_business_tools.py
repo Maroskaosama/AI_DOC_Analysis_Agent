@@ -4,6 +4,7 @@ Happy paths, adversarial paths (other users, missing steps, bad model output, fo
 and the structured errors the agent relies on. Uses the fake model, so no Ollama is needed.
 """
 import json
+from decimal import Decimal
 
 import pytest
 
@@ -97,6 +98,7 @@ def test_extract_returns_partial_result_when_retry_also_fails(isolated_settings,
     assert out["fields"]["total"] is None and out["fields"]["currency"] is None  # bad ones dropped, not guessed
     assert [ln["description"] for ln in out["fields"]["lines"]] == ["Paper"]
     assert {"total", "currency", "lines[1]"} <= set(out["invalid"])
+    assert "line 2 (Bad) quantity: Input should be greater than 0" in out["invalid_details"]
 
 
 def test_model_failure_is_a_retryable_tool_error(isolated_settings, monkeypatch):
@@ -307,3 +309,55 @@ async def test_mcp_server_exposes_typed_tools_and_round_trips_decimals(isolated_
         assert (await call_tool("extract_fields", {"user_id": "u1", "doc_id": doc, "kind": kind}, server=mcp)).ok
     r = await call_tool("compare_documents", {"user_id": "u1", "left_doc_id": inv, "right_doc_id": po}, server=mcp)
     assert r.ok and {f["type"] for f in r.data["findings"]} == {"unit_price_mismatch", "total_mismatch"}
+
+
+# ---------------- discounts (real invoice: Service 100 + Product 500 + Discount -100, subtotal 600, total 500) ----------------
+
+def _doc(**kw):
+    from common.schemas import InvoiceSchema
+
+    lines = [{"description": "Service", "quantity": 4, "unit_price": "25.00", "line_total": "100.00"},
+             {"description": "Product", "quantity": 1, "unit_price": "500.00", "line_total": "500.00"},
+             {"description": "Discount", "quantity": 1, "unit_price": "-100.00", "line_total": "-100.00"}]
+    return InvoiceSchema.model_validate({"lines": lines, **kw})
+
+
+def _rules():
+    from mcp_server.business import Rules
+
+    return Rules(price_tolerance=Decimal("0.005"), amount_tolerance=Decimal("0.01"), total_tolerance_pct=Decimal("1.0"))
+
+
+def test_discount_rows_after_the_subtotal_add_up():
+    from mcp_server.business import calculate_totals
+
+    out = calculate_totals(_doc(subtotal="600.00", total="500.00"), _rules())
+    assert out["findings"] == [] and out["computed_total"] == Decimal("500.00") and out["discounts"] == Decimal("-100.00")
+
+
+def test_discount_rows_inside_the_subtotal_add_up():
+    from mcp_server.business import calculate_totals
+
+    assert calculate_totals(_doc(subtotal="500.00", total="570.00", tax="70.00"), _rules())["findings"] == []
+
+
+def test_overall_discount_and_a_wrong_total_is_still_caught():
+    from mcp_server.business import calculate_totals
+
+    doc = _doc(subtotal="600.00", total="450.00", discount="50.00")
+    assert calculate_totals(doc, _rules())["findings"] == []  # 600 - 100 - 50 = 450
+    # seen live with qwen2.5:3b: the -100 row also reported as discount=100; counted once, no false alarm
+    assert calculate_totals(_doc(subtotal="600.00", total="500.00", discount="100.00"), _rules())["findings"] == []
+    wrong = calculate_totals(_doc(subtotal="600.00", total="600.00"), _rules())["findings"]
+    assert [f.field for f in wrong] == ["total"] and wrong[0].right == Decimal("500.00")
+
+
+def test_discount_row_with_mismatched_signs_is_made_consistent_and_reported():
+    from mcp_server.tools import _fix_discount_signs
+
+    doc = _doc()
+    doc.lines[2].line_total = Decimal("100.00")  # model slip: price -100 but line total +100
+    notes = _fix_discount_signs(doc)
+    assert doc.lines[2].line_total == Decimal("-100.00") and len(notes) == 1 and "Discount" in notes[0]
+    doc.lines[0].line_total = Decimal("-90.00")  # different size: a real inconsistency, left for calculate_totals
+    assert _fix_discount_signs(doc) == [] and doc.lines[0].line_total == Decimal("-90.00")
