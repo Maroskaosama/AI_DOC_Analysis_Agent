@@ -7,6 +7,9 @@ enableStaticServing = true
 [browser]
 gatherUsageStats = false
 
+[client]
+showSidebarNavigation = false  # replaced by labelled links (app.components.sidebar_nav)
+
 [theme]
 base = "light"
 primaryColor = "#1E3F73"              # ink blue: buttons, focus, links

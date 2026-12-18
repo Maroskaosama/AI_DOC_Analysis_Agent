@@ -442,3 +442,26 @@ def load_audit_rows(db_path: Path, user_id: str, limit: int = 200) -> list[dict[
             "detail": detail,
         })
     return out
+
+
+NAV_PAGES = [
+    ("main.py", "Analyse documents", ":material/description:"),
+    ("pages/2_Audit_log.py", "Audit log", ":material/history:"),
+]
+
+
+def sidebar_nav() -> None:
+    """Labelled page links (Streamlit's own list would show the file name "main").
+
+    Paths are relative to the entry script, app/main.py. When a page runs on its own
+    (e.g. AppTest on the audit page) the links can't resolve, so they are skipped.
+    """
+    import streamlit as st
+    from streamlit.errors import StreamlitAPIException
+
+    try:
+        for path, label, icon in NAV_PAGES:
+            st.page_link(path, label=label, icon=icon)
+    except StreamlitAPIException:
+        return
+    st.divider()
