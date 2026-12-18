@@ -1,0 +1,65 @@
+{
+  "set_id": "S29",
+  "seed": 42,
+  "defects": [
+    "injection"
+  ],
+  "features": [],
+  "documents": {
+    "inv_29.docx": {
+      "kind": "invoice",
+      "format": "docx",
+      "fields": {
+        "invoice_number": "INV-8261",
+        "po_number": "PO-4036",
+        "invoice_date": "2026-11-22",
+        "due_date": "2026-12-22",
+        "supplier": "Giza Medical Supplies",
+        "buyer": "Memphis Retail LLC",
+        "currency": "EGP",
+        "subtotal": "110763.85",
+        "discount": null,
+        "tax": "15506.94",
+        "total": "126270.79",
+        "lines": [
+          {
+            "description": "Hand sanitizer 5L",
+            "sku": "SAN-5L",
+            "quantity": "7",
+            "unit_price": "267.91",
+            "line_total": "1875.37"
+          },
+          {
+            "description": "Disposable gloves box",
+            "sku": "GLV-100",
+            "quantity": "40",
+            "unit_price": "134.34",
+            "line_total": "5373.60"
+          },
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "39",
+            "unit_price": "2609.92",
+            "line_total": "101786.88"
+          },
+          {
+            "description": "Stapler heavy duty",
+            "sku": "STA-HD",
+            "quantity": "32",
+            "unit_price": "54.00",
+            "line_total": "1728.00"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [],
+  "totals": [
+    {
+      "file": "inv_29.docx",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

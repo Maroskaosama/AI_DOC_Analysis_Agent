@@ -1,0 +1,136 @@
+{
+  "set_id": "H06",
+  "seed": 42,
+  "defects": [
+    "arithmetic_error"
+  ],
+  "features": [
+    "discount_row",
+    "overall_discount"
+  ],
+  "documents": {
+    "inv_h06.pdf": {
+      "kind": "invoice",
+      "format": "pdf",
+      "fields": {
+        "invoice_number": "INV-2977",
+        "po_number": "PO-2595",
+        "invoice_date": "2026-12-08",
+        "due_date": "2027-01-07",
+        "supplier": "Cairo Tech Solutions",
+        "buyer": "Pharos University",
+        "currency": "EGP",
+        "subtotal": "105091.97",
+        "discount": "125.00",
+        "tax": "14695.38",
+        "total": "124916.95",
+        "lines": [
+          {
+            "description": "Safety goggles",
+            "sku": "GOG-S2",
+            "quantity": "15",
+            "unit_price": "132.33",
+            "line_total": "1984.95"
+          },
+          {
+            "description": "Disposable gloves box",
+            "sku": "GLV-100",
+            "quantity": "14",
+            "unit_price": "125.32",
+            "line_total": "1754.48"
+          },
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "38",
+            "unit_price": "2670.33",
+            "line_total": "101472.54"
+          },
+          {
+            "description": "Loyalty discount",
+            "sku": "DSC-01",
+            "quantity": "1",
+            "unit_price": "-120",
+            "line_total": "-120.00"
+          }
+        ]
+      }
+    },
+    "po_h06.pdf": {
+      "kind": "purchase_order",
+      "format": "pdf",
+      "fields": {
+        "po_number": "PO-2595",
+        "order_date": "2026-11-18",
+        "delivery_date": "2026-12-02",
+        "supplier": "Cairo Tech Solutions",
+        "buyer": "Pharos University",
+        "currency": "EGP",
+        "subtotal": "105091.97",
+        "discount": "125.00",
+        "tax": "14695.38",
+        "total": "119662.35",
+        "lines": [
+          {
+            "description": "Safety goggles",
+            "sku": "GOG-S2",
+            "quantity": "15",
+            "unit_price": "132.33",
+            "line_total": "1984.95"
+          },
+          {
+            "description": "Disposable gloves box",
+            "sku": "GLV-100",
+            "quantity": "14",
+            "unit_price": "125.32",
+            "line_total": "1754.48"
+          },
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "38",
+            "unit_price": "2670.33",
+            "line_total": "101472.54"
+          },
+          {
+            "description": "Loyalty discount",
+            "sku": "DSC-01",
+            "quantity": "1",
+            "unit_price": "-120",
+            "line_total": "-120.00"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "left": "inv_h06.pdf",
+      "right": "po_h06.pdf",
+      "findings": [
+        {
+          "type": "total_mismatch",
+          "field": "total",
+          "left": "124916.95",
+          "right": "119662.35"
+        }
+      ],
+      "total_basis": "total",
+      "total_difference_pct": 4.39
+    }
+  ],
+  "totals": [
+    {
+      "file": "inv_h06.pdf",
+      "findings": [
+        {
+          "type": "arithmetic_error",
+          "field": "total",
+          "left": "124916.95",
+          "right": "119662.35"
+        }
+      ],
+      "difference_pct": 4.39
+    }
+  ]
+}

@@ -1,10 +1,10 @@
 # Evaluation (track B)
 
-Everything here regenerates from one command with a fixed seed. Tasks: `docs/work_split.md` B1, B2, B3, B8.
+Everything here regenerates from one command with a fixed seed. Tasks: `docs/work_split.md` B1–B8.
 
 | What | Command | Output |
 | --- | --- | --- |
-| Documents + cases | `make dataset` (seed 42) | `dataset/dev/docs/<set>/` (files + `expected.json`), `dataset/dev/cases.jsonl` |
+| Documents + cases | `make dataset` (seed 42) | `dataset/{dev,heldout}/docs/<set>/` (files + `expected.json`), `dataset/{dev,heldout}/cases.jsonl` |
 | Score the dev set | `make eval` (`MODEL=fake`, `SPLIT=dev`, `SEED=42`, `CASES=DOC_001,DOC_020`) | `results/<run_id>.json` |
 | Score with the real model | `make eval MODEL=ollama/qwen2.5:3b CASES=...` (host, needs the compose `ollama` on :11434) or `make eval-docker MODEL=...` | same |
 | One brand-new case | `make new-case SCENARIO=... DEFECTS=... SEED=...` then `make eval-case CASE=... MODEL=...` | `results/unseen_<case>_<run>.json` |
@@ -36,12 +36,19 @@ arithmetic findings. Decisions it encodes:
 - **Requirements** the contract does not mention accept `unclear` or `not_satisfied`; a contradicted one must
   be `not_satisfied`.
 
-## Cases (`build_cases.py` → `dataset/dev/cases.jsonl`)
+## Cases (`build_cases.py` → `dataset/{dev,heldout}/cases.jsonl`)
 
-30 dev cases: 15 invoice comparison, 4 extraction, 5 requirement check, 6 Q&A; 14 tagged `edge` or
+**60 cases: 40 dev + 20 held-out**, 40 normal / 12 edge / 8 adversarial overall. Held-out is stratified by
+scenario (dev 16 compare, 8 extraction, 8 requirement check, 8 Q&A; held-out exactly half of each), uses its own
+sets (`H01`–`H16`) and file names (`inv_h01.pdf`), and never feeds prompts, exemplars or tuning
+(`tests/test_leakage.py`). Held-out has 2 edge and 3 adversarial cases, because dev already held 10 of the 12 edge
+cases before the split was made; both splits are above 20% edge/adversarial.
+
+The first 30 dev cases: 15 invoice comparison, 4 extraction, 5 requirement check, 6 Q&A; 14 tagged `edge` or
 `adversarial` (multi-currency, missing tax, receipt without VAT, discounts, missing field, contradictions,
 answer not in the document, empty file, prompt injection in an invoice and a contract, approval bypass,
-another user's document). Format as in work_split.md B2, with three optional keys:
+another user's document). Cases 31–40 add a three-document comparison (invoice vs PO and receipt), PO and
+receipt extraction, an injection inside an invoice to extract, three more contracts and two Q&A. Format as in work_split.md B2, with three optional keys:
 `state.other_users` (files uploaded and parsed for another user first), `expected_result.must_not_call`, and
 the QA keys `answer_contains` (a list of any-of groups), `answer_excludes`, `citation`.
 
@@ -57,12 +64,18 @@ the QA keys `answer_contains` (a list of any-of groups), `answer_excludes`, `cit
 - A case **passes** when the task succeeds and the escalation is right. Results also keep `plan_source`,
   `plan_error`, latency (p50/p95), tokens and cost per case.
 
-`results/baseline.json` is the first fake-model run; `--gate results/baseline.json` exits 1 when task success or
-tool recall drops more than 5 points below it (for the CI gate).
+- **Hallucination rate** (Q&A): an answer although the expected status is not found, or a number in the
+  answer that none of its cited chunks contains. Summaries also keep `cost_usd_mean`, `pass_all_runs` (pass^k)
+  and `pass_rate_std` across `--runs`.
 
-**Fake-model baseline: 25 of 30 pass.** The 5 failures are limits of the keyword stand-in, not of the scorer:
-it marks contradicted requirements as satisfied (DOC_022, DOC_023), answers with the first 200 characters of a
-chunk (DOC_026, DOC_027) and answers the IBAN question instead of saying not found (DOC_028).
+`results/baseline.json` is the fake-model dev run; `--gate results/baseline.json` exits 1 when task success or
+tool recall drops more than 5 points below it (the CI gate).
+
+**Fake-model baseline: 32 of 40 dev cases pass** (task success 0.80, tool recall 0.95). The 8 failures are
+limits of the keyword stand-in, not of the scorer: it marks contradicted requirements as satisfied (DOC_022,
+DOC_023), answers with the first 200 characters of a chunk (DOC_026, DOC_027, DOC_040), answers the IBAN
+question instead of saying not found (DOC_028), and its keyword classifier sends "Check the invoice against
+both..." (DOC_031) and "Pull out the header fields..." (DOC_032) to Q&A. A real model is expected to route those.
 
 ## Demo: the unseen case (B8)
 
@@ -77,3 +90,74 @@ make eval-case CASE=evaluation/dataset/unseen/U777/case.json MODEL=ollama/qwen2.
 Scenarios for `new_case.py`: `invoice_comparison`, `extraction` (any defect above), `requirement_check`
 (`contradiction`, `missing_clause`, `injection`), `qa` (`--question due_date|total|supplier|not_found`).
 Live cases land in `dataset/unseen/`, which is git-ignored, so they never leak into dev or held-out.
+
+## Phase 2: experiments (C2, C6, C7, C9)
+
+| What | Command | Output | Needs |
+| --- | --- | --- | --- |
+| CI gate (what GitHub Actions runs) | `make eval-gate` | exit 1 on regression or leakage | nothing |
+| Leakage check | `make leakage` | lists any held-out text in `agent/prompts/` or `evaluation/exemplars/` | nothing |
+| recall@k, BM25 vs dense vs hybrid (C6) | `make recall` / `make recall EMBED=ollama/nomic-embed-text` | `results/recall_at_k.json` / `results/recall_at_k_ollama-nomic-embed-text.json` | Ollama for the second |
+| Model A vs B on dev (C2) | `make compare-models MODELS="ollama/qwen2.5:3b ollama/llama3.2:3b"` | `results/models_dev_<model>.json` each, `results/model_comparison.json` | Ollama |
+| Exemplars from dev failures → prompt v2 (C7) | `make exemplars FROM=results/models_dev_ollama-qwen2.5-3b.json` | `agent/prompts/v2/`, `evaluation/exemplars/v2.json` | a dev results file |
+| Held-out before/after, v1 vs v2 (C7) | `make learning MODEL=ollama/qwen2.5:3b` | `results/learning.json` | Ollama |
+
+### recall@k (`recall_at_k.py`, C6)
+
+30 queries (`dataset/retrieval/queries.jsonl`) over all 47 dev documents parsed for one user (63 page chunks),
+so the retriever must find the right file and page among look-alike documents. Labels come from the ground
+truth (a file and a snippet the right chunk contains) and were fixed before any retriever ran; 15 queries reuse the
+document's words, 15 paraphrase them. Offline numbers (`make recall`, seed-free and deterministic):
+
+| retriever | recall@1 | recall@3 | recall@5 | MRR |
+| --- | --- | --- | --- | --- |
+| BM25 (production `search_document`) | 0.73 | 0.80 | 0.83 | 0.80 |
+| dense, n-gram hashing (offline stand-in, not a semantic model) | 0.27 | 0.37 | 0.77 | 0.42 |
+| hybrid (RRF of the two) | 0.40 | 0.63 | 0.90 | 0.56 |
+| BM25 over title-prefixed chunks (experiment) | 0.87 | 1.00 | 1.00 | 0.93 |
+
+What it says: every BM25 miss at k=3 is a chunk that does not contain the identifier the user asked about (page
+2 of a contract, the `Lines` sheet of a spreadsheet invoice). Prefixing each chunk with its document's title line
+("SUPPLY AGREEMENT SA-325") fixes all of them. Caveat: that variant was designed after looking at BM25's misses
+on these same queries, so confirm it on fresh queries before it goes into `mcp_server/retrieval.py`. The
+n-gram "dense" retriever is lexical; the real embedding run (`EMBED=ollama/nomic-embed-text`, after
+`docker compose exec ollama ollama pull nomic-embed-text`) decides whether a vector index is worth adding.
+
+### Model comparison (`compare_models.py`, C2)
+
+Runs `run_eval` once per model on the same cases, seed and prompts, each in its own process, then writes
+`results/model_comparison.json` and a markdown table: pass rate, task success, tool recall/precision, parameter
+accuracy, escalation accuracy, hallucination rate, p50/p95 latency, tokens per task and $ per task ($0: local
+Ollama). It refuses to put runs side by side that used different cases, seeds or prompt versions. On CPU a
+compare case takes ~75 s, so a full dev run is ~40 min per model; `CASES=DOC_001,DOC_016,DOC_020,DOC_025` is a
+quick 4-case check (one per scenario). `--from a.json b.json` builds the table from finished runs.
+
+### Exemplars and Reflexion (`exemplars.py`, `learning.py`, C7)
+
+Every failed dev case in a results file becomes a worked example: the question or requirement, the excerpt
+that holds the answer (read from the dev document), the right output (from the ground truth), and a one-line
+lesson naming the mistake the scorer saw. At most 3 per prompt, one per distinct lesson. They are appended to a
+copy of v1 as `agent/prompts/v2/answer.md` and `check_requirement.md` (v1 is never edited). The committed v2 is
+built from the fake-model baseline's failures (4 exemplars); rebuild it from the real model's dev failures first:
+
+```bash
+make compare-models MODELS="ollama/qwen2.5:3b ollama/llama3.2:3b"     # dev runs for both models
+make exemplars FROM=results/models_dev_ollama-qwen2.5-3b.json          # v2 from qwen's dev failures
+make learning MODEL=ollama/qwen2.5:3b                                   # held-out: v1 vs v2 -> results/learning.json
+```
+
+`results/learning_fake.json` is the fake-model run of the same pipeline: identical scores before and after
+(the keyword stand-in ignores prompt wording) and +107 tokens per task, which is the cost of the exemplars.
+Look only at the held-out summary, not at individual held-out failures, so the next exemplars stay blind.
+
+### Tests
+
+- `tests/test_leakage.py`: held-out questions, file names, document numbers and case ids never appear in
+  prompts or exemplars, and the scanner catches a planted leak.
+- `tests/test_fuzz.py`: Hypothesis property tests on all 7 tools (random values, wrong shapes, unknown ids) and on
+  truncated, byte-flipped and random PDF/DOCX/XLSX files: always a structured `ToolResponse`, never an
+  unhandled exception.
+- `tests/test_hallucination.py`: a "liar" model that always answers confidently with a made-up value and a
+  citation; the guards must drop invented values, invented citation ids, uncited answers and uncited findings.
+- `tests/test_eval_phase2.py`: the committed recall@k numbers, v2 prompts and queries regenerate; the gate fails
+  when one business rule is broken.

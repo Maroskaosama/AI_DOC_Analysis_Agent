@@ -1,0 +1,55 @@
+{
+  "set_id": "H11",
+  "seed": 42,
+  "defects": [],
+  "features": [],
+  "documents": {
+    "grn_h11.xlsx": {
+      "kind": "delivery_receipt",
+      "format": "xlsx",
+      "fields": {
+        "receipt_number": "GRN-210",
+        "po_number": "PO-7992",
+        "received_date": "2026-11-26",
+        "supplier": "Cairo Tech Solutions",
+        "buyer": "Horus Engineering SAE",
+        "currency": "EGP",
+        "subtotal": "43325.17",
+        "discount": null,
+        "tax": null,
+        "total": "43325.17",
+        "lines": [
+          {
+            "description": "Office chair ergonomic",
+            "sku": "CHR-E1",
+            "quantity": "2",
+            "unit_price": "3472.71",
+            "line_total": "6945.42"
+          },
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "12",
+            "unit_price": "2753.86",
+            "line_total": "33046.32"
+          },
+          {
+            "description": "A4 paper boxes",
+            "sku": "PAP-A4",
+            "quantity": "31",
+            "unit_price": "107.53",
+            "line_total": "3333.43"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [],
+  "totals": [
+    {
+      "file": "grn_h11.xlsx",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

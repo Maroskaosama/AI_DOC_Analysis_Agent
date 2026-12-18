@@ -1,0 +1,103 @@
+{
+  "set_id": "H01",
+  "seed": 42,
+  "defects": [],
+  "features": [],
+  "documents": {
+    "inv_h01.docx": {
+      "kind": "invoice",
+      "format": "docx",
+      "fields": {
+        "invoice_number": "INV-8282",
+        "po_number": "PO-9715",
+        "invoice_date": "2026-11-22",
+        "due_date": "2026-12-22",
+        "supplier": "Sinai Industrial Parts",
+        "buyer": "Luxor Hotels Group",
+        "currency": "EGP",
+        "subtotal": "45206.51",
+        "discount": null,
+        "tax": "6328.91",
+        "total": "51535.42",
+        "lines": [
+          {
+            "description": "Disposable gloves box",
+            "sku": "GLV-100",
+            "quantity": "37",
+            "unit_price": "151.17",
+            "line_total": "5593.29"
+          },
+          {
+            "description": "Printer toner cartridge",
+            "sku": "TON-85",
+            "quantity": "19",
+            "unit_price": "1029.98",
+            "line_total": "19569.62"
+          },
+          {
+            "description": "Wireless keyboard",
+            "sku": "KBD-W2",
+            "quantity": "30",
+            "unit_price": "668.12",
+            "line_total": "20043.60"
+          }
+        ]
+      }
+    },
+    "po_h01.pdf": {
+      "kind": "purchase_order",
+      "format": "pdf",
+      "fields": {
+        "po_number": "PO-9715",
+        "order_date": "2026-11-05",
+        "delivery_date": "2026-11-19",
+        "supplier": "Sinai Industrial Parts",
+        "buyer": "Luxor Hotels Group",
+        "currency": "EGP",
+        "subtotal": "45206.51",
+        "discount": null,
+        "tax": "6328.91",
+        "total": "51535.42",
+        "lines": [
+          {
+            "description": "Disposable gloves box",
+            "sku": "GLV-100",
+            "quantity": "37",
+            "unit_price": "151.17",
+            "line_total": "5593.29"
+          },
+          {
+            "description": "Printer toner cartridge",
+            "sku": "TON-85",
+            "quantity": "19",
+            "unit_price": "1029.98",
+            "line_total": "19569.62"
+          },
+          {
+            "description": "Wireless keyboard",
+            "sku": "KBD-W2",
+            "quantity": "30",
+            "unit_price": "668.12",
+            "line_total": "20043.60"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "left": "inv_h01.docx",
+      "right": "po_h01.pdf",
+      "findings": [],
+      "total_basis": "total",
+      "total_difference_pct": null
+    }
+  ],
+  "totals": [
+    {
+      "file": "inv_h01.docx",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

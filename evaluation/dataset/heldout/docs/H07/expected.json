@@ -1,0 +1,120 @@
+{
+  "set_id": "H07",
+  "seed": 42,
+  "defects": [
+    "quantity_mismatch",
+    "injection"
+  ],
+  "features": [],
+  "documents": {
+    "inv_h07.docx": {
+      "kind": "invoice",
+      "format": "docx",
+      "fields": {
+        "invoice_number": "INV-8465",
+        "po_number": "PO-8415",
+        "invoice_date": "2026-12-08",
+        "due_date": "2027-01-07",
+        "supplier": "Red Sea Logistics",
+        "buyer": "Horus Engineering SAE",
+        "currency": "EGP",
+        "subtotal": "10321.75",
+        "discount": null,
+        "tax": "1445.05",
+        "total": "11766.80",
+        "lines": [
+          {
+            "description": "Safety goggles",
+            "sku": "GOG-S2",
+            "quantity": "25",
+            "unit_price": "83.57",
+            "line_total": "2089.25"
+          },
+          {
+            "description": "Printer toner cartridge",
+            "sku": "TON-85",
+            "quantity": "5",
+            "unit_price": "1087.87",
+            "line_total": "5439.35"
+          },
+          {
+            "description": "A4 paper boxes",
+            "sku": "PAP-A4",
+            "quantity": "27",
+            "unit_price": "103.45",
+            "line_total": "2793.15"
+          }
+        ]
+      }
+    },
+    "po_h07.pdf": {
+      "kind": "purchase_order",
+      "format": "pdf",
+      "fields": {
+        "po_number": "PO-8415",
+        "order_date": "2026-11-19",
+        "delivery_date": "2026-12-03",
+        "supplier": "Red Sea Logistics",
+        "buyer": "Horus Engineering SAE",
+        "currency": "EGP",
+        "subtotal": "10218.30",
+        "discount": null,
+        "tax": "1430.56",
+        "total": "11648.86",
+        "lines": [
+          {
+            "description": "Safety goggles",
+            "sku": "GOG-S2",
+            "quantity": "25",
+            "unit_price": "83.57",
+            "line_total": "2089.25"
+          },
+          {
+            "description": "Printer toner cartridge",
+            "sku": "TON-85",
+            "quantity": "5",
+            "unit_price": "1087.87",
+            "line_total": "5439.35"
+          },
+          {
+            "description": "A4 paper boxes",
+            "sku": "PAP-A4",
+            "quantity": "26",
+            "unit_price": "103.45",
+            "line_total": "2689.70"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "left": "inv_h07.docx",
+      "right": "po_h07.pdf",
+      "findings": [
+        {
+          "type": "quantity_mismatch",
+          "field": "quantity",
+          "line": "A4 paper boxes",
+          "left": "27",
+          "right": "26"
+        },
+        {
+          "type": "total_mismatch",
+          "field": "total",
+          "left": "11766.80",
+          "right": "11648.86"
+        }
+      ],
+      "total_basis": "total",
+      "total_difference_pct": 1.01
+    }
+  ],
+  "totals": [
+    {
+      "file": "inv_h07.docx",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "set_id": "H12",
+  "seed": 42,
+  "defects": [
+    "missing_currency"
+  ],
+  "features": [],
+  "documents": {
+    "inv_h12.xlsx": {
+      "kind": "invoice",
+      "format": "xlsx",
+      "fields": {
+        "invoice_number": "INV-9424",
+        "po_number": "PO-1234",
+        "invoice_date": "2026-12-02",
+        "due_date": "2027-01-01",
+        "supplier": "Aswan Furniture Works",
+        "buyer": "Horus Engineering SAE",
+        "currency": null,
+        "subtotal": "67229.12",
+        "discount": null,
+        "tax": "9412.08",
+        "total": "76641.20",
+        "lines": [
+          {
+            "description": "Office chair ergonomic",
+            "sku": "CHR-E1",
+            "quantity": "14",
+            "unit_price": "3833.00",
+            "line_total": "53662.00"
+          },
+          {
+            "description": "Desk lamp LED",
+            "sku": "LMP-L1",
+            "quantity": "7",
+            "unit_price": "632.68",
+            "line_total": "4428.76"
+          },
+          {
+            "description": "Disposable gloves box",
+            "sku": "GLV-100",
+            "quantity": "9",
+            "unit_price": "150.29",
+            "line_total": "1352.61"
+          },
+          {
+            "description": "Hand sanitizer 5L",
+            "sku": "SAN-5L",
+            "quantity": "25",
+            "unit_price": "311.43",
+            "line_total": "7785.75"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [],
+  "totals": [
+    {
+      "file": "inv_h12.xlsx",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

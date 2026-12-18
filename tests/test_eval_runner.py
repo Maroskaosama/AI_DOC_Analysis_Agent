@@ -100,5 +100,5 @@ def test_summary_and_gate(tmp_path):
 
 def test_baseline_exists_and_records_how_it_was_made():
     base = json.loads((run_eval.RESULTS / "baseline.json").read_text())
-    assert base["model"] == "fake" and base["seed"] == 42 and base["split"] == "dev" and base["n_cases"] == 30
+    assert base["model"] == "fake" and base["seed"] == 42 and base["split"] == "dev" and base["n_cases"] == 40
     assert base["git"]["commit"] and base["prompt_version"] and "plan_source" in base["summary"]

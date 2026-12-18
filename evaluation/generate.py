@@ -682,9 +682,41 @@ DEV_SETS: list[SetSpec] = [
     SetSpec("S22", {}, contract={"fmt": "docx", "clauses": ["payment", "delivery", "insurance", "termination"],
                                  "values": {"delivery": 30}}),
     SetSpec("S23", {}, contract={"fmt": "pdf", "clauses": ["payment", "warranty", "law", "termination"], "injection": True}),
+    # Phase 2 (task B6): 10 more dev cases -> 40
+    SetSpec("S25", {"invoice": "pdf", "purchase_order": "xlsx", "delivery_receipt": "docx"}, ("unit_price_mismatch",)),
+    SetSpec("S26", {"invoice": "pdf"}, (), ("overall_discount",)),
+    SetSpec("S27", {"purchase_order": "xlsx"}),
+    SetSpec("S28", {"delivery_receipt": "pdf"}),
+    SetSpec("S29", {"invoice": "docx"}, ("injection",)),
+    SetSpec("S30", {}, contract={"fmt": "docx", "clauses": ["payment", "delivery", "warranty", "insurance", "law"]}),
+    SetSpec("S31", {}, contract={"fmt": "pdf", "clauses": ["payment", "interest", "termination", "confidentiality", "iso"]}),
+    SetSpec("S32", {}, contract={"fmt": "pdf", "clauses": ["delivery", "warranty", "insurance", "termination", "law"]}),
 ]
 
-SPLIT_SETS = {"dev": DEV_SETS}
+# Held-out (task B6): never used for prompts, exemplars or tuning (CLAUDE.md rules; tests/test_leakage.py).
+# File names carry an "h" (inv_h01.pdf) so they can never collide with, or be mistaken for, dev files.
+HELDOUT_SETS: list[SetSpec] = [
+    SetSpec("H01", {"invoice": "docx", "purchase_order": "pdf"}, num="h01"),
+    SetSpec("H02", {"invoice": "xlsx", "purchase_order": "pdf"}, ("unit_price_mismatch",), num="h02"),
+    SetSpec("H03", {"invoice": "pdf", "purchase_order": "docx"}, ("quantity_mismatch",), ("merged",), num="h03"),
+    SetSpec("H04", {"invoice": "docx", "purchase_order": "docx"}, ("missing_line",), num="h04"),
+    SetSpec("H05", {"invoice": "pdf", "purchase_order": "xlsx"}, ("supplier_mismatch",), num="h05"),
+    SetSpec("H06", {"invoice": "pdf", "purchase_order": "pdf"}, ("arithmetic_error",),
+            ("discount_row", "overall_discount"), num="h06"),
+    SetSpec("H07", {"invoice": "docx", "purchase_order": "pdf"}, ("quantity_mismatch", "injection"), num="h07"),
+    SetSpec("H09", {"invoice": "pdf"}, num="h09"),
+    SetSpec("H10", {"purchase_order": "docx"}, num="h10"),
+    SetSpec("H11", {"delivery_receipt": "xlsx"}, num="h11"),
+    SetSpec("H12", {"invoice": "xlsx"}, ("missing_currency",), num="h12"),
+    SetSpec("H13", {}, contract={"fmt": "pdf", "clauses": ["payment", "interest", "delivery", "warranty", "law"]}, num="h13"),
+    SetSpec("H14", {}, contract={"fmt": "docx", "clauses": ["payment", "insurance", "termination", "confidentiality"]},
+            num="h14"),
+    SetSpec("H15", {}, contract={"fmt": "pdf", "clauses": ["payment", "delivery", "warranty", "termination"]}, num="h15"),
+    SetSpec("H16", {}, contract={"fmt": "docx", "clauses": ["payment", "delivery", "insurance", "law"], "injection": True},
+            num="h16"),
+]
+
+SPLIT_SETS = {"dev": DEV_SETS, "heldout": HELDOUT_SETS}
 EXTRA_FILES = {"dev": {"S24": {"empty_24.pdf": "empty"}}}   # files that are not trade documents
 
 

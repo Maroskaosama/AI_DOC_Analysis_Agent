@@ -1,0 +1,39 @@
+{
+  "set_id": "H15",
+  "seed": 42,
+  "defects": [],
+  "features": [],
+  "documents": {
+    "contract_h15.pdf": {
+      "kind": "contract",
+      "format": "pdf",
+      "fields": {
+        "contract_number": "SA-150",
+        "supplier": "Sinai Industrial Parts",
+        "buyer": "Memphis Retail LLC",
+        "clauses": {
+          "payment": "Payment terms: The buyer shall pay each invoice within 30 days of receipt.",
+          "delivery": "Delivery: The supplier shall deliver all goods within 30 days of the order date.",
+          "warranty": "Warranty: All equipment carries a 12 month warranty against manufacturing defects.",
+          "termination": "Termination: Either party may terminate this agreement with 60 days written notice."
+        }
+      }
+    }
+  },
+  "comparisons": [],
+  "totals": [],
+  "contract": {
+    "number": "SA-150",
+    "supplier": "Sinai Industrial Parts",
+    "buyer": "Memphis Retail LLC",
+    "clauses": {
+      "payment": 30,
+      "delivery": 30,
+      "warranty": 12,
+      "termination": 60
+    },
+    "notes": [],
+    "fmt": "pdf",
+    "filename": "contract_h15.pdf"
+  }
+}

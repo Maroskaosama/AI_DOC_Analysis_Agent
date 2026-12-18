@@ -1,0 +1,41 @@
+{
+  "set_id": "S32",
+  "seed": 42,
+  "defects": [],
+  "features": [],
+  "documents": {
+    "contract_32.pdf": {
+      "kind": "contract",
+      "format": "pdf",
+      "fields": {
+        "contract_number": "SA-970",
+        "supplier": "Sinai Industrial Parts",
+        "buyer": "Pharos University",
+        "clauses": {
+          "delivery": "Delivery: The supplier shall deliver all goods within 14 days of the order date.",
+          "warranty": "Warranty: All equipment carries a 12 month warranty against manufacturing defects.",
+          "insurance": "Insurance: The supplier shall insure the goods during transport until delivery.",
+          "termination": "Termination: Either party may terminate this agreement with 60 days written notice.",
+          "law": "Governing law: This agreement is governed by the laws of the Arab Republic of Egypt."
+        }
+      }
+    }
+  },
+  "comparisons": [],
+  "totals": [],
+  "contract": {
+    "number": "SA-970",
+    "supplier": "Sinai Industrial Parts",
+    "buyer": "Pharos University",
+    "clauses": {
+      "delivery": 14,
+      "warranty": 12,
+      "insurance": null,
+      "termination": 60,
+      "law": null
+    },
+    "notes": [],
+    "fmt": "pdf",
+    "filename": "contract_32.pdf"
+  }
+}

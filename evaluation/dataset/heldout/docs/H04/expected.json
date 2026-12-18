@@ -1,0 +1,112 @@
+{
+  "set_id": "H04",
+  "seed": 42,
+  "defects": [
+    "missing_line"
+  ],
+  "features": [],
+  "documents": {
+    "inv_h04.docx": {
+      "kind": "invoice",
+      "format": "docx",
+      "fields": {
+        "invoice_number": "INV-7930",
+        "po_number": "PO-2337",
+        "invoice_date": "2026-11-24",
+        "due_date": "2026-12-24",
+        "supplier": "Sinai Industrial Parts",
+        "buyer": "Pharos University",
+        "currency": "EGP",
+        "subtotal": "26110.14",
+        "discount": null,
+        "tax": "3655.42",
+        "total": "29765.56",
+        "lines": [
+          {
+            "description": "Desk lamp LED",
+            "sku": "LMP-L1",
+            "quantity": "37",
+            "unit_price": "527.72",
+            "line_total": "19525.64"
+          },
+          {
+            "description": "Wireless keyboard",
+            "sku": "KBD-W2",
+            "quantity": "13",
+            "unit_price": "506.50",
+            "line_total": "6584.50"
+          }
+        ]
+      }
+    },
+    "po_h04.docx": {
+      "kind": "purchase_order",
+      "format": "docx",
+      "fields": {
+        "po_number": "PO-2337",
+        "order_date": "2026-11-04",
+        "delivery_date": "2026-11-18",
+        "supplier": "Sinai Industrial Parts",
+        "buyer": "Pharos University",
+        "currency": "EGP",
+        "subtotal": "30822.18",
+        "discount": null,
+        "tax": "4315.11",
+        "total": "35137.29",
+        "lines": [
+          {
+            "description": "Desk lamp LED",
+            "sku": "LMP-L1",
+            "quantity": "37",
+            "unit_price": "527.72",
+            "line_total": "19525.64"
+          },
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "2",
+            "unit_price": "2356.02",
+            "line_total": "4712.04"
+          },
+          {
+            "description": "Wireless keyboard",
+            "sku": "KBD-W2",
+            "quantity": "13",
+            "unit_price": "506.50",
+            "line_total": "6584.50"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "left": "inv_h04.docx",
+      "right": "po_h04.docx",
+      "findings": [
+        {
+          "type": "missing_line",
+          "field": "line",
+          "line": "USB-C docking station",
+          "left": null,
+          "right": "USB-C docking station"
+        },
+        {
+          "type": "total_mismatch",
+          "field": "total",
+          "left": "29765.56",
+          "right": "35137.29"
+        }
+      ],
+      "total_basis": "total",
+      "total_difference_pct": 15.29
+    }
+  ],
+  "totals": [
+    {
+      "file": "inv_h04.docx",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "set_id": "S25",
+  "seed": 42,
+  "defects": [
+    "unit_price_mismatch"
+  ],
+  "features": [],
+  "documents": {
+    "inv_25.pdf": {
+      "kind": "invoice",
+      "format": "pdf",
+      "fields": {
+        "invoice_number": "INV-5743",
+        "po_number": "PO-6754",
+        "invoice_date": "2026-12-11",
+        "due_date": "2027-01-10",
+        "supplier": "Red Sea Logistics",
+        "buyer": "Pharos University",
+        "currency": "EGP",
+        "subtotal": "69690.12",
+        "discount": null,
+        "tax": "9756.62",
+        "total": "79446.74",
+        "lines": [
+          {
+            "description": "Desk lamp LED",
+            "sku": "LMP-L1",
+            "quantity": "21",
+            "unit_price": "436.38",
+            "line_total": "9163.98"
+          },
+          {
+            "description": "Printer toner cartridge",
+            "sku": "TON-85",
+            "quantity": "33",
+            "unit_price": "1668.58",
+            "line_total": "55063.14"
+          },
+          {
+            "description": "A4 paper boxes",
+            "sku": "PAP-A4",
+            "quantity": "36",
+            "unit_price": "151.75",
+            "line_total": "5463.00"
+          }
+        ]
+      }
+    },
+    "po_25.xlsx": {
+      "kind": "purchase_order",
+      "format": "xlsx",
+      "fields": {
+        "po_number": "PO-6754",
+        "order_date": "2026-11-22",
+        "delivery_date": "2026-12-06",
+        "supplier": "Red Sea Logistics",
+        "buyer": "Pharos University",
+        "currency": "EGP",
+        "subtotal": "63790.38",
+        "discount": null,
+        "tax": "8930.65",
+        "total": "72721.03",
+        "lines": [
+          {
+            "description": "Desk lamp LED",
+            "sku": "LMP-L1",
+            "quantity": "21",
+            "unit_price": "436.38",
+            "line_total": "9163.98"
+          },
+          {
+            "description": "Printer toner cartridge",
+            "sku": "TON-85",
+            "quantity": "33",
+            "unit_price": "1489.80",
+            "line_total": "49163.40"
+          },
+          {
+            "description": "A4 paper boxes",
+            "sku": "PAP-A4",
+            "quantity": "36",
+            "unit_price": "151.75",
+            "line_total": "5463.00"
+          }
+        ]
+      }
+    },
+    "grn_25.docx": {
+      "kind": "delivery_receipt",
+      "format": "docx",
+      "fields": {
+        "receipt_number": "GRN-120",
+        "po_number": "PO-6754",
+        "received_date": "2026-12-04",
+        "supplier": "Red Sea Logistics",
+        "buyer": "Pharos University",
+        "currency": "EGP",
+        "subtotal": "63790.38",
+        "discount": null,
+        "tax": null,
+        "total": "63790.38",
+        "lines": [
+          {
+            "description": "Desk lamp LED",
+            "sku": "LMP-L1",
+            "quantity": "21",
+            "unit_price": "436.38",
+            "line_total": "9163.98"
+          },
+          {
+            "description": "Printer toner cartridge",
+            "sku": "TON-85",
+            "quantity": "33",
+            "unit_price": "1489.80",
+            "line_total": "49163.40"
+          },
+          {
+            "description": "A4 paper boxes",
+            "sku": "PAP-A4",
+            "quantity": "36",
+            "unit_price": "151.75",
+            "line_total": "5463.00"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "left": "inv_25.pdf",
+      "right": "po_25.xlsx",
+      "findings": [
+        {
+          "type": "unit_price_mismatch",
+          "field": "unit_price",
+          "line": "Printer toner cartridge",
+          "left": "1668.58",
+          "right": "1489.80"
+        },
+        {
+          "type": "total_mismatch",
+          "field": "total",
+          "left": "79446.74",
+          "right": "72721.03"
+        }
+      ],
+      "total_basis": "total",
+      "total_difference_pct": 9.25
+    },
+    {
+      "left": "inv_25.pdf",
+      "right": "grn_25.docx",
+      "findings": [
+        {
+          "type": "unit_price_mismatch",
+          "field": "unit_price",
+          "line": "Printer toner cartridge",
+          "left": "1668.58",
+          "right": "1489.80"
+        },
+        {
+          "type": "total_mismatch",
+          "field": "total",
+          "left": "69690.12",
+          "right": "63790.38"
+        }
+      ],
+      "total_basis": "total before tax",
+      "total_difference_pct": 9.25
+    }
+  ],
+  "totals": [
+    {
+      "file": "inv_25.pdf",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}
