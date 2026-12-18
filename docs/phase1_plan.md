@@ -9,11 +9,11 @@ Rubric targets this phase: C1, C3, C4, C5, C13 fully; foundations for C6, C9, C1
 - CI job: `docker compose up` with `LLM_MODEL=fake` plus one Q&A smoke (protects the must-have "one-command startup")
 - Confirm the 5 testers are booked (C3 needs "tested with 5+ users")
 
-## 1. Shared contracts (first)
+## 1. Shared contracts (first): DONE (Dec 17, PR #4)
 - Pydantic `InvoiceSchema`, `POSchema`, `ReceiptSchema`, `Finding`, `RequirementResult` in `common/schemas.py`
 - `AgentState` gains `findings`, `evidence`, `escalation`, `context_tokens` (C5 context budget)
 
-## 2. Tools on the MCP server — C4, Ch 4
+## 2. Tools on the MCP server — C4, Ch 4: DONE (Dec 17, PR #5; OCR/extraction fixes PRs #9, #10)
 - Table-aware parsing: PyMuPDF `find_tables`, merged-cell fill-down, one row per chunk line (found on the exam schedule; invoices need it for line items)
 - `extract_fields`: LLM to schema, Pydantic validation, one retry with the errors, partial result marks missing fields
 - `calculate_totals`: pure Python, no LLM (Ch 1 "plain code where code suffices")
@@ -40,10 +40,12 @@ Rubric targets this phase: C1, C3, C4, C5, C13 fully; foundations for C6, C9, C1
 - `make eval`: tool recall, tool precision, parameter accuracy, task success, escalation accuracy into `results/<run_id>.json`
 - Held-out folder created now, kept empty of prompts and exemplars (leakage cap)
 
-## 6. C1 use case — Ch 1, FDE: DRAFT (Dec 18), `docs/use_case.md` + `docs/timing_sheet.md`; baseline timing pending
+## 6. C1 use case — Ch 1, FDE: DONE except the baseline (Dec 18)
+- Done: problem, code vs workflow vs agent justification, 4 scenarios with targets, measured agent runs (`docs/use_case.md`, PDFs in `docs/pdf/`)
+- **Deferred to Phase 3:** the human timing baseline runs in the same sessions as the 5 C3 user testers (+15 min each), using `docs/timing_sheet.md` and `docs/tester_message.md`. Not part of the Phase 1 exit gate.
 - `docs/use_case.md`: timed manual baseline (3–5 people, invoice vs PO); code vs workflow vs agent justification; 4 scenarios with numeric targets
 
-## 7. Demo-check readiness built in this phase
+## 7. Demo-check readiness built in this phase (broken tool + escalation work; unseen case waits on step 5)
 - Unseen case: generator + `make eval` accept a new case file
 - Broken tool: `make break-search` / `make break-extract` show retry then failure card
 - Escalation: one sample PO mismatch triggers the approval card
