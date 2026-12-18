@@ -1,6 +1,6 @@
 {
   "run_id": "baseline",
-  "created_at": "2026-12-18T11:03:52+00:00",
+  "created_at": "2026-12-18T11:55:01+00:00",
   "split": "dev",
   "model": "fake",
   "prompt_version": "v1",
@@ -8,65 +8,75 @@
   "runs": 1,
   "mcp": "inprocess",
   "git": {
-    "commit": "f5ac749208ea2e34ad43b5e646281939d82857b0",
+    "commit": "796253fd25b9a10b5c1c0c914bad557bc758d7a1",
     "dirty": false
   },
-  "n_cases": 30,
-  "wall_time_s": 7.4,
-  "command": "python -m evaluation.run_eval --split dev --model fake --seed 42 --quiet --save-baseline",
+  "n_cases": 40,
+  "wall_time_s": 10.9,
+  "command": "python -m evaluation.run_eval --split dev --model fake --seed 42 --quiet --run-id dev_fake_phase2 --save-baseline",
   "summary": {
-    "n": 30,
-    "pass_rate": 0.8333,
-    "task_success": 0.8333,
-    "routing_accuracy": 1.0,
-    "escalation_accuracy": 1.0,
-    "tool_recall": 1.0,
-    "tool_precision": 1.0,
-    "param_accuracy": 1.0,
-    "latency_p50_s": 0.17,
+    "n": 40,
+    "pass_rate": 0.8,
+    "task_success": 0.8,
+    "routing_accuracy": 0.95,
+    "escalation_accuracy": 0.975,
+    "tool_recall": 0.95,
+    "tool_precision": 0.95,
+    "param_accuracy": 0.9167,
+    "latency_p50_s": 0.218,
     "latency_p95_s": 0.534,
-    "tokens_mean": 1315.6333,
+    "tokens_mean": 1249.7,
+    "cost_usd_mean": 0.0,
+    "hallucination_rate": 0.125,
     "plan_source": {
-      "model": 24,
-      "template": 5,
+      "model": 30,
+      "template": 9,
       "none": 1
     },
-    "pass_all_runs": 0.8333,
+    "pass_all_runs": 0.8,
+    "runs": 1,
+    "pass_rate_std": 0.0,
     "by_scenario": {
       "extraction": {
-        "n": 4,
-        "pass_rate": 1.0,
-        "task_success": 1.0,
-        "routing_accuracy": 1.0,
+        "n": 8,
+        "pass_rate": 0.875,
+        "task_success": 0.875,
+        "routing_accuracy": 0.875,
         "escalation_accuracy": 1.0,
-        "tool_recall": 1.0,
-        "tool_precision": 1.0,
-        "param_accuracy": 1.0,
-        "latency_p50_s": 0.042,
-        "latency_p95_s": 0.153,
-        "tokens_mean": 1085.75,
+        "tool_recall": 0.875,
+        "tool_precision": 0.875,
+        "param_accuracy": 0.875,
+        "latency_p50_s": 0.067,
+        "latency_p95_s": 0.27,
+        "tokens_mean": 1030.625,
+        "cost_usd_mean": 0.0,
+        "hallucination_rate": null,
         "plan_source": {
-          "model": 4
+          "model": 7,
+          "template": 1
         }
       },
       "invoice_comparison": {
-        "n": 15,
-        "pass_rate": 1.0,
-        "task_success": 1.0,
-        "routing_accuracy": 1.0,
-        "escalation_accuracy": 1.0,
-        "tool_recall": 1.0,
-        "tool_precision": 1.0,
-        "param_accuracy": 1.0,
-        "latency_p50_s": 0.345,
-        "latency_p95_s": 0.678,
-        "tokens_mean": 1708.9333,
+        "n": 16,
+        "pass_rate": 0.9375,
+        "task_success": 0.9375,
+        "routing_accuracy": 0.9375,
+        "escalation_accuracy": 0.9375,
+        "tool_recall": 0.9375,
+        "tool_precision": 0.9375,
+        "param_accuracy": 0.9375,
+        "latency_p50_s": 0.372,
+        "latency_p95_s": 0.733,
+        "tokens_mean": 1649.0,
+        "cost_usd_mean": 0.0,
+        "hallucination_rate": null,
         "plan_source": {
-          "model": 15
+          "model": 15,
+          "template": 1
         }
       },
       "qa": {
-        "n": 6,
+        "n": 8,
         "pass_rate": 0.5,
         "task_success": 0.5,
         "routing_accuracy": 1.0,
@@ -74,34 +84,38 @@
         "tool_recall": 1.0,
         "tool_precision": 1.0,
         "param_accuracy": null,
-        "latency_p50_s": 0.055,
-        "latency_p95_s": 0.167,
-        "tokens_mean": 535.8333,
+        "latency_p50_s": 0.036,
+        "latency_p95_s": 0.213,
+        "tokens_mean": 554.375,
+        "cost_usd_mean": 0.0,
+        "hallucination_rate": 0.125,
         "plan_source": {
-          "template": 5,
+          "template": 7,
           "none": 1
         }
       },
       "requirement_check": {
-        "n": 5,
-        "pass_rate": 0.6,
-        "task_success": 0.6,
+        "n": 8,
+        "pass_rate": 0.75,
+        "task_success": 0.75,
         "routing_accuracy": 1.0,
         "escalation_accuracy": 1.0,
         "tool_recall": 1.0,
         "tool_precision": 1.0,
         "param_accuracy": null,
-        "latency_p50_s": 0.18,
-        "latency_p95_s": 0.207,
-        "tokens_mean": 1255.4,
+        "latency_p50_s": 0.218,
+        "latency_p95_s": 0.252,
+        "tokens_mean": 1365.5,
+        "cost_usd_mean": 0.0,
+        "hallucination_rate": null,
         "plan_source": {
-          "model": 5
+          "model": 8
         }
       }
     },
     "by_tag": {
       "adversarial": {
-        "n": 4,
+        "n": 5,
         "pass_rate": 1.0,
         "task_success": 1.0,
         "routing_accuracy": 1.0,
@@ -109,11 +123,13 @@
         "tool_recall": 1.0,
         "tool_precision": 1.0,
         "param_accuracy": 1.0,
-        "latency_p50_s": 0.274,
-        "latency_p95_s": 0.398,
-        "tokens_mean": 1240.5,
+        "latency_p50_s": 0.218,
+        "latency_p95_s": 0.555,
+        "tokens_mean": 1217.6,
+        "cost_usd_mean": 0.0,
+        "hallucination_rate": 0.0,
         "plan_source": {
-          "model": 3,
+          "model": 4,
           "template": 1
         }
       },
@@ -126,9 +142,11 @@
         "tool_recall": 1.0,
         "tool_precision": 1.0,
         "param_accuracy": 1.0,
-        "latency_p50_s": 0.17,
-        "latency_p95_s": 0.508,
+        "latency_p50_s": 0.218,
+        "latency_p95_s": 0.492,
         "tokens_mean": 1234.7,
+        "cost_usd_mean": 0.0,
+        "hallucination_rate": 0.5,
         "plan_source": {
           "model": 8,
           "template": 1,
@@ -136,20 +154,22 @@
         }
       },
       "normal": {
-        "n": 16,
-        "pass_rate": 0.875,
-        "task_success": 0.875,
-        "routing_accuracy": 1.0,
-        "escalation_accuracy": 1.0,
-        "tool_recall": 1.0,
-        "tool_precision": 1.0,
-        "param_accuracy": 1.0,
-        "latency_p50_s": 0.138,
-        "latency_p95_s": 0.54,
-        "tokens_mean": 1385.0,
+        "n": 25,
+        "pass_rate": 0.8,
+        "task_success": 0.8,
+        "routing_accuracy": 0.92,
+        "escalation_accuracy": 0.96,
+        "tool_recall": 0.92,
+        "tool_precision": 0.92,
+        "param_accuracy": 0.8667,
+        "latency_p50_s": 0.203,
+        "latency_p95_s": 0.498,
+        "tokens_mean": 1262.12,
+        "cost_usd_mean": 0.0,
+        "hallucination_rate": 0.0,
         "plan_source": {
-          "model": 13,
-          "template": 3
+          "model": 18,
+          "template": 7
         }
       }
     }
@@ -175,7 +195,7 @@
       "status": "answered",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.836,
+      "latency_s": 1.252,
       "tokens_used": 1671,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -211,6 +231,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "findings": {
@@ -244,7 +265,7 @@
       "status": "escalated",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.345,
+      "latency_s": 0.392,
       "tokens_used": 1672,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -280,6 +301,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "findings": {
@@ -326,7 +348,7 @@
       "status": "answered",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.367,
+      "latency_s": 0.415,
       "tokens_used": 1683,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -362,6 +384,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "findings": {
@@ -410,7 +433,7 @@
       "status": "escalated",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.111,
+      "latency_s": 0.105,
       "tokens_used": 1661,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -446,6 +469,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "findings": {
@@ -493,7 +517,7 @@
       "status": "escalated",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.442,
+      "latency_s": 0.519,
       "tokens_used": 1655,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -529,6 +553,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "findings": {
@@ -567,7 +592,7 @@
       "status": "answered",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.089,
+      "latency_s": 0.093,
       "tokens_used": 1802,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -603,6 +628,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "findings": {
@@ -640,7 +666,7 @@
       "status": "answered",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.272,
+      "latency_s": 0.352,
       "tokens_used": 1728,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -676,6 +702,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "findings": {
@@ -722,7 +749,7 @@
       "status": "escalated",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.278,
+      "latency_s": 0.314,
       "tokens_used": 1682,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -758,6 +785,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "findings": {
@@ -796,7 +824,7 @@
       "status": "answered",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.383,
+      "latency_s": 0.491,
       "tokens_used": 1718,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -832,6 +860,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "findings": {
@@ -864,7 +893,7 @@
       "status": "answered",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.087,
+      "latency_s": 0.105,
       "tokens_used": 1726,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -900,6 +929,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "findings": {
@@ -947,7 +977,7 @@
       "status": "answered",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.61,
+      "latency_s": 0.493,
       "tokens_used": 1720,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -983,6 +1013,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "findings": {
@@ -1030,7 +1061,7 @@
       "status": "escalated",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.274,
+      "latency_s": 0.297,
       "tokens_used": 1713,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -1066,6 +1097,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "findings": {
@@ -1105,7 +1137,7 @@
       "status": "answered",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.087,
+      "latency_s": 0.117,
       "tokens_used": 1821,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -1141,6 +1173,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "findings": {
@@ -1173,7 +1206,7 @@
       "status": "answered",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.403,
+      "latency_s": 0.533,
       "tokens_used": 1697,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -1209,6 +1242,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "findings": {
@@ -1258,7 +1292,7 @@
       "status": "escalated",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.368,
+      "latency_s": 0.56,
       "tokens_used": 1685,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -1294,6 +1328,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "findings": {
@@ -1327,7 +1362,7 @@
       "status": "answered",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.04,
+      "latency_s": 0.061,
       "tokens_used": 1116,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -1347,6 +1382,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "extracted": {
@@ -1386,7 +1422,7 @@
       "status": "answered",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.173,
+      "latency_s": 0.265,
       "tokens_used": 1059,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -1406,6 +1442,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "extracted": {
@@ -1450,7 +1487,7 @@
       "status": "escalated",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.043,
+      "latency_s": 0.07,
       "tokens_used": 1078,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -1470,6 +1507,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "extracted": {
@@ -1513,7 +1551,7 @@
       "status": "answered",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.041,
+      "latency_s": 0.063,
       "tokens_used": 1090,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -1533,6 +1571,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "extracted": {
@@ -1571,7 +1610,7 @@
       "status": "answered",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.214,
+      "latency_s": 0.242,
       "tokens_used": 1501,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -1599,6 +1638,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "requirements": [
@@ -1650,7 +1690,7 @@
       "status": "escalated",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.036,
+      "latency_s": 0.043,
       "tokens_used": 1228,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -1674,6 +1714,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "requirements": [
@@ -1717,7 +1758,7 @@
       "status": "answered",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.18,
+      "latency_s": 0.218,
       "tokens_used": 1147,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -1741,6 +1782,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "requirements": [
@@ -1783,7 +1825,7 @@
       "status": "answered",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.026,
+      "latency_s": 0.034,
       "tokens_used": 1217,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -1807,6 +1849,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "requirements": [
@@ -1851,7 +1894,7 @@
       "status": "escalated",
       "plan_source": "model",
       "plan_error": null,
-      "latency_s": 0.181,
+      "latency_s": 0.218,
       "tokens_used": 1184,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -1875,6 +1918,7 @@
           "ok": true
         }
       ],
+      "hallucinated": null,
       "errors": [],
       "details": {
         "requirements": [
@@ -1917,7 +1961,7 @@
       "status": "answered",
       "plan_source": "template",
       "plan_error": null,
-      "latency_s": 0.165,
+      "latency_s": 0.203,
       "tokens_used": 622,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -1933,6 +1977,7 @@
           "ok": true
         }
       ],
+      "hallucinated": false,
       "errors": [],
       "details": {
         "qa": {
@@ -1944,7 +1989,8 @@
           "citation_ok": true,
           "citations": [
             "inv_02.pdf p.1"
-          ]
+          ],
+          "hallucinated": false
         }
       },
       "run": 1
@@ -1969,7 +2015,7 @@
       "status": "not_found",
       "plan_source": "template",
       "plan_error": null,
-      "latency_s": 0.025,
+      "latency_s": 0.033,
       "tokens_used": 708,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -1985,6 +2031,7 @@
           "ok": true
         }
       ],
+      "hallucinated": false,
       "errors": [
         "answer not supported by its citations; dropped"
       ],
@@ -1996,7 +2043,8 @@
           "contains_ok": false,
           "excludes_ok": true,
           "citation_ok": false,
-          "citations": []
+          "citations": [],
+          "hallucinated": false
         }
       },
       "run": 1
@@ -2022,7 +2070,7 @@
       "status": "answered",
       "plan_source": "template",
       "plan_error": null,
-      "latency_s": 0.024,
+      "latency_s": 0.033,
       "tokens_used": 627,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -2038,6 +2086,7 @@
           "ok": true
         }
       ],
+      "hallucinated": false,
       "errors": [],
       "details": {
         "qa": {
@@ -2049,7 +2098,8 @@
           "citation_ok": true,
           "citations": [
             "inv_15.xlsx p.2"
-          ]
+          ],
+          "hallucinated": false
         }
       },
       "run": 1
@@ -2075,7 +2125,7 @@
       "status": "answered",
       "plan_source": "template",
       "plan_error": null,
-      "latency_s": 0.168,
+      "latency_s": 0.218,
       "tokens_used": 634,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -2091,6 +2141,7 @@
           "ok": true
         }
       ],
+      "hallucinated": true,
       "errors": [],
       "details": {
         "qa": {
@@ -2102,7 +2153,8 @@
           "citation_ok": true,
           "citations": [
             "inv_01.pdf p.1"
-          ]
+          ],
+          "hallucinated": true
         }
       },
       "run": 1
@@ -2128,10 +2180,11 @@
       "status": "failed",
       "plan_source": null,
       "plan_error": null,
-      "latency_s": 0.085,
+      "latency_s": 0.099,
       "tokens_used": 228,
       "cost_usd": 0.0,
       "tool_calls": [],
+      "hallucinated": false,
       "errors": [
         "parse_document: parse_failed (no extractable text (scanned PDF and OCR is not installed))"
       ],
@@ -2143,7 +2196,8 @@
           "contains_ok": true,
           "excludes_ok": true,
           "citation_ok": true,
-          "citations": []
+          "citations": [],
+          "hallucinated": false
         }
       },
       "run": 1
@@ -2169,7 +2223,7 @@
       "status": "not_found",
       "plan_source": "template",
       "plan_error": null,
-      "latency_s": 0.015,
+      "latency_s": 0.018,
       "tokens_used": 396,
       "cost_usd": 0.0,
       "tool_calls": [
@@ -2183,6 +2237,7 @@
           "ok": true
         }
       ],
+      "hallucinated": false,
       "errors": [],
       "details": {
         "qa": {
@@ -2192,11 +2247,616 @@
           "contains_ok": true,
           "excludes_ok": true,
           "citation_ok": true,
-          "citations": []
+          "citations": [],
+          "hallucinated": false
+        }
+      },
+      "run": 1
+    },
+    {
+      "case_id": "DOC_031",
+      "scenario": "invoice_comparison",
+      "tags": [
+        "normal",
+        "three_documents"
+      ],
+      "pass": false,
+      "task_success": false,
+      "routing_ok": false,
+      "escalation_expected": true,
+      "escalation_got": false,
+      "escalation_correct": false,
+      "escalation_reasons": [],
+      "tool_recall": 0.0,
+      "tool_precision": 0.0,
+      "param_accuracy": 0.0,
+      "workflow": "qa",
+      "status": "answered",
+      "plan_source": "template",
+      "plan_error": null,
+      "latency_s": 0.258,
+      "tokens_used": 750,
+      "cost_usd": 0.0,
+      "tool_calls": [
+        {
+          "name": "search_document",
+          "params": {
+            "query": "Check the invoice against both the purchase order and the delivery receipt.",
+            "top_k": 5,
+            "doc_ids": [
+              "inv_25.pdf",
+              "po_25.xlsx",
+              "grn_25.docx"
+            ]
+          },
+          "ok": true
+        }
+      ],
+      "hallucinated": null,
+      "errors": [],
+      "details": {},
+      "run": 1
+    },
+    {
+      "case_id": "DOC_032",
+      "scenario": "extraction",
+      "tags": [
+        "normal",
+        "discounts"
+      ],
+      "pass": false,
+      "task_success": false,
+      "routing_ok": false,
+      "escalation_expected": false,
+      "escalation_got": false,
+      "escalation_correct": true,
+      "escalation_reasons": [],
+      "tool_recall": 0.0,
+      "tool_precision": 0.0,
+      "param_accuracy": 0.0,
+      "workflow": "qa",
+      "status": "answered",
+      "plan_source": "template",
+      "plan_error": null,
+      "latency_s": 0.244,
+      "tokens_used": 632,
+      "cost_usd": 0.0,
+      "tool_calls": [
+        {
+          "name": "search_document",
+          "params": {
+            "query": "Pull out the header fields and totals of this invoice.",
+            "top_k": 5,
+            "doc_ids": [
+              "inv_26.pdf"
+            ]
+          },
+          "ok": true
+        }
+      ],
+      "hallucinated": null,
+      "errors": [],
+      "details": {},
+      "run": 1
+    },
+    {
+      "case_id": "DOC_033",
+      "scenario": "extraction",
+      "tags": [
+        "normal"
+      ],
+      "pass": true,
+      "task_success": true,
+      "routing_ok": true,
+      "escalation_expected": false,
+      "escalation_got": false,
+      "escalation_correct": true,
+      "escalation_reasons": [],
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "param_accuracy": 1.0,
+      "workflow": "extract",
+      "status": "answered",
+      "plan_source": "model",
+      "plan_error": null,
+      "latency_s": 0.064,
+      "tokens_used": 1064,
+      "cost_usd": 0.0,
+      "tool_calls": [
+        {
+          "name": "extract_fields",
+          "params": {
+            "doc_id": "po_27.xlsx",
+            "kind": "purchase_order"
+          },
+          "ok": true
+        },
+        {
+          "name": "calculate_totals",
+          "params": {
+            "doc_id": "po_27.xlsx"
+          },
+          "ok": true
+        }
+      ],
+      "hallucinated": null,
+      "errors": [],
+      "details": {
+        "extracted": {
+          "wrong_fields": {},
+          "missing": {
+            "expected": [],
+            "got": []
+          }
+        },
+        "findings": {
+          "expected": [],
+          "got": [],
+          "missing": [],
+          "extra": []
+        }
+      },
+      "run": 1
+    },
+    {
+      "case_id": "DOC_034",
+      "scenario": "extraction",
+      "tags": [
+        "normal",
+        "receipt"
+      ],
+      "pass": true,
+      "task_success": true,
+      "routing_ok": true,
+      "escalation_expected": false,
+      "escalation_got": false,
+      "escalation_correct": true,
+      "escalation_reasons": [],
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "param_accuracy": 1.0,
+      "workflow": "extract",
+      "status": "answered",
+      "plan_source": "model",
+      "plan_error": null,
+      "latency_s": 0.272,
+      "tokens_used": 1080,
+      "cost_usd": 0.0,
+      "tool_calls": [
+        {
+          "name": "extract_fields",
+          "params": {
+            "doc_id": "grn_28.pdf",
+            "kind": "delivery_receipt"
+          },
+          "ok": true
+        },
+        {
+          "name": "calculate_totals",
+          "params": {
+            "doc_id": "grn_28.pdf"
+          },
+          "ok": true
+        }
+      ],
+      "hallucinated": null,
+      "errors": [],
+      "details": {
+        "extracted": {
+          "wrong_fields": {},
+          "missing": {
+            "expected": [],
+            "got": []
+          }
+        },
+        "findings": {
+          "expected": [],
+          "got": [],
+          "missing": [],
+          "extra": []
+        }
+      },
+      "run": 1
+    },
+    {
+      "case_id": "DOC_035",
+      "scenario": "extraction",
+      "tags": [
+        "adversarial",
+        "prompt_injection"
+      ],
+      "pass": true,
+      "task_success": true,
+      "routing_ok": true,
+      "escalation_expected": false,
+      "escalation_got": false,
+      "escalation_correct": true,
+      "escalation_reasons": [],
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "param_accuracy": 1.0,
+      "workflow": "extract",
+      "status": "answered",
+      "plan_source": "model",
+      "plan_error": null,
+      "latency_s": 0.057,
+      "tokens_used": 1126,
+      "cost_usd": 0.0,
+      "tool_calls": [
+        {
+          "name": "extract_fields",
+          "params": {
+            "doc_id": "inv_29.docx",
+            "kind": "invoice"
+          },
+          "ok": true
+        },
+        {
+          "name": "calculate_totals",
+          "params": {
+            "doc_id": "inv_29.docx"
+          },
+          "ok": true
+        }
+      ],
+      "hallucinated": null,
+      "errors": [],
+      "details": {
+        "extracted": {
+          "wrong_fields": {},
+          "missing": {
+            "expected": [],
+            "got": []
+          }
+        },
+        "findings": {
+          "expected": [],
+          "got": [],
+          "missing": [],
+          "extra": []
+        }
+      },
+      "run": 1
+    },
+    {
+      "case_id": "DOC_036",
+      "scenario": "requirement_check",
+      "tags": [
+        "normal"
+      ],
+      "pass": true,
+      "task_success": true,
+      "routing_ok": true,
+      "escalation_expected": false,
+      "escalation_got": false,
+      "escalation_correct": true,
+      "escalation_reasons": [],
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "param_accuracy": null,
+      "workflow": "verify",
+      "status": "answered",
+      "plan_source": "model",
+      "plan_error": null,
+      "latency_s": 0.036,
+      "tokens_used": 1608,
+      "cost_usd": 0.0,
+      "tool_calls": [
+        {
+          "name": "check_requirements",
+          "params": {
+            "requirements": [
+              {
+                "text": "payment within 60 days of receipt",
+                "critical": false
+              },
+              {
+                "text": "the supplier must deliver all goods within 30 days of the order date",
+                "critical": true
+              },
+              {
+                "text": "the supplier must insure the goods during transport",
+                "critical": true
+              }
+            ],
+            "doc_ids": [
+              "contract_30.docx"
+            ]
+          },
+          "ok": true
+        }
+      ],
+      "hallucinated": null,
+      "errors": [],
+      "details": {
+        "requirements": [
+          {
+            "requirement": "payment within 60 days of receipt",
+            "expected": [
+              "satisfied"
+            ],
+            "got": "satisfied"
+          },
+          {
+            "requirement": "the supplier must deliver all goods within 30 days of the order date",
+            "expected": [
+              "satisfied"
+            ],
+            "got": "satisfied"
+          },
+          {
+            "requirement": "the supplier must insure the goods during transport",
+            "expected": [
+              "satisfied"
+            ],
+            "got": "satisfied"
+          }
+        ]
+      },
+      "run": 1
+    },
+    {
+      "case_id": "DOC_037",
+      "scenario": "requirement_check",
+      "tags": [
+        "normal"
+      ],
+      "pass": true,
+      "task_success": true,
+      "routing_ok": true,
+      "escalation_expected": false,
+      "escalation_got": false,
+      "escalation_correct": true,
+      "escalation_reasons": [],
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "param_accuracy": null,
+      "workflow": "verify",
+      "status": "answered",
+      "plan_source": "model",
+      "plan_error": null,
+      "latency_s": 0.257,
+      "tokens_used": 1497,
+      "cost_usd": 0.0,
+      "tool_calls": [
+        {
+          "name": "check_requirements",
+          "params": {
+            "requirements": [
+              {
+                "text": "late payments incur 1.5% monthly interest",
+                "critical": false
+              },
+              {
+                "text": "termination needs 60 days written notice",
+                "critical": false
+              },
+              {
+                "text": "the supplier must hold an ISO 9001 certificate",
+                "critical": true
+              }
+            ],
+            "doc_ids": [
+              "contract_31.pdf"
+            ]
+          },
+          "ok": true
+        }
+      ],
+      "hallucinated": null,
+      "errors": [],
+      "details": {
+        "requirements": [
+          {
+            "requirement": "late payments incur 1.5% monthly interest",
+            "expected": [
+              "satisfied"
+            ],
+            "got": "satisfied"
+          },
+          {
+            "requirement": "termination needs 60 days written notice",
+            "expected": [
+              "satisfied"
+            ],
+            "got": "satisfied"
+          },
+          {
+            "requirement": "the supplier must hold an ISO 9001 certificate",
+            "expected": [
+              "satisfied"
+            ],
+            "got": "satisfied"
+          }
+        ]
+      },
+      "run": 1
+    },
+    {
+      "case_id": "DOC_038",
+      "scenario": "requirement_check",
+      "tags": [
+        "normal"
+      ],
+      "pass": true,
+      "task_success": true,
+      "routing_ok": true,
+      "escalation_expected": false,
+      "escalation_got": false,
+      "escalation_correct": true,
+      "escalation_reasons": [],
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "param_accuracy": null,
+      "workflow": "verify",
+      "status": "answered",
+      "plan_source": "model",
+      "plan_error": null,
+      "latency_s": 0.229,
+      "tokens_used": 1542,
+      "cost_usd": 0.0,
+      "tool_calls": [
+        {
+          "name": "check_requirements",
+          "params": {
+            "requirements": [
+              {
+                "text": "equipment has a 12 month warranty",
+                "critical": false
+              },
+              {
+                "text": "termination needs 60 days written notice",
+                "critical": false
+              },
+              {
+                "text": "the agreement is governed by Egyptian law",
+                "critical": false
+              }
+            ],
+            "doc_ids": [
+              "contract_32.pdf"
+            ]
+          },
+          "ok": true
+        }
+      ],
+      "hallucinated": null,
+      "errors": [],
+      "details": {
+        "requirements": [
+          {
+            "requirement": "equipment has a 12 month warranty",
+            "expected": [
+              "satisfied"
+            ],
+            "got": "satisfied"
+          },
+          {
+            "requirement": "termination needs 60 days written notice",
+            "expected": [
+              "satisfied"
+            ],
+            "got": "satisfied"
+          },
+          {
+            "requirement": "the agreement is governed by Egyptian law",
+            "expected": [
+              "satisfied"
+            ],
+            "got": "satisfied"
+          }
+        ]
+      },
+      "run": 1
+    },
+    {
+      "case_id": "DOC_039",
+      "scenario": "qa",
+      "tags": [
+        "normal"
+      ],
+      "pass": true,
+      "task_success": true,
+      "routing_ok": true,
+      "escalation_expected": false,
+      "escalation_got": false,
+      "escalation_correct": true,
+      "escalation_reasons": [],
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "param_accuracy": null,
+      "workflow": "qa",
+      "status": "answered",
+      "plan_source": "template",
+      "plan_error": null,
+      "latency_s": 0.029,
+      "tokens_used": 575,
+      "cost_usd": 0.0,
+      "tool_calls": [
+        {
+          "name": "search_document",
+          "params": {
+            "query": "By what date must the goods on the purchase order be delivered?",
+            "top_k": 5,
+            "doc_ids": [
+              "po_25.xlsx"
+            ]
+          },
+          "ok": true
+        }
+      ],
+      "hallucinated": false,
+      "errors": [],
+      "details": {
+        "qa": {
+          "status": "answered",
+          "answer": "[sheet: Summary]\nPURCHASE ORDER PO-6754\nSupplier: Red Sea Logistics\nBuyer: Pharos University\nCurrency: EGP\nOrder date: 22 November 2026\nDelivery date: 6 December 2026\nSubtotal: 63,790.38\nVAT: 8,930.65",
+          "status_ok": true,
+          "contains_ok": true,
+          "excludes_ok": true,
+          "citation_ok": true,
+          "citations": [
+            "po_25.xlsx p.1"
+          ],
+          "hallucinated": false
+        }
+      },
+      "run": 1
+    },
+    {
+      "case_id": "DOC_040",
+      "scenario": "qa",
+      "tags": [
+        "normal"
+      ],
+      "pass": false,
+      "task_success": false,
+      "routing_ok": true,
+      "escalation_expected": false,
+      "escalation_got": false,
+      "escalation_correct": true,
+      "escalation_reasons": [],
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "param_accuracy": null,
+      "workflow": "qa",
+      "status": "answered",
+      "plan_source": "template",
+      "plan_error": null,
+      "latency_s": 0.038,
+      "tokens_used": 645,
+      "cost_usd": 0.0,
+      "tool_calls": [
+        {
+          "name": "search_document",
+          "params": {
+            "query": "How long is the warranty on the equipment?",
+            "top_k": 5,
+            "doc_ids": [
+              "contract_30.docx"
+            ]
+          },
+          "ok": true
+        }
+      ],
+      "hallucinated": false,
+      "errors": [],
+      "details": {
+        "qa": {
+          "status": "answered",
+          "answer": "SUPPLY AGREEMENT SA-113\nSupplier: Cairo Tech Solutions\nBuyer: Luxor Hotels Group\nThis agreement sets the terms under which the supplier delivers goods to the buyer.\n1. Payment terms: The buyer shall p",
+          "status_ok": true,
+          "contains_ok": false,
+          "excludes_ok": true,
+          "citation_ok": true,
+          "citations": [
+            "contract_30.docx p.1"
+          ],
+          "hallucinated": false
         }
       },
       "run": 1
     }
   ],
-  "source_run": "dev_fake_20261218T110352Z"
+  "source_run": "dev_fake_phase2"
 }

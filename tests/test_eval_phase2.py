@@ -30,7 +30,7 @@ def test_recall_at_k_reproduces_the_committed_numbers(isolated_settings):
 
 
 def test_rrf_and_first_hit():
-    assert recall_at_k.rrf(["a", "b", "c"], ["c", "b", "a"])[0] == "b"
+    assert recall_at_k.rrf(["a", "b"], ["b", "c"])[0] == "b"   # in both lists beats first in one
     assert recall_at_k.first_hit(["x", "y", "z"], {"z"}) == 3 and recall_at_k.first_hit(["x"], {"q"}) is None
     s = recall_at_k.summarize([1, 2, None, 6])
     assert s["recall@1"] == 0.25 and s["recall@3"] == 0.5 and s["recall@5"] == 0.5 and s["mrr"] == round((1 + 0.5 + 1 / 6) / 4, 4)

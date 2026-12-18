@@ -19,6 +19,8 @@ Retrievers:
 - dense: cosine over embeddings. "ngram" = hashed word + character 3-gram vectors (offline, deterministic,
   no model; a lexical stand-in, NOT a semantic model); "ollama/<model>" = real embeddings via LiteLLM
 - hybrid: reciprocal rank fusion (RRF, k=60) of the bm25 and dense rankings
+- bm25_title: experiment, BM25 over chunks prefixed with their document's title line (contextual chunk
+  header), to test whether BM25's misses come from chunks that lack the document's identifier
 
 Output: results/recall_at_k.json (per retriever recall@1/3/5 and MRR, by query style, and per query ranks).
 """
@@ -158,7 +160,7 @@ def ingest(split: str = "dev") -> tuple[Path, list[dict]]:
             tools.parse_document({"user_id": USER, "filename": p.name})   # the empty PDF fails cleanly: skipped
     with connect(s.db_path) as conn:
         rows = conn.execute("SELECT c.chunk_id, d.filename, c.page, c.text FROM chunks c JOIN documents d "
-                            "ON d.doc_id = c.doc_id WHERE c.user_id = ? ORDER BY c.chunk_id", (USER,)).fetchall()
+                            "ON d.doc_id = c.doc_id WHERE c.user_id = ? ORDER BY d.filename, c.page, c.rowid", (USER,)).fetchall()
     return s.db_path, [dict(r) for r in rows]
 
 
@@ -173,6 +175,30 @@ def bm25_ranking(db_path: Path, query: str, n: int) -> list[str]:
     from mcp_server.retrieval import search
 
     return [c.chunk_id for c in search(db_path, USER, query, top_k=n)]
+
+
+def contextual_bm25(chunks: list[dict]):
+    """Experiment: BM25 over chunks prefixed with their document's title line ("INVOICE INV-8792",
+    "SUPPLY AGREEMENT SA-325"), so a page-2 chunk still carries the identifier the user asks about.
+    Same tokenizer, BM25Plus and must-share-a-term filter as production; only the indexed text differs."""
+    from rank_bm25 import BM25Plus
+
+    from mcp_server.retrieval import tokenize
+
+    title: dict[str, str] = {}
+    for c in chunks:   # chunks are in file/page order, so the first chunk of a file holds its title
+        lines = [ln for ln in c["text"].splitlines() if ln.strip() and not ln.startswith("[sheet:")]
+        title.setdefault(c["filename"], lines[0] if lines else "")
+    corpus = [tokenize(title[c["filename"]] + "\n" + c["text"]) for c in chunks]
+    bm = BM25Plus(corpus)
+
+    def ranking(query: str) -> list[str]:
+        q = tokenize(query)
+        scores = bm.get_scores(q)
+        keep = [i for i, toks in enumerate(corpus) if set(q) & set(toks)]
+        return [chunks[i]["chunk_id"] for i in sorted(keep, key=lambda i: (-scores[i], i))]
+
+    return ranking
 
 
 _W = re.compile(r"[a-z0-9]+")
@@ -228,16 +254,17 @@ class Dense:
             scores = [_cos_sparse(qv, v) for v in self.vecs]
         else:
             scores = [sum(a * b for a, b in zip(qv, v)) for v in self.vecs]
-        order = sorted(range(len(self.chunks)), key=lambda i: (-scores[i], self.chunks[i]["chunk_id"]))
+        order = sorted(range(len(self.chunks)), key=lambda i: (-scores[i], i))   # ties: stable corpus order
         return [self.chunks[i]["chunk_id"] for i in order]
 
 
-def rrf(*rankings: list[str], k: int = RRF_K) -> list[str]:
+def rrf(*rankings: list[str], k: int = RRF_K, order: dict[str, int] | None = None) -> list[str]:
+    """Reciprocal rank fusion. Ties go to the stable corpus order (doc ids are random per run)."""
     score: dict[str, float] = {}
     for r in rankings:
         for pos, cid in enumerate(r):
             score[cid] = score.get(cid, 0.0) + 1.0 / (k + pos + 1)
-    return sorted(score, key=lambda c: (-score[c], c))
+    return sorted(score, key=lambda c: (-score[c], (order or {}).get(c, 0), c))
 
 
 # ---------------------------------------------------------------- metrics
@@ -258,17 +285,19 @@ def run(embed: str = "ngram", split: str = "dev", queries: list[dict] | None = N
     queries = queries or load_queries()
     db, chunks = ingest(split)
     dense = Dense(embed, chunks)
-    per_query, ranks = [], {"bm25": [], "dense": [], "hybrid": []}
+    pos = {c["chunk_id"]: i for i, c in enumerate(chunks)}
+    ctx = contextual_bm25(chunks)
+    per_query, ranks = [], {"bm25": [], "dense": [], "hybrid": [], "bm25_title": []}
     for q in queries:
         rel = relevant(q, chunks)
         if not rel:
             raise SystemExit(f"{q['qid']}: label matches no chunk ({q['file']}: {q['snippet']!r})")
         b = bm25_ranking(db, q["query"], len(chunks))
         d = dense.ranking(q["query"])
-        h = rrf(b, d)
+        h = rrf(b, d, order=pos)
         row = {"qid": q["qid"], "style": q["style"], "kind": q["kind"], "query": q["query"], "file": q["file"],
-               "relevant": sorted(rel)}
-        for name, r in (("bm25", b), ("dense", d), ("hybrid", h)):
+               "relevant": sorted(f"{c['filename']} p.{c['page']}" for c in chunks if c["chunk_id"] in rel)}
+        for name, r in (("bm25", b), ("dense", d), ("hybrid", h), ("bm25_title", ctx(q["query"]))):
             row[name] = first_hit(r, rel)
             ranks[name].append(row[name])
         per_query.append(row)

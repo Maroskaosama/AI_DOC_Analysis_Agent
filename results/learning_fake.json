@@ -1,0 +1,107 @@
+{
+  "created_at": "2026-12-18T11:55:22+00:00",
+  "split": "heldout",
+  "model": "fake",
+  "seed": 42,
+  "runs": 1,
+  "n_cases": 20,
+  "before": {
+    "prompt_version": "v1",
+    "run_id": "learning_heldout_fake_v1",
+    "git": {
+      "commit": "796253fd25b9a10b5c1c0c914bad557bc758d7a1",
+      "dirty": true
+    }
+  },
+  "after": {
+    "prompt_version": "v2",
+    "run_id": "learning_heldout_fake_v2",
+    "git": {
+      "commit": "796253fd25b9a10b5c1c0c914bad557bc758d7a1",
+      "dirty": true
+    },
+    "exemplars_built_from": "results/baseline.json (model fake, commit 796253fd25b9a10b5c1c0c914bad557bc758d7a1)",
+    "exemplar_sources": [
+      "DOC_026",
+      "DOC_027",
+      "DOC_028",
+      "DOC_022"
+    ]
+  },
+  "metrics": {
+    "pass_rate": {
+      "before": 0.65,
+      "after": 0.65,
+      "delta": 0.0
+    },
+    "task_success": {
+      "before": 0.65,
+      "after": 0.65,
+      "delta": 0.0
+    },
+    "routing_accuracy": {
+      "before": 0.8,
+      "after": 0.8,
+      "delta": 0.0
+    },
+    "tool_recall": {
+      "before": 0.8,
+      "after": 0.8,
+      "delta": 0.0
+    },
+    "tool_precision": {
+      "before": 0.8,
+      "after": 0.8,
+      "delta": 0.0
+    },
+    "param_accuracy": {
+      "before": 0.6667,
+      "after": 0.6667,
+      "delta": 0.0
+    },
+    "escalation_accuracy": {
+      "before": 0.85,
+      "after": 0.85,
+      "delta": 0.0
+    },
+    "hallucination_rate": {
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    },
+    "pass_all_runs": {
+      "before": 0.65,
+      "after": 0.65,
+      "delta": 0.0
+    },
+    "latency_p50_s": {
+      "before": 0.249,
+      "after": 0.242,
+      "delta": -0.007
+    },
+    "tokens_mean": {
+      "before": 1062.75,
+      "after": 1170.05,
+      "delta": 107.3
+    }
+  },
+  "task_success_by_scenario": {
+    "extraction": {
+      "before": 1.0,
+      "after": 1.0
+    },
+    "invoice_comparison": {
+      "before": 0.5,
+      "after": 0.5
+    },
+    "qa": {
+      "before": 0.25,
+      "after": 0.25
+    },
+    "requirement_check": {
+      "before": 1.0,
+      "after": 1.0
+    }
+  },
+  "command": "python -m evaluation.learning --model fake"
+}
