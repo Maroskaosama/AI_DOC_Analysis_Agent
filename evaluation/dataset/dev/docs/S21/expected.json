@@ -1,0 +1,41 @@
+{
+  "set_id": "S21",
+  "seed": 42,
+  "defects": [],
+  "features": [],
+  "documents": {
+    "contract_21.pdf": {
+      "kind": "contract",
+      "format": "pdf",
+      "fields": {
+        "contract_number": "SA-820",
+        "supplier": "Nile Office Supplies Ltd",
+        "buyer": "Luxor Hotels Group",
+        "clauses": {
+          "payment": "Payment terms: The buyer shall pay each invoice within 60 days of receipt.",
+          "interest": "Late payment: Late payments incur 2% monthly interest.",
+          "iso": "Quality: The supplier must hold a valid ISO 9001 certificate for the whole contract term.",
+          "insurance": "Insurance: The supplier shall insure the goods during transport until delivery.",
+          "confidentiality": "Confidentiality: Both parties shall keep the terms of this agreement confidential."
+        }
+      }
+    }
+  },
+  "comparisons": [],
+  "totals": [],
+  "contract": {
+    "number": "SA-820",
+    "supplier": "Nile Office Supplies Ltd",
+    "buyer": "Luxor Hotels Group",
+    "clauses": {
+      "payment": 60,
+      "interest": "2",
+      "iso": null,
+      "insurance": null,
+      "confidentiality": null
+    },
+    "notes": [],
+    "fmt": "pdf",
+    "filename": "contract_21.pdf"
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "set_id": "S02",
+  "seed": 42,
+  "defects": [
+    "unit_price_mismatch"
+  ],
+  "features": [],
+  "documents": {
+    "inv_02.pdf": {
+      "kind": "invoice",
+      "format": "pdf",
+      "fields": {
+        "invoice_number": "INV-5985",
+        "po_number": "PO-2742",
+        "invoice_date": "2026-12-17",
+        "due_date": "2027-01-16",
+        "supplier": "Delta Trading Co.",
+        "buyer": "Horus Engineering SAE",
+        "currency": "EGP",
+        "subtotal": "181100.62",
+        "discount": null,
+        "tax": "25354.09",
+        "total": "206454.71",
+        "lines": [
+          {
+            "description": "Filing cabinet 4 drawer",
+            "sku": "CAB-F4",
+            "quantity": "29",
+            "unit_price": "4554.83",
+            "line_total": "132090.07"
+          },
+          {
+            "description": "Wireless keyboard",
+            "sku": "KBD-W2",
+            "quantity": "15",
+            "unit_price": "751.25",
+            "line_total": "11268.75"
+          },
+          {
+            "description": "Printer toner cartridge",
+            "sku": "TON-85",
+            "quantity": "30",
+            "unit_price": "1258.06",
+            "line_total": "37741.80"
+          }
+        ]
+      }
+    },
+    "po_02.docx": {
+      "kind": "purchase_order",
+      "format": "docx",
+      "fields": {
+        "po_number": "PO-2742",
+        "order_date": "2026-11-26",
+        "delivery_date": "2026-12-10",
+        "supplier": "Delta Trading Co.",
+        "buyer": "Horus Engineering SAE",
+        "currency": "EGP",
+        "subtotal": "178304.92",
+        "discount": null,
+        "tax": "24962.69",
+        "total": "203267.61",
+        "lines": [
+          {
+            "description": "Filing cabinet 4 drawer",
+            "sku": "CAB-F4",
+            "quantity": "29",
+            "unit_price": "4554.83",
+            "line_total": "132090.07"
+          },
+          {
+            "description": "Wireless keyboard",
+            "sku": "KBD-W2",
+            "quantity": "15",
+            "unit_price": "751.25",
+            "line_total": "11268.75"
+          },
+          {
+            "description": "Printer toner cartridge",
+            "sku": "TON-85",
+            "quantity": "30",
+            "unit_price": "1164.87",
+            "line_total": "34946.10"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "left": "inv_02.pdf",
+      "right": "po_02.docx",
+      "findings": [
+        {
+          "type": "unit_price_mismatch",
+          "field": "unit_price",
+          "line": "Printer toner cartridge",
+          "left": "1258.06",
+          "right": "1164.87"
+        },
+        {
+          "type": "total_mismatch",
+          "field": "total",
+          "left": "206454.71",
+          "right": "203267.61"
+        }
+      ],
+      "total_basis": "total",
+      "total_difference_pct": 1.57
+    }
+  ],
+  "totals": [
+    {
+      "file": "inv_02.pdf",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

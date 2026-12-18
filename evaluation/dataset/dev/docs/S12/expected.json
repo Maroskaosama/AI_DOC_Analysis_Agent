@@ -1,0 +1,133 @@
+{
+  "set_id": "S12",
+  "seed": 42,
+  "defects": [
+    "missing_tax"
+  ],
+  "features": [],
+  "documents": {
+    "inv_12.pdf": {
+      "kind": "invoice",
+      "format": "pdf",
+      "fields": {
+        "invoice_number": "INV-2191",
+        "po_number": "PO-9549",
+        "invoice_date": "2026-12-08",
+        "due_date": "2027-01-07",
+        "supplier": "Giza Medical Supplies",
+        "buyer": "Pharos University",
+        "currency": "EGP",
+        "subtotal": "123395.73",
+        "discount": null,
+        "tax": null,
+        "total": "140671.13",
+        "lines": [
+          {
+            "description": "Office chair ergonomic",
+            "sku": "CHR-E1",
+            "quantity": "7",
+            "unit_price": "3457.93",
+            "line_total": "24205.51"
+          },
+          {
+            "description": "Wireless keyboard",
+            "sku": "KBD-W2",
+            "quantity": "16",
+            "unit_price": "524.03",
+            "line_total": "8384.48"
+          },
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "37",
+            "unit_price": "2429.97",
+            "line_total": "89908.89"
+          },
+          {
+            "description": "Ballpoint pens pack",
+            "sku": "PEN-50",
+            "quantity": "15",
+            "unit_price": "59.79",
+            "line_total": "896.85"
+          }
+        ]
+      }
+    },
+    "po_12.docx": {
+      "kind": "purchase_order",
+      "format": "docx",
+      "fields": {
+        "po_number": "PO-9549",
+        "order_date": "2026-11-17",
+        "delivery_date": "2026-12-01",
+        "supplier": "Giza Medical Supplies",
+        "buyer": "Pharos University",
+        "currency": "EGP",
+        "subtotal": "123395.73",
+        "discount": null,
+        "tax": "17275.40",
+        "total": "140671.13",
+        "lines": [
+          {
+            "description": "Office chair ergonomic",
+            "sku": "CHR-E1",
+            "quantity": "7",
+            "unit_price": "3457.93",
+            "line_total": "24205.51"
+          },
+          {
+            "description": "Wireless keyboard",
+            "sku": "KBD-W2",
+            "quantity": "16",
+            "unit_price": "524.03",
+            "line_total": "8384.48"
+          },
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "37",
+            "unit_price": "2429.97",
+            "line_total": "89908.89"
+          },
+          {
+            "description": "Ballpoint pens pack",
+            "sku": "PEN-50",
+            "quantity": "15",
+            "unit_price": "59.79",
+            "line_total": "896.85"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "left": "inv_12.pdf",
+      "right": "po_12.docx",
+      "findings": [
+        {
+          "type": "total_mismatch",
+          "field": "total",
+          "left": "140671.13",
+          "right": "123395.73"
+        }
+      ],
+      "total_basis": "total before tax",
+      "total_difference_pct": 14.0
+    }
+  ],
+  "totals": [
+    {
+      "file": "inv_12.pdf",
+      "findings": [
+        {
+          "type": "arithmetic_error",
+          "field": "total",
+          "left": "140671.13",
+          "right": "123395.73"
+        }
+      ],
+      "difference_pct": 14.0
+    }
+  ]
+}

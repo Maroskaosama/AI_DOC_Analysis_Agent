@@ -1,0 +1,112 @@
+{
+  "set_id": "S04",
+  "seed": 42,
+  "defects": [
+    "supplier_mismatch"
+  ],
+  "features": [],
+  "documents": {
+    "inv_04.docx": {
+      "kind": "invoice",
+      "format": "docx",
+      "fields": {
+        "invoice_number": "INV-1328",
+        "po_number": "PO-4191",
+        "invoice_date": "2026-12-17",
+        "due_date": "2027-01-16",
+        "supplier": "Nile Office Supplies Ltd",
+        "buyer": "Memphis Retail LLC",
+        "currency": "EGP",
+        "subtotal": "130171.98",
+        "discount": null,
+        "tax": "18224.08",
+        "total": "148396.06",
+        "lines": [
+          {
+            "description": "Office chair ergonomic",
+            "sku": "CHR-E1",
+            "quantity": "6",
+            "unit_price": "3054.99",
+            "line_total": "18329.94"
+          },
+          {
+            "description": "Printer toner cartridge",
+            "sku": "TON-85",
+            "quantity": "26",
+            "unit_price": "1497.75",
+            "line_total": "38941.50"
+          },
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "27",
+            "unit_price": "2700.02",
+            "line_total": "72900.54"
+          }
+        ]
+      }
+    },
+    "po_04.docx": {
+      "kind": "purchase_order",
+      "format": "docx",
+      "fields": {
+        "po_number": "PO-4191",
+        "order_date": "2026-11-24",
+        "delivery_date": "2026-12-08",
+        "supplier": "Red Sea Logistics",
+        "buyer": "Memphis Retail LLC",
+        "currency": "EGP",
+        "subtotal": "130171.98",
+        "discount": null,
+        "tax": "18224.08",
+        "total": "148396.06",
+        "lines": [
+          {
+            "description": "Office chair ergonomic",
+            "sku": "CHR-E1",
+            "quantity": "6",
+            "unit_price": "3054.99",
+            "line_total": "18329.94"
+          },
+          {
+            "description": "Printer toner cartridge",
+            "sku": "TON-85",
+            "quantity": "26",
+            "unit_price": "1497.75",
+            "line_total": "38941.50"
+          },
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "27",
+            "unit_price": "2700.02",
+            "line_total": "72900.54"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "left": "inv_04.docx",
+      "right": "po_04.docx",
+      "findings": [
+        {
+          "type": "supplier_mismatch",
+          "field": "supplier",
+          "left": "Nile Office Supplies Ltd",
+          "right": "Red Sea Logistics"
+        }
+      ],
+      "total_basis": "total",
+      "total_difference_pct": null
+    }
+  ],
+  "totals": [
+    {
+      "file": "inv_04.docx",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

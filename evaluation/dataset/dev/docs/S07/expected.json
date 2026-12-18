@@ -1,0 +1,126 @@
+{
+  "set_id": "S07",
+  "seed": 42,
+  "defects": [
+    "po_reference_mismatch"
+  ],
+  "features": [],
+  "documents": {
+    "inv_07.docx": {
+      "kind": "invoice",
+      "format": "docx",
+      "fields": {
+        "invoice_number": "INV-5963",
+        "po_number": "PO-3651",
+        "invoice_date": "2026-12-12",
+        "due_date": "2027-01-11",
+        "supplier": "Cairo Tech Solutions",
+        "buyer": "Luxor Hotels Group",
+        "currency": "EGP",
+        "subtotal": "70920.32",
+        "discount": null,
+        "tax": "9928.84",
+        "total": "80849.16",
+        "lines": [
+          {
+            "description": "Office chair ergonomic",
+            "sku": "CHR-E1",
+            "quantity": "15",
+            "unit_price": "3988.38",
+            "line_total": "59825.70"
+          },
+          {
+            "description": "Safety goggles",
+            "sku": "GOG-S2",
+            "quantity": "12",
+            "unit_price": "124.62",
+            "line_total": "1495.44"
+          },
+          {
+            "description": "Disposable gloves box",
+            "sku": "GLV-100",
+            "quantity": "29",
+            "unit_price": "144.66",
+            "line_total": "4195.14"
+          },
+          {
+            "description": "Printer toner cartridge",
+            "sku": "TON-85",
+            "quantity": "4",
+            "unit_price": "1351.01",
+            "line_total": "5404.04"
+          }
+        ]
+      }
+    },
+    "po_07.pdf": {
+      "kind": "purchase_order",
+      "format": "pdf",
+      "fields": {
+        "po_number": "PO-7668",
+        "order_date": "2026-11-20",
+        "delivery_date": "2026-12-04",
+        "supplier": "Cairo Tech Solutions",
+        "buyer": "Luxor Hotels Group",
+        "currency": "EGP",
+        "subtotal": "70920.32",
+        "discount": null,
+        "tax": "9928.84",
+        "total": "80849.16",
+        "lines": [
+          {
+            "description": "Office chair ergonomic",
+            "sku": "CHR-E1",
+            "quantity": "15",
+            "unit_price": "3988.38",
+            "line_total": "59825.70"
+          },
+          {
+            "description": "Safety goggles",
+            "sku": "GOG-S2",
+            "quantity": "12",
+            "unit_price": "124.62",
+            "line_total": "1495.44"
+          },
+          {
+            "description": "Disposable gloves box",
+            "sku": "GLV-100",
+            "quantity": "29",
+            "unit_price": "144.66",
+            "line_total": "4195.14"
+          },
+          {
+            "description": "Printer toner cartridge",
+            "sku": "TON-85",
+            "quantity": "4",
+            "unit_price": "1351.01",
+            "line_total": "5404.04"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "left": "inv_07.docx",
+      "right": "po_07.pdf",
+      "findings": [
+        {
+          "type": "po_reference_mismatch",
+          "field": "po_number",
+          "left": "PO-3651",
+          "right": "PO-7668"
+        }
+      ],
+      "total_basis": "total",
+      "total_difference_pct": null
+    }
+  ],
+  "totals": [
+    {
+      "file": "inv_07.docx",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

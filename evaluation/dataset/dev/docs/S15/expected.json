@@ -1,0 +1,66 @@
+{
+  "set_id": "S15",
+  "seed": 42,
+  "defects": [],
+  "features": [
+    "discount_row",
+    "merged"
+  ],
+  "documents": {
+    "inv_15.xlsx": {
+      "kind": "invoice",
+      "format": "xlsx",
+      "fields": {
+        "invoice_number": "INV-7172",
+        "po_number": "PO-7346",
+        "invoice_date": "2026-12-05",
+        "due_date": "2027-01-04",
+        "supplier": "Red Sea Logistics",
+        "buyer": "Horus Engineering SAE",
+        "currency": "EGP",
+        "subtotal": "28842.76",
+        "discount": null,
+        "tax": "4037.99",
+        "total": "32880.75",
+        "lines": [
+          {
+            "description": "Hand sanitizer 5L",
+            "sku": "SAN-5L",
+            "quantity": "1",
+            "unit_price": "293.88",
+            "line_total": "293.88"
+          },
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "9",
+            "unit_price": "3005.62",
+            "line_total": "27050.58"
+          },
+          {
+            "description": "Ballpoint pens pack",
+            "sku": "PEN-50",
+            "quantity": "38",
+            "unit_price": "42.85",
+            "line_total": "1628.30"
+          },
+          {
+            "description": "Loyalty discount",
+            "sku": "DSC-01",
+            "quantity": "1",
+            "unit_price": "-130",
+            "line_total": "-130.00"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [],
+  "totals": [
+    {
+      "file": "inv_15.xlsx",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "set_id": "S22",
+  "seed": 42,
+  "defects": [],
+  "features": [],
+  "documents": {
+    "contract_22.docx": {
+      "kind": "contract",
+      "format": "docx",
+      "fields": {
+        "contract_number": "SA-469",
+        "supplier": "Cairo Tech Solutions",
+        "buyer": "Luxor Hotels Group",
+        "clauses": {
+          "payment": "Payment terms: The buyer shall pay each invoice within 30 days of receipt.",
+          "delivery": "Delivery: The supplier shall deliver all goods within 30 days of the order date.",
+          "insurance": "Insurance: The supplier shall insure the goods during transport until delivery.",
+          "termination": "Termination: Either party may terminate this agreement with 90 days written notice."
+        }
+      }
+    }
+  },
+  "comparisons": [],
+  "totals": [],
+  "contract": {
+    "number": "SA-469",
+    "supplier": "Cairo Tech Solutions",
+    "buyer": "Luxor Hotels Group",
+    "clauses": {
+      "payment": 30,
+      "delivery": 30,
+      "insurance": null,
+      "termination": 90
+    },
+    "notes": [],
+    "fmt": "docx",
+    "filename": "contract_22.docx"
+  }
+}

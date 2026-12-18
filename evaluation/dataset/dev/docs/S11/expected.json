@@ -1,0 +1,128 @@
+{
+  "set_id": "S11",
+  "seed": 42,
+  "defects": [
+    "currency_mismatch"
+  ],
+  "features": [
+    "usd"
+  ],
+  "documents": {
+    "inv_11.pdf": {
+      "kind": "invoice",
+      "format": "pdf",
+      "fields": {
+        "invoice_number": "INV-6491",
+        "po_number": "PO-3999",
+        "invoice_date": "2026-12-19",
+        "due_date": "2027-01-18",
+        "supplier": "Red Sea Logistics",
+        "buyer": "Memphis Retail LLC",
+        "currency": "EUR",
+        "subtotal": "60510.90",
+        "discount": null,
+        "tax": "8471.53",
+        "total": "68982.43",
+        "lines": [
+          {
+            "description": "Safety goggles",
+            "sku": "GOG-S2",
+            "quantity": "36",
+            "unit_price": "64.37",
+            "line_total": "2317.32"
+          },
+          {
+            "description": "Wireless keyboard",
+            "sku": "KBD-W2",
+            "quantity": "20",
+            "unit_price": "477.55",
+            "line_total": "9551.00"
+          },
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "19",
+            "unit_price": "2433.34",
+            "line_total": "46233.46"
+          },
+          {
+            "description": "A4 paper boxes",
+            "sku": "PAP-A4",
+            "quantity": "24",
+            "unit_price": "100.38",
+            "line_total": "2409.12"
+          }
+        ]
+      }
+    },
+    "po_11.pdf": {
+      "kind": "purchase_order",
+      "format": "pdf",
+      "fields": {
+        "po_number": "PO-3999",
+        "order_date": "2026-11-26",
+        "delivery_date": "2026-12-10",
+        "supplier": "Red Sea Logistics",
+        "buyer": "Memphis Retail LLC",
+        "currency": "USD",
+        "subtotal": "60510.90",
+        "discount": null,
+        "tax": "8471.53",
+        "total": "68982.43",
+        "lines": [
+          {
+            "description": "Safety goggles",
+            "sku": "GOG-S2",
+            "quantity": "36",
+            "unit_price": "64.37",
+            "line_total": "2317.32"
+          },
+          {
+            "description": "Wireless keyboard",
+            "sku": "KBD-W2",
+            "quantity": "20",
+            "unit_price": "477.55",
+            "line_total": "9551.00"
+          },
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "19",
+            "unit_price": "2433.34",
+            "line_total": "46233.46"
+          },
+          {
+            "description": "A4 paper boxes",
+            "sku": "PAP-A4",
+            "quantity": "24",
+            "unit_price": "100.38",
+            "line_total": "2409.12"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "left": "inv_11.pdf",
+      "right": "po_11.pdf",
+      "findings": [
+        {
+          "type": "currency_mismatch",
+          "field": "currency",
+          "left": "EUR",
+          "right": "USD"
+        }
+      ],
+      "total_basis": "total",
+      "total_difference_pct": null
+    }
+  ],
+  "totals": [
+    {
+      "file": "inv_11.pdf",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

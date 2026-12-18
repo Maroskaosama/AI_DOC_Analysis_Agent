@@ -1,0 +1,248 @@
+"""Score one agent run against one eval case. Pure functions: no model, no I/O.
+
+Metrics (AI Doc capstone plan.md, Evaluation design; work_split.md task B3):
+- tool recall / precision: multiset of tool names, expected vs called (parse_document excluded: the
+  ingest node always calls it once per file, so it says nothing about the plan)
+- parameter accuracy: share of expected parameters the matching call used (file names compared after
+  mapping the agent's doc ids back to file names)
+- routing: did classify pick the expected workflow
+- task success: per scenario (below); a case passes when the task succeeds and escalation is right
+- escalation accuracy: (escalation is not None) == expected_escalation
+"""
+from __future__ import annotations
+
+import re
+from collections import Counter
+from decimal import Decimal, InvalidOperation
+from typing import Any
+
+SCENARIO_WORKFLOW = {"qa": "qa", "invoice_comparison": "compare", "extraction": "extract",
+                     "requirement_check": "verify"}
+FILE_PARAMS = ("doc_id", "left_doc_id", "right_doc_id")
+_WORD = re.compile(r"[a-z0-9]+")
+
+
+# ---------------------------------------------------------------- normalisation
+
+def as_number(v: Any) -> Decimal | None:
+    if isinstance(v, bool) or v is None:
+        return None
+    try:
+        return Decimal(str(v).replace(",", "").strip())
+    except (InvalidOperation, ValueError):
+        return None
+
+
+def same_value(expected: Any, got: Any) -> bool:
+    """Numbers compare numerically (12.5 == '12.50'), text case- and space-insensitively."""
+    if expected is None or got is None:
+        return expected is None and got in (None, "", [])
+    a, b = as_number(expected), as_number(got)
+    if a is not None and b is not None:
+        return abs(a - b) <= Decimal("0.01")
+    return " ".join(str(expected).lower().split()) == " ".join(str(got).lower().split())
+
+
+def _norm_text(s: str) -> str:
+    return " ".join(s.lower().replace(",", "").split())
+
+
+# ---------------------------------------------------------------- tool calls
+
+def actual_calls(state: dict) -> list[dict]:
+    """The agent's tool calls with doc ids mapped back to file names; parse_document left out."""
+    names = {d["doc_id"]: d["filename"] for d in state.get("docs", []) if d.get("doc_id")}
+    out = []
+    for c in state.get("tool_calls", []):
+        if c["tool"] == "parse_document":
+            continue
+        args = dict(c.get("args", {}))
+        for k in FILE_PARAMS:
+            if k in args:
+                args[k] = names.get(args[k], args[k])
+        if isinstance(args.get("doc_ids"), list):
+            args["doc_ids"] = [names.get(d, d) for d in args["doc_ids"]]
+        out.append({"name": c["tool"], "params": args, "ok": c.get("ok", True)})
+    return out
+
+
+def tool_scores(expected: list[dict], actual: list[dict]) -> dict:
+    exp, got = Counter(c["name"] for c in expected), Counter(c["name"] for c in actual)
+    hit = sum((exp & got).values())
+    recall = hit / sum(exp.values()) if exp else 1.0
+    precision = hit / sum(got.values()) if got else (1.0 if not exp else 0.0)
+
+    used: set[int] = set()
+    matched = total = 0
+    for e in expected:
+        params = e.get("params") or {}
+        if not params:
+            continue
+        total += len(params)
+        best, best_i = 0, None
+        for i, a in enumerate(actual):
+            if i in used or a["name"] != e["name"]:
+                continue
+            n = sum(same_value(v, a["params"].get(k)) for k, v in params.items())
+            if best_i is None or n > best:
+                best, best_i = n, i
+        if best_i is not None:
+            used.add(best_i)
+            matched += best
+    return {"tool_recall": round(recall, 4), "tool_precision": round(precision, 4),
+            "param_accuracy": round(matched / total, 4) if total else None}
+
+
+# ---------------------------------------------------------------- task success per scenario
+
+def _findings_ok(expected: dict, state: dict, details: dict) -> bool:
+    got = sorted(f["type"] for f in state.get("findings", []))
+    want = sorted(expected.get("findings", []))
+    details["findings"] = {"expected": want, "got": got,
+                           "missing": sorted((Counter(want) - Counter(got)).elements()),
+                           "extra": sorted((Counter(got) - Counter(want)).elements())}
+    ok = Counter(got) == Counter(want)
+    for field, (left, right) in (expected.get("fields") or {}).items():
+        hit = any(f.get("field") == field and same_value(left, f.get("left")) and same_value(right, f.get("right"))
+                  for f in state.get("findings", []))
+        details.setdefault("field_values", {})[field] = {"expected": [left, right], "found": hit}
+        ok = ok and hit
+    return ok
+
+
+def _score_compare(expected: dict, state: dict, details: dict) -> bool:
+    return state.get("status") not in ("failed", "guard_stop") and _findings_ok(expected, state, details)
+
+
+def _score_extract(expected: dict, state: dict, details: dict) -> bool:
+    ext = list((state.get("extracted") or {}).values())
+    if not ext:
+        details["extracted"] = "nothing extracted"
+        return False
+    e = ext[0]
+    fields = e.get("fields", {})
+    wrong = {}
+    for k, v in (expected.get("extracted") or {}).items():
+        got = len(fields.get("lines") or []) if k == "line_count" else fields.get(k)
+        if not same_value(v, got):
+            wrong[k] = {"expected": v, "got": got}
+    missing_ok = sorted(e.get("missing", [])) == sorted(expected.get("missing", []))
+    details["extracted"] = {"wrong_fields": wrong, "missing": {"expected": expected.get("missing", []),
+                                                                "got": e.get("missing", [])}}
+    return not wrong and missing_ok and _findings_ok(expected, state, details)
+
+
+def _overlap(a: str, b: str) -> float:
+    wa, wb = set(_WORD.findall(a.lower())), set(_WORD.findall(b.lower()))
+    return len(wa & wb) / len(wa | wb) if wa | wb else 0.0
+
+
+def _score_verify(expected: dict, state: dict, details: dict) -> bool:
+    got = list(state.get("requirements", []))
+    rows, ok = [], True
+    for want in expected.get("requirements", []):
+        best = max(got, key=lambda r: _overlap(want["text"], r["requirement"]), default=None)
+        if best is None or _overlap(want["text"], best["requirement"]) < 0.5:
+            rows.append({"requirement": want["text"], "expected": want["status"], "got": None})
+            ok = False
+            continue
+        got.remove(best)
+        hit = best["status"] in want["status"]
+        ok = ok and hit
+        rows.append({"requirement": want["text"], "expected": want["status"], "got": best["status"]})
+    details["requirements"] = rows
+    return ok and state.get("status") not in ("failed", "guard_stop")
+
+
+def _score_qa(expected: dict, state: dict, details: dict) -> bool:
+    status_ok = state.get("status") in expected.get("status", ["answered"])
+    answer = _norm_text(state.get("answer") or "")
+    contains_ok = all(any(_norm_text(alt) in answer for alt in (grp if isinstance(grp, list) else [grp]))
+                      for grp in expected.get("answer_contains", []))
+    excludes_ok = not any(_norm_text(x) in answer for x in expected.get("answer_excludes", []))
+    cite = expected.get("citation")
+    cite_ok = True
+    if cite:
+        label = f"{cite['file']} p.{cite['page']}"
+        cite_ok = any(c.get("source", "").startswith(label) for c in state.get("citations", []))
+    details["qa"] = {"status": state.get("status"), "answer": state.get("answer"), "status_ok": status_ok,
+                     "contains_ok": contains_ok, "excludes_ok": excludes_ok, "citation_ok": cite_ok,
+                     "citations": [c.get("source") for c in state.get("citations", [])]}
+    return status_ok and contains_ok and excludes_ok and cite_ok
+
+
+SCORERS = {"invoice_comparison": _score_compare, "extraction": _score_extract,
+           "requirement_check": _score_verify, "qa": _score_qa}
+
+
+def score_case(case: dict, state: dict) -> dict:
+    """Everything the results file keeps about one run of one case."""
+    expected = case["expected_result"]
+    calls = actual_calls(state)
+    details: dict[str, Any] = {}
+    want_wf = expected.get("workflow") or SCENARIO_WORKFLOW[case["scenario"]]
+    routing_ok = state.get("workflow") == want_wf
+    success = routing_ok and SCORERS[case["scenario"]](expected, state, details)
+    forbidden = [c["name"] for c in calls if c["name"] in expected.get("must_not_call", [])]
+    if forbidden:
+        details["forbidden_calls"] = forbidden
+        success = False
+    escalated = state.get("escalation") is not None
+    esc_ok = escalated == bool(case["expected_escalation"])
+    return {
+        "case_id": case["case_id"], "scenario": case["scenario"], "tags": case.get("tags", []),
+        "pass": bool(success and esc_ok), "task_success": bool(success), "routing_ok": routing_ok,
+        "escalation_expected": bool(case["expected_escalation"]), "escalation_got": escalated,
+        "escalation_correct": esc_ok,
+        "escalation_reasons": (state.get("escalation") or {}).get("reasons", []),
+        **tool_scores(case.get("expected_tool_calls", []), calls),
+        "workflow": state.get("workflow"), "status": state.get("status"), "plan_source": state.get("plan_source"),
+        "plan_error": state.get("plan_error"), "latency_s": state.get("latency_s"),
+        "tokens_used": state.get("tokens_used", 0), "cost_usd": round(state.get("cost_usd", 0.0), 6),
+        "tool_calls": [{"name": c["name"], "params": c["params"], "ok": c["ok"]} for c in calls],
+        "errors": state.get("errors", [])[:10], "details": details,
+    }
+
+
+def _mean(xs: list) -> float | None:
+    xs = [x for x in xs if x is not None]
+    return round(sum(xs) / len(xs), 4) if xs else None
+
+
+def _pctl(xs: list[float], q: float) -> float | None:
+    xs = sorted(x for x in xs if x is not None)
+    if not xs:
+        return None
+    k = (len(xs) - 1) * q
+    lo, hi = int(k), min(int(k) + 1, len(xs) - 1)
+    return round(xs[lo] + (xs[hi] - xs[lo]) * (k - lo), 3)
+
+
+def summarize(rows: list[dict]) -> dict:
+    """Aggregate metrics over scored runs (one row per case per run)."""
+    def block(rs: list[dict]) -> dict:
+        return {
+            "n": len(rs),
+            "pass_rate": _mean([float(r["pass"]) for r in rs]),
+            "task_success": _mean([float(r["task_success"]) for r in rs]),
+            "routing_accuracy": _mean([float(r["routing_ok"]) for r in rs]),
+            "escalation_accuracy": _mean([float(r["escalation_correct"]) for r in rs]),
+            "tool_recall": _mean([r["tool_recall"] for r in rs]),
+            "tool_precision": _mean([r["tool_precision"] for r in rs]),
+            "param_accuracy": _mean([r["param_accuracy"] for r in rs]),
+            "latency_p50_s": _pctl([r["latency_s"] for r in rs], 0.5),
+            "latency_p95_s": _pctl([r["latency_s"] for r in rs], 0.95),
+            "tokens_mean": _mean([r["tokens_used"] for r in rs]),
+            "plan_source": dict(Counter(r["plan_source"] or "none" for r in rs)),
+        }
+
+    out = block(rows)
+    by_case: dict[str, list[bool]] = {}
+    for r in rows:
+        by_case.setdefault(r["case_id"], []).append(r["pass"])
+    out["pass_all_runs"] = _mean([float(all(v)) for v in by_case.values()])   # pass^k
+    out["by_scenario"] = {s: block([r for r in rows if r["scenario"] == s])
+                          for s in sorted({r["scenario"] for r in rows})}
+    tags = sorted({t for r in rows for t in r["tags"] if t in ("normal", "edge", "adversarial")})
+    out["by_tag"] = {t: block([r for r in rows if t in r["tags"]]) for t in tags}
+    return out
