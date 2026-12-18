@@ -1,4 +1,5 @@
-.PHONY: up down test smoke break-search break-extract fix-tools logs eval eval-docker eval-case new-case dataset \
+.PHONY: simulate simulate-docker sim-phase2 sim-tool-errors sim-latency sim-escalations sim-injection drift \
+        grafana-check dashboards judge-sample judge kappa ablation up down test smoke break-search break-extract fix-tools logs eval eval-docker eval-case new-case dataset \
         eval-gate leakage recall compare-models exemplars learning
 
 up:            ## start everything
@@ -73,3 +74,62 @@ exemplars:     ## C7 rebuild prompt v2 from the failures in a DEV results file: 
 
 learning:      ## C7 held-out before/after, prompt v1 vs v2: make learning MODEL=ollama/qwen2.5:3b
 	$(PYTHON) -m evaluation.learning --model $(MODEL) --runs $(RUNS) --seed $(SEED)
+
+# ---- Phase 3: observability, traffic, judge, ablation (docs/phase3_observability.md)
+# Simulator runs on the host against the compose otel-lgtm (OTLP :4318) with an in-process MCP server and the
+# fake model by default: SIMULATED infrastructure traffic, written to results/simulated/.
+SIM_MODEL ?= fake
+SESSIONS  ?= 300
+OTLP      ?= http://localhost:4318
+SIM_ENV    = OTEL_EXPORTER_OTLP_ENDPOINT=$(OTLP) OTEL_METRIC_EXPORT_INTERVAL=5000
+SIM        = $(SIM_ENV) $(PYTHON) -m simulator.run --model $(SIM_MODEL) --seed $(SEED) --quiet
+SIM_SLUG   = $(subst :,-,$(subst /,-,$(SIM_MODEL)))
+
+simulate:      ## C10 must-have: 300 sessions, 15% faults, 20% shadow (prompt v2), phase 1 mix -> Grafana
+	$(SIM) --sessions $(SESSIONS) --fault-rate 0.15 --concurrency 4 --phase 1
+
+simulate-docker: ## same, inside compose against the running mcp service
+	docker compose --profile sim run --rm simulator
+
+sim-phase2:    ## drifted mix (more comparisons, longer documents) + PSI/KS drift vs phase 1
+	$(SIM) --sessions $(SESSIONS) --fault-rate 0.15 --concurrency 4 --phase 2 \
+	  --reference results/simulated/sim_normal_phase1_$(SIM_SLUG)_seed$(SEED).json \
+	  --drift-out results/simulated/drift_$(SIM_SLUG).json
+
+sim-tool-errors: ## fires "Tool error rate high"
+	$(SIM) --scenario tool-errors --sessions 120 --concurrency 4
+
+sim-latency:   ## fires "p95 task latency high" (every model call delayed 12 s)
+	$(SIM) --scenario latency --sessions 40 --concurrency 20
+
+sim-escalations: ## fires "Escalation spike" (run after some normal traffic, so a baseline exists)
+	$(SIM) --scenario escalation-spike --sessions 500 --concurrency 2
+
+sim-injection: ## fires "Prompt injection attempts"
+	$(SIM) --scenario injection --sessions 30
+
+drift:         ## recompute the drift report from two simulator results files
+	$(PYTHON) -m simulator.drift --reference results/simulated/sim_normal_phase1_$(SIM_SLUG)_seed$(SEED).json \
+	  --current results/simulated/sim_normal_phase2_$(SIM_SLUG)_seed$(SEED).json --out results/simulated/drift_$(SIM_SLUG).json
+
+grafana-check: ## every dashboard panel has data? alert states (WAIT="aidoc-tool-error-rate" to wait for firing)
+	$(PYTHON) -m scripts.grafana_check $(if $(WAIT),--wait-firing $(WAIT),)
+
+dashboards:    ## regenerate monitoring/grafana/dashboards/*.json from monitoring/build_dashboards.py
+	$(PYTHON) -m monitoring.build_dashboards
+
+JUDGE_MODEL ?= fake
+JUDGE_TAG   ?= $(subst :,-,$(subst /,-,$(MODEL)))_seed$(SEED)
+
+judge-sample:  ## C9: 60 QA outputs from DEV docs + blind label sheets: make judge-sample MODEL=ollama/qwen2.5:3b
+	$(PYTHON) -m evaluation.llm_judge sample --model $(MODEL) --seed $(SEED)
+
+judge:         ## grade them: make judge MODEL=... JUDGE_MODEL=ollama/qwen2.5:3b
+	$(PYTHON) -m evaluation.llm_judge judge --samples evaluation/judge/samples_$(JUDGE_TAG).jsonl --judge-model $(JUDGE_MODEL)
+
+kappa:         ## judge vs both students' labels (target kappa >= 0.6)
+	$(PYTHON) -m evaluation.llm_judge kappa --verdicts evaluation/judge/verdicts_$(JUDGE_TAG).json \
+	  --labels evaluation/judge/labels/$(JUDGE_TAG)_A.csv evaluation/judge/labels/$(JUDGE_TAG)_B.csv
+
+ablation:      ## C8 single vs multi-agent on the dev cases: make ablation [MODEL=ollama/qwen2.5:3b RUNS=3]
+	$(PYTHON) -m evaluation.ablation --model $(MODEL) --runs $(RUNS) --seed $(SEED) --quiet

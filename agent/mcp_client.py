@@ -10,7 +10,7 @@ from mcp import Client
 
 from common.config import get_settings
 from common.schemas import ErrorCode, ToolError, ToolResponse
-from common.telemetry import span
+from common.telemetry import mark_error, span, tool_results, tool_retries
 
 
 async def call_tool(name: str, arguments: dict, server=None) -> ToolResponse:
@@ -38,9 +38,13 @@ async def call_tool(name: str, arguments: dict, server=None) -> ToolResponse:
                 last = ToolResponse(ok=False, tool=name, error=ToolError.of(ErrorCode.INTERNAL, f"{type(e).__name__}: {e}"[:300]))
             last.attempts = attempt
             sp.set_attribute("tool.ok", last.ok)
-        if last.ok or not (last.error and last.error.retryable):
-            return last
-        if attempt <= s.tool_max_retries:
-            await anyio.sleep(0.5 * 2 ** (attempt - 1))
+            if not last.ok:
+                sp.set_attribute("tool.error_code", last.error.code.value)
+                mark_error(sp, f"{name}: {last.error.code.value}")
+        if last.ok or not (last.error and last.error.retryable) or attempt > s.tool_max_retries:
+            break
+        tool_retries.add(1, {"tool": name})
+        await anyio.sleep(0.5 * 2 ** (attempt - 1))
     assert last is not None
+    tool_results.add(1, {"tool": name, "status": "ok" if last.ok else last.error.code.value})
     return last

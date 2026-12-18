@@ -99,9 +99,12 @@ async def _parse_for(user_id: str, filename: str) -> None:
     await call_tool("parse_document", {"user_id": user_id, "filename": filename}, server=graph._MCP_SERVER)
 
 
-async def run_case(case: dict, files: dict[str, Path], user_suffix: str = "") -> tuple[dict, dict]:
-    """Upload the case's documents for a fresh user, run the agent, score it. Returns (score row, state)."""
+async def run_case(case: dict, files: dict[str, Path], user_suffix: str = "", runner=None) -> tuple[dict, dict]:
+    """Upload the case's documents for a fresh user, run the agent, score it. Returns (score row, state).
+    `runner` defaults to agent.graph.run_task; the C8 ablation passes agent.multi_agent.run_multi_task."""
     from agent.graph import run_task
+
+    run_task = runner or run_task
     from common.config import get_settings
     from evaluation.scoring import score_case
 

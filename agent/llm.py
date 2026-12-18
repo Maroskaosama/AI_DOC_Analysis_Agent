@@ -7,13 +7,41 @@ raw data for the C2 model comparison (quality / latency / cost per task).
 """
 from __future__ import annotations
 
+import contextvars
 import json
 import re
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass
 
-from common.config import get_settings
-from common.telemetry import llm_cost, llm_tokens, span
+from common.config import effective_prompt_version, get_settings
+from common.telemetry import llm_calls, llm_cost, llm_latency, llm_tokens, mark_error, span
+
+# Fault injection (traffic simulator, demos): extra seconds added to every model call. Set per task with
+# slowdown() (the simulator), or for the whole app with {"llm": "slow:35"} in DATA_DIR/faults.json.
+_delay_s: contextvars.ContextVar[float] = contextvars.ContextVar("llm_delay_s", default=0.0)
+
+
+@contextmanager
+def slowdown(seconds: float):
+    token = _delay_s.set(seconds)
+    try:
+        yield
+    finally:
+        _delay_s.reset(token)
+
+
+def _injected_delay() -> float:
+    delay = _delay_s.get()
+    path = get_settings().data_dir / "faults.json"
+    if path.exists():
+        try:
+            fault = str(json.loads(path.read_text()).get("llm", ""))
+            if fault.startswith("slow:"):
+                delay = max(delay, float(fault.split(":", 1)[1]))
+        except (ValueError, OSError, AttributeError):
+            pass
+    return delay
 
 
 @dataclass
@@ -29,34 +57,51 @@ class LLMResult:
 def complete(messages: list[dict], purpose: str, json_mode: bool = False) -> LLMResult:
     s = get_settings()
     start = time.perf_counter()
-    with span("llm.call", **{"gen_ai.request.model": s.llm_model, "llm.purpose": purpose}) as sp:
-        if s.llm_model == "fake":
-            text = _fake(messages, purpose)
-            in_tok = sum(len(m["content"].split()) for m in messages)
-            out_tok, cost, model = len(text.split()), 0.0, "fake"
-        else:
-            import litellm
+    with span("llm.call", **{"gen_ai.request.model": s.llm_model, "llm.purpose": purpose,
+                             "gen_ai.operation.name": "chat"}) as sp:
+        status = "ok"
+        try:
+            delay = _injected_delay()
+            if delay > 0:
+                sp.set_attribute("fault.llm_delay_s", delay)
+                time.sleep(delay)
+            if s.llm_model == "fake":
+                text = _fake(messages, purpose)
+                in_tok = sum(len(m["content"].split()) for m in messages)
+                out_tok, cost, model = len(text.split()), 0.0, "fake"
+            else:
+                import litellm
 
-            kwargs = {}
-            if s.llm_api_base:
-                kwargs["api_base"] = s.llm_api_base
-            if json_mode:
-                kwargs["response_format"] = {"type": "json_object"}
-            resp = litellm.completion(
-                model=s.llm_model, messages=messages, temperature=s.llm_temperature, timeout=s.llm_timeout_s, **kwargs
-            )
-            text = resp.choices[0].message.content or ""
-            in_tok, out_tok = resp.usage.prompt_tokens, resp.usage.completion_tokens
-            model = resp.model or s.llm_model
-            try:
-                cost = float(litellm.completion_cost(completion_response=resp))
-            except Exception:
-                cost = 0.0  # unknown pricing (e.g. local model)
-        latency = time.perf_counter() - start
+                kwargs = {}
+                if s.llm_api_base:
+                    kwargs["api_base"] = s.llm_api_base
+                if json_mode:
+                    kwargs["response_format"] = {"type": "json_object"}
+                resp = litellm.completion(
+                    model=s.llm_model, messages=messages, temperature=s.llm_temperature, timeout=s.llm_timeout_s, **kwargs
+                )
+                text = resp.choices[0].message.content or ""
+                in_tok, out_tok = resp.usage.prompt_tokens, resp.usage.completion_tokens
+                model = resp.model or s.llm_model
+                try:
+                    cost = float(litellm.completion_cost(completion_response=resp))
+                except Exception:
+                    cost = 0.0  # unknown pricing (e.g. local model)
+        except Exception as e:
+            status = "error"
+            mark_error(sp, f"{type(e).__name__}")
+            raise
+        finally:
+            latency = time.perf_counter() - start
+            sp.set_attribute("llm.latency_ms", int(latency * 1000))
+            labels = {"model": s.llm_model, "purpose": purpose, "status": status}
+            llm_calls.add(1, labels)
+            llm_latency.record(latency, {"model": s.llm_model, "purpose": purpose})
         sp.set_attribute("gen_ai.response.model", model)
         sp.set_attribute("gen_ai.usage.input_tokens", in_tok)
         sp.set_attribute("gen_ai.usage.output_tokens", out_tok)
         sp.set_attribute("llm.cost_usd", cost)
+        sp.set_attribute("prompt.version", effective_prompt_version())
         llm_tokens.add(in_tok, {"model": model, "direction": "input"})
         llm_tokens.add(out_tok, {"model": model, "direction": "output"})
         llm_cost.add(cost, {"model": model})
@@ -94,6 +139,10 @@ def _fake(messages: list[dict], purpose: str) -> str:
         return json.dumps(_fake_requirement(user))
     if purpose == "plan":
         return json.dumps({"steps": _fake_plan(user)})
+    if purpose == "review":  # multi-agent Verifier: disputes nothing (the code checks already ran)
+        return json.dumps({"disputed": [], "reason": "fake model: findings accepted"})
+    if purpose == "supervise":  # multi-agent Supervisor: keeps the code's decision
+        return json.dumps({"decision": "report", "reason": "fake model: no extra concern"})
     return "{}"
 
 
