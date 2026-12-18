@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import streamlit as st  # noqa: E402
 
-from app.components import load_audit_rows  # noqa: E402
+from app.components import load_audit_rows, sidebar_nav  # noqa: E402
 from common.config import get_settings  # noqa: E402
 from common.schemas import ID_PATTERN  # noqa: E402
 
@@ -18,7 +18,8 @@ st.title("Audit log")
 st.caption("Every escalation by the agent and every decision by a person, for your User ID. Newest first.")
 
 with st.sidebar:
-    user_id = st.text_input("User ID", value=st.session_state.get("user_id", "demo_user"))
+    sidebar_nav()
+    user_id =st.text_input("User ID", value=st.session_state.get("user_id", "demo_user"))
     if not re.fullmatch(ID_PATTERN, user_id):
         st.error("User ID may contain letters, digits, _ and - only.")
         st.stop()

@@ -206,7 +206,8 @@ def _render_activity(result: dict) -> None:
 # ---------------- Sidebar ----------------
 
 with st.sidebar:
-    user_id = st.text_input("User ID", value=st.session_state.get("user_id", "demo_user"))
+    ui.sidebar_nav()
+    user_id =st.text_input("User ID", value=st.session_state.get("user_id", "demo_user"))
     if not re.fullmatch(ID_PATTERN, user_id):
         st.error("User ID may contain letters, digits, _ and - only.")
         st.stop()
