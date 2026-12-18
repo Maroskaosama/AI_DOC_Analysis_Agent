@@ -34,6 +34,7 @@ from agent import llm, planning, prompts
 from agent.mcp_client import call_tool
 from agent.verify import answer_supported, check_finding
 from common.config import get_settings
+from common.db import audit, init_db
 from common.schemas import AutonomyMode, Chunk, Escalation, EscalationReason
 from common.telemetry import span, task_latency, tasks
 
@@ -537,6 +538,10 @@ async def escalate(state: AgentState) -> AgentState:
                          findings=state.get("findings", []), requirements=state.get("requirements", []),
                          evidence=evidence[:20])
         state["escalation"] = esc.model_dump(mode="json")
+        db_path = get_settings().db_path
+        init_db(db_path)
+        audit(db_path, user_id=state["user_id"], session_id=state["session_id"], actor="agent",
+              action="escalate", detail={"reasons": list(state["escalation_reasons"]), "summary": esc.summary})
         return state
 
 
