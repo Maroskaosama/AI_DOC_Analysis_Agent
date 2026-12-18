@@ -1,0 +1,40 @@
+# Visual identity: "audit ledger" — ink-blue and graphite on cool paper.
+# Fonts are self-hosted (app/static/fonts, SIL OFL) so the UI works with no internet.
+
+[server]
+enableStaticServing = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#1E3F73"              # ink blue: buttons, focus, links
+backgroundColor = "#EDF0F3"           # cool paper
+secondaryBackgroundColor = "#DDE3EA"  # sidebar, inputs
+textColor = "#262A31"                 # graphite
+font = "Atkinson Hyperlegible, sans-serif"
+headingFont = "Spectral, serif"
+baseRadius = "small"
+borderColor = "#C3CCD6"
+showWidgetBorder = true
+
+[[theme.fontFaces]]
+family = "Atkinson Hyperlegible"
+url = "app/static/fonts/AtkinsonHyperlegible-Regular.ttf"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Atkinson Hyperlegible"
+url = "app/static/fonts/AtkinsonHyperlegible-Bold.ttf"
+weight = 700
+
+[[theme.fontFaces]]
+family = "Spectral"
+url = "app/static/fonts/Spectral-Regular.ttf"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Spectral"
+url = "app/static/fonts/Spectral-SemiBold.ttf"
+weight = 600

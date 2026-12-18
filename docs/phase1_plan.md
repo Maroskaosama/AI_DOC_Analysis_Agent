@@ -30,7 +30,7 @@ Rubric targets this phase: C1, C3, C4, C5, C13 fully; foundations for C6, C9, C1
 - Escalation: confidence < 0.7, total diff > 1%, critical requirement Unclear, or any guard trip; carries findings, evidence, reason
 - Autonomy modes enforced in code: Manual = plan only, Assist = runs the plan but stops at the first failure, Agent = also recovers (replan, fallback tool); no mode can call `record_decision` (ADR 0001 explains the change from "read-only tools")
 
-## 4. UI — C3, Ch 3
+## 4. UI — C3, Ch 3: DONE (Dec 18)
 - Autonomy slider wired to the modes; confidence badges per finding; failure card per broken tool
 - Escalation card with Approve / Reject calling `record_decision`; audit log viewer (C13)
 

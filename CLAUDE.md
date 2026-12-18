@@ -10,7 +10,7 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 ## Status
 - Phase 0 (foundation): exit gate passed (cited Q&A through compose with the real model, Grafana traces, CI green).
 - Phase 0 carry-over: merged (PR #3).
-- Phase 1: step 1 shared contracts (PR #4) and step 2 MCP tools + table-aware parsing (PR #5) merged; step 3 agent workflows on `phase-1-agent` (live compare with qwen2.5:3b ~76 s, escalates correctly); real qwen2.5:3b extraction verified on an invoice/PO pair (~30-40 s per document on CPU).
+- Phase 1: step 1 shared contracts (PR #4), step 2 MCP tools + table-aware parsing (PR #5), step 3 agent workflows + extraction/OCR table fixes (PRs #9, #10) merged; step 4 UI (C3 UX + C13 approval card, verdict stamp, audit log page, screenshots) done on `phase-1-ui` (132 tests passing).
 - Work now runs in two parallel tracks, see `docs/work_split.md`: track A = agent workflows, UI, use case (`agent/`, `app/`); track B = evaluation (`evaluation/`, `results/`, eval tests). Frozen: `FindingType` names, tool input fields, eval case format.
 - Open items only the team can do: book 5 real user testers (C3, sessions in Phase 3); record the start day in the plan's Step 1; time 3-5 people for the C1 baseline.
 

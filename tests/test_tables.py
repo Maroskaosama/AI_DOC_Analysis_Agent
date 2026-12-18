@@ -161,3 +161,103 @@ def test_scanned_table_keeps_its_rows(tmp_path):
     text = res.pages[0][1]
     assert "Item: Service | Description: Consulting hours | Unit Price: 25.00 | Quantity: 4.00 | Amount: 100.00" in text
     assert "Unit Price: -100.00" in text and "Amount: -100.00" in text
+
+
+# ---------------- CIS Final Exam Schedule (Fall 2026) shape ----------------
+
+def _build_cis_exam_schedule_pdf(path):
+    """Build a self-contained PDF matching CIS_Final Exam Schedule_Fall 2026 for Students.pdf."""
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle
+
+    data = [
+        ["Date", "Time", "Course Code", "Course Name"],
+        ["Thu 31-Dec-2026", "12:00-2:00", "HUM011", "English Fundamentals"],
+        ["", "", "HUM111", "English"],
+        ["WEEK 1", "", "", ""],
+        ["Sun 03-Jan-2027", "9:30-12:30", "C-MA321", "Graph Theory"],
+        ["", "", "C-DE414", "Architecture and Implementation of Database Management Systems"],
+        ["", "9:30-11:30", "C-MA213", "Discrete Structures"],
+        ["WEEK 2", "", "", ""],
+        ["Mon 11-Jan-2027", "9:30-12:30", "C-DE312", "Introduction to Database Systems"],
+        ["", "", "C-AI424", "Natural Language Processing"],
+        ["WEEK 3", "", "", ""],
+        ["Mon 18-Jan-2027", "9:30-11:30", "C-MA111", "Calculus I"],
+        ["", "9:30-12:30", "C-CS495", "Selected Topics in Computer Science-1 [Agnetic AI]"],
+        ["", "", "", "Selected Topics in Computer Science-1 [Agnetic Software Engineering]"],
+        ["", "", "", "Selected Topics in Computer Science-1 [Ml in Cybersecurity]"],
+        ["Wed 20-Jan-2027", "9:30-11:30", "HUM221", "Entrepreneurship"],
+        ["", "9:30-12:30", "C-MA425", "Cryptology and Number Theory"],
+    ]
+    t = Table(data, colWidths=[75, 55, 55, 315])
+    t.setStyle(TableStyle([
+        ("FONTSIZE", (0, 0), (-1, -1), 8),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("SPAN", (0, 1), (0, 2)),    # Thu 31-Dec-2026
+        ("SPAN", (1, 1), (1, 2)),    # 12:00-2:00
+        ("SPAN", (0, 3), (3, 3)),    # WEEK 1
+        ("SPAN", (0, 4), (0, 6)),    # Sun 03-Jan-2027
+        ("SPAN", (1, 4), (1, 5)),    # 9:30-12:30
+        ("SPAN", (0, 7), (3, 7)),    # WEEK 2
+        ("SPAN", (0, 8), (0, 9)),    # Mon 11-Jan-2027
+        ("SPAN", (1, 8), (1, 9)),    # 9:30-12:30
+        ("SPAN", (0, 10), (3, 10)),  # WEEK 3
+        ("SPAN", (0, 11), (0, 14)),  # Mon 18-Jan-2027
+        ("SPAN", (1, 12), (1, 14)),  # 9:30-12:30
+        ("SPAN", (2, 12), (2, 14)),  # C-CS495 merged across 3 topics
+        ("SPAN", (0, 15), (0, 16)),  # Wed 20-Jan-2027
+    ]))
+    SimpleDocTemplate(str(path), pagesize=A4).build([t])
+    return path
+
+
+def test_cis_exam_schedule_merged_date_time_and_course_code(tmp_path):
+    path = _build_cis_exam_schedule_pdf(tmp_path / "CIS_Final_Exam_Schedule_Fall_2026.pdf")
+    text = parse_file(path).pages[0][1]
+
+    # Merged Date + Time across 2 rows
+    assert "Date: Thu 31-Dec-2026 | Time: 12:00-2:00 | Course Code: HUM111 | Course Name: English" in text
+    # Two different times inside one merged Date
+    assert "Date: Sun 03-Jan-2027 | Time: 9:30-12:30 | Course Code: C-DE414" in text
+    assert "Date: Sun 03-Jan-2027 | Time: 9:30-11:30 | Course Code: C-MA213 | Course Name: Discrete Structures" in text
+    # Merged Date + Time + Course Code (C-CS495) across 3 topics
+    assert (
+        "Date: Mon 18-Jan-2027 | Time: 9:30-12:30 | Course Code: C-CS495 | "
+        "Course Name: Selected Topics in Computer Science-1 [Agnetic AI]"
+    ) in text
+    assert (
+        "Date: Mon 18-Jan-2027 | Time: 9:30-12:30 | Course Code: C-CS495 | "
+        "Course Name: Selected Topics in Computer Science-1 [Ml in Cybersecurity]"
+    ) in text
+    # Separate time on the same merged Date (Wed 20-Jan-2027)
+    assert "Date: Wed 20-Jan-2027 | Time: 9:30-12:30 | Course Code: C-MA425 | Course Name: Cryptology and Number Theory" in text
+
+
+def test_cis_exam_schedule_parse_and_search_retrieval(tmp_path):
+    from common.config import get_settings
+    from mcp_server import tools
+
+    s = get_settings()
+    user_id = "student_1"
+    upload_dir = s.upload_dir / user_id
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    filename = "CIS_Final_Exam_Schedule_Fall_2026.pdf"
+    _build_cis_exam_schedule_pdf(upload_dir / filename)
+
+    parsed = tools.parse_document({"user_id": user_id, "filename": filename})
+    assert parsed.ok, parsed.error
+    doc_id = parsed.data["doc_id"]
+
+    nlp = tools.search_document({"user_id": user_id, "query": "Natural Language Processing", "doc_ids": [doc_id]})
+    assert nlp.ok and nlp.data["chunks"]
+    assert any("Mon 11-Jan-2027" in c["text"] and "C-AI424" in c["text"] for c in nlp.data["chunks"])
+
+    cs495 = tools.search_document({"user_id": user_id, "query": "C-CS495 Agnetic AI", "doc_ids": [doc_id]})
+    assert cs495.ok and cs495.data["chunks"]
+    assert any("Mon 18-Jan-2027" in c["text"] and "9:30-12:30" in c["text"] for c in cs495.data["chunks"])
+
+    missing = tools.search_document({"user_id": user_id, "query": "Quantum Computing", "doc_ids": [doc_id]})
+    assert missing.ok
+    assert not any("Quantum Computing" in c["text"] for c in missing.data["chunks"])
