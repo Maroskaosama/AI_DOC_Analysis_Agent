@@ -40,7 +40,7 @@ Rubric targets this phase: C1, C3, C4, C5, C13 fully; foundations for C6, C9, C1
 - `make eval`: tool recall, tool precision, parameter accuracy, task success, escalation accuracy into `results/<run_id>.json`
 - Held-out folder created now, kept empty of prompts and exemplars (leakage cap)
 
-## 6. C1 use case — Ch 1, FDE
+## 6. C1 use case — Ch 1, FDE: DRAFT (Dec 18), `docs/use_case.md` + `docs/timing_sheet.md`; baseline timing pending
 - `docs/use_case.md`: timed manual baseline (3–5 people, invoice vs PO); code vs workflow vs agent justification; 4 scenarios with numeric targets
 
 ## 7. Demo-check readiness built in this phase
