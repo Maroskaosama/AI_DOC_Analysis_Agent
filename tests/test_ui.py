@@ -273,6 +273,8 @@ def test_streamlit_main_and_audit_pages_load_without_exceptions():
     at_main = AppTest.from_file(str(ROOT / "app" / "main.py"), default_timeout=15)
     at_main.run()
     assert not at_main.exception, f"main.py raised: {at_main.exception}"
+    from app.components import AUTONOMY_SAFETY_NOTE
+    assert any(AUTONOMY_SAFETY_NOTE in c.value for c in at_main.sidebar.caption), "safety note missing from sidebar"
 
     at_audit = AppTest.from_file(str(ROOT / "app" / "pages" / "2_Audit_log.py"), default_timeout=15)
     at_audit.run()

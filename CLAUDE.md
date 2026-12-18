@@ -10,7 +10,7 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 ## Status
 - Phase 0 (foundation): exit gate passed (cited Q&A through compose with the real model, Grafana traces, CI green).
 - Phase 0 carry-over: merged (PR #3).
-- Phase 1: step 1 shared contracts (PR #4), step 2 MCP tools + table-aware parsing (PR #5), step 3 agent workflows + extraction/OCR table fixes (PRs #9, #10) merged; step 4 UI (C3 UX + C13 approval card, verdict stamp, audit log page, screenshots) done on `phase-1-ui` (132 tests passing).
+- Phase 1: steps 1–4 and 6 merged (contracts PR #4, MCP tools PR #5, agent PRs #7/#9/#10, UI PRs #11/#12, use case PR #13). Left for the exit gate: step 5 evaluation + task B8 unseen case (track B, `docs/work_split.md`). C1 human timing baseline moves to the Phase 3 user sessions.
 - Work now runs in two parallel tracks, see `docs/work_split.md`: track A = agent workflows, UI, use case (`agent/`, `app/`); track B = evaluation (`evaluation/`, `results/`, eval tests). Frozen: `FindingType` names, tool input fields, eval case format.
 - Open items only the team can do: book 5 real user testers (C3, sessions in Phase 3); record the start day in the plan's Step 1; time 3-5 people for the C1 baseline.
 

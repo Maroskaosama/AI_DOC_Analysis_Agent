@@ -9,7 +9,7 @@ Design: `docs/adr/0001-planner-executor.md`.
 
 | Track | Work | Owns these files |
 | --- | --- | --- |
-| A: agent and UI | Phase 1 step 3 (done), 4 (UI), 6 (use case) | `agent/`, `app/`, `docs/use_case.md` |
+| A: agent and UI | Phase 1 steps 3, 4 (UI) and 6 (use case) done; C1 human baseline moves to the Phase 3 user sessions | `agent/`, `app/`, `docs/use_case.md` |
 | B: evaluation | Phase 1 step 5 + Phase 2 evaluation work (below) | `evaluation/`, `results/`, new `tests/test_eval_*.py`, `tests/test_leakage.py`, `tests/test_fuzz.py`, `tests/test_hallucination.py` |
 
 Shared files (`common/`, `mcp_server/`, `document_processing/`, `Makefile`, `requirements*.txt`, CI): tell the other person before editing.
@@ -19,6 +19,15 @@ credit rows), and invoices/POs/receipts have a new optional `discount` field (an
 subtotal, positive). `calculate_totals` accepts a subtotal printed before or after discount rows. The generator
 should include discount rows and overall discounts; `extract_fields` results now also carry `invalid_details`
 (why a value was dropped) and `corrections` (discount signs made consistent).
+
+**Behaviour changes (Dec 18, PR "phase-1-polish") that affect expected results:**
+- `compare_documents`: when only **one** document shows tax (e.g. a delivery receipt has no VAT line), totals are compared
+  **before tax** (subtotal, or total − tax). The `total_mismatch` finding then carries the before-tax values and its
+  message starts with "total before tax"; the result has a new key `total_basis` (`"total"` or `"total before tax"`).
+  So invoice-vs-receipt cases should expect `total_mismatch` only when the lines really differ, not because of VAT.
+- QA answers: citations written as `[C1]` or as the source label (`file.pdf p.1`) are now accepted when they point to exactly
+  one chunk; amount questions ("how much is the discount?") now answer with the value. Hallucination tests still apply:
+  an answer with no resolvable citation is dropped.
 
 **Frozen contracts** (change only after agreeing, the eval scoring depends on them):
 - `FindingType` names in `common/schemas.py` (`unit_price_mismatch`, `quantity_mismatch`, `total_mismatch`, `supplier_mismatch`, `currency_mismatch`, `date_mismatch`, `po_reference_mismatch`, `missing_line`, `extra_line`, `arithmetic_error`, `missing_field`)
@@ -117,6 +126,38 @@ One JSON object per line:
   (a compare case takes ~75 s on CPU)
 - Add a `results/baseline.json` from the first good run
 
+### 5b. Task B8: the "unseen case" demo check (Phase 1 exit gate) → `make eval-case`
+At the demo the examiner gives (or asks us to write) a **new case we have never run**, and the system must score it on the
+spot. This is one of the five live demo checks: if it fails, C9 drops a level. It builds on B1–B3, so do it right after B3.
+
+**What to build**
+1. `evaluation/new_case.py`: makes one fresh case from a short spec, with documents and ground truth:
+   ```
+   python -m evaluation.new_case --scenario invoice_comparison --defects quantity_mismatch,unit_price_mismatch \
+       --seed 777 --out evaluation/dataset/unseen/
+   ```
+   - Calls the B1 generator with a **new seed**, so the documents have never been seen
+   - Writes `evaluation/dataset/unseen/<case_id>/` with the documents and `case.json`, in the **same case format** as `cases.jsonl`
+   - Also accepts a hand-written `case.json` plus files the examiner brings (no generation step), so a case can be typed live
+2. `make eval-case CASE=evaluation/dataset/unseen/<case_id>/case.json [MODEL=fake|ollama/qwen2.5:3b]`
+   - Copies the case's documents into the upload folder of a fresh user (e.g. `eval_unseen_<id>`), so it never touches demo data
+   - Runs it through `run_task` with the same scoring as `make eval`
+   - Prints a short table: expected vs got findings, tool recall / precision, parameter accuracy, escalation expected vs got, PASS/FAIL
+   - Saves `results/unseen_<case_id>_<run_id>.json`
+3. `evaluation/dataset/unseen/` is in `.gitignore` except a `README.md`, so a live case never leaks into dev or held-out.
+   Commit one worked example under `evaluation/examples/unseen_example/` for the README.
+
+**Done when**
+- Both commands work with `MODEL=fake` (CI) and with `MODEL=ollama/qwen2.5:3b` (demo; one compare case takes ~80 s)
+- `tests/test_eval_unseen.py`: a generated unseen case passes with the fake model; a hand-written `case.json` with a wrong expected
+  finding makes it print FAIL (proves the scorer is real); the same seed gives the same files
+- A 5-line demo script in `evaluation/README.md`: the exact commands to type at the demo and what the output should look like
+
+**Demo rehearsal (do it twice before the gate)**
+1. Let someone else pick a scenario and 1–2 defects
+2. `python -m evaluation.new_case ...` → `make eval-case CASE=... MODEL=ollama/qwen2.5:3b`
+3. Show the score, then open the same run in Grafana (traces) and the app's audit log if it escalated
+
 ### 6. Task B4: recall@k (C6) → `evaluation/recall_at_k.py`
 - 30 labelled queries over the generated documents: query → the chunk/page that holds the answer
 - Run `search_document` (BM25, `top_k` 1/3/5) and report recall@1/3/5 into `results/recall.json`
@@ -141,7 +182,7 @@ One JSON object per line:
 ---
 
 ## Order and sync points
-1. B1 generator → B2 30 cases → B3 runner (this also closes Phase 1 step 5)
+1. B1 generator → B2 30 cases → B3 runner (closes Phase 1 step 5) → **B8 unseen case** (closes the Phase 1 exit gate)
 2. B4 recall@k, B5 tests
 3. B6 60 cases, B7 model comparison
 4. Turn on the CI gate once `results/baseline.json` exists (fail if task success or tool recall drops more than 5 points below it; CI uses the fake model)

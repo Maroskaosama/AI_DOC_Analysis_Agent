@@ -46,7 +46,7 @@ Rubric targets this phase: C1, C3, C4, C5, C13 fully; foundations for C6, C9, C1
 - `docs/use_case.md`: timed manual baseline (3–5 people, invoice vs PO); code vs workflow vs agent justification; 4 scenarios with numeric targets
 
 ## 7. Demo-check readiness built in this phase (broken tool + escalation work; unseen case waits on step 5)
-- Unseen case: generator + `make eval` accept a new case file
+- Unseen case: generator + `make eval` accept a new case file → track B task B8 (`evaluation/new_case.py`, `make eval-case`), see `docs/work_split.md`
 - Broken tool: `make break-search` / `make break-extract` show retry then failure card
 - Escalation: one sample PO mismatch triggers the approval card
 

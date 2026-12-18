@@ -361,3 +361,50 @@ def test_discount_row_with_mismatched_signs_is_made_consistent_and_reported():
     assert doc.lines[2].line_total == Decimal("-100.00") and len(notes) == 1 and "Discount" in notes[0]
     doc.lines[0].line_total = Decimal("-90.00")  # different size: a real inconsistency, left for calculate_totals
     assert _fix_discount_signs(doc) == [] and doc.lines[0].line_total == Decimal("-90.00")
+
+
+def _receipt(lines):
+    from common.schemas import ReceiptSchema
+
+    return ReceiptSchema.model_validate({"lines": lines, "total": str(sum(Decimal(x["line_total"]) for x in lines))})
+
+
+def _invoice_with_vat(lines):
+    from common.schemas import InvoiceSchema
+
+    net = sum(Decimal(x["line_total"]) for x in lines)
+    return InvoiceSchema.model_validate({"lines": lines, "subtotal": str(net), "tax": str(net * Decimal("0.14")),
+                                         "total": str(net * Decimal("1.14"))})
+
+
+def test_receipt_without_vat_is_compared_before_tax():
+    from mcp_server.business import compare
+
+    lines = [{"description": "A4 paper boxes", "quantity": 10, "unit_price": "12.00", "line_total": "120.00"},
+             {"description": "Blue ink cartridges", "quantity": 5, "unit_price": "8.00", "line_total": "40.00"}]
+    out = compare(_invoice_with_vat(lines), _receipt(lines), _rules())
+    assert out["total_basis"] == "total before tax"
+    assert not [f for f in out["findings"] if f.type.value == "total_mismatch"], "VAT alone must not look like a mismatch"
+    assert out["total_difference_pct"] is None
+
+
+def test_receipt_real_difference_still_flagged_before_tax():
+    from mcp_server.business import compare
+
+    inv = [{"description": "Stapler heavy duty", "quantity": 2, "unit_price": "30.00", "line_total": "60.00"}]
+    rec = [{"description": "Stapler heavy duty", "quantity": 1, "unit_price": "30.00", "line_total": "30.00"}]
+    out = compare(_invoice_with_vat(inv), _receipt(rec), _rules())
+    total = [f for f in out["findings"] if f.type.value == "total_mismatch"]
+    assert len(total) == 1 and total[0].left == Decimal("60.00") and total[0].right == Decimal("30.00")
+    assert "before tax" in total[0].message
+    assert any(f.type.value == "quantity_mismatch" for f in out["findings"])
+
+
+def test_both_documents_with_tax_compare_full_totals():
+    from mcp_server.business import compare
+
+    lines = [{"description": "A4 paper boxes", "quantity": 10, "unit_price": "12.00", "line_total": "120.00"}]
+    other = [{"description": "A4 paper boxes", "quantity": 10, "unit_price": "12.50", "line_total": "125.00"}]
+    out = compare(_invoice_with_vat(other), _invoice_with_vat(lines), _rules())
+    total = [f for f in out["findings"] if f.type.value == "total_mismatch"]
+    assert out["total_basis"] == "total" and total[0].left == Decimal("142.50")

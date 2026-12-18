@@ -217,6 +217,7 @@ with st.sidebar:
     autonomy = st.radio("How much the agent does on its own", list(ui.AUTONOMY_MODES), index=1,
                         format_func=str.capitalize,
                         captions=[ui.AUTONOMY_DESCRIPTIONS[m].split(": ", 1)[1] for m in ui.AUTONOMY_MODES])
+    st.caption(f":material/verified_user: {ui.AUTONOMY_SAFETY_NOTE}")
     st.caption(f"Model: {s.llm_model}. Prompts: {s.prompt_version}.")
 
 
