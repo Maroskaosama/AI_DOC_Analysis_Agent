@@ -1,0 +1,39 @@
+{
+  "set_id": "H14",
+  "seed": 42,
+  "defects": [],
+  "features": [],
+  "documents": {
+    "contract_h14.docx": {
+      "kind": "contract",
+      "format": "docx",
+      "fields": {
+        "contract_number": "SA-598",
+        "supplier": "Nile Office Supplies Ltd",
+        "buyer": "Luxor Hotels Group",
+        "clauses": {
+          "payment": "Payment terms: The buyer shall pay each invoice within 60 days of receipt.",
+          "insurance": "Insurance: The supplier shall insure the goods during transport until delivery.",
+          "termination": "Termination: Either party may terminate this agreement with 30 days written notice.",
+          "confidentiality": "Confidentiality: Both parties shall keep the terms of this agreement confidential."
+        }
+      }
+    }
+  },
+  "comparisons": [],
+  "totals": [],
+  "contract": {
+    "number": "SA-598",
+    "supplier": "Nile Office Supplies Ltd",
+    "buyer": "Luxor Hotels Group",
+    "clauses": {
+      "payment": 60,
+      "insurance": null,
+      "termination": 30,
+      "confidentiality": null
+    },
+    "notes": [],
+    "fmt": "docx",
+    "filename": "contract_h14.docx"
+  }
+}

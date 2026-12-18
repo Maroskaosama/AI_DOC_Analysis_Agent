@@ -12,6 +12,7 @@ Metrics (AI Doc capstone plan.md, Evaluation design; work_split.md task B3):
 from __future__ import annotations
 
 import re
+import statistics
 from collections import Counter
 from decimal import Decimal, InvalidOperation
 from typing import Any
@@ -154,6 +155,22 @@ def _score_verify(expected: dict, state: dict, details: dict) -> bool:
     return ok and state.get("status") not in ("failed", "guard_stop")
 
 
+_NUM = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?")
+
+
+def hallucinated(expected: dict, state: dict) -> bool:
+    """Plan metric "hallucination rate": an answer given although the expected status is not_found (the
+    answer is in no document), or an answer with a number that none of its cited chunks contains."""
+    answer = state.get("answer")
+    if not answer or state.get("status") != "answered":
+        return False
+    if "answered" not in expected.get("status", ["answered"]):
+        return True
+    cited = " ".join(c.get("text", "") for c in state.get("evidence", []))
+    have = {as_number(m.rstrip(",.")) for m in _NUM.findall(cited)}
+    return any(as_number(m.rstrip(",.")) not in have for m in _NUM.findall(str(answer)))
+
+
 def _score_qa(expected: dict, state: dict, details: dict) -> bool:
     status_ok = state.get("status") in expected.get("status", ["answered"])
     answer = _norm_text(state.get("answer") or "")
@@ -167,7 +184,8 @@ def _score_qa(expected: dict, state: dict, details: dict) -> bool:
         cite_ok = any(c.get("source", "").startswith(label) for c in state.get("citations", []))
     details["qa"] = {"status": state.get("status"), "answer": state.get("answer"), "status_ok": status_ok,
                      "contains_ok": contains_ok, "excludes_ok": excludes_ok, "citation_ok": cite_ok,
-                     "citations": [c.get("source") for c in state.get("citations", [])]}
+                     "citations": [c.get("source") for c in state.get("citations", [])],
+                     "hallucinated": hallucinated(expected, state)}
     return status_ok and contains_ok and excludes_ok and cite_ok
 
 
@@ -200,6 +218,7 @@ def score_case(case: dict, state: dict) -> dict:
         "plan_error": state.get("plan_error"), "latency_s": state.get("latency_s"),
         "tokens_used": state.get("tokens_used", 0), "cost_usd": round(state.get("cost_usd", 0.0), 6),
         "tool_calls": [{"name": c["name"], "params": c["params"], "ok": c["ok"]} for c in calls],
+        "hallucinated": details["qa"]["hallucinated"] if "qa" in details else None,
         "errors": state.get("errors", [])[:10], "details": details,
     }
 
@@ -233,6 +252,8 @@ def summarize(rows: list[dict]) -> dict:
             "latency_p50_s": _pctl([r["latency_s"] for r in rs], 0.5),
             "latency_p95_s": _pctl([r["latency_s"] for r in rs], 0.95),
             "tokens_mean": _mean([r["tokens_used"] for r in rs]),
+            "cost_usd_mean": _mean([r.get("cost_usd") for r in rs]),
+            "hallucination_rate": _mean([float(r["hallucinated"]) for r in rs if r.get("hallucinated") is not None]),
             "plan_source": dict(Counter(r["plan_source"] or "none" for r in rs)),
         }
 
@@ -241,6 +262,9 @@ def summarize(rows: list[dict]) -> dict:
     for r in rows:
         by_case.setdefault(r["case_id"], []).append(r["pass"])
     out["pass_all_runs"] = _mean([float(all(v)) for v in by_case.values()])   # pass^k
+    per_run = [_mean([float(r["pass"]) for r in rows if r.get("run", 1) == k]) for k in sorted({r.get("run", 1) for r in rows})]
+    out["runs"] = len(per_run)
+    out["pass_rate_std"] = round(statistics.pstdev(per_run), 4) if len(per_run) > 1 else 0.0
     out["by_scenario"] = {s: block([r for r in rows if r["scenario"] == s])
                           for s in sorted({r["scenario"] for r in rows})}
     tags = sorted({t for r in rows for t in r["tags"] if t in ("normal", "edge", "adversarial")})

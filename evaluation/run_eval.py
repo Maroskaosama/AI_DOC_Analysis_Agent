@@ -68,9 +68,12 @@ def git_info() -> dict:
                                                                            "mcp_server", "common", "evaluation"))}
 
 
-def configure(model: str, data_dir: Path, mcp: str) -> None:
-    """Environment for the agent: model, data folder, in-process MCP. Must run before the first get_settings()."""
+def configure(model: str, data_dir: Path, mcp: str, prompt_version: str | None = None) -> None:
+    """Environment for the agent: model, data folder, in-process MCP, prompt version.
+    Must run before the first get_settings()."""
     os.environ["LLM_MODEL"] = model
+    if prompt_version:
+        os.environ["PROMPT_VERSION"] = prompt_version
     if model.startswith("ollama/") and not os.getenv("LLM_API_BASE"):
         os.environ["LLM_API_BASE"] = "http://localhost:11434"   # host run against the compose ollama port
     if mcp == "inprocess":
@@ -169,7 +172,7 @@ async def run(args: argparse.Namespace) -> dict:
     started = time.perf_counter()
     for run_no in range(1, args.runs + 1):
         tmp = Path(tempfile.mkdtemp(prefix="aidoc_eval_"))
-        configure(args.model, tmp, args.mcp)
+        configure(args.model, tmp, args.mcp, args.prompt_version)
         suffix = f"_{uuid.uuid4().hex[:6]}" if args.mcp == "remote" else ""
         for case in cases:
             row, state = await run_case(case, files, suffix)
@@ -220,6 +223,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--cases-file", type=Path, default=None, help="a JSONL file of cases instead of the split's")
     p.add_argument("--docs", type=Path, action="append", help="extra folder with case documents")
     p.add_argument("--limit", type=int, default=0)
+    p.add_argument("--prompt-version", default="", help="prompt folder under agent/prompts (default: PROMPT_VERSION or v1)")
     p.add_argument("--mcp", choices=("inprocess", "remote"), default="inprocess")
     p.add_argument("--out", type=Path, default=RESULTS)
     p.add_argument("--run-id", default="")

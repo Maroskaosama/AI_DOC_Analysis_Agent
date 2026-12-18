@@ -1,0 +1,128 @@
+"""Model A vs B on the dev set (C2, task B7): quality, latency and cost per task from our own eval.
+
+    make compare-models MODELS="ollama/qwen2.5:3b ollama/llama3.2:3b"          # runs make eval per model
+    python -m evaluation.compare_models --models ollama/qwen2.5:3b,ollama/llama3.2:3b [--cases DOC_001,...]
+    python -m evaluation.compare_models --from results/a.json results/b.json   # table from finished runs
+
+Every model runs the same cases through evaluation.run_eval (same seed, same prompts, same code), each in
+its own process, and writes its usual results/<run_id>.json. This script then puts the summaries side by
+side in results/model_comparison.json and prints a markdown table. A run that used different cases, prompt
+version or seed than the first one is refused, so the table only ever compares like with like.
+Cost per task: the models run locally in Ollama, so the API cost is $0; latency and tokens are the cost.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS = ROOT / "results"
+METRICS = ("pass_rate", "task_success", "routing_accuracy", "tool_recall", "tool_precision", "param_accuracy",
+           "escalation_accuracy", "hallucination_rate", "latency_p50_s", "latency_p95_s", "tokens_mean",
+           "cost_usd_mean")
+
+
+def slug(model: str) -> str:
+    return re.sub(r"[^a-z0-9.]+", "-", model.lower()).strip("-")
+
+
+def run_model(model: str, split: str, seed: int, cases: str, runs: int, out: Path) -> Path:
+    run_id = f"models_{split}_{slug(model)}"
+    cmd = [sys.executable, "-m", "evaluation.run_eval", "--split", split, "--model", model, "--seed", str(seed),
+           "--runs", str(runs), "--run-id", run_id, "--out", str(out), "--quiet"]
+    if cases:
+        cmd += ["--cases", cases]
+    print("$ " + " ".join(cmd[1:]), file=sys.stderr, flush=True)
+    subprocess.run(cmd, cwd=ROOT, check=True)
+    return out / f"{run_id}.json"
+
+
+def _case_ids(r: dict) -> list[str]:
+    return sorted({c["case_id"] for c in r["cases"]})
+
+
+def compare(paths: list[Path]) -> dict:
+    runs = [json.loads(p.read_text()) for p in paths]
+    first = runs[0]
+    for p, r in zip(paths, runs):
+        for key in ("split", "seed", "prompt_version"):
+            if r[key] != first[key]:
+                raise SystemExit(f"{p.name}: {key}={r[key]!r} but {paths[0].name} has {first[key]!r}")
+        if _case_ids(r) != _case_ids(first):
+            raise SystemExit(f"{p.name} scored other cases than {paths[0].name}")
+    models = []
+    for p, r in zip(paths, runs):
+        s = r["summary"]
+        models.append({
+            "model": r["model"], "run_id": r["run_id"], "results_file": str(p.relative_to(ROOT) if p.is_relative_to(ROOT) else p),
+            "git_commit": r["git"]["commit"], "runs": r.get("runs", 1),
+            **{m: s.get(m) for m in METRICS},
+            "pass_all_runs": s.get("pass_all_runs"),
+            "by_scenario": {k: {m: v.get(m) for m in ("n", "task_success", "tool_recall", "latency_p50_s", "tokens_mean")}
+                            for k, v in s["by_scenario"].items()},
+            "by_tag": {k: {m: v.get(m) for m in ("n", "task_success")} for k, v in s.get("by_tag", {}).items()},
+            "plan_source": s.get("plan_source"),
+        })
+    return {"created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "split": first["split"],
+            "seed": first["seed"], "prompt_version": first["prompt_version"], "n_cases": len(_case_ids(first)),
+            "cases": _case_ids(first), "cost_note": "local Ollama models: API cost is $0; latency and tokens are the cost",
+            "models": models}
+
+
+def _f(v, pct: bool = False) -> str:
+    if v is None:
+        return "-"
+    return f"{v * 100:.0f}%" if pct else (f"{v:.2f}" if isinstance(v, float) else str(v))
+
+
+def markdown(cmp: dict) -> str:
+    head = ["model", "pass", "task success", "tool recall", "tool precision", "param acc", "escalation acc",
+            "hallucination", "p50 s", "p95 s", "tokens/task", "$/task"]
+    pct = {"pass_rate", "task_success", "tool_recall", "tool_precision", "param_accuracy", "escalation_accuracy",
+           "hallucination_rate"}
+    keys = ["pass_rate", "task_success", "tool_recall", "tool_precision", "param_accuracy", "escalation_accuracy",
+            "hallucination_rate", "latency_p50_s", "latency_p95_s", "tokens_mean", "cost_usd_mean"]
+    out = [f"Model comparison: {cmp['n_cases']} {cmp['split']} cases, seed {cmp['seed']}, prompts {cmp['prompt_version']}", "",
+           "| " + " | ".join(head) + " |", "|" + " --- |" * len(head)]
+    for m in cmp["models"]:
+        out.append("| " + " | ".join([m["model"]] + [_f(m[k], k in pct) for k in keys]) + " |")
+    scen = sorted({s for m in cmp["models"] for s in m["by_scenario"]})
+    out += ["", "Task success by scenario:", "", "| model | " + " | ".join(scen) + " |", "|" + " --- |" * (len(scen) + 1)]
+    for m in cmp["models"]:
+        out.append("| " + m["model"] + " | " + " | ".join(_f(m["by_scenario"].get(s, {}).get("task_success"), True) for s in scen) + " |")
+    return "\n".join(out)
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description="Compare models on the same eval cases")
+    p.add_argument("--models", default="", help="comma-separated LiteLLM model ids")
+    p.add_argument("--from", dest="from_files", nargs="+", type=Path, help="finished results files instead of running")
+    p.add_argument("--split", default="dev")
+    p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--cases", default="", help="comma-separated case ids (default: all cases of the split)")
+    p.add_argument("--runs", type=int, default=1)
+    p.add_argument("--out", type=Path, default=RESULTS / "model_comparison.json")
+    a = p.parse_args(argv)
+    if a.from_files:
+        paths = a.from_files
+    else:
+        models = [m.strip() for m in re.split(r"[,\s]+", a.models) if m.strip()]
+        if len(models) < 2:
+            p.error("give at least two models (--models a,b) or --from files")
+        paths = [run_model(m, a.split, a.seed, a.cases, a.runs, a.out.parent) for m in models]
+    cmp = compare(paths)
+    cmp["command"] = "python -m evaluation.compare_models " + " ".join(argv if argv is not None else sys.argv[1:])
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    a.out.write_text(json.dumps(cmp, indent=2) + "\n")
+    print(markdown(cmp))
+    print(f"\nresults -> {a.out.relative_to(ROOT) if a.out.is_relative_to(ROOT) else a.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

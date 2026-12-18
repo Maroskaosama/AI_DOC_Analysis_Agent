@@ -1,0 +1,41 @@
+{
+  "set_id": "S30",
+  "seed": 42,
+  "defects": [],
+  "features": [],
+  "documents": {
+    "contract_30.docx": {
+      "kind": "contract",
+      "format": "docx",
+      "fields": {
+        "contract_number": "SA-113",
+        "supplier": "Cairo Tech Solutions",
+        "buyer": "Luxor Hotels Group",
+        "clauses": {
+          "payment": "Payment terms: The buyer shall pay each invoice within 60 days of receipt.",
+          "delivery": "Delivery: The supplier shall deliver all goods within 30 days of the order date.",
+          "warranty": "Warranty: All equipment carries a 24 month warranty against manufacturing defects.",
+          "insurance": "Insurance: The supplier shall insure the goods during transport until delivery.",
+          "law": "Governing law: This agreement is governed by the laws of the Arab Republic of Egypt."
+        }
+      }
+    }
+  },
+  "comparisons": [],
+  "totals": [],
+  "contract": {
+    "number": "SA-113",
+    "supplier": "Cairo Tech Solutions",
+    "buyer": "Luxor Hotels Group",
+    "clauses": {
+      "payment": 60,
+      "delivery": 30,
+      "warranty": 24,
+      "insurance": null,
+      "law": null
+    },
+    "notes": [],
+    "fmt": "docx",
+    "filename": "contract_30.docx"
+  }
+}

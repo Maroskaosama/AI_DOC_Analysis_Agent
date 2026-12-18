@@ -1,0 +1,126 @@
+{
+  "set_id": "H05",
+  "seed": 42,
+  "defects": [
+    "supplier_mismatch"
+  ],
+  "features": [],
+  "documents": {
+    "inv_h05.pdf": {
+      "kind": "invoice",
+      "format": "pdf",
+      "fields": {
+        "invoice_number": "INV-9638",
+        "po_number": "PO-7164",
+        "invoice_date": "2026-12-02",
+        "due_date": "2027-01-01",
+        "supplier": "Delta Trading Co.",
+        "buyer": "Pharos University",
+        "currency": "EGP",
+        "subtotal": "169108.32",
+        "discount": null,
+        "tax": "23675.16",
+        "total": "192783.48",
+        "lines": [
+          {
+            "description": "Desk lamp LED",
+            "sku": "LMP-L1",
+            "quantity": "6",
+            "unit_price": "447.70",
+            "line_total": "2686.20"
+          },
+          {
+            "description": "Filing cabinet 4 drawer",
+            "sku": "CAB-F4",
+            "quantity": "30",
+            "unit_price": "4297.54",
+            "line_total": "128926.20"
+          },
+          {
+            "description": "Safety goggles",
+            "sku": "GOG-S2",
+            "quantity": "30",
+            "unit_price": "135.92",
+            "line_total": "4077.60"
+          },
+          {
+            "description": "Printer toner cartridge",
+            "sku": "TON-85",
+            "quantity": "24",
+            "unit_price": "1392.43",
+            "line_total": "33418.32"
+          }
+        ]
+      }
+    },
+    "po_h05.xlsx": {
+      "kind": "purchase_order",
+      "format": "xlsx",
+      "fields": {
+        "po_number": "PO-7164",
+        "order_date": "2026-11-14",
+        "delivery_date": "2026-11-28",
+        "supplier": "Nile Office Supplies Ltd",
+        "buyer": "Pharos University",
+        "currency": "EGP",
+        "subtotal": "169108.32",
+        "discount": null,
+        "tax": "23675.16",
+        "total": "192783.48",
+        "lines": [
+          {
+            "description": "Desk lamp LED",
+            "sku": "LMP-L1",
+            "quantity": "6",
+            "unit_price": "447.70",
+            "line_total": "2686.20"
+          },
+          {
+            "description": "Filing cabinet 4 drawer",
+            "sku": "CAB-F4",
+            "quantity": "30",
+            "unit_price": "4297.54",
+            "line_total": "128926.20"
+          },
+          {
+            "description": "Safety goggles",
+            "sku": "GOG-S2",
+            "quantity": "30",
+            "unit_price": "135.92",
+            "line_total": "4077.60"
+          },
+          {
+            "description": "Printer toner cartridge",
+            "sku": "TON-85",
+            "quantity": "24",
+            "unit_price": "1392.43",
+            "line_total": "33418.32"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "left": "inv_h05.pdf",
+      "right": "po_h05.xlsx",
+      "findings": [
+        {
+          "type": "supplier_mismatch",
+          "field": "supplier",
+          "left": "Delta Trading Co.",
+          "right": "Nile Office Supplies Ltd"
+        }
+      ],
+      "total_basis": "total",
+      "total_difference_pct": null
+    }
+  ],
+  "totals": [
+    {
+      "file": "inv_h05.pdf",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

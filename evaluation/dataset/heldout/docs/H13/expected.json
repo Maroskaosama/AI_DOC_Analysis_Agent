@@ -1,0 +1,41 @@
+{
+  "set_id": "H13",
+  "seed": 42,
+  "defects": [],
+  "features": [],
+  "documents": {
+    "contract_h13.pdf": {
+      "kind": "contract",
+      "format": "pdf",
+      "fields": {
+        "contract_number": "SA-589",
+        "supplier": "Alexandria Paper Mills",
+        "buyer": "Pharos University",
+        "clauses": {
+          "payment": "Payment terms: The buyer shall pay each invoice within 60 days of receipt.",
+          "interest": "Late payment: Late payments incur 2% monthly interest.",
+          "delivery": "Delivery: The supplier shall deliver all goods within 14 days of the order date.",
+          "warranty": "Warranty: All equipment carries a 24 month warranty against manufacturing defects.",
+          "law": "Governing law: This agreement is governed by the laws of the Arab Republic of Egypt."
+        }
+      }
+    }
+  },
+  "comparisons": [],
+  "totals": [],
+  "contract": {
+    "number": "SA-589",
+    "supplier": "Alexandria Paper Mills",
+    "buyer": "Pharos University",
+    "clauses": {
+      "payment": 60,
+      "interest": "2",
+      "delivery": 14,
+      "warranty": 24,
+      "law": null
+    },
+    "notes": [],
+    "fmt": "pdf",
+    "filename": "contract_h13.pdf"
+  }
+}

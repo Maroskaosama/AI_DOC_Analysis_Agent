@@ -1,0 +1,62 @@
+{
+  "set_id": "H10",
+  "seed": 42,
+  "defects": [],
+  "features": [],
+  "documents": {
+    "po_h10.docx": {
+      "kind": "purchase_order",
+      "format": "docx",
+      "fields": {
+        "po_number": "PO-6614",
+        "order_date": "2026-11-17",
+        "delivery_date": "2026-12-01",
+        "supplier": "Sinai Industrial Parts",
+        "buyer": "Luxor Hotels Group",
+        "currency": "EGP",
+        "subtotal": "61740.11",
+        "discount": null,
+        "tax": "8643.62",
+        "total": "70383.73",
+        "lines": [
+          {
+            "description": "Filing cabinet 4 drawer",
+            "sku": "CAB-F4",
+            "quantity": "4",
+            "unit_price": "5089.29",
+            "line_total": "20357.16"
+          },
+          {
+            "description": "Disposable gloves box",
+            "sku": "GLV-100",
+            "quantity": "39",
+            "unit_price": "121.84",
+            "line_total": "4751.76"
+          },
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "11",
+            "unit_price": "3296.35",
+            "line_total": "36259.85"
+          },
+          {
+            "description": "Ballpoint pens pack",
+            "sku": "PEN-50",
+            "quantity": "9",
+            "unit_price": "41.26",
+            "line_total": "371.34"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [],
+  "totals": [
+    {
+      "file": "po_h10.docx",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

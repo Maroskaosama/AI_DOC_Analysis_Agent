@@ -1,0 +1,30 @@
+{"qid": "R01", "query": "payment due date of invoice INV-7511", "file": "inv_01.pdf", "snippet": "Payment due date: 6 January 2027", "style": "literal", "kind": "invoice_due"}
+{"qid": "R02", "query": "By when do we have to pay INV-5985?", "file": "inv_02.pdf", "snippet": "Payment due date: 16 January 2027", "style": "paraphrase", "kind": "invoice_due"}
+{"qid": "R03", "query": "payment due date of invoice INV-5963", "file": "inv_07.docx", "snippet": "Payment due date: 11 January 2027", "style": "literal", "kind": "invoice_due"}
+{"qid": "R04", "query": "By when do we have to pay INV-2191?", "file": "inv_12.pdf", "snippet": "Payment due date: 7 January 2027", "style": "paraphrase", "kind": "invoice_due"}
+{"qid": "R05", "query": "payment due date of invoice INV-2376", "file": "inv_17.docx", "snippet": "Payment due date: 2 January 2027", "style": "literal", "kind": "invoice_due"}
+{"qid": "R06", "query": "By when do we have to pay INV-8261?", "file": "inv_29.docx", "snippet": "Payment due date: 22 December 2026", "style": "paraphrase", "kind": "invoice_due"}
+{"qid": "R07", "query": "total amount of invoice INV-1328", "file": "inv_04.docx", "snippet": "Total: 148,396.06", "style": "literal", "kind": "invoice_total"}
+{"qid": "R08", "query": "How much does INV-1842 charge us altogether?", "file": "inv_08.pdf", "snippet": "Total: 97,988.58", "style": "paraphrase", "kind": "invoice_total"}
+{"qid": "R09", "query": "total amount of invoice INV-5982", "file": "inv_14.pdf", "snippet": "Total: 58,249.05", "style": "literal", "kind": "invoice_total"}
+{"qid": "R10", "query": "How much does INV-3345 charge us altogether?", "file": "inv_26.pdf", "snippet": "Total: 12,107.89", "style": "paraphrase", "kind": "invoice_total"}
+{"qid": "R11", "query": "delivery date on purchase order PO-9813", "file": "po_05.pdf", "snippet": "Delivery date: 15 November 2026", "style": "literal", "kind": "po_delivery"}
+{"qid": "R12", "query": "When should the goods we ordered on PO-3999 arrive?", "file": "po_11.pdf", "snippet": "Delivery date: 10 December 2026", "style": "paraphrase", "kind": "po_delivery"}
+{"qid": "R13", "query": "delivery date on purchase order PO-3205", "file": "po_18.docx", "snippet": "Delivery date: 2 December 2026", "style": "literal", "kind": "po_delivery"}
+{"qid": "R14", "query": "When should the goods we ordered on PO-1882 arrive?", "file": "po_27.xlsx", "snippet": "Delivery date: 17 November 2026", "style": "paraphrase", "kind": "po_delivery"}
+{"qid": "R15", "query": "received date of delivery receipt GRN-461", "file": "grn_09.pdf", "snippet": "Received date: 20 November 2026", "style": "literal", "kind": "receipt_date"}
+{"qid": "R16", "query": "On what day did the shipment GRN-857 reach us?", "file": "grn_28.pdf", "snippet": "Received date: 11 November 2026", "style": "paraphrase", "kind": "receipt_date"}
+{"qid": "R17", "query": "unit price of Ballpoint pens pack on invoice INV-8792", "file": "inv_03.xlsx", "snippet": "Ballpoint pens pack", "style": "literal", "kind": "xlsx_line"}
+{"qid": "R18", "query": "What did Nile Office Supplies Ltd bill per unit for the installation on INV-9427?", "file": "inv_06.xlsx", "snippet": "Installation service", "style": "paraphrase", "kind": "xlsx_line"}
+{"qid": "R19", "query": "unit price of Loyalty discount on invoice INV-7172", "file": "inv_15.xlsx", "snippet": "Loyalty discount", "style": "literal", "kind": "xlsx_line"}
+{"qid": "R20", "query": "warranty period in contract SA-325", "file": "contract_19.pdf", "snippet": "Warranty:", "style": "literal", "kind": "contract_clause"}
+{"qid": "R21", "query": "Which country's legal system applies to agreement SA-325?", "file": "contract_19.pdf", "snippet": "Governing law:", "style": "paraphrase", "kind": "contract_clause"}
+{"qid": "R22", "query": "termination notice in contract SA-246", "file": "contract_20.docx", "snippet": "Termination:", "style": "literal", "kind": "contract_clause"}
+{"qid": "R23", "query": "What penalty applies if Nile Office Supplies Ltd is paid late under SA-820?", "file": "contract_21.pdf", "snippet": "Late payment:", "style": "paraphrase", "kind": "contract_clause"}
+{"qid": "R24", "query": "insurance of goods during transport, contract SA-469", "file": "contract_22.docx", "snippet": "Insurance:", "style": "literal", "kind": "contract_clause"}
+{"qid": "R25", "query": "How long does Cairo Tech Solutions guarantee the equipment against faults?", "file": "contract_30.docx", "snippet": "Warranty:", "style": "paraphrase", "kind": "contract_clause"}
+{"qid": "R26", "query": "ISO 9001 certificate requirement in contract SA-471", "file": "contract_31.pdf", "snippet": "Quality:", "style": "literal", "kind": "contract_clause"}
+{"qid": "R27", "query": "Must the parties keep the deal SA-471 secret?", "file": "contract_31.pdf", "snippet": "Confidentiality:", "style": "paraphrase", "kind": "contract_clause"}
+{"qid": "R28", "query": "How much warning is needed to end agreement SA-970?", "file": "contract_32.pdf", "snippet": "Termination:", "style": "paraphrase", "kind": "contract_clause"}
+{"qid": "R29", "query": "payment terms days in contract SA-666", "file": "contract_23.pdf", "snippet": "Payment terms:", "style": "literal", "kind": "contract_clause"}
+{"qid": "R30", "query": "How quickly must Sinai Industrial Parts ship the goods after an order?", "file": "contract_32.pdf", "snippet": "Delivery:", "style": "paraphrase", "kind": "contract_clause"}

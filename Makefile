@@ -1,4 +1,5 @@
-.PHONY: up down test smoke break-search break-extract fix-tools logs eval eval-docker eval-case new-case dataset
+.PHONY: up down test smoke break-search break-extract fix-tools logs eval eval-docker eval-case new-case dataset \
+        eval-gate leakage recall compare-models exemplars learning
 
 up:            ## start everything
 	docker compose up -d --build
@@ -31,8 +32,9 @@ SEED  ?= 42
 CASES ?=
 PYTHON ?= python
 
-dataset:       ## regenerate the dev documents and cases.jsonl from the seed
-	$(PYTHON) -m evaluation.build_cases --split $(SPLIT) --seed $(SEED) --regenerate
+dataset:       ## regenerate the documents and cases.jsonl of both splits from the seed (dev 40 + held-out 20)
+	$(PYTHON) -m evaluation.build_cases --split dev --seed $(SEED) --regenerate
+	$(PYTHON) -m evaluation.build_cases --split heldout --seed $(SEED) --regenerate
 
 eval:          ## score the cases through the agent -> results/<run_id>.json (in-process MCP, temp data dir)
 	$(PYTHON) -m evaluation.run_eval --split $(SPLIT) --model $(MODEL) --seed $(SEED) $(if $(CASES),--cases $(CASES),)
@@ -46,3 +48,28 @@ new-case:      ## one fresh case: make new-case SCENARIO=invoice_comparison DEFE
 
 eval-case:     ## score one case: make eval-case CASE=evaluation/dataset/unseen/U777/case.json MODEL=fake
 	$(PYTHON) -m evaluation.run_case $(CASE) --model $(MODEL)
+
+# ---- Phase 2: evaluation and experiments (evaluation/README.md, "Phase 2")
+MODELS ?= ollama/qwen2.5:3b ollama/llama3.2:3b
+EMBED  ?= ngram
+FROM   ?= results/baseline.json
+RUNS   ?= 1
+
+eval-gate:     ## what CI runs: leakage check + fake-model dev eval, fails if >5 points below results/baseline.json
+	$(PYTHON) -m evaluation.leakage
+	$(PYTHON) -m evaluation.run_eval --split dev --model fake --seed $(SEED) --quiet --out /tmp/aidoc_results --gate results/baseline.json
+
+leakage:       ## held-out text in prompts or exemplars? (exit 1 if so)
+	$(PYTHON) -m evaluation.leakage
+
+recall:        ## C6 recall@1/3/5, BM25 vs dense vs hybrid on 30 queries: make recall [EMBED=ollama/nomic-embed-text]
+	$(PYTHON) -m evaluation.recall_at_k --embed $(EMBED)
+
+compare-models: ## C2 model A vs B on the dev set: make compare-models MODELS="ollama/qwen2.5:3b ollama/llama3.2:3b" [CASES=...]
+	$(PYTHON) -m evaluation.compare_models --models "$(MODELS)" --seed $(SEED) --runs $(RUNS) $(if $(CASES),--cases $(CASES),)
+
+exemplars:     ## C7 rebuild prompt v2 from the failures in a DEV results file: make exemplars FROM=results/<dev run>.json
+	$(PYTHON) -m evaluation.exemplars --from $(FROM)
+
+learning:      ## C7 held-out before/after, prompt v1 vs v2: make learning MODEL=ollama/qwen2.5:3b
+	$(PYTHON) -m evaluation.learning --model $(MODEL) --runs $(RUNS) --seed $(SEED)
