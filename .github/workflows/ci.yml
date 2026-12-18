@@ -26,6 +26,26 @@ jobs:
       - run: pytest -q
         env: {LLM_MODEL: fake}
 
+  # C9: evals in CI block regressions. Fake model (deterministic, no Ollama), all 40 dev cases (~15 s).
+  # Fails when task success or tool recall drops more than 5 points below results/baseline.json,
+  # or when held-out text shows up in prompts or exemplars.
+  eval-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+      - run: pip install -r requirements-dev.txt
+      - name: leakage check (held-out never in prompts or exemplars)
+        run: python -m evaluation.leakage
+      - name: dev eval vs results/baseline.json
+        env: {LLM_MODEL: fake}
+        run: python -m evaluation.run_eval --split dev --model fake --seed 42 --quiet --out eval-results --run-id ci --gate results/baseline.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: eval-results, path: eval-results/, if-no-files-found: ignore}
+
   compose:
     runs-on: ubuntu-latest
     steps:

@@ -1,0 +1,525 @@
+{
+  "embed": "ngram",
+  "dense_kind": "lexical n-gram hashing (offline stand-in)",
+  "split": "dev",
+  "n_queries": 30,
+  "n_chunks": 63,
+  "rrf_k": 60,
+  "retrievers": {
+    "bm25": {
+      "recall@1": 0.7333,
+      "recall@3": 0.8,
+      "recall@5": 0.8333,
+      "mrr": 0.7952,
+      "n": 30,
+      "by_style": {
+        "literal": {
+          "recall@1": 0.7333,
+          "recall@3": 0.8,
+          "recall@5": 0.8667,
+          "mrr": 0.8028,
+          "n": 15
+        },
+        "paraphrase": {
+          "recall@1": 0.7333,
+          "recall@3": 0.8,
+          "recall@5": 0.8,
+          "mrr": 0.7875,
+          "n": 15
+        }
+      }
+    },
+    "dense": {
+      "recall@1": 0.2667,
+      "recall@3": 0.3667,
+      "recall@5": 0.7667,
+      "mrr": 0.4197,
+      "n": 30,
+      "by_style": {
+        "literal": {
+          "recall@1": 0.0667,
+          "recall@3": 0.2,
+          "recall@5": 0.9333,
+          "mrr": 0.2933,
+          "n": 15
+        },
+        "paraphrase": {
+          "recall@1": 0.4667,
+          "recall@3": 0.5333,
+          "recall@5": 0.6,
+          "mrr": 0.5461,
+          "n": 15
+        }
+      }
+    },
+    "hybrid": {
+      "recall@1": 0.4,
+      "recall@3": 0.6333,
+      "recall@5": 0.9,
+      "mrr": 0.5581,
+      "n": 30,
+      "by_style": {
+        "literal": {
+          "recall@1": 0.2,
+          "recall@3": 0.6667,
+          "recall@5": 1.0,
+          "mrr": 0.4544,
+          "n": 15
+        },
+        "paraphrase": {
+          "recall@1": 0.6,
+          "recall@3": 0.6,
+          "recall@5": 0.8,
+          "mrr": 0.6618,
+          "n": 15
+        }
+      }
+    },
+    "bm25_title": {
+      "recall@1": 0.8667,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr": 0.9278,
+      "n": 30,
+      "by_style": {
+        "literal": {
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "n": 15
+        },
+        "paraphrase": {
+          "recall@1": 0.7333,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 0.8556,
+          "n": 15
+        }
+      }
+    }
+  },
+  "queries": [
+    {
+      "qid": "R01",
+      "style": "literal",
+      "kind": "invoice_due",
+      "query": "payment due date of invoice INV-7511",
+      "file": "inv_01.pdf",
+      "relevant": [
+        "inv_01.pdf p.1"
+      ],
+      "bm25": 1,
+      "dense": 4,
+      "hybrid": 1,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R02",
+      "style": "paraphrase",
+      "kind": "invoice_due",
+      "query": "By when do we have to pay INV-5985?",
+      "file": "inv_02.pdf",
+      "relevant": [
+        "inv_02.pdf p.1"
+      ],
+      "bm25": 1,
+      "dense": 4,
+      "hybrid": 1,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R03",
+      "style": "literal",
+      "kind": "invoice_due",
+      "query": "payment due date of invoice INV-5963",
+      "file": "inv_07.docx",
+      "relevant": [
+        "inv_07.docx p.1"
+      ],
+      "bm25": 1,
+      "dense": 6,
+      "hybrid": 4,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R04",
+      "style": "paraphrase",
+      "kind": "invoice_due",
+      "query": "By when do we have to pay INV-2191?",
+      "file": "inv_12.pdf",
+      "relevant": [
+        "inv_12.pdf p.1"
+      ],
+      "bm25": 1,
+      "dense": 9,
+      "hybrid": 5,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R05",
+      "style": "literal",
+      "kind": "invoice_due",
+      "query": "payment due date of invoice INV-2376",
+      "file": "inv_17.docx",
+      "relevant": [
+        "inv_17.docx p.1"
+      ],
+      "bm25": 1,
+      "dense": 4,
+      "hybrid": 2,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R06",
+      "style": "paraphrase",
+      "kind": "invoice_due",
+      "query": "By when do we have to pay INV-8261?",
+      "file": "inv_29.docx",
+      "relevant": [
+        "inv_29.docx p.1"
+      ],
+      "bm25": 1,
+      "dense": 1,
+      "hybrid": 1,
+      "bm25_title": 2
+    },
+    {
+      "qid": "R07",
+      "style": "literal",
+      "kind": "invoice_total",
+      "query": "total amount of invoice INV-1328",
+      "file": "inv_04.docx",
+      "relevant": [
+        "inv_04.docx p.1"
+      ],
+      "bm25": 1,
+      "dense": 4,
+      "hybrid": 1,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R08",
+      "style": "paraphrase",
+      "kind": "invoice_total",
+      "query": "How much does INV-1842 charge us altogether?",
+      "file": "inv_08.pdf",
+      "relevant": [
+        "inv_08.pdf p.1"
+      ],
+      "bm25": 1,
+      "dense": 1,
+      "hybrid": 1,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R09",
+      "style": "literal",
+      "kind": "invoice_total",
+      "query": "total amount of invoice INV-5982",
+      "file": "inv_14.pdf",
+      "relevant": [
+        "inv_14.pdf p.1"
+      ],
+      "bm25": 1,
+      "dense": 5,
+      "hybrid": 4,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R10",
+      "style": "paraphrase",
+      "kind": "invoice_total",
+      "query": "How much does INV-3345 charge us altogether?",
+      "file": "inv_26.pdf",
+      "relevant": [
+        "inv_26.pdf p.1"
+      ],
+      "bm25": 1,
+      "dense": 3,
+      "hybrid": 1,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R11",
+      "style": "literal",
+      "kind": "po_delivery",
+      "query": "delivery date on purchase order PO-9813",
+      "file": "po_05.pdf",
+      "relevant": [
+        "po_05.pdf p.1"
+      ],
+      "bm25": 1,
+      "dense": 5,
+      "hybrid": 3,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R12",
+      "style": "paraphrase",
+      "kind": "po_delivery",
+      "query": "When should the goods we ordered on PO-3999 arrive?",
+      "file": "po_11.pdf",
+      "relevant": [
+        "po_11.pdf p.1"
+      ],
+      "bm25": 2,
+      "dense": 15,
+      "hybrid": 8,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R13",
+      "style": "literal",
+      "kind": "po_delivery",
+      "query": "delivery date on purchase order PO-3205",
+      "file": "po_18.docx",
+      "relevant": [
+        "po_18.docx p.1"
+      ],
+      "bm25": 1,
+      "dense": 5,
+      "hybrid": 3,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R14",
+      "style": "paraphrase",
+      "kind": "po_delivery",
+      "query": "When should the goods we ordered on PO-1882 arrive?",
+      "file": "po_27.xlsx",
+      "relevant": [
+        "po_27.xlsx p.1"
+      ],
+      "bm25": 1,
+      "dense": 8,
+      "hybrid": 5,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R15",
+      "style": "literal",
+      "kind": "receipt_date",
+      "query": "received date of delivery receipt GRN-461",
+      "file": "grn_09.pdf",
+      "relevant": [
+        "grn_09.pdf p.1"
+      ],
+      "bm25": 2,
+      "dense": 4,
+      "hybrid": 3,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R16",
+      "style": "paraphrase",
+      "kind": "receipt_date",
+      "query": "On what day did the shipment GRN-857 reach us?",
+      "file": "grn_28.pdf",
+      "relevant": [
+        "grn_28.pdf p.1"
+      ],
+      "bm25": 1,
+      "dense": 16,
+      "hybrid": 1,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R17",
+      "style": "literal",
+      "kind": "xlsx_line",
+      "query": "unit price of Ballpoint pens pack on invoice INV-8792",
+      "file": "inv_03.xlsx",
+      "relevant": [
+        "inv_03.xlsx p.2"
+      ],
+      "bm25": 6,
+      "dense": 5,
+      "hybrid": 5,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R18",
+      "style": "paraphrase",
+      "kind": "xlsx_line",
+      "query": "What did Nile Office Supplies Ltd bill per unit for the installation on INV-9427?",
+      "file": "inv_06.xlsx",
+      "relevant": [
+        "inv_06.xlsx p.2"
+      ],
+      "bm25": 8,
+      "dense": 6,
+      "hybrid": 8,
+      "bm25_title": 2
+    },
+    {
+      "qid": "R19",
+      "style": "literal",
+      "kind": "xlsx_line",
+      "query": "unit price of Loyalty discount on invoice INV-7172",
+      "file": "inv_15.xlsx",
+      "relevant": [
+        "inv_15.xlsx p.2"
+      ],
+      "bm25": 4,
+      "dense": 5,
+      "hybrid": 4,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R20",
+      "style": "literal",
+      "kind": "contract_clause",
+      "query": "warranty period in contract SA-325",
+      "file": "contract_19.pdf",
+      "relevant": [
+        "contract_19.pdf p.2"
+      ],
+      "bm25": 8,
+      "dense": 2,
+      "hybrid": 5,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R21",
+      "style": "paraphrase",
+      "kind": "contract_clause",
+      "query": "Which country's legal system applies to agreement SA-325?",
+      "file": "contract_19.pdf",
+      "relevant": [
+        "contract_19.pdf p.2"
+      ],
+      "bm25": 13,
+      "dense": 13,
+      "hybrid": 13,
+      "bm25_title": 3
+    },
+    {
+      "qid": "R22",
+      "style": "literal",
+      "kind": "contract_clause",
+      "query": "termination notice in contract SA-246",
+      "file": "contract_20.docx",
+      "relevant": [
+        "contract_20.docx p.1"
+      ],
+      "bm25": 1,
+      "dense": 5,
+      "hybrid": 3,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R23",
+      "style": "paraphrase",
+      "kind": "contract_clause",
+      "query": "What penalty applies if Nile Office Supplies Ltd is paid late under SA-820?",
+      "file": "contract_21.pdf",
+      "relevant": [
+        "contract_21.pdf p.1"
+      ],
+      "bm25": 1,
+      "dense": 1,
+      "hybrid": 1,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R24",
+      "style": "literal",
+      "kind": "contract_clause",
+      "query": "insurance of goods during transport, contract SA-469",
+      "file": "contract_22.docx",
+      "relevant": [
+        "contract_22.docx p.1"
+      ],
+      "bm25": 1,
+      "dense": 5,
+      "hybrid": 3,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R25",
+      "style": "paraphrase",
+      "kind": "contract_clause",
+      "query": "How long does Cairo Tech Solutions guarantee the equipment against faults?",
+      "file": "contract_30.docx",
+      "relevant": [
+        "contract_30.docx p.1"
+      ],
+      "bm25": 1,
+      "dense": 1,
+      "hybrid": 1,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R26",
+      "style": "literal",
+      "kind": "contract_clause",
+      "query": "ISO 9001 certificate requirement in contract SA-471",
+      "file": "contract_31.pdf",
+      "relevant": [
+        "contract_31.pdf p.2"
+      ],
+      "bm25": 1,
+      "dense": 1,
+      "hybrid": 1,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R27",
+      "style": "paraphrase",
+      "kind": "contract_clause",
+      "query": "Must the parties keep the deal SA-471 secret?",
+      "file": "contract_31.pdf",
+      "relevant": [
+        "contract_31.pdf p.2"
+      ],
+      "bm25": 1,
+      "dense": 1,
+      "hybrid": 1,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R28",
+      "style": "paraphrase",
+      "kind": "contract_clause",
+      "query": "How much warning is needed to end agreement SA-970?",
+      "file": "contract_32.pdf",
+      "relevant": [
+        "contract_32.pdf p.2"
+      ],
+      "bm25": 9,
+      "dense": 1,
+      "hybrid": 5,
+      "bm25_title": 2
+    },
+    {
+      "qid": "R29",
+      "style": "literal",
+      "kind": "contract_clause",
+      "query": "payment terms days in contract SA-666",
+      "file": "contract_23.pdf",
+      "relevant": [
+        "contract_23.pdf p.1"
+      ],
+      "bm25": 1,
+      "dense": 3,
+      "hybrid": 2,
+      "bm25_title": 1
+    },
+    {
+      "qid": "R30",
+      "style": "paraphrase",
+      "kind": "contract_clause",
+      "query": "How quickly must Sinai Industrial Parts ship the goods after an order?",
+      "file": "contract_32.pdf",
+      "relevant": [
+        "contract_32.pdf p.1"
+      ],
+      "bm25": 1,
+      "dense": 1,
+      "hybrid": 1,
+      "bm25_title": 1
+    }
+  ],
+  "command": "python -m evaluation.recall_at_k "
+}

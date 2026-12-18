@@ -10,7 +10,8 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 ## Status
 - Phase 0 (foundation): exit gate passed (cited Q&A through compose with the real model, Grafana traces, CI green).
 - Phase 0 carry-over: merged (PR #3).
-- Phase 1: steps 1–4 and 6 merged (contracts PR #4, MCP tools PR #5, agent PRs #7/#9/#10, UI PRs #11/#12, use case PR #13). Left for the exit gate: step 5 evaluation + task B8 unseen case (track B, `docs/work_split.md`). C1 human timing baseline moves to the Phase 3 user sessions.
+- Phase 1: steps 1–4 and 6 merged (contracts PR #4, MCP tools PR #5, agent PRs #7/#9/#10, UI PRs #11/#12, use case PR #13). Step 5 evaluation + B8 unseen case in PR #15. C1 human timing baseline moves to the Phase 3 user sessions.
+- Phase 2 (evaluation and experiments): 60 cases with held-out, leakage/fuzz/hallucination tests, recall@k, model comparison, exemplars (prompt v2) and the CI eval gate are built (see `evaluation/README.md`, Phase 2). Left: the real-model runs on Ollama (`make compare-models`, `make recall EMBED=ollama/nomic-embed-text`, `make exemplars FROM=...`, `make learning MODEL=...`).
 - Work now runs in two parallel tracks, see `docs/work_split.md`: track A = agent workflows, UI, use case (`agent/`, `app/`); track B = evaluation (`evaluation/`, `results/`, eval tests). Frozen: `FindingType` names, tool input fields, eval case format.
 - Open items only the team can do: book 5 real user testers (C3, sessions in Phase 3); record the start day in the plan's Step 1; time 3-5 people for the C1 baseline.
 
@@ -18,6 +19,7 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 - Run everything: `docker compose up -d --build` (app :8501, Grafana :3000 admin/admin). First start pulls ~4 GB of models.
 - Slow PyPI? `docker compose build --build-arg PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple`
 - Tests (no model or Docker needed): `pip install -r requirements-dev.txt && pytest -q` (uses `LLM_MODEL=fake`)
+- Eval: `make eval` (dev, fake model), `make eval-gate` (what CI runs), Phase 2 experiments in `evaluation/README.md`
 - Break / fix a tool for demos: `make break-search` / `make fix-tools`
 - Switch model: `LLM_MODEL=ollama/llama3.2:3b docker compose up`
 

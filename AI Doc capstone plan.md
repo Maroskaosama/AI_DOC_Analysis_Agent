@@ -160,7 +160,7 @@ Generate the documents with code so every case has exact ground truth; this is t
 
 **LLM judge:** used only for free-text answers (Q&A, summaries). Both students label the same 60 judge outputs blind; compute Cohen’s kappa judge vs human with scikit-learn. If below 0.6, tighten the rubric prompt and relabel on fresh outputs.
 
-**CI:** GitHub Actions on every PR: unit tests, tool schema tests, leakage check, gitleaks, then the dev eval with the cheap model on a 15-case smoke subset. Fail the job if task success or tool recall drops more than 5 points below `results/baseline.json`. No API key is needed: models run locally in Ollama (decided Dec 17), so CI uses the fake model for smoke tests and a local Ollama for the eval subset.
+**CI:** GitHub Actions on every PR: unit tests (incl. fuzz, hallucination and leakage tests), gitleaks, compose smoke, and an `eval-gate` job: leakage check, then all 40 dev cases with the fake model (~15 s). Fail the job if task success or tool recall drops more than 5 points below `results/baseline.json`. No API key is needed: models run locally in Ollama (decided Dec 17); CI has no Ollama, so the real-model runs (model comparison, learning before/after) are run locally from the same scripts and committed as results files (decided Dec 18, Phase 2).
 
 **Leakage prevention:** held-out cases sit in `evaluation/dataset/heldout/`; prompts and exemplars are built only from `dev/`; a test fails if any held-out document text or question appears in `prompts/` or exemplar files. Nobody looks at held-out failures until the final run.
 
@@ -269,12 +269,12 @@ We work through these in order; each step ends with something committed to the r
 - [ ] Step 3: C1 use case: baseline timing study plan and 4 scenarios with targets
 - [ ] Step 4: MCP tools with typed schemas, errors, timeouts, retries (C4)
 - [ ] Step 5: LangGraph agent, four workflows, guards, escalation (C5, C13)
-- [ ] Step 6: Synthetic data generator, 60 cases, eval runner, CI gate (C9)
-- [ ] Step 7: Retrieval and recall@k, memory policy (C6)
+- [ ] Step 6: Synthetic data generator, 60 cases, eval runner, CI gate (C9). Done Dec 18: generator, 40 dev + 20 held-out cases, `make eval`, unseen case, leakage/fuzz/hallucination tests, CI `eval-gate`. Left: 5 runs per case on the real model, LLM judge vs human labels (kappa, Phase 3).
+- [ ] Step 7: Retrieval and recall@k, memory policy (C6). recall@k done Dec 18 (`make recall`): BM25 r@5 0.83; every miss is a chunk without the document's identifier, and title-prefixed chunks reach r@3 1.00 (to confirm on fresh queries). Left: real-embedding hybrid run, memory write/expiry policy.
 - [ ] Step 8: UI with autonomy toggle and confidence; user testing (C3)
-- [ ] Step 9: Model comparison and ADRs (C2)
+- [ ] Step 9: Model comparison and ADRs (C2). Script done Dec 18 (`make compare-models`); left: the qwen2.5:3b vs llama3.2:3b dev run on Ollama, ADRs.
 - [ ] Step 10: OTel, dashboards, alerts, simulator, drift, shadow (C10)
-- [ ] Step 11: Learning before/after (C7) and multi-agent ablation (C8)
+- [ ] Step 11: Learning before/after (C7) and multi-agent ablation (C8). C7 pipeline done Dec 18 (prompt v2 = exemplars + Reflexion lessons from dev failures, `make learning` on held-out); left: rebuild v2 from qwen's dev failures and run held-out before/after on Ollama.
 - [ ] Step 12: Threat model and red-team before/after (C12)
 - [ ] Step 13: RCAs and prompt versions (C11)
 - [ ] Step 14: Final held-out run, README, demo rehearsal

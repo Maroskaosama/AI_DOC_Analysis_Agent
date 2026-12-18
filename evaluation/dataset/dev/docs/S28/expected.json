@@ -1,0 +1,62 @@
+{
+  "set_id": "S28",
+  "seed": 42,
+  "defects": [],
+  "features": [],
+  "documents": {
+    "grn_28.pdf": {
+      "kind": "delivery_receipt",
+      "format": "pdf",
+      "fields": {
+        "receipt_number": "GRN-857",
+        "po_number": "PO-4439",
+        "received_date": "2026-11-11",
+        "supplier": "Alexandria Paper Mills",
+        "buyer": "Pharos University",
+        "currency": "EGP",
+        "subtotal": "95358.60",
+        "discount": null,
+        "tax": null,
+        "total": "95358.60",
+        "lines": [
+          {
+            "description": "Office chair ergonomic",
+            "sku": "CHR-E1",
+            "quantity": "11",
+            "unit_price": "4062.33",
+            "line_total": "44685.63"
+          },
+          {
+            "description": "Safety goggles",
+            "sku": "GOG-S2",
+            "quantity": "13",
+            "unit_price": "92.69",
+            "line_total": "1204.97"
+          },
+          {
+            "description": "Wireless keyboard",
+            "sku": "KBD-W2",
+            "quantity": "24",
+            "unit_price": "593.34",
+            "line_total": "14240.16"
+          },
+          {
+            "description": "Printer toner cartridge",
+            "sku": "TON-85",
+            "quantity": "32",
+            "unit_price": "1100.87",
+            "line_total": "35227.84"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [],
+  "totals": [
+    {
+      "file": "grn_28.pdf",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

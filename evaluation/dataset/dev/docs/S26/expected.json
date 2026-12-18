@@ -1,0 +1,58 @@
+{
+  "set_id": "S26",
+  "seed": 42,
+  "defects": [],
+  "features": [
+    "overall_discount"
+  ],
+  "documents": {
+    "inv_26.pdf": {
+      "kind": "invoice",
+      "format": "pdf",
+      "fields": {
+        "invoice_number": "INV-3345",
+        "po_number": "PO-3211",
+        "invoice_date": "2026-12-07",
+        "due_date": "2027-01-06",
+        "supplier": "Nile Office Supplies Ltd",
+        "buyer": "Luxor Hotels Group",
+        "currency": "EGP",
+        "subtotal": "10715.96",
+        "discount": "95.00",
+        "tax": "1486.93",
+        "total": "12107.89",
+        "lines": [
+          {
+            "description": "Safety goggles",
+            "sku": "GOG-S2",
+            "quantity": "12",
+            "unit_price": "88.69",
+            "line_total": "1064.28"
+          },
+          {
+            "description": "Hand sanitizer 5L",
+            "sku": "SAN-5L",
+            "quantity": "26",
+            "unit_price": "269.92",
+            "line_total": "7017.92"
+          },
+          {
+            "description": "Ballpoint pens pack",
+            "sku": "PEN-50",
+            "quantity": "36",
+            "unit_price": "73.16",
+            "line_total": "2633.76"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [],
+  "totals": [
+    {
+      "file": "inv_26.pdf",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

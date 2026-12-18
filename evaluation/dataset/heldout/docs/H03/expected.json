@@ -1,0 +1,121 @@
+{
+  "set_id": "H03",
+  "seed": 42,
+  "defects": [
+    "quantity_mismatch"
+  ],
+  "features": [
+    "merged"
+  ],
+  "documents": {
+    "inv_h03.pdf": {
+      "kind": "invoice",
+      "format": "pdf",
+      "fields": {
+        "invoice_number": "INV-3202",
+        "po_number": "PO-9882",
+        "invoice_date": "2026-12-02",
+        "due_date": "2027-01-01",
+        "supplier": "Giza Medical Supplies",
+        "buyer": "Pharos University",
+        "currency": "EGP",
+        "subtotal": "37994.32",
+        "discount": null,
+        "tax": "5319.20",
+        "total": "43313.52",
+        "lines": [
+          {
+            "description": "Filing cabinet 4 drawer",
+            "sku": "CAB-F4",
+            "quantity": "10",
+            "unit_price": "3165.69",
+            "line_total": "31656.90"
+          },
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "2",
+            "unit_price": "2331.21",
+            "line_total": "4662.42"
+          },
+          {
+            "description": "Ballpoint pens pack",
+            "sku": "PEN-50",
+            "quantity": "25",
+            "unit_price": "67.00",
+            "line_total": "1675.00"
+          }
+        ]
+      }
+    },
+    "po_h03.docx": {
+      "kind": "purchase_order",
+      "format": "docx",
+      "fields": {
+        "po_number": "PO-9882",
+        "order_date": "2026-11-13",
+        "delivery_date": "2026-11-27",
+        "supplier": "Giza Medical Supplies",
+        "buyer": "Pharos University",
+        "currency": "EGP",
+        "subtotal": "34828.63",
+        "discount": null,
+        "tax": "4876.01",
+        "total": "39704.64",
+        "lines": [
+          {
+            "description": "Filing cabinet 4 drawer",
+            "sku": "CAB-F4",
+            "quantity": "9",
+            "unit_price": "3165.69",
+            "line_total": "28491.21"
+          },
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "2",
+            "unit_price": "2331.21",
+            "line_total": "4662.42"
+          },
+          {
+            "description": "Ballpoint pens pack",
+            "sku": "PEN-50",
+            "quantity": "25",
+            "unit_price": "67.00",
+            "line_total": "1675.00"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "left": "inv_h03.pdf",
+      "right": "po_h03.docx",
+      "findings": [
+        {
+          "type": "quantity_mismatch",
+          "field": "quantity",
+          "line": "Filing cabinet 4 drawer",
+          "left": "10",
+          "right": "9"
+        },
+        {
+          "type": "total_mismatch",
+          "field": "total",
+          "left": "43313.52",
+          "right": "39704.64"
+        }
+      ],
+      "total_basis": "total",
+      "total_difference_pct": 9.09
+    }
+  ],
+  "totals": [
+    {
+      "file": "inv_h03.pdf",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

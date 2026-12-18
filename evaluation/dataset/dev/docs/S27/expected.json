@@ -1,0 +1,55 @@
+{
+  "set_id": "S27",
+  "seed": 42,
+  "defects": [],
+  "features": [],
+  "documents": {
+    "po_27.xlsx": {
+      "kind": "purchase_order",
+      "format": "xlsx",
+      "fields": {
+        "po_number": "PO-1882",
+        "order_date": "2026-11-03",
+        "delivery_date": "2026-11-17",
+        "supplier": "Cairo Tech Solutions",
+        "buyer": "Horus Engineering SAE",
+        "currency": "EGP",
+        "subtotal": "9529.04",
+        "discount": null,
+        "tax": "1334.07",
+        "total": "10863.11",
+        "lines": [
+          {
+            "description": "Disposable gloves box",
+            "sku": "GLV-100",
+            "quantity": "17",
+            "unit_price": "126.32",
+            "line_total": "2147.44"
+          },
+          {
+            "description": "Safety goggles",
+            "sku": "GOG-S2",
+            "quantity": "23",
+            "unit_price": "121.12",
+            "line_total": "2785.76"
+          },
+          {
+            "description": "Printer toner cartridge",
+            "sku": "TON-85",
+            "quantity": "4",
+            "unit_price": "1148.96",
+            "line_total": "4595.84"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [],
+  "totals": [
+    {
+      "file": "po_27.xlsx",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

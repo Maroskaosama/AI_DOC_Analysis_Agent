@@ -1,0 +1,63 @@
+{
+  "set_id": "H09",
+  "seed": 42,
+  "defects": [],
+  "features": [],
+  "documents": {
+    "inv_h09.pdf": {
+      "kind": "invoice",
+      "format": "pdf",
+      "fields": {
+        "invoice_number": "INV-6993",
+        "po_number": "PO-8136",
+        "invoice_date": "2026-12-09",
+        "due_date": "2027-01-08",
+        "supplier": "Nile Office Supplies Ltd",
+        "buyer": "Pharos University",
+        "currency": "EGP",
+        "subtotal": "114647.11",
+        "discount": null,
+        "tax": "16050.60",
+        "total": "130697.71",
+        "lines": [
+          {
+            "description": "Disposable gloves box",
+            "sku": "GLV-100",
+            "quantity": "7",
+            "unit_price": "162.57",
+            "line_total": "1137.99"
+          },
+          {
+            "description": "Hand sanitizer 5L",
+            "sku": "SAN-5L",
+            "quantity": "23",
+            "unit_price": "187.84",
+            "line_total": "4320.32"
+          },
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "35",
+            "unit_price": "2904.80",
+            "line_total": "101668.00"
+          },
+          {
+            "description": "Wireless keyboard",
+            "sku": "KBD-W2",
+            "quantity": "16",
+            "unit_price": "470.05",
+            "line_total": "7520.80"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [],
+  "totals": [
+    {
+      "file": "inv_h09.pdf",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

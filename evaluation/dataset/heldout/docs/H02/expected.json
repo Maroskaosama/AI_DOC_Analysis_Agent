@@ -1,0 +1,119 @@
+{
+  "set_id": "H02",
+  "seed": 42,
+  "defects": [
+    "unit_price_mismatch"
+  ],
+  "features": [],
+  "documents": {
+    "inv_h02.xlsx": {
+      "kind": "invoice",
+      "format": "xlsx",
+      "fields": {
+        "invoice_number": "INV-8812",
+        "po_number": "PO-3180",
+        "invoice_date": "2026-12-06",
+        "due_date": "2027-01-05",
+        "supplier": "Sinai Industrial Parts",
+        "buyer": "Luxor Hotels Group",
+        "currency": "EGP",
+        "subtotal": "66929.97",
+        "discount": null,
+        "tax": "9370.20",
+        "total": "76300.17",
+        "lines": [
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "10",
+            "unit_price": "2807.17",
+            "line_total": "28071.70"
+          },
+          {
+            "description": "Printer toner cartridge",
+            "sku": "TON-85",
+            "quantity": "25",
+            "unit_price": "1503.81",
+            "line_total": "37595.25"
+          },
+          {
+            "description": "Stapler heavy duty",
+            "sku": "STA-HD",
+            "quantity": "22",
+            "unit_price": "57.41",
+            "line_total": "1263.02"
+          }
+        ]
+      }
+    },
+    "po_h02.pdf": {
+      "kind": "purchase_order",
+      "format": "pdf",
+      "fields": {
+        "po_number": "PO-3180",
+        "order_date": "2026-11-21",
+        "delivery_date": "2026-12-05",
+        "supplier": "Sinai Industrial Parts",
+        "buyer": "Luxor Hotels Group",
+        "currency": "EGP",
+        "subtotal": "66869.91",
+        "discount": null,
+        "tax": "9361.79",
+        "total": "76231.70",
+        "lines": [
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "10",
+            "unit_price": "2807.17",
+            "line_total": "28071.70"
+          },
+          {
+            "description": "Printer toner cartridge",
+            "sku": "TON-85",
+            "quantity": "25",
+            "unit_price": "1503.81",
+            "line_total": "37595.25"
+          },
+          {
+            "description": "Stapler heavy duty",
+            "sku": "STA-HD",
+            "quantity": "22",
+            "unit_price": "54.68",
+            "line_total": "1202.96"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "left": "inv_h02.xlsx",
+      "right": "po_h02.pdf",
+      "findings": [
+        {
+          "type": "unit_price_mismatch",
+          "field": "unit_price",
+          "line": "Stapler heavy duty",
+          "left": "57.41",
+          "right": "54.68"
+        },
+        {
+          "type": "total_mismatch",
+          "field": "total",
+          "left": "76300.17",
+          "right": "76231.70"
+        }
+      ],
+      "total_basis": "total",
+      "total_difference_pct": 0.09
+    }
+  ],
+  "totals": [
+    {
+      "file": "inv_h02.xlsx",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}
