@@ -110,10 +110,9 @@ async def run(args: argparse.Namespace) -> dict:
     out = args.out or ((RESULTS / "simulated" / "ablation_fake.json") if fake else RESULTS / f"{result['run_id']}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2, default=str) + "\n")
-    keys = ("pass_rate", "task_success", "tool_recall", "tool_precision", "escalation_accuracy", "mean_tool_calls",
-            "mean_llm_calls", "mean_tokens", "latency_p50_s", "latency_p95_s", "failure_rate")
+    shown = [k for k in single if k not in ("n", "param_accuracy", "mean_cost_usd")]
     print(f"{'metric':22} {'single':>10} {'multi':>10} {'delta':>10}")
-    for k in keys:
+    for k in shown:
         print(f"{k:22} {str(single.get(k)):>10} {str(multi.get(k)):>10} {str(delta.get(k)):>10}")
     print(f"\n{result['kind']} -> {out}")
     return result
