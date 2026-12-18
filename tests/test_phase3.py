@@ -359,3 +359,29 @@ def test_ablation_runs_both_arms(tmp_path):
     assert r["arms"]["single"]["n"] == r["arms"]["multi"]["n"] == 2
     assert r["arms"]["multi"]["mean_llm_calls"] > r["arms"]["single"]["mean_llm_calls"] > 0
     assert set(r["cases"]) == {"DOC_001", "DOC_025"}
+
+
+@pytest.mark.anyio
+async def test_shared_agent_state_expires_with_documents(isolated_settings, in_process):
+    from agent import multi_agent as M
+    from common.config import get_settings
+    from common.db import connect, purge_expired
+
+    make_invoice_pdf(isolated_settings / "uploads" / "u1" / "inv.pdf")
+    await M.run_multi_task("u1", "What is the payment due date?", ["inv.pdf"], session_id="old", autonomy_mode="agent")
+    db = get_settings().db_path
+    with connect(db) as conn:
+        conn.execute("UPDATE agent_state SET created_at='2000-01-01T00:00:00+00:00'")
+    purge_expired(db)
+    with connect(db) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM agent_state").fetchone()[0] == 0
+
+
+def test_simulator_keeps_real_timeouts_for_real_models(monkeypatch, tmp_path):
+    from simulator import run as sim
+
+    for k in ("TOOL_TIMEOUT_S", "LLM_TOOL_TIMEOUT_S", "FAULT_TIMEOUT_EXTRA_S", "LLM_API_BASE"):
+        monkeypatch.delenv(k, raising=False)
+    sim.configure("ollama/qwen2.5:3b", "inprocess", tmp_path, True)
+    import os
+    assert "TOOL_TIMEOUT_S" not in os.environ and "LLM_TOOL_TIMEOUT_S" not in os.environ

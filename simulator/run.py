@@ -270,11 +270,12 @@ def configure(model: str, mcp: str, data_dir: Path | None, sim_timeouts: bool) -
     os.environ["LLM_MODEL"] = model
     if model.startswith("ollama/") and not os.getenv("LLM_API_BASE"):
         os.environ["LLM_API_BASE"] = "http://localhost:11434"
-    if sim_timeouts:  # an injected timeout costs ~1.5 s per attempt instead of 20 s (or 2 min for model tools)
+    if sim_timeouts and model == "fake":
+        # An injected timeout costs ~1.5 s per attempt instead of 20 s (2 min for model tools). Only for the
+        # fake model: real parsing and real model calls need the configured timeouts, or healthy calls time out.
         os.environ.setdefault("TOOL_TIMEOUT_S", "1")
         os.environ.setdefault("FAULT_TIMEOUT_EXTRA_S", "0.5")
-        if model == "fake":  # a real model needs the long timeout for extract_fields / check_requirements
-            os.environ.setdefault("LLM_TOOL_TIMEOUT_S", "2")
+        os.environ.setdefault("LLM_TOOL_TIMEOUT_S", "2")
     if mcp == "inprocess":
         data_dir = data_dir or Path(tempfile.mkdtemp(prefix="aidoc_sim_"))
         os.environ["DATA_DIR"] = str(data_dir)
@@ -422,7 +423,8 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--concurrency", type=int, default=1, help="sessions in parallel (threads)")
     p.add_argument("--llm-delay", type=float, default=None,
                    help="seconds added to each model call by llm_slow (default 1.5; 12 in the latency scenario)")
-    p.add_argument("--real-timeouts", action="store_true", help="keep the configured tool timeouts")
+    p.add_argument("--real-timeouts", action="store_true",
+                   help="keep the configured tool timeouts with the fake model too (real models always keep them)")
     p.add_argument("--reference", type=Path, default=None, help="phase 1 results: compute drift against them")
     p.add_argument("--drift-out", type=Path, default=None)
     p.add_argument("--out", type=Path, default=OUT)

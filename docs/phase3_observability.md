@@ -55,7 +55,8 @@ Alerts evaluate every 30 s; `noDataState: OK`, so a quiet system is not an incid
 
 ## Pending: depends on the Phase 2 model choice
 
-Run these with `MODEL` / `SIM_MODEL` set to the winning model (e.g. `ollama/qwen2.5:3b`):
+Run these with `MODEL` / `SIM_MODEL` set to the winning model (e.g. `ollama/qwen2.5:3b`). Exact Windows PowerShell
+commands for every item: [`phase3_runbook_windows.md`](phase3_runbook_windows.md).
 
 - [ ] Simulator on the real model: `make simulate SIM_MODEL=<model>` then `make sim-phase2 SIM_MODEL=<model>` (or
       `docker compose --profile sim run --rm -e SIM_LLM_MODEL=<model> simulator`). On a CPU this takes hours at
@@ -77,3 +78,61 @@ Run these with `MODEL` / `SIM_MODEL` set to the winning model (e.g. `ollama/qwen
 - [ ] 5 real user tests and the C1 timing baseline (team only).
 
 Screenshots of this run (fake model, simulator traffic): `docs/screenshots/phase3/sim_fake_*.png`.
+
+## Audit (Dec 18 2026, before marking Phase 3 implemented)
+
+### Verified (run, with output checked)
+| Check | How | Result |
+| --- | --- | --- |
+| All automated tests | `pytest -q` (fake model) | 285 passed, 2 skipped (the 251 Phase 0-2 tests unchanged + 34 new) |
+| No Phase 0-2 regression | dev eval on `main` and on this branch, compared case by case | identical on all 40 cases (pass 0.80, tool recall 0.95, precision 0.95, param 0.917, escalation 0.975) |
+| CI eval gate, leakage | `make eval-gate`, `python -m evaluation.leakage` | gate passes; 0 held-out hits (scan now also covers `evaluation/judge/`) |
+| Phase 0 compose smoke | GitHub Actions `compose` job on the PR head (builds the image, cited Q&A through app + mcp + otel-lgtm) | green |
+| Spans per node / tool / LLM call, one trace across services | Tempo, real `otel-lgtm` | a remote-MCP session trace holds 20 simulator spans + 8 `aidoc-mcp` spans |
+| PII never reaches Tempo or Loki | planted an email, phone and IBAN in a document and in the request, then searched the stored trace and Loki | none found; Loki line reads `[EMAIL] ... [PHONE]` |
+| Dashboards provisioned, panels have data | `make grafana-check` | 5 dashboards; every panel has data except LLM errors and guard trips (fake model never errors, no guard fired) |
+| Alerts provisioned and firing | simulator scenarios + `grafana_check --wait-firing` | all 4 fired (tool errors, escalation spike, p95 latency, injection) |
+| Simulator, in-process MCP | `make simulate`, `make sim-phase2` | 300 + 300 sessions, faults, shadow, drift file |
+| Simulator, remote MCP over HTTP | MCP server as a separate process, simulator `--mcp remote` | 30 sessions, per-user faults applied and cleaned up |
+| LLM judge pipeline (fake) | sample 60 -> judge -> kappa with synthetic labels (tests) | works; label sheets carry no verdict |
+| Ablation harness (fake) | `make ablation` | both arms run and scored identically; shared state persisted per hand-off |
+| Secrets | gitleaks over the whole history and the working tree | no leaks (one verified false positive ignored by fingerprint) |
+
+### Fixed during the audit
+- Multi-agent shared state (`agent_state`, holds document text) had no expiry: it now expires with documents (7 days).
+- Grafana in `otel-lgtm` gave anonymous visitors Admin by default: anonymous access is off; log in as admin/admin.
+- The simulator shortened tool timeouts for every model: now only for the fake model, so real parsing and model
+  calls are not cut off.
+- CI now also runs the compose `simulator` service (20 sessions) after the smoke test.
+
+### Not verified here (and why)
+- Building the Docker image in this environment (no access to the Debian package mirror). The image build and
+  compose smoke run in GitHub Actions instead; the new simulator compose step runs there on the next push.
+- Anything on a real model (no Ollama here): see Pending.
+- Grafana's default admin/admin password and ports 3000/4317/4318 published on all interfaces: acceptable for a
+  laptop demo, not for a shared network (bind to 127.0.0.1 if needed).
+
+## Rubric checklist (C3, C8, C9, C10)
+
+| Criterion | Requirement | Status |
+| --- | --- | --- |
+| C3 | User controls autonomy | done (Phase 1: Manual / Assist / Agent) |
+| C3 | Confidence shown | done (Phase 1 badges) |
+| C3 | Graceful failure | done (Phase 1 failure cards; `make break-search`) |
+| C3 | Tested with 5+ users | **pending, team only**: protocol, tasks and SUS in `docs/user_study.md` |
+| C8 | Agent count justified, single vs multi-agent ablation | harness done and verified (fake); **real-model run pending**, decision rule fixed in ADR 0003 |
+| C8 | Persistent shared state | done: SQLite `agent_state`, every hand-off saved, scoped by user, expires in 7 days |
+| C9 | 50+ structured cases, 20% edge/adversarial, held-out split | done (Phase 2) |
+| C9 | Tool recall, precision, parameter accuracy | done (Phase 2) |
+| C9 | 5+ runs per case | **pending**: final held-out run, `--runs 5` (Phase 5) |
+| C9 | Hallucination and fuzz tests | done (Phase 2) |
+| C9 | LLM judge checked against human labels, kappa >= 0.6 | pipeline done; **pending**: real-model samples, two blind label sheets, kappa |
+| C9 | Evals in CI block regressions | done (Phase 2 eval gate; still green) |
+| C10 | OTel spans per node, tool, LLM call (tokens, latency, version) into Grafana + Tempo/Loki/Prometheus | done, verified live |
+| C10 | Dashboards as code | done (5), verified live |
+| C10 | 3+ alerts shown firing | done (4 fired, fake-model traffic); real-stack screenshots pending |
+| C10 | Drift test (PSI or KS) | done (both), fake-model traffic; real-model rerun pending |
+| C10 | Shadow or canary rollout | done (shadow v2 on 20%); **real-model result pending** |
+| C10 | Failing traces exported to evals | **not built** (plan Phase 4): sessions record `trace_id`, Tempo finds `{status = error}` |
+| C10 | PII redacted | done, verified in Tempo and Loki |
+| Must-have | Simulator 300+ sessions with faults into live Grafana | done with the fake model; real-model run pending (overnight on CPU) |
