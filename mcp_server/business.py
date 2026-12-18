@@ -185,12 +185,27 @@ def compare(left: TradeDocument, right: TradeDocument, rules: Rules) -> dict:
             severity="warning", confidence=conf, message=f"{right.lines[j].description!r} is missing from the first document",
         ))
 
+    # Like for like: when only one document shows tax (e.g. a delivery receipt has no VAT line),
+    # compare the amounts before tax, otherwise the VAT alone looks like a price difference.
+    basis = "total"
+    lt, rt = left.total, right.total
+    if bool(left.tax) != bool(right.tax):
+        lt, rt, basis = _before_tax(left), _before_tax(right), "total before tax"
     total_pct = None
-    if left.total is not None and right.total is not None and abs(left.total - right.total) > rules.amount_tolerance:
-        total_pct = _pct(left.total, right.total)
+    if lt is not None and rt is not None and abs(lt - rt) > rules.amount_tolerance:
+        total_pct = _pct(lt, rt)
         findings.append(Finding(
-            type=FindingType.TOTAL_MISMATCH, field="total", left=left.total, right=right.total,
+            type=FindingType.TOTAL_MISMATCH, field="total", left=lt, right=rt,
             severity="critical" if total_pct > rules.total_tolerance_pct else "warning", confidence=conf,
-            message=f"total {left.total} vs {right.total} ({total_pct:.2f}% difference)",
+            message=f"{basis} {lt} vs {rt} ({total_pct:.2f}% difference)",
         ))
-    return {"findings": findings, "matched_lines": len(pairs), "total_difference_pct": total_pct}
+    return {"findings": findings, "matched_lines": len(pairs), "total_difference_pct": total_pct, "total_basis": basis}
+
+
+def _before_tax(doc: TradeDocument) -> Decimal | None:
+    """Amount before tax: the printed subtotal, else total minus tax, else the total (no tax shown)."""
+    if not doc.tax:
+        return doc.total
+    if doc.subtotal is not None:
+        return doc.subtotal
+    return doc.total - doc.tax if doc.total is not None else None

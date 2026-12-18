@@ -446,7 +446,7 @@ async def compose(state: AgentState) -> AgentState:
             out = llm.parse_json(r.text)
         except ValueError:
             out = {"answer": None, "citations": [], "confidence": 0.0}
-        cited = [ids[c] for c in out.get("citations", []) if c in ids]  # drop invented citation ids
+        cited = _resolve_citations(out.get("citations", []), ids)  # invented ids are dropped
         ans = out.get("answer")
         state["answer"] = str(ans) if ans and cited else None  # no citation, no claim
         state["evidence"] = [c.model_dump() for c in cited]
@@ -455,6 +455,28 @@ async def compose(state: AgentState) -> AgentState:
         except (TypeError, ValueError):
             state["confidence"] = 0.0
         return state
+
+
+def _resolve_citations(raw: Any, ids: dict[str, Chunk]) -> list[Chunk]:
+    """Map the model's citations to chunks. Small models often cite "[C1]" or copy the source label
+    ("file.pdf p.1", "file.pdf, page 1") instead of the id. A label counts only when the file name
+    (and page, if given) point to exactly one chunk; anything else is dropped (no citation, no claim)."""
+    if not isinstance(raw, list):
+        raw = [raw]
+    out: list[str] = []
+    for item in raw:
+        key = str(item).strip().strip("[]()").strip()
+        cid = key.upper() if key.upper() in ids else None
+        if cid is None:
+            low = key.lower()
+            cands = [k for k, c in ids.items() if c.filename.lower() in low]
+            page = re.search(r"\bp(?:age)?\.?\s*(\d+)", low)
+            if page:
+                cands = [k for k in cands if ids[k].page == int(page.group(1))]
+            cid = cands[0] if len(cands) == 1 else None
+        if cid and cid not in out:
+            out.append(cid)
+    return [ids[c] for c in out]
 
 
 async def verify(state: AgentState) -> AgentState:

@@ -319,3 +319,17 @@ async def test_partial_extraction_is_named_in_the_summary_and_escalates(isolated
     assert ext["confidence"] == 0.5 and st["confidence"] <= 0.5
     assert "line 2 (Freight) quantity" in st["answer"] and "not guessed" in st["answer"]
     assert st["status"] == "escalated" and "low_confidence" in st["escalation"]["reasons"]
+
+
+def test_citations_resolve_ids_brackets_and_unique_source_labels():
+    from common.schemas import Chunk
+
+    def chunk(cid, page, name="inv.pdf"):
+        return Chunk(chunk_id=cid, doc_id="d", filename=name, page=page, text="x")
+
+    ids = {"C1": chunk("d_c0", 1), "C2": chunk("d_c1", 2), "C3": chunk("d_c2", 2), "C4": chunk("e_c0", 1, "po.pdf")}
+    got = graph._resolve_citations(["[C2]", "c1", "inv.pdf p.1", "C9", "inv.pdf, page 2", "made up", "inv.pdf"], ids)
+    # "[C2]", "c1" resolve; "inv.pdf p.1" is C1 again (deduped); C9 invented; page 2 and bare "inv.pdf" are ambiguous
+    assert [c.chunk_id for c in got] == ["d_c1", "d_c0"]
+    assert [c.chunk_id for c in graph._resolve_citations("po.pdf, page 1 (OCR)", ids)] == ["e_c0"]
+    assert [c.chunk_id for c in graph._resolve_citations("po.pdf", ids)] == ["e_c0"]  # only chunk of that file
