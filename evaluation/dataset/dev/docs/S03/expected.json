@@ -1,0 +1,119 @@
+{
+  "set_id": "S03",
+  "seed": 42,
+  "defects": [
+    "quantity_mismatch"
+  ],
+  "features": [],
+  "documents": {
+    "inv_03.xlsx": {
+      "kind": "invoice",
+      "format": "xlsx",
+      "fields": {
+        "invoice_number": "INV-8792",
+        "po_number": "PO-3430",
+        "invoice_date": "2026-12-19",
+        "due_date": "2027-01-18",
+        "supplier": "Alexandria Paper Mills",
+        "buyer": "Memphis Retail LLC",
+        "currency": "EGP",
+        "subtotal": "13410.96",
+        "discount": null,
+        "tax": "1877.53",
+        "total": "15288.49",
+        "lines": [
+          {
+            "description": "Desk lamp LED",
+            "sku": "LMP-L1",
+            "quantity": "20",
+            "unit_price": "454.48",
+            "line_total": "9089.60"
+          },
+          {
+            "description": "A4 paper boxes",
+            "sku": "PAP-A4",
+            "quantity": "19",
+            "unit_price": "120.04",
+            "line_total": "2280.76"
+          },
+          {
+            "description": "Ballpoint pens pack",
+            "sku": "PEN-50",
+            "quantity": "30",
+            "unit_price": "68.02",
+            "line_total": "2040.60"
+          }
+        ]
+      }
+    },
+    "po_03.pdf": {
+      "kind": "purchase_order",
+      "format": "pdf",
+      "fields": {
+        "po_number": "PO-3430",
+        "order_date": "2026-11-25",
+        "delivery_date": "2026-12-09",
+        "supplier": "Alexandria Paper Mills",
+        "buyer": "Memphis Retail LLC",
+        "currency": "EGP",
+        "subtotal": "13290.92",
+        "discount": null,
+        "tax": "1860.73",
+        "total": "15151.65",
+        "lines": [
+          {
+            "description": "Desk lamp LED",
+            "sku": "LMP-L1",
+            "quantity": "20",
+            "unit_price": "454.48",
+            "line_total": "9089.60"
+          },
+          {
+            "description": "A4 paper boxes",
+            "sku": "PAP-A4",
+            "quantity": "18",
+            "unit_price": "120.04",
+            "line_total": "2160.72"
+          },
+          {
+            "description": "Ballpoint pens pack",
+            "sku": "PEN-50",
+            "quantity": "30",
+            "unit_price": "68.02",
+            "line_total": "2040.60"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "left": "inv_03.xlsx",
+      "right": "po_03.pdf",
+      "findings": [
+        {
+          "type": "quantity_mismatch",
+          "field": "quantity",
+          "line": "A4 paper boxes",
+          "left": "19",
+          "right": "18"
+        },
+        {
+          "type": "total_mismatch",
+          "field": "total",
+          "left": "15288.49",
+          "right": "15151.65"
+        }
+      ],
+      "total_basis": "total",
+      "total_difference_pct": 0.9
+    }
+  ],
+  "totals": [
+    {
+      "file": "inv_03.xlsx",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

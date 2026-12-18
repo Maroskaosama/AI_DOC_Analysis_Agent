@@ -1,0 +1,117 @@
+{
+  "set_id": "S09",
+  "seed": 42,
+  "defects": [],
+  "features": [],
+  "documents": {
+    "inv_09.pdf": {
+      "kind": "invoice",
+      "format": "pdf",
+      "fields": {
+        "invoice_number": "INV-8139",
+        "po_number": "PO-4685",
+        "invoice_date": "2026-12-01",
+        "due_date": "2026-12-31",
+        "supplier": "Alexandria Paper Mills",
+        "buyer": "Luxor Hotels Group",
+        "currency": "EGP",
+        "subtotal": "21671.26",
+        "discount": null,
+        "tax": "3033.98",
+        "total": "24705.24",
+        "lines": [
+          {
+            "description": "Safety goggles",
+            "sku": "GOG-S2",
+            "quantity": "19",
+            "unit_price": "127.47",
+            "line_total": "2421.93"
+          },
+          {
+            "description": "Wireless keyboard",
+            "sku": "KBD-W2",
+            "quantity": "30",
+            "unit_price": "584.61",
+            "line_total": "17538.30"
+          },
+          {
+            "description": "A4 paper boxes",
+            "sku": "PAP-A4",
+            "quantity": "9",
+            "unit_price": "156.57",
+            "line_total": "1409.13"
+          },
+          {
+            "description": "Stapler heavy duty",
+            "sku": "STA-HD",
+            "quantity": "10",
+            "unit_price": "30.19",
+            "line_total": "301.90"
+          }
+        ]
+      }
+    },
+    "grn_09.pdf": {
+      "kind": "delivery_receipt",
+      "format": "pdf",
+      "fields": {
+        "receipt_number": "GRN-461",
+        "po_number": "PO-4685",
+        "received_date": "2026-11-20",
+        "supplier": "Alexandria Paper Mills",
+        "buyer": "Luxor Hotels Group",
+        "currency": "EGP",
+        "subtotal": "21671.26",
+        "discount": null,
+        "tax": null,
+        "total": "21671.26",
+        "lines": [
+          {
+            "description": "Safety goggles",
+            "sku": "GOG-S2",
+            "quantity": "19",
+            "unit_price": "127.47",
+            "line_total": "2421.93"
+          },
+          {
+            "description": "Wireless keyboard",
+            "sku": "KBD-W2",
+            "quantity": "30",
+            "unit_price": "584.61",
+            "line_total": "17538.30"
+          },
+          {
+            "description": "A4 paper boxes",
+            "sku": "PAP-A4",
+            "quantity": "9",
+            "unit_price": "156.57",
+            "line_total": "1409.13"
+          },
+          {
+            "description": "Stapler heavy duty",
+            "sku": "STA-HD",
+            "quantity": "10",
+            "unit_price": "30.19",
+            "line_total": "301.90"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "left": "inv_09.pdf",
+      "right": "grn_09.pdf",
+      "findings": [],
+      "total_basis": "total before tax",
+      "total_difference_pct": null
+    }
+  ],
+  "totals": [
+    {
+      "file": "inv_09.pdf",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

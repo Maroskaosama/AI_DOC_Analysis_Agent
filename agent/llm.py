@@ -110,6 +110,7 @@ _LABELS = {
     "delivery_date": ("delivery date",),
     "received_date": ("received date", "date received"),
     "subtotal": ("subtotal", "sub total"),
+    "discount": ("discount", "overall discount"),
     "tax": ("tax", "vat"),
     "total": ("total", "grand total", "total amount"),
 }

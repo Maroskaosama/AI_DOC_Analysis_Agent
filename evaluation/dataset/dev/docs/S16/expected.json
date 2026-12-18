@@ -1,0 +1,58 @@
+{
+  "set_id": "S16",
+  "seed": 42,
+  "defects": [
+    "missing_currency"
+  ],
+  "features": [],
+  "documents": {
+    "inv_16.pdf": {
+      "kind": "invoice",
+      "format": "pdf",
+      "fields": {
+        "invoice_number": "INV-1044",
+        "po_number": "PO-4825",
+        "invoice_date": "2026-11-28",
+        "due_date": "2026-12-28",
+        "supplier": "Giza Medical Supplies",
+        "buyer": "Memphis Retail LLC",
+        "currency": null,
+        "subtotal": "14278.12",
+        "discount": null,
+        "tax": "1998.94",
+        "total": "16277.06",
+        "lines": [
+          {
+            "description": "Desk lamp LED",
+            "sku": "LMP-L1",
+            "quantity": "25",
+            "unit_price": "494.44",
+            "line_total": "12361.00"
+          },
+          {
+            "description": "Safety goggles",
+            "sku": "GOG-S2",
+            "quantity": "4",
+            "unit_price": "66.52",
+            "line_total": "266.08"
+          },
+          {
+            "description": "Wireless keyboard",
+            "sku": "KBD-W2",
+            "quantity": "2",
+            "unit_price": "825.52",
+            "line_total": "1651.04"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [],
+  "totals": [
+    {
+      "file": "inv_16.pdf",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

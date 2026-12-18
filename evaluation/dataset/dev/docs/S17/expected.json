@@ -1,0 +1,65 @@
+{
+  "set_id": "S17",
+  "seed": 42,
+  "defects": [
+    "arithmetic_error"
+  ],
+  "features": [],
+  "documents": {
+    "inv_17.docx": {
+      "kind": "invoice",
+      "format": "docx",
+      "fields": {
+        "invoice_number": "INV-2376",
+        "po_number": "PO-3335",
+        "invoice_date": "2026-12-03",
+        "due_date": "2027-01-02",
+        "supplier": "Cairo Tech Solutions",
+        "buyer": "Memphis Retail LLC",
+        "currency": "EGP",
+        "subtotal": "98221.89",
+        "discount": null,
+        "tax": "13751.06",
+        "total": "119830.70",
+        "lines": [
+          {
+            "description": "Office chair ergonomic",
+            "sku": "CHR-E1",
+            "quantity": "27",
+            "unit_price": "3613.77",
+            "line_total": "97571.79"
+          },
+          {
+            "description": "Hand sanitizer 5L",
+            "sku": "SAN-5L",
+            "quantity": "2",
+            "unit_price": "190.15",
+            "line_total": "380.30"
+          },
+          {
+            "description": "Stapler heavy duty",
+            "sku": "STA-HD",
+            "quantity": "10",
+            "unit_price": "26.98",
+            "line_total": "269.80"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [],
+  "totals": [
+    {
+      "file": "inv_17.docx",
+      "findings": [
+        {
+          "type": "arithmetic_error",
+          "field": "total",
+          "left": "119830.70",
+          "right": "111972.95"
+        }
+      ],
+      "difference_pct": 7.02
+    }
+  ]
+}

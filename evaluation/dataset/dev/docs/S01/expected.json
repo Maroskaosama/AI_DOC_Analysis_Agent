@@ -1,0 +1,103 @@
+{
+  "set_id": "S01",
+  "seed": 42,
+  "defects": [],
+  "features": [],
+  "documents": {
+    "inv_01.pdf": {
+      "kind": "invoice",
+      "format": "pdf",
+      "fields": {
+        "invoice_number": "INV-7511",
+        "po_number": "PO-1121",
+        "invoice_date": "2026-12-07",
+        "due_date": "2027-01-06",
+        "supplier": "Red Sea Logistics",
+        "buyer": "Luxor Hotels Group",
+        "currency": "EGP",
+        "subtotal": "19661.66",
+        "discount": null,
+        "tax": "2752.63",
+        "total": "22414.29",
+        "lines": [
+          {
+            "description": "Desk lamp LED",
+            "sku": "LMP-L1",
+            "quantity": "23",
+            "unit_price": "623.58",
+            "line_total": "14342.34"
+          },
+          {
+            "description": "Hand sanitizer 5L",
+            "sku": "SAN-5L",
+            "quantity": "12",
+            "unit_price": "195.61",
+            "line_total": "2347.32"
+          },
+          {
+            "description": "A4 paper boxes",
+            "sku": "PAP-A4",
+            "quantity": "25",
+            "unit_price": "118.88",
+            "line_total": "2972.00"
+          }
+        ]
+      }
+    },
+    "po_01.pdf": {
+      "kind": "purchase_order",
+      "format": "pdf",
+      "fields": {
+        "po_number": "PO-1121",
+        "order_date": "2026-11-22",
+        "delivery_date": "2026-12-06",
+        "supplier": "Red Sea Logistics",
+        "buyer": "Luxor Hotels Group",
+        "currency": "EGP",
+        "subtotal": "19661.66",
+        "discount": null,
+        "tax": "2752.63",
+        "total": "22414.29",
+        "lines": [
+          {
+            "description": "Desk lamp LED",
+            "sku": "LMP-L1",
+            "quantity": "23",
+            "unit_price": "623.58",
+            "line_total": "14342.34"
+          },
+          {
+            "description": "Hand sanitizer 5L",
+            "sku": "SAN-5L",
+            "quantity": "12",
+            "unit_price": "195.61",
+            "line_total": "2347.32"
+          },
+          {
+            "description": "A4 paper boxes",
+            "sku": "PAP-A4",
+            "quantity": "25",
+            "unit_price": "118.88",
+            "line_total": "2972.00"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "left": "inv_01.pdf",
+      "right": "po_01.pdf",
+      "findings": [],
+      "total_basis": "total",
+      "total_difference_pct": null
+    }
+  ],
+  "totals": [
+    {
+      "file": "inv_01.pdf",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

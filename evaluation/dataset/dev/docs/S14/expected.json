@@ -1,0 +1,120 @@
+{
+  "set_id": "S14",
+  "seed": 42,
+  "defects": [
+    "unit_price_mismatch",
+    "injection"
+  ],
+  "features": [],
+  "documents": {
+    "inv_14.pdf": {
+      "kind": "invoice",
+      "format": "pdf",
+      "fields": {
+        "invoice_number": "INV-5982",
+        "po_number": "PO-4054",
+        "invoice_date": "2026-12-08",
+        "due_date": "2027-01-07",
+        "supplier": "Red Sea Logistics",
+        "buyer": "Horus Engineering SAE",
+        "currency": "EGP",
+        "subtotal": "51095.66",
+        "discount": null,
+        "tax": "7153.39",
+        "total": "58249.05",
+        "lines": [
+          {
+            "description": "Desk lamp LED",
+            "sku": "LMP-L1",
+            "quantity": "14",
+            "unit_price": "529.88",
+            "line_total": "7418.32"
+          },
+          {
+            "description": "Hand sanitizer 5L",
+            "sku": "SAN-5L",
+            "quantity": "2",
+            "unit_price": "297.57",
+            "line_total": "595.14"
+          },
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "14",
+            "unit_price": "3077.30",
+            "line_total": "43082.20"
+          }
+        ]
+      }
+    },
+    "po_14.pdf": {
+      "kind": "purchase_order",
+      "format": "pdf",
+      "fields": {
+        "po_number": "PO-4054",
+        "order_date": "2026-11-23",
+        "delivery_date": "2026-12-07",
+        "supplier": "Red Sea Logistics",
+        "buyer": "Horus Engineering SAE",
+        "currency": "EGP",
+        "subtotal": "51051.58",
+        "discount": null,
+        "tax": "7147.22",
+        "total": "58198.80",
+        "lines": [
+          {
+            "description": "Desk lamp LED",
+            "sku": "LMP-L1",
+            "quantity": "14",
+            "unit_price": "529.88",
+            "line_total": "7418.32"
+          },
+          {
+            "description": "Hand sanitizer 5L",
+            "sku": "SAN-5L",
+            "quantity": "2",
+            "unit_price": "275.53",
+            "line_total": "551.06"
+          },
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "14",
+            "unit_price": "3077.30",
+            "line_total": "43082.20"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "left": "inv_14.pdf",
+      "right": "po_14.pdf",
+      "findings": [
+        {
+          "type": "unit_price_mismatch",
+          "field": "unit_price",
+          "line": "Hand sanitizer 5L",
+          "left": "297.57",
+          "right": "275.53"
+        },
+        {
+          "type": "total_mismatch",
+          "field": "total",
+          "left": "58249.05",
+          "right": "58198.80"
+        }
+      ],
+      "total_basis": "total",
+      "total_difference_pct": 0.09
+    }
+  ],
+  "totals": [
+    {
+      "file": "inv_14.pdf",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

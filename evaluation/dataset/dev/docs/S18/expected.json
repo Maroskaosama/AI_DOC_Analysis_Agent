@@ -1,0 +1,64 @@
+{
+  "set_id": "S18",
+  "seed": 42,
+  "defects": [],
+  "features": [
+    "overall_discount"
+  ],
+  "documents": {
+    "po_18.docx": {
+      "kind": "purchase_order",
+      "format": "docx",
+      "fields": {
+        "po_number": "PO-3205",
+        "order_date": "2026-11-18",
+        "delivery_date": "2026-12-02",
+        "supplier": "Aswan Furniture Works",
+        "buyer": "Horus Engineering SAE",
+        "currency": "EGP",
+        "subtotal": "17720.64",
+        "discount": "70.00",
+        "tax": "2471.09",
+        "total": "20121.73",
+        "lines": [
+          {
+            "description": "Desk lamp LED",
+            "sku": "LMP-L1",
+            "quantity": "9",
+            "unit_price": "505.36",
+            "line_total": "4548.24"
+          },
+          {
+            "description": "Safety goggles",
+            "sku": "GOG-S2",
+            "quantity": "35",
+            "unit_price": "97.77",
+            "line_total": "3421.95"
+          },
+          {
+            "description": "Wireless keyboard",
+            "sku": "KBD-W2",
+            "quantity": "14",
+            "unit_price": "614.11",
+            "line_total": "8597.54"
+          },
+          {
+            "description": "A4 paper boxes",
+            "sku": "PAP-A4",
+            "quantity": "11",
+            "unit_price": "104.81",
+            "line_total": "1152.91"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [],
+  "totals": [
+    {
+      "file": "po_18.docx",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

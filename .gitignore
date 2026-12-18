@@ -14,3 +14,6 @@ data/
 .idea/
 .vscode/
 .DS_Store
+# live "unseen" eval cases stay local (evaluation/README.md)
+evaluation/dataset/unseen/*
+!evaluation/dataset/unseen/README.md

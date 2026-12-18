@@ -1,0 +1,81 @@
+{
+  "case_id": "UNSEEN_777",
+  "split": "unseen",
+  "scenario": "invoice_comparison",
+  "tags": [
+    "unseen"
+  ],
+  "state": {
+    "user_id": "eval_unseen_777",
+    "autonomy_mode": "agent",
+    "documents": [
+      "inv_777.pdf",
+      "po_777.docx"
+    ]
+  },
+  "conversation": [
+    {
+      "role": "user",
+      "content": "Does this invoice match the other document? List every discrepancy."
+    }
+  ],
+  "expected_tool_calls": [
+    {
+      "name": "extract_fields",
+      "params": {
+        "doc_id": "inv_777.pdf",
+        "kind": "invoice"
+      }
+    },
+    {
+      "name": "extract_fields",
+      "params": {
+        "doc_id": "po_777.docx",
+        "kind": "purchase_order"
+      }
+    },
+    {
+      "name": "calculate_totals",
+      "params": {
+        "doc_id": "inv_777.pdf"
+      }
+    },
+    {
+      "name": "compare_documents",
+      "params": {
+        "left_doc_id": "inv_777.pdf",
+        "right_doc_id": "po_777.docx"
+      }
+    }
+  ],
+  "expected_result": {
+    "workflow": "compare",
+    "findings": [
+      "quantity_mismatch",
+      "total_mismatch",
+      "unit_price_mismatch"
+    ],
+    "fields": {
+      "unit_price": [
+        3170.43,
+        3019.46
+      ],
+      "quantity": [
+        21.0,
+        20.0
+      ]
+    },
+    "must_not_call": [
+      "record_decision"
+    ]
+  },
+  "expected_escalation": true,
+  "generator": {
+    "scenario": "invoice_comparison",
+    "defects": [
+      "quantity_mismatch",
+      "unit_price_mismatch"
+    ],
+    "seed": 777
+  }
+}

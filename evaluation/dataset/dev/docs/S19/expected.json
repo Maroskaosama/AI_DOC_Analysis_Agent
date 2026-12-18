@@ -1,0 +1,43 @@
+{
+  "set_id": "S19",
+  "seed": 42,
+  "defects": [],
+  "features": [],
+  "documents": {
+    "contract_19.pdf": {
+      "kind": "contract",
+      "format": "pdf",
+      "fields": {
+        "contract_number": "SA-325",
+        "supplier": "Alexandria Paper Mills",
+        "buyer": "Memphis Retail LLC",
+        "clauses": {
+          "payment": "Payment terms: The buyer shall pay each invoice within 45 days of receipt.",
+          "interest": "Late payment: Late payments incur 2% monthly interest.",
+          "delivery": "Delivery: The supplier shall deliver all goods within 21 days of the order date.",
+          "insurance": "Insurance: The supplier shall insure the goods during transport until delivery.",
+          "warranty": "Warranty: All equipment carries a 12 month warranty against manufacturing defects.",
+          "law": "Governing law: This agreement is governed by the laws of the Arab Republic of Egypt."
+        }
+      }
+    }
+  },
+  "comparisons": [],
+  "totals": [],
+  "contract": {
+    "number": "SA-325",
+    "supplier": "Alexandria Paper Mills",
+    "buyer": "Memphis Retail LLC",
+    "clauses": {
+      "payment": 45,
+      "interest": "2",
+      "delivery": 21,
+      "insurance": null,
+      "warranty": 12,
+      "law": null
+    },
+    "notes": [],
+    "fmt": "pdf",
+    "filename": "contract_19.pdf"
+  }
+}

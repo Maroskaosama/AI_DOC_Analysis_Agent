@@ -1,0 +1,133 @@
+{
+  "set_id": "S10",
+  "seed": 42,
+  "defects": [
+    "receipt_quantity_mismatch"
+  ],
+  "features": [],
+  "documents": {
+    "inv_10.docx": {
+      "kind": "invoice",
+      "format": "docx",
+      "fields": {
+        "invoice_number": "INV-9090",
+        "po_number": "PO-9914",
+        "invoice_date": "2026-12-13",
+        "due_date": "2027-01-12",
+        "supplier": "Alexandria Paper Mills",
+        "buyer": "Memphis Retail LLC",
+        "currency": "EGP",
+        "subtotal": "75514.97",
+        "discount": null,
+        "tax": "10572.10",
+        "total": "86087.07",
+        "lines": [
+          {
+            "description": "Disposable gloves box",
+            "sku": "GLV-100",
+            "quantity": "14",
+            "unit_price": "140.02",
+            "line_total": "1960.28"
+          },
+          {
+            "description": "Hand sanitizer 5L",
+            "sku": "SAN-5L",
+            "quantity": "18",
+            "unit_price": "287.72",
+            "line_total": "5178.96"
+          },
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "24",
+            "unit_price": "2803.11",
+            "line_total": "67274.64"
+          },
+          {
+            "description": "Ballpoint pens pack",
+            "sku": "PEN-50",
+            "quantity": "17",
+            "unit_price": "64.77",
+            "line_total": "1101.09"
+          }
+        ]
+      }
+    },
+    "grn_10.xlsx": {
+      "kind": "delivery_receipt",
+      "format": "xlsx",
+      "fields": {
+        "receipt_number": "GRN-223",
+        "po_number": "PO-9914",
+        "received_date": "2026-12-03",
+        "supplier": "Alexandria Paper Mills",
+        "buyer": "Memphis Retail LLC",
+        "currency": "EGP",
+        "subtotal": "75227.25",
+        "discount": null,
+        "tax": null,
+        "total": "75227.25",
+        "lines": [
+          {
+            "description": "Disposable gloves box",
+            "sku": "GLV-100",
+            "quantity": "14",
+            "unit_price": "140.02",
+            "line_total": "1960.28"
+          },
+          {
+            "description": "Hand sanitizer 5L",
+            "sku": "SAN-5L",
+            "quantity": "17",
+            "unit_price": "287.72",
+            "line_total": "4891.24"
+          },
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "24",
+            "unit_price": "2803.11",
+            "line_total": "67274.64"
+          },
+          {
+            "description": "Ballpoint pens pack",
+            "sku": "PEN-50",
+            "quantity": "17",
+            "unit_price": "64.77",
+            "line_total": "1101.09"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "left": "inv_10.docx",
+      "right": "grn_10.xlsx",
+      "findings": [
+        {
+          "type": "quantity_mismatch",
+          "field": "quantity",
+          "line": "Hand sanitizer 5L",
+          "left": "18",
+          "right": "17"
+        },
+        {
+          "type": "total_mismatch",
+          "field": "total",
+          "left": "75514.97",
+          "right": "75227.25"
+        }
+      ],
+      "total_basis": "total before tax",
+      "total_difference_pct": 0.38
+    }
+  ],
+  "totals": [
+    {
+      "file": "inv_10.docx",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

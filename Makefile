@@ -1,4 +1,4 @@
-.PHONY: up down test smoke break-search break-extract fix-tools logs
+.PHONY: up down test smoke break-search break-extract fix-tools logs eval eval-docker eval-case new-case dataset
 
 up:            ## start everything
 	docker compose up -d --build
@@ -23,3 +23,26 @@ fix-tools:
 
 logs:
 	docker compose logs -f app mcp
+
+# ---- evaluation (track B): docs/work_split.md tasks B1-B3, B8; evaluation/README.md
+SPLIT ?= dev
+MODEL ?= fake
+SEED  ?= 42
+CASES ?=
+PYTHON ?= python
+
+dataset:       ## regenerate the dev documents and cases.jsonl from the seed
+	$(PYTHON) -m evaluation.build_cases --split $(SPLIT) --seed $(SEED) --regenerate
+
+eval:          ## score the cases through the agent -> results/<run_id>.json (in-process MCP, temp data dir)
+	$(PYTHON) -m evaluation.run_eval --split $(SPLIT) --model $(MODEL) --seed $(SEED) $(if $(CASES),--cases $(CASES),)
+
+eval-docker:   ## same, inside the app container (uses the compose ollama), results copied back to ./results
+	docker compose exec -T app python -m evaluation.run_eval --out /tmp/results --split $(SPLIT) --model $(MODEL) --seed $(SEED) $(if $(CASES),--cases $(CASES),)
+	docker compose cp app:/tmp/results/. results/
+
+new-case:      ## one fresh case: make new-case SCENARIO=invoice_comparison DEFECTS=quantity_mismatch SEED=777
+	$(PYTHON) -m evaluation.new_case --scenario $(SCENARIO) --defects "$(DEFECTS)" --seed $(SEED)
+
+eval-case:     ## score one case: make eval-case CASE=evaluation/dataset/unseen/U777/case.json MODEL=fake
+	$(PYTHON) -m evaluation.run_case $(CASE) --model $(MODEL)

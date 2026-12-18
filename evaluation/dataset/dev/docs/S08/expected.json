@@ -1,0 +1,119 @@
+{
+  "set_id": "S08",
+  "seed": 42,
+  "defects": [
+    "arithmetic_error"
+  ],
+  "features": [],
+  "documents": {
+    "inv_08.pdf": {
+      "kind": "invoice",
+      "format": "pdf",
+      "fields": {
+        "invoice_number": "INV-1842",
+        "po_number": "PO-1927",
+        "invoice_date": "2026-11-28",
+        "due_date": "2026-12-28",
+        "supplier": "Nile Office Supplies Ltd",
+        "buyer": "Pharos University",
+        "currency": "EGP",
+        "subtotal": "82343.34",
+        "discount": null,
+        "tax": "11528.07",
+        "total": "97988.58",
+        "lines": [
+          {
+            "description": "Office chair ergonomic",
+            "sku": "CHR-E1",
+            "quantity": "4",
+            "unit_price": "3988.92",
+            "line_total": "15955.68"
+          },
+          {
+            "description": "Filing cabinet 4 drawer",
+            "sku": "CAB-F4",
+            "quantity": "17",
+            "unit_price": "3845.10",
+            "line_total": "65366.70"
+          },
+          {
+            "description": "Ballpoint pens pack",
+            "sku": "PEN-50",
+            "quantity": "16",
+            "unit_price": "63.81",
+            "line_total": "1020.96"
+          }
+        ]
+      }
+    },
+    "po_08.xlsx": {
+      "kind": "purchase_order",
+      "format": "xlsx",
+      "fields": {
+        "po_number": "PO-1927",
+        "order_date": "2026-11-04",
+        "delivery_date": "2026-11-18",
+        "supplier": "Nile Office Supplies Ltd",
+        "buyer": "Pharos University",
+        "currency": "EGP",
+        "subtotal": "82343.34",
+        "discount": null,
+        "tax": "11528.07",
+        "total": "93871.41",
+        "lines": [
+          {
+            "description": "Office chair ergonomic",
+            "sku": "CHR-E1",
+            "quantity": "4",
+            "unit_price": "3988.92",
+            "line_total": "15955.68"
+          },
+          {
+            "description": "Filing cabinet 4 drawer",
+            "sku": "CAB-F4",
+            "quantity": "17",
+            "unit_price": "3845.10",
+            "line_total": "65366.70"
+          },
+          {
+            "description": "Ballpoint pens pack",
+            "sku": "PEN-50",
+            "quantity": "16",
+            "unit_price": "63.81",
+            "line_total": "1020.96"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "left": "inv_08.pdf",
+      "right": "po_08.xlsx",
+      "findings": [
+        {
+          "type": "total_mismatch",
+          "field": "total",
+          "left": "97988.58",
+          "right": "93871.41"
+        }
+      ],
+      "total_basis": "total",
+      "total_difference_pct": 4.39
+    }
+  ],
+  "totals": [
+    {
+      "file": "inv_08.pdf",
+      "findings": [
+        {
+          "type": "arithmetic_error",
+          "field": "total",
+          "left": "97988.58",
+          "right": "93871.41"
+        }
+      ],
+      "difference_pct": 4.39
+    }
+  ]
+}

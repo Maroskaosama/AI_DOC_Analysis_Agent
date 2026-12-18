@@ -1,0 +1,127 @@
+{
+  "set_id": "U777",
+  "seed": 777,
+  "defects": [
+    "quantity_mismatch",
+    "unit_price_mismatch"
+  ],
+  "features": [],
+  "documents": {
+    "inv_777.pdf": {
+      "kind": "invoice",
+      "format": "pdf",
+      "fields": {
+        "invoice_number": "INV-5521",
+        "po_number": "PO-3513",
+        "invoice_date": "2026-12-01",
+        "due_date": "2026-12-31",
+        "supplier": "Aswan Furniture Works",
+        "buyer": "Memphis Retail LLC",
+        "currency": "EGP",
+        "subtotal": "93576.66",
+        "discount": null,
+        "tax": "13100.73",
+        "total": "106677.39",
+        "lines": [
+          {
+            "description": "Office chair ergonomic",
+            "sku": "CHR-E1",
+            "quantity": "28",
+            "unit_price": "3170.43",
+            "line_total": "88772.04"
+          },
+          {
+            "description": "Safety goggles",
+            "sku": "GOG-S2",
+            "quantity": "3",
+            "unit_price": "109.14",
+            "line_total": "327.42"
+          },
+          {
+            "description": "Hand sanitizer 5L",
+            "sku": "SAN-5L",
+            "quantity": "21",
+            "unit_price": "213.20",
+            "line_total": "4477.20"
+          }
+        ]
+      }
+    },
+    "po_777.docx": {
+      "kind": "purchase_order",
+      "format": "docx",
+      "fields": {
+        "po_number": "PO-3513",
+        "order_date": "2026-11-13",
+        "delivery_date": "2026-11-27",
+        "supplier": "Aswan Furniture Works",
+        "buyer": "Memphis Retail LLC",
+        "currency": "EGP",
+        "subtotal": "89136.30",
+        "discount": null,
+        "tax": "12479.08",
+        "total": "101615.38",
+        "lines": [
+          {
+            "description": "Office chair ergonomic",
+            "sku": "CHR-E1",
+            "quantity": "28",
+            "unit_price": "3019.46",
+            "line_total": "84544.88"
+          },
+          {
+            "description": "Safety goggles",
+            "sku": "GOG-S2",
+            "quantity": "3",
+            "unit_price": "109.14",
+            "line_total": "327.42"
+          },
+          {
+            "description": "Hand sanitizer 5L",
+            "sku": "SAN-5L",
+            "quantity": "20",
+            "unit_price": "213.20",
+            "line_total": "4264.00"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "left": "inv_777.pdf",
+      "right": "po_777.docx",
+      "findings": [
+        {
+          "type": "unit_price_mismatch",
+          "field": "unit_price",
+          "line": "Office chair ergonomic",
+          "left": "3170.43",
+          "right": "3019.46"
+        },
+        {
+          "type": "quantity_mismatch",
+          "field": "quantity",
+          "line": "Hand sanitizer 5L",
+          "left": "21",
+          "right": "20"
+        },
+        {
+          "type": "total_mismatch",
+          "field": "total",
+          "left": "106677.39",
+          "right": "101615.38"
+        }
+      ],
+      "total_basis": "total",
+      "total_difference_pct": 4.98
+    }
+  ],
+  "totals": [
+    {
+      "file": "inv_777.pdf",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

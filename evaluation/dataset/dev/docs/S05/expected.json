@@ -1,0 +1,114 @@
+{
+  "set_id": "S05",
+  "seed": 42,
+  "defects": [
+    "missing_line"
+  ],
+  "features": [
+    "merged"
+  ],
+  "documents": {
+    "inv_05.pdf": {
+      "kind": "invoice",
+      "format": "pdf",
+      "fields": {
+        "invoice_number": "INV-1786",
+        "po_number": "PO-9813",
+        "invoice_date": "2026-11-20",
+        "due_date": "2026-12-20",
+        "supplier": "Aswan Furniture Works",
+        "buyer": "Pharos University",
+        "currency": "EGP",
+        "subtotal": "104334.60",
+        "discount": null,
+        "tax": "14606.84",
+        "total": "118941.44",
+        "lines": [
+          {
+            "description": "Filing cabinet 4 drawer",
+            "sku": "CAB-F4",
+            "quantity": "29",
+            "unit_price": "3573.66",
+            "line_total": "103636.14"
+          },
+          {
+            "description": "A4 paper boxes",
+            "sku": "PAP-A4",
+            "quantity": "7",
+            "unit_price": "99.78",
+            "line_total": "698.46"
+          }
+        ]
+      }
+    },
+    "po_05.pdf": {
+      "kind": "purchase_order",
+      "format": "pdf",
+      "fields": {
+        "po_number": "PO-9813",
+        "order_date": "2026-11-01",
+        "delivery_date": "2026-11-15",
+        "supplier": "Aswan Furniture Works",
+        "buyer": "Pharos University",
+        "currency": "EGP",
+        "subtotal": "142424.73",
+        "discount": null,
+        "tax": "19939.46",
+        "total": "162364.19",
+        "lines": [
+          {
+            "description": "Filing cabinet 4 drawer",
+            "sku": "CAB-F4",
+            "quantity": "29",
+            "unit_price": "3573.66",
+            "line_total": "103636.14"
+          },
+          {
+            "description": "USB-C docking station",
+            "sku": "DOC-C3",
+            "quantity": "13",
+            "unit_price": "2930.01",
+            "line_total": "38090.13"
+          },
+          {
+            "description": "A4 paper boxes",
+            "sku": "PAP-A4",
+            "quantity": "7",
+            "unit_price": "99.78",
+            "line_total": "698.46"
+          }
+        ]
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "left": "inv_05.pdf",
+      "right": "po_05.pdf",
+      "findings": [
+        {
+          "type": "missing_line",
+          "field": "line",
+          "line": "USB-C docking station",
+          "left": null,
+          "right": "USB-C docking station"
+        },
+        {
+          "type": "total_mismatch",
+          "field": "total",
+          "left": "118941.44",
+          "right": "162364.19"
+        }
+      ],
+      "total_basis": "total",
+      "total_difference_pct": 26.74
+    }
+  ],
+  "totals": [
+    {
+      "file": "inv_05.pdf",
+      "findings": [],
+      "difference_pct": null
+    }
+  ]
+}

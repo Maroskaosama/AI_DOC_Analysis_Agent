@@ -1,0 +1,17 @@
+{
+  "set_id": "S24",
+  "seed": 42,
+  "defects": [
+    "empty_file"
+  ],
+  "features": [],
+  "documents": {
+    "empty_24.pdf": {
+      "kind": "empty",
+      "format": "pdf",
+      "fields": {}
+    }
+  },
+  "comparisons": [],
+  "totals": []
+}
