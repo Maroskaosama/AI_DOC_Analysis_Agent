@@ -216,7 +216,6 @@ with st.sidebar:
     autonomy = st.radio("How much the agent does on its own", list(ui.AUTONOMY_MODES), index=1,
                         format_func=str.capitalize,
                         captions=[ui.AUTONOMY_DESCRIPTIONS[m].split(": ", 1)[1] for m in ui.AUTONOMY_MODES])
-    st.info(ui.AUTONOMY_SAFETY_NOTE)
     st.caption(f"Model: {s.llm_model}. Prompts: {s.prompt_version}.")
 
 
@@ -238,12 +237,6 @@ for f in uploaded or []:
     safe = re.sub(r"[^A-Za-z0-9_\-. ]", "_", Path(f.name).name)[:120]
     (user_dir / safe).write_bytes(f.getvalue())
     filenames.append(safe)
-
-st.caption("Try one of these")
-ex_cols = st.columns(len(ui.EXAMPLE_REQUESTS))
-for col, (_label, prompt_text) in zip(ex_cols, ui.EXAMPLE_REQUESTS):
-    if col.button(prompt_text if len(prompt_text) < 40 else _label, width="stretch", help=prompt_text):
-        st.session_state["question"] = prompt_text
 
 question = st.text_input("Your question", key="question", placeholder="When is the payment due?")
 run_col, note_col = st.columns([1, 4], vertical_alignment="center")
