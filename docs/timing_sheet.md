@@ -28,6 +28,7 @@ Sample files are in the project's `test_docs/` folder, next to the repo (not com
 ## Answer key (do not show to testers)
 
 **Task A, invoice INV-2041 vs PO-0815: 3 differences, all caused by one wrong price**
+
 1. A4 paper boxes unit price: invoice 12.50, PO 12.00
 2. A4 paper boxes amount: invoice 125.00, PO 120.00 (or, equivalently, subtotal 225.00 vs 220.00)
 3. Total: invoice 256.50, PO 250.80 (VAT 31.50 vs 30.80 follows from it; accept it as part of this item)
@@ -35,6 +36,7 @@ Sample files are in the project's `test_docs/` folder, next to the repo (not com
 Everything else matches: supplier, PO reference, staplers 2 × 30.00 and ink 5 × 8.00.
 
 **Task B, invoice INV-2041 vs delivery receipt GRN-5531: 2 differences**
+
 1. Stapler heavy duty quantity: invoiced 2, received 1 (amount 60.00 vs 30.00). The supplier billed for an item that was not delivered.
 2. A4 paper boxes unit price: invoice 12.50, receipt 12.00
 
@@ -42,27 +44,36 @@ Not scored: the receipt has no VAT line, so its total (190.00) is naturally lowe
 
 ## Answer form (one per tester)
 
-Tester code: ____ Background: ______________ Calculator used? Y / N
+Tester code: ________  Background: ______________________  Calculator used?  Y / N
 
-| Task | Start | Stop | Time (min:s) |
+| Task | Start time | Stop time | Time taken (min:s) |
 |---|---|---|---|
-| A | | | |
-| B | | | |
+| A (invoice vs PO) | | | |
+| B (invoice vs receipt) | | | |
 
-Differences found, Task A:
-1. ______________________________________
-2. ______________________________________
-3. ______________________________________
-4. ______________________________________
+**Task A: differences you found** (item, value on the invoice, value on the PO)
 
-Differences found, Task B:
-1. ______________________________________
-2. ______________________________________
-3. ______________________________________
+| Difference |
+|---|
+| 1. |
+| 2. |
+| 3. |
+| 4. |
+| 5. |
 
-Scored by the facilitator: A found __/3, B found __/2, false alarms __
+**Task B: differences you found** (item, value on the invoice, value on the receipt)
+
+| Difference |
+|---|
+| 1. |
+| 2. |
+| 3. |
+| 4. |
+
+**Facilitator only:** Task A found ____ / 3  ·  Task B found ____ / 2  ·  False alarms ____
 
 ## After the study
+
 - Copy each tester's row into the table in `use_case.md` section 2, using codes T1–T5 and no names.
 - Compute the medians for time and items found.
 - Keep the paper forms or photos as evidence, but do not commit any personal details.
