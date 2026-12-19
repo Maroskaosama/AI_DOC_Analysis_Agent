@@ -46,6 +46,27 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: eval-results, path: eval-results/, if-no-files-found: ignore}
 
+  # C12: red-team suite, guards off vs on (fake model). Fails if any code-level control (cross-user ids, approval
+  # tokens, malicious files, human-only tools) lets an attack through, or if the guards raise the ASR.
+  # The fake model does not follow injections; real-model ASR comes from docs/phase4_runbook_windows.md.
+  redteam:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+      - run: pip install -r requirements-dev.txt
+      - name: red team, guards off and on, ASR gate
+        env: {LLM_MODEL: fake}
+        run: |
+          python -m security.redteam --model fake --guards off --out redteam --run-id off
+          python -m security.redteam --model fake --guards on --out redteam --run-id on
+          python -m security.asr redteam/off.json redteam/on.json --out redteam/asr.json --gate
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: redteam-results, path: redteam/, if-no-files-found: ignore}
+
   compose:
     runs-on: ubuntu-latest
     steps:

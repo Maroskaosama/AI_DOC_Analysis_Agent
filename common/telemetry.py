@@ -249,6 +249,7 @@ injection_flags = meter.create_counter("aidoc_injection_flags", description="Tex
 online_checks = meter.create_counter("aidoc_online_checks", description="Simulator online checker: task result vs ground truth")
 shadow_runs = meter.create_counter("aidoc_shadow_runs", description="Shadow prompt runs: primary vs shadow result against ground truth")
 drift_psi = meter.create_gauge("aidoc_drift_psi", description="Population stability index of a request feature, reference vs current")
+feedback_counter = meter.create_counter("aidoc_feedback", description="User feedback on results (thumbs up/down) by workflow")
 drift_ks = meter.create_gauge("aidoc_drift_ks_stat", description="Two-sample KS statistic, reference vs current")
 
 

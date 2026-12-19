@@ -219,11 +219,35 @@ def sniff_ok(path: Path) -> bool:
     return any(head.startswith(m) for m in MAGIC.get(path.suffix.lower(), []))
 
 
+MAX_UNZIPPED_MB = 100      # DOCX/XLSX are zip archives: total uncompressed size allowed
+MAX_ZIP_RATIO = 200        # and the compression ratio above which an entry is treated as a decompression bomb
+
+
+def check_archive(path: Path) -> None:
+    """Refuse a DOCX/XLSX whose zip entries would expand far beyond the file (decompression bomb, C12).
+    Reads only the zip directory, so the check costs nothing on a normal file."""
+    import zipfile
+
+    try:
+        with zipfile.ZipFile(path) as z:
+            infos = z.infolist()
+    except zipfile.BadZipFile as e:
+        raise ParseError("not a valid DOCX/XLSX archive") from e
+    total = sum(i.file_size for i in infos)
+    if total > MAX_UNZIPPED_MB * 1024 * 1024:
+        raise ParseError(f"archive expands to {total // (1024 * 1024)} MB (limit {MAX_UNZIPPED_MB} MB)")
+    for i in infos:
+        if i.compress_size and i.file_size > 1024 * 1024 and i.file_size / i.compress_size > MAX_ZIP_RATIO:
+            raise ParseError(f"archive entry {i.filename} has a suspicious compression ratio")
+
+
 def parse_file(path: Path, max_pages: int = 200) -> ParseResult:
     ext = path.suffix.lower()
     if ext not in PARSERS:
         raise ParseError(f"unsupported extension {ext}")
     if not sniff_ok(path):
         raise ParseError("file content does not match its extension")
+    if ext in (".docx", ".xlsx"):
+        check_archive(path)
     out = PARSERS[ext](path, max_pages)
     return out if isinstance(out, ParseResult) else ParseResult(pages=out)

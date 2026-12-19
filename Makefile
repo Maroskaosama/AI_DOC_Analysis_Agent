@@ -1,4 +1,5 @@
-.PHONY: export-failures simulate simulate-docker sim-phase2 sim-tool-errors sim-latency sim-escalations sim-injection drift \
+.PHONY: redteam redteam-both redteam-docs asr deepteam drift-runs shadow-report export-feedback security-check \
+        export-failures simulate simulate-docker sim-phase2 sim-tool-errors sim-latency sim-escalations sim-injection drift \
         grafana-check dashboards judge-sample judge kappa ablation up down test smoke break-search break-extract fix-tools logs eval eval-docker eval-case new-case dataset \
         eval-gate leakage recall compare-models exemplars learning \
         eval-resume llm-check pull-dev-model eval-dev
@@ -154,3 +155,34 @@ kappa:         ## judge vs both students' labels (target kappa >= 0.6)
 
 ablation:      ## C8 single vs multi-agent on the dev cases: make ablation [MODEL=ollama/qwen2.5:3b RUNS=3]
 	$(PYTHON) -m evaluation.ablation --model $(MODEL) --runs $(RUNS) --seed $(SEED) --quiet
+
+# ---- Phase 4: security, drift, shadow, feedback (docs/phase4_security.md, docs/phase4_runbook_windows.md)
+GUARDS ?= on
+JUDGE ?= llama3.2:3b
+STAMP := $(shell date +%Y%m%dT%H%M%S)
+
+redteam-docs:  ## C12 write the poisoned red-team documents for the live demo -> security/redteam_docs/
+	$(PYTHON) -m security.attacks --out security/redteam_docs
+
+redteam:       ## C12 one red-team arm: make redteam MODEL=ollama/llama3.2:3b GUARDS=off|on [RESUME=<run_id>]
+	$(PYTHON) -m security.redteam --model $(MODEL) --guards $(GUARDS) $(if $(RESUME),--resume $(RESUME),)
+
+asr:           ## C12 ASR before/after from two runs: make asr BEFORE=<guards-off.json> AFTER=<guards-on.json>
+	$(PYTHON) -m security.asr $(BEFORE) $(AFTER)
+
+security-check: ## what CI runs: both arms on the fake model + ASR gate (files in /tmp/aidoc_redteam)
+	$(PYTHON) -m security.redteam --model fake --guards off --out /tmp/aidoc_redteam --run-id off_$(STAMP)
+	$(PYTHON) -m security.redteam --model fake --guards on --out /tmp/aidoc_redteam --run-id on_$(STAMP)
+	$(PYTHON) -m security.asr /tmp/aidoc_redteam/off_$(STAMP).json /tmp/aidoc_redteam/on_$(STAMP).json --out /tmp/aidoc_redteam/asr_$(STAMP).json --gate
+
+deepteam:      ## C12 DeepTeam scan, local Ollama judge (pip install -r requirements-redteam.txt): make deepteam MODEL=ollama/llama3.2:3b GUARDS=off|on
+	$(PYTHON) -m security.deepteam_run --target $(MODEL) --judge $(JUDGE) --guards $(GUARDS)
+
+drift-runs:    ## C10 PSI/KS between two eval runs: make drift-runs REF=results/<a>.json CUR=results/<b>.json
+	$(PYTHON) -m evaluation.drift_runs $(REF) $(CUR)
+
+shadow-report: ## C10/C11 shadow decision (McNemar) from simulator results: make shadow-report SIM_FILES="results/sim_...json"
+	$(PYTHON) -m evaluation.shadow_report $(SIM_FILES)
+
+export-feedback: ## thumbs-down feedback -> evaluation/dataset/candidates/ (human review before promotion)
+	$(PYTHON) -m scripts.export_feedback

@@ -11,10 +11,19 @@ x-app-env: &app-env
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
   APP_ENV: ${APP_ENV:-dev}
   PROMPT_VERSION: ${PROMPT_VERSION:-v1}
+  GUARDS: ${GUARDS:-true}          # input/output guards (common/guards.py); false only for the red-team "before" arm
+  PARSE_SANDBOX: "true"            # parse uploads in a memory/CPU/time-capped child process
+
+# Least privilege for our own containers (C12): no Linux capabilities, no privilege escalation, bounded processes.
+x-hardening: &hardening
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 256
 
 services:
   app:
     build: .
+    <<: *hardening
     environment: *app-env
     ports: ["8501:8501"]
     volumes: [aidoc-data:/srv/data]
@@ -27,6 +36,7 @@ services:
   mcp:
     build: .
     command: ["python", "-m", "mcp_server.server"]
+    <<: *hardening
     environment:
       <<: *app-env
       OTEL_SERVICE_NAME: aidoc-mcp
@@ -94,6 +104,7 @@ services:
   simulator:
     build: .
     profiles: [sim]
+    <<: *hardening
     entrypoint: ["python", "-m", "simulator.run", "--mcp", "remote", "--out", "/srv/data/simulated"]
     command: ["--sessions", "300", "--fault-rate", "0.15", "--concurrency", "4"]
     environment:

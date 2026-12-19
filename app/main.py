@@ -15,6 +15,7 @@ from agent.graph import run_task  # noqa: E402
 from app import components as ui  # noqa: E402
 from common.config import get_settings  # noqa: E402
 from common.db import init_db  # noqa: E402
+from common.feedback import FeedbackError, add_correction, record_feedback  # noqa: E402
 from common.schemas import ALLOWED_EXTENSIONS, ID_PATTERN  # noqa: E402
 from common.telemetry import setup_telemetry  # noqa: E402
 
@@ -39,6 +40,7 @@ def _run_agent(user_id: str, request: str, filenames: list[str], mode: str) -> N
     st.session_state["last_request"] = request
     st.session_state["last_filenames"] = list(filenames)
     st.session_state["decision_outcome"] = None
+    st.session_state["feedback_done"] = False
 
 
 def _slips(sources: list[dict]) -> None:
@@ -203,6 +205,41 @@ def _render_activity(result: dict) -> None:
                          width="stretch", hide_index=True)
 
 
+def _feedback_form(result: dict, user_id: str) -> None:
+    """Thumbs up / down on every result (Phase 4 feedback collection). Stored per user, redacted, never fed back
+    into prompts; thumbs-down become eval candidates after human review (make export-feedback)."""
+    key = f"fb_{st.session_state['session_id']}_{id(result)}"
+    if st.session_state.get("feedback_for") == st.session_state.get("last_request") and st.session_state.get("feedback_done"):
+        st.caption(":material/check: Thanks, your feedback was saved.")
+        return
+    with st.container(border=True):
+        st.markdown("**Was this result right?**")
+        comment = st.text_input("What was wrong or missing? (optional)", key=key + "_c",
+                                placeholder="e.g. the total on page 2 is 1,250.00")
+        up, down, _ = st.columns([1, 1, 4])
+        rating = "up" if up.button(":material/thumb_up: Yes", key=key + "_u") else \
+            "down" if down.button(":material/thumb_down: No", key=key + "_d") else None
+        if rating:
+            record_feedback(s.db_path, user_id=user_id, session_id=st.session_state["session_id"], rating=rating,
+                            request=st.session_state.get("last_request", ""), result=result,
+                            filenames=st.session_state.get("last_filenames", []), comment=comment)
+            st.session_state["feedback_for"] = st.session_state.get("last_request")
+            st.session_state["feedback_done"] = True
+            st.rerun()
+        if result.get("extracted"):
+            with st.expander("Correct a value (needs your name as approver)"):
+                fld = st.text_input("Field", key=key + "_f", placeholder="total")
+                val = st.text_input("Correct value", key=key + "_v")
+                who = st.text_input("Approved by", key=key + "_a", value=st.session_state.get("approver", ""))
+                if st.button("Save correction", key=key + "_s", disabled=not (fld and val and who)):
+                    try:
+                        add_correction(s.db_path, user_id=user_id, approved_by=who,
+                                       payload={"field": fld, "value": val, "request": st.session_state.get("last_request", "")})
+                        st.success("Correction saved for your account (kept 90 days, used only for your review).")
+                    except FeedbackError as e:
+                        st.error(str(e))
+
+
 # ---------------- Sidebar ----------------
 
 with st.sidebar:
@@ -301,4 +338,6 @@ if result:
     else:
         st.info(result.get("answer") or card["title"])
 
+    if result.get("status") != "planned":
+        _feedback_form(result, user_id)
     _render_activity(result)

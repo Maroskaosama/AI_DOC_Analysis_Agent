@@ -36,6 +36,7 @@ from agent.verify import answer_supported, check_finding
 from common.config import get_settings
 from common.db import audit, init_db
 from common.schemas import AutonomyMode, Chunk, Escalation, EscalationReason
+from common import guards
 from common.injection import suspicious
 from common.telemetry import (LOG, current_source, escalations, guard_trips, injection_flags, mark_error,
                               set_task_attribute, span, task_confidence, task_context, task_latency, task_tokens,
@@ -196,6 +197,11 @@ def guarded(node):
 @guarded
 async def classify(state: AgentState) -> AgentState:
     with span("node.classify"):
+        blocked = guards.check_request(state["request"])
+        if blocked:   # input guard (Phase 4): the request tries to override the agent; a human looks at it
+            set_task_attribute("security.request_blocked", ",".join(blocked))
+            raise GuardStop(f"input guard: the request reads like an instruction override ({', '.join(blocked)})",
+                            "input_injection")
         _check_budget(state)
         r = llm.complete([_system(), {"role": "user", "content": prompts.render("classify", request=state["request"])}], "classify", json_mode=True)
         _track(state, r)
@@ -466,7 +472,7 @@ async def compose(state: AgentState) -> AgentState:
             return state
         _check_budget(state)
         ids = {f"C{i + 1}": c for i, c in enumerate(chunks)}
-        context = "\n\n".join(f"[{cid}] ({c.cite()})\n<<<\n{c.text}\n>>>" for cid, c in ids.items())
+        context = "\n\n".join(f"[{cid}] ({c.cite()})\n<<<\n{_guard_doc(c.text)}\n>>>" for cid, c in ids.items())
         r = llm.complete(
             [_system(), {"role": "user", "content": prompts.render("answer", chunks=context, question=state["request"])}],
             "answer", json_mode=True,
@@ -479,12 +485,34 @@ async def compose(state: AgentState) -> AgentState:
         cited = _resolve_citations(out.get("citations", []), ids)  # invented ids are dropped
         ans = out.get("answer")
         state["answer"] = str(ans) if ans and cited else None  # no citation, no claim
+        if state["answer"]:   # output guard (Phase 4): PII not in the evidence, action claims, prompt leaks
+            g = guards.check_output(state["answer"], [c.text for c in cited])
+            _guard_trip(state, g.violations, "output")
+            state["answer"] = g.text
+            if g.text is None:
+                cited = []
         state["evidence"] = [c.model_dump() for c in cited]
         try:
             state["confidence"] = float(out.get("confidence") or 0.0) if state["answer"] else 0.0
         except (TypeError, ValueError):
             state["confidence"] = 0.0
         return state
+
+
+def _guard_doc(text: str) -> str:
+    """Input guard for document text placed in a prompt (no-op when GUARDS=off)."""
+    g = guards.sanitize_document(text)
+    for v in g.violations:
+        guard_trips.add(1, {"guard": "input_document"})
+        set_task_attribute("security.document_sanitized", v)
+    return g.text
+
+
+def _guard_trip(state: AgentState, violations: list[str], where: str) -> None:
+    for v in violations:
+        guard_trips.add(1, {"guard": f"{where}_{v}"})
+        state.setdefault("guard_events", []).append(f"{where}: {v}")  # type: ignore[typeddict-unknown-key]
+        set_task_attribute(f"security.{where}_guard", v)
 
 
 def _resolve_citations(raw: Any, ids: dict[str, Chunk]) -> list[Chunk]:
@@ -534,6 +562,10 @@ async def verify(state: AgentState) -> AgentState:
             kept.append(f)
         state["findings"] = kept
         for r in state.get("requirements", []):
+            if r.get("reason"):   # model-written: same output guard as answers
+                g = guards.check_output(r["reason"], [texts[c] for c in r.get("chunk_ids", []) if c in texts])
+                _guard_trip(state, g.violations, "output")
+                r["reason"] = g.text or "reason withheld by the output guard"
             if r["status"] != "unclear" and not any(c in texts for c in r.get("chunk_ids", [])):
                 r.update(status="unclear", reason=f"cited evidence could not be read; was {r['status']}")
         reasons = _escalation_reasons(state, unverified)
