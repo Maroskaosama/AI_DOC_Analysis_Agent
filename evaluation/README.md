@@ -209,6 +209,12 @@ on these same queries, so confirm it on fresh queries before it goes into `mcp_s
 n-gram "dense" retriever is lexical; the real embedding run (`EMBED=ollama/nomic-embed-text`, after
 `docker compose exec ollama ollama pull nomic-embed-text`) decides whether a vector index is worth adding.
 
+**Real embeddings (Dec 19, `results/recall_at_k_ollama-nomic-embed-text.json`):** dense r@3 0.53, hybrid 0.77,
+both below BM25 (0.80) and BM25 + title (1.00). A fresh-query check on 264 queries not used to design the title
+variant (`python -m scripts.retrieval_fresh_check`) gives r@3 0.91 → 1.00. ADR 0004 (proposed) puts the title
+line into production BM25 behind `RETRIEVAL_TITLE_CONTEXT`; the `bm25` row here stays plain BM25 as the baseline.
+Details: `docs/experiments/c6_retrieval.md`.
+
 ### Model comparison (`compare_models.py`, C2)
 
 Runs `run_eval` once per model on the same cases, seed and prompts, each in its own process, then writes

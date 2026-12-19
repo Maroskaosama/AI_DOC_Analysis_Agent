@@ -14,7 +14,7 @@ regenerate from a committed file with one command (`scripts/results_report.py` o
 | Q3 | Did the eval hardening and the smoke-test fixes change the outcome of a full run? | C9, C11 | yes: +21 cases, 0 worse, exact McNemar p ≈ 1e-6; attribution to one change not claimed |
 | Q4 | Why do the remaining cases fail? | C11 | RCA 0006: 12 cases analysed, 3 root causes confirmed, the rest ranked hypotheses |
 | Q5 | Does prompt v2 (exemplars + Reflexion lessons) help on held-out? | C7 | waits for a real-model dev run to build v2 from, then `make learning` |
-| Q6 | Retrieval quality (recall@k) | C6 | offline BM25 done; real-embedding run pending |
+| Q6 | Retrieval quality (recall@k) | C6 | done with real embeddings: BM25 + title wins (r@3 1.00); ADR 0004 proposed, implemented behind a flag |
 
 ## 2. Setup
 
@@ -111,9 +111,30 @@ None of the failures is a tool bug or a doubtful case. The unresolved ones share
 the verdict but not the model's raw answer, so "the model judged" and "the model's answer could not be parsed"
 look the same. No fix is applied until the Qwen run on the same commit finishes.
 
-### 3.8 Learning (Q5), retrieval (Q6), ablation, red team
+### 3.8 Retrieval (Q6, C6)
+
+30 labelled queries over the 63 chunks of all 47 dev documents, real embeddings (`ollama/nomic-embed-text`):
+
+| Retriever | Recall@1 | Recall@3 | Recall@5 | MRR | Literal R@3 | Paraphrase R@3 |
+|---|---:|---:|---:|---:|---:|---:|
+| BM25 (plain) | 0.73 | 0.80 | 0.83 | 0.80 | 0.80 | 0.80 |
+| Dense (`nomic-embed-text`) | 0.37 | 0.53 | 0.80 | 0.52 | 0.40 | 0.67 |
+| Hybrid (RRF) | 0.53 | 0.77 | 0.80 | 0.68 | 0.73 | 0.80 |
+| BM25 + title | 0.87 | 1.00 | 1.00 | 0.93 | 1.00 | 1.00 |
+
+Verified against `results/recall_at_k_ollama-nomic-embed-text.json` and recomputed from its per-query ranks.
+Every plain-BM25 miss is a page-2 chunk without the document identifier; the title line fixes all of them.
+BM25 + title was designed on these queries, so a fresh-query check (264 template-generated queries not used to
+design it) was added: recall@3 0.91 → 1.00, 25 misses become hits, none the other way. Decision (ADR 0004,
+proposed): BM25 with the title line on every chunk, no vector index; implemented behind
+`RETRIEVAL_TITLE_CONTEXT`, offline-validated, real-model check pending. Charts, limitations (30 queries, one
+synthetic template, designed on the test queries, one embedding model):
+`docs/experiments/c6_retrieval.md`.
+
+### 3.9 Learning (Q5), ablation, red team
 Unchanged from `evaluation/README.md` (Phase 2) and `docs/phase4_security.md`; each still needs its real-model
-run.
+run. Commands for Qwen 2.5 3B: `docs/experiments/qwen_runbook_windows.md`. C1/C2/C6 together:
+`docs/experiments/results_consolidated.md`.
 
 ## 4. Threats to validity
 
