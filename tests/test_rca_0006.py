@@ -102,7 +102,7 @@ async def test_doc_012_arithmetic_error_needs_calculate_totals(isolated_settings
 
 # ---------------------------------------------------------------- DOC_017: invented currency kept
 
-def test_doc_017_a_currency_printed_nowhere_is_kept(isolated_settings, monkeypatch):
+def test_doc_017_a_currency_printed_nowhere_is_left_out(isolated_settings, monkeypatch):
     doc = _upload("u17", "S16/inv_16.pdf")
     text = " ".join(c.text for c in search(get_settings().db_path, "u17", "invoice currency total", 10))
     assert "EGP" not in text and "currency" not in text.lower()
@@ -117,8 +117,11 @@ def test_doc_017_a_currency_printed_nowhere_is_kept(isolated_settings, monkeypat
     monkeypatch.setattr(llm, "_fake", with_currency)
     r = tools.extract_fields({"user_id": "u17", "doc_id": doc, "kind": "invoice"})
     assert r.ok, r.error
-    assert r.data["fields"]["currency"] == "EGP"        # amounts are grounded in the text; currency is not
-    assert "currency" not in r.data["missing"]
+    # Fixed after RCA 0007 (option A): currency is grounded like amounts, so the invented value is left out
+    # and reported as missing, as the DOC_017 ground truth expects. Before the fix it was kept as "EGP".
+    assert r.data["fields"]["currency"] is None
+    assert "currency" in r.data["missing"] and r.data["valid"]
+    assert any("currency: EGP does not appear" in c for c in r.data["corrections"])
 
 
 # ---------------------------------------------------------------- DOC_040: answer dropped silently

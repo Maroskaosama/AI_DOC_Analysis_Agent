@@ -10,10 +10,10 @@ regenerate from a committed file with one command (`scripts/results_report.py` o
 | # | Question | Rubric | Status |
 | --- | --- | --- | --- |
 | Q0 | How long does the check take by hand, and how much do people catch? | C1 | measured: 4 testers, recall 100%, precision 90.91%, median 3 min per check |
-| Q1 | How well does the agent do the four workflows on the 40 dev cases with a local 3B model? | C2, C9 | Llama 3.2 3B done (verified); Qwen 2.5 3B finished, file not yet committed |
-| Q2 | Which local model should the agent use (quality, latency, cost)? | C2 | Qwen 2.5 3B selected by the team (ADR 0005, proposed); verified once its file is committed |
+| Q1 | How well does the agent do the four workflows on the 40 dev cases with a local 3B model? | C2, C9 | both done and verified: Llama 70%, Qwen 80% |
+| Q2 | Which local model should the agent use (quality, latency, cost)? | C2 | Qwen, option A: two missing code checks added first, gated by the M3 dev run (ADR 0005) |
 | Q3 | Did the eval hardening and the smoke-test fixes change the outcome of a full run? | C9, C11 | yes: +21 cases, 0 worse, exact McNemar p ≈ 1e-6; attribution to one change not claimed |
-| Q4 | Why do the remaining cases fail? | C11 | RCA 0006: 12 cases analysed, 3 root causes confirmed, the rest ranked hypotheses |
+| Q4 | Why do the remaining cases fail? | C11 | RCA 0006 (Llama, 12 cases) and RCA 0007 (Qwen, 8 cases): value sources and missing code checks confirmed, model-side reasons ranked hypotheses |
 | Q5 | Does prompt v2 (exemplars + Reflexion lessons) help on held-out? | C7 | waits for a real-model dev run to build v2 from, then `make learning` |
 | Q6 | Retrieval quality (recall@k) | C6 | done with real embeddings: BM25 + title wins (r@3 1.00); ADR 0004 approved subject to the real-model regression check |
 
@@ -103,18 +103,41 @@ cases, and the agent code also changed (PR #20), so we do not attribute the gain
 single change. The 4 persistent wrong answers (DOC_003, 005, 013 routed to Q&A; DOC_040 answer lost) are the same
 failures in both runs. Full analysis and an optional ablation: `docs/experiments/llama_before_after.md`.
 
-### 3.5 Qwen 2.5 3B, same commit — finished, file not yet committed
-The team reports 80% task success and has selected Qwen 2.5 3B. This section is filled from
-`results/dev_qwen2.5-3b_2c6bccd_20261219_122710.json` once it is committed (same table as 3.3); no Qwen number is
-quoted here before then.
+### 3.5 Qwen 2.5 3B, full dev run at `2c6bccd` (verified)
 
-### 3.6 Model comparison (Q2) — decision proposed, verification pending
-[ADR 0005](../adr/0005-model-selection.md) states the decision rule (quality first, then no loss on the safety
-targets S2-S4, infrastructure failures and p95 latency; cost is $0 for both) before the Qwen file is read.
-Paired test: on 40 matched cases a 70% → 80% gap is a net of 4 cases, and the exact McNemar p is at best 0.125
-(4 gained, 0 lost), so the difference cannot be called significant at n = 40 whatever the case pattern. Commands:
-`docs/experiments/runbook_windows.md`, M1-M2 (`compare_models --from`, `drift_runs`, `before_after_cases`,
-`triage_failures` for RCA 0007).
+| Metric | Value |
+| --- | --- |
+| Pass rate / task success | **80.0% (32/40)**, 95% Wilson interval 65.2% to 89.5% |
+| Routing / escalation accuracy | 100% / 100% |
+| Tool recall / precision / parameter accuracy | 93.33% / 97.75% / 93.67% |
+| Requirement coverage / hallucination rate (Q&A) | 100% / 0% |
+| Latency p50 / p95 per case | 194.1 s / 603.5 s (run: 2 h 58 min) |
+| Tokens per case (mean) | 2,703 |
+| Outcomes | 32 pass, 8 wrong answers, 0 infrastructure failures, 0 agent errors |
+| Cost | $0 (local) |
+
+| Scenario | Pass | Latency p50 / p95 | Tokens (mean) |
+| --- | --- | --- | --- |
+| Invoice comparison (16) | 94% | 278 s / 736 s | 3,756 |
+| Extraction (8) | 25% | 190 s / 823 s | 2,757 |
+| Requirement check (8) | 88% | 195 s / 421 s | 2,318 |
+| Q&A (8) | 100% | 38 s / 107 s | 928 |
+
+Verified: the file's summary equals a recomputation from its 40 rows, and the comparison file
+(`results/model_comparison_dev_2c6bccd.json`) matches both results files.
+
+### 3.6 Model comparison (Q2)
+
+Same commit, seed, prompt, cases and model settings. Qwen is better on comparison (+38 points), requirement checks
+(+25), Q&A (+12), routing, escalation, tool use and infrastructure (0 vs 2 failures); Llama is better on extraction
+(88% vs 25%) and on median latency (140 s vs 194 s) and tokens. Paired on the 40 cases: 9 pass only with Qwen, 5
+only with Llama, **exact McNemar p = 0.424**: the difference is not significant at n = 40, which ADR 0005 predicted
+before the file was read (a 4-case net gain gives at best p = 0.125).
+
+Safety: Qwen marked one critical requirement "satisfied" that the contract contradicts (14 vs 30 days, DOC_023);
+Llama marked none. By the decision rule fixed in ADR 0005 beforehand, Qwen therefore does not pass as is, although
+the team selected it. The team chose option A (ADR 0005): keep Qwen, add the two
+missing code checks, and accept only if M3 on dev shows 0 wrongly satisfied and no extraction loss.
 
 ### 3.7 Failure analysis (Q4)
 [RCA 0006](../rca/0006-llama-dev-failures-2c6bccd.md), from the results file, the code at `2c6bccd` and 10
@@ -129,7 +152,16 @@ reproduction tests (`tests/test_rca_0006.py`):
 | Q&A answer lost although the right chunk was retrieved | DOC_040 | retrieval ruled out; three model-side mechanisms, not established |
 | Infrastructure: 300 s plan timeout; Ollama runner connection closed | DOC_011, DOC_031 | proximate cause confirmed; trigger not established (RCA 0001) |
 
-None of the failures is a tool bug or a doubtful case. The unresolved ones share one gap: the results row keeps
+[RCA 0007](../rca/0007-qwen-dev-failures-2c6bccd.md), Qwen 2.5 3B, with 6 reproduction tests
+(`tests/test_rca_0007.py`):
+
+| Root cause | Cases | Status |
+| --- | --- | --- |
+| The model's extraction left out both identifiers (own number and PO number), and no code checks text fields against the document | DOC_016, 017, 018, 032, 034, 035 | value source and missing check confirmed; why the model left them out (example-shape copying is most likely) not established |
+| A critical requirement marked "satisfied" although the cited clause contradicts it; no code check on numbers | DOC_023 | confirmed (retrieval ruled out, with and without ADR 0004); model reasoning not established |
+| Compare plan without `calculate_totals` | DOC_012 | confirmed, same as Llama (model-independent) |
+
+None of the Llama failures is a tool bug or a doubtful case. The unresolved ones share one gap: the results row keeps
 the verdict but not the model's raw answer, so "the model judged" and "the model's answer could not be parsed"
 look the same. No fix is applied until the Qwen run on the same commit finishes.
 
@@ -175,10 +207,10 @@ run. Remaining experiments, prioritized: `docs/experiments/runbook_windows.md`. 
 In the order of `docs/experiments/runbook_windows.md`; every system choice is made on dev data before held-out is
 touched.
 
-1. Commit the Qwen results and comparison files; fill 3.5 and 3.6; accept or revise ADR 0005; RCA 0007 with the
-   cross-model check of RCA 0006 (M1-M2).
-2. Decide whether the confirmed, model-independent fixes R2 and R3 go in before the freeze. If yes, they go in
-   before M3, because M3 is the dev reference run on the final code.
+1. Done: Qwen and comparison files committed and verified, paired test, RCA 0007. Team decision: option A.
+2. Decide which confirmed fixes go in before the freeze (RCA 0007: identifier grounding, numeric consistency for
+   "satisfied", compare plans with `calculate_totals`). They go in before M3, because M3 is the dev reference run
+   on the final code.
 3. ADR 0004 real-model regression check on all 40 dev cases (M3).
 4. Prompt v3 from the Qwen dev failures, chosen against v1 on dev (M4). Then freeze.
 5. Ablation, red team, judge kappa, user study, simulator screenshots (M5-M9).

@@ -75,6 +75,42 @@ def _split_label(text: str) -> tuple[str, str]:
 
 
 AMOUNT_FIELDS = ("subtotal", "discount", "tax", "total")
+TEXT_FIELDS = ("invoice_number", "po_number", "receipt_number", "currency")   # grounded like amounts (RCA 0007)
+_IDENTIFIER = re.compile(r"^[A-Za-z0-9][\w\-/.#]{0,62}$")
+
+
+def looks_like_identifier(v: str) -> bool:
+    """A document number such as INV-2376, PO-3335 or GRN-857: one token with at least one digit. Keeps a
+    heading like "Invoice for services" from being read as an invoice number."""
+    return bool(_IDENTIFIER.match(v)) and any(ch.isdigit() for ch in v)
+
+
+def labelled_text_fields(doc: str) -> dict[str, str]:
+    """Identifiers and currency printed as "Label: value" or a "INVOICE INV-2376" title line, as printed."""
+    found = rule_extract(doc, list(TEXT_FIELDS))
+    out = {}
+    for k, v in found.items():
+        v = (v or "").strip()
+        if not v:
+            continue
+        if k == "currency":
+            v = v.split()[0]
+        elif not looks_like_identifier(v):
+            continue
+        out[k] = v
+    return out
+
+
+def appears_in(value: str, doc: str) -> bool:
+    """The value is printed in the document as a whole token (case and spacing ignored): "PO-48" is not found
+    inside "PO-4825", nor "LE" inside "LED"."""
+    norm = lambda s: " ".join(s.lower().split())  # noqa: E731
+    v = norm(value or "")
+    if not v:
+        return False
+    left = r"(?<![\w-])" if v[0].isalnum() else ""
+    right = r"(?![\w-])" if v[-1].isalnum() else ""
+    return re.search(left + re.escape(v) + right, norm(doc)) is not None
 _NUMBER = re.compile(r"(?<![\w.])-?\d[\d,]*(?:\.\d+)?")
 
 

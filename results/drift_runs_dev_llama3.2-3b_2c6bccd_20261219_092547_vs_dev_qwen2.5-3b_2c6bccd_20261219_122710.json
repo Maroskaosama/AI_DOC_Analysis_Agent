@@ -1,0 +1,266 @@
+{
+  "command": "python -m evaluation.drift_runs results/dev_llama3.2-3b_2c6bccd_20261219_092547.json results/dev_qwen2.5-3b_2c6bccd_20261219_122710.json",
+  "kind": "real",
+  "reference_run": "dev_llama3.2-3b_2c6bccd_20261219_092547",
+  "current_run": "dev_qwen2.5-3b_2c6bccd_20261219_122710",
+  "model": "ollama/qwen2.5:3b",
+  "models": [
+    "ollama/llama3.2:3b",
+    "ollama/qwen2.5:3b"
+  ],
+  "commits": [
+    "2c6bccd78183972154dc30e7f1dc282e2fc0786d",
+    "2c6bccd78183972154dc30e7f1dc282e2fc0786d"
+  ],
+  "n_cases": [
+    40,
+    40
+  ],
+  "pass_rate": [
+    0.7,
+    0.8
+  ],
+  "thresholds": {
+    "psi_drift": 0.2,
+    "psi_moderate": 0.1,
+    "ks_alpha": 0.05
+  },
+  "psi": {
+    "outcome": {
+      "psi": 0.3346,
+      "drift": true,
+      "level": "drift",
+      "bins": {
+        "infra_failure": {
+          "reference": 0.05,
+          "current": 0.0001,
+          "psi_term": 0.3101
+        },
+        "pass": {
+          "reference": 0.7,
+          "current": 0.8,
+          "psi_term": 0.0134
+        },
+        "wrong_answer": {
+          "reference": 0.25,
+          "current": 0.2,
+          "psi_term": 0.0112
+        }
+      }
+    },
+    "status": {
+      "psi": 0.1423,
+      "drift": false,
+      "level": "moderate",
+      "bins": {
+        "answered": {
+          "reference": 0.575,
+          "current": 0.675,
+          "psi_term": 0.016
+        },
+        "escalated": {
+          "reference": 0.225,
+          "current": 0.25,
+          "psi_term": 0.0026
+        },
+        "failed": {
+          "reference": 0.075,
+          "current": 0.025,
+          "psi_term": 0.0549
+        },
+        "not_found": {
+          "reference": 0.125,
+          "current": 0.05,
+          "psi_term": 0.0687
+        }
+      }
+    },
+    "workflow": {
+      "psi": 0.0693,
+      "drift": false,
+      "level": "stable",
+      "bins": {
+        "compare": {
+          "reference": 0.3,
+          "current": 0.4,
+          "psi_term": 0.0288
+        },
+        "extract": {
+          "reference": 0.2,
+          "current": 0.2,
+          "psi_term": 0.0
+        },
+        "qa": {
+          "reference": 0.3,
+          "current": 0.2,
+          "psi_term": 0.0405
+        },
+        "verify": {
+          "reference": 0.2,
+          "current": 0.2,
+          "psi_term": 0.0
+        }
+      }
+    },
+    "plan_source": {
+      "psi": 0.0187,
+      "drift": false,
+      "level": "stable",
+      "bins": {
+        "None": {
+          "reference": 0.05,
+          "current": 0.025,
+          "psi_term": 0.0173
+        },
+        "model": {
+          "reference": 0.5,
+          "current": 0.5,
+          "psi_term": 0.0
+        },
+        "template": {
+          "reference": 0.45,
+          "current": 0.475,
+          "psi_term": 0.0014
+        }
+      }
+    },
+    "infra_kind": {
+      "psi": 0.2775,
+      "drift": true,
+      "level": "drift",
+      "bins": {
+        "none": {
+          "reference": 0.95,
+          "current": 1.0,
+          "psi_term": 0.0026
+        },
+        "server_error": {
+          "reference": 0.025,
+          "current": 0.0001,
+          "psi_term": 0.1375
+        },
+        "timeout": {
+          "reference": 0.025,
+          "current": 0.0001,
+          "psi_term": 0.1375
+        }
+      }
+    }
+  },
+  "ks": {
+    "latency_s": {
+      "ks_stat": 0.275,
+      "p_value": 0.079604,
+      "drift": false,
+      "median_reference": 142.246,
+      "median_current": 194.885,
+      "n": [
+        40,
+        40
+      ]
+    },
+    "tokens_used": {
+      "ks_stat": 0.4,
+      "p_value": 0.002182,
+      "drift": true,
+      "median_reference": 2034.0,
+      "median_current": 2608.0,
+      "n": [
+        40,
+        40
+      ]
+    },
+    "tool_calls": {
+      "ks_stat": 0.1,
+      "p_value": 0.983366,
+      "drift": false,
+      "median_reference": 2.0,
+      "median_current": 2.0,
+      "n": [
+        40,
+        40
+      ]
+    }
+  },
+  "changed_cases": [
+    {
+      "case_id": "DOC_003",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_005",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_007",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_011",
+      "reference": "infra_failure",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_013",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_016",
+      "reference": "pass",
+      "current": "wrong_answer"
+    },
+    {
+      "case_id": "DOC_018",
+      "reference": "pass",
+      "current": "wrong_answer"
+    },
+    {
+      "case_id": "DOC_031",
+      "reference": "infra_failure",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_032",
+      "reference": "pass",
+      "current": "wrong_answer"
+    },
+    {
+      "case_id": "DOC_034",
+      "reference": "pass",
+      "current": "wrong_answer"
+    },
+    {
+      "case_id": "DOC_035",
+      "reference": "pass",
+      "current": "wrong_answer"
+    },
+    {
+      "case_id": "DOC_037",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_038",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_040",
+      "reference": "wrong_answer",
+      "current": "pass"
+    }
+  ],
+  "paired_pass": {
+    "n_matched": 40,
+    "both_pass": 23,
+    "reference_only_pass": 5,
+    "current_only_pass": 9,
+    "both_fail": 3,
+    "mcnemar_exact_p": 0.42395
+  },
+  "drift_detected": true
+}

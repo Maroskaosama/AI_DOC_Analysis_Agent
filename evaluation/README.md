@@ -140,13 +140,16 @@ configuration.
 | --- | --- | --- | --- | --- |
 | llama3.2:3b, overnight | `8e2aa6d` (before PR #19) | 17.5% (7/40) | 7 pass, 4 wrong answers, 29 infrastructure failures (retro-classified: 26 timeouts, 2 connection resets, 1 runner crash) | routing 35%, escalation 65%, tool recall 25.6%, tool precision 27.0%, parameter accuracy 31.6%; latency over the 17 cases that did not crash only |
 | llama3.2:3b | `2c6bccd` (PR #19 + #20) | 70% (28/40) | 28 pass, 10 wrong answers, 2 infrastructure failures, 0 agent errors | routing 90%, escalation 95%, tool recall 80.63%, tool precision 83.25%, parameter accuracy 71.91%, requirement coverage 100%, latency p50 139.6 s, p95 646.4 s |
-| qwen2.5:3b | `2c6bccd` | running | | |
+| qwen2.5:3b | `2c6bccd` (same as above) | 80% (32/40) | 32 pass, 8 wrong answers, 0 infrastructure failures, 0 agent errors | routing 100%, escalation 100%, tool recall 93.33%, tool precision 97.75%, parameter accuracy 93.67%, requirement coverage 100%, latency p50 194.1 s, p95 603.5 s |
 
 Both Llama rows are verified against their committed files (`results/models_dev_ollama-llama3.2-3b.json`,
 `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json`). Case level: 21 cases gained, 0 lost, exact McNemar
 p ≈ 9.5e-7 (`python -m scripts.before_after_cases <before> <after>`). The two Llama rows differ in harness **and** agent code, so they compare configurations, not the effect of the
 hardening: `docs/experiments/llama_before_after.md`. The 12 failures and their root causes:
 `docs/rca/0006-llama-dev-failures-2c6bccd.md` (`make triage RUN=<results file>` for the mechanical table).
+The Qwen row is verified against `results/dev_qwen2.5-3b_2c6bccd_20261219_122710.json` and
+`results/model_comparison_dev_2c6bccd.json`. Llama vs Qwen paired: 9 cases pass only with Qwen, 5 only with Llama,
+exact McNemar p = 0.424. Qwen's 8 failures: `docs/rca/0007-qwen-dev-failures-2c6bccd.md`; model choice: ADR 0005.
 
 ### Fixes from the qwen2.5:1.5b smoke test (Dec 19)
 

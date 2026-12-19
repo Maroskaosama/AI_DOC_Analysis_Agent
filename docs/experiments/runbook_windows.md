@@ -5,7 +5,7 @@ This replaces `qwen_runbook_windows.md` and the experiment parts of `docs/experi
 background; when they disagree with this one, this one wins.
 
 **Done, do not rerun:** Llama 3.2 3B dev (70%, `2c6bccd`), the overnight Llama file (17.5%), Qwen 2.5 3B dev at
-`2c6bccd` (finished), the official model comparison, C6 recall@k with real embeddings, the C1 human baseline,
+`2c6bccd` (finished), the official model comparison and the paired test (M1-M2, done Dec 19), C6 recall@k with real embeddings, the C1 human baseline,
 the fake-model 300-session simulator run (Dec 18) and every fake-model CI check. Their files are the inputs below.
 
 **Rules for every step.** One real-model job at a time (they share one Ollama and the CPU; a second job changes
@@ -20,10 +20,10 @@ file holds the real wall time; scale from it once it is committed.
 | Step | What | Rubric | Mandatory? | Time | Needs |
 | --- | --- | --- | --- | --- | --- |
 | S0 | Setup, once | — | yes | 15 min | — |
-| M1 | Commit the Qwen and comparison files | C2 | **yes** | 2 min | — |
-| M2 | Paired test, case-level table, Qwen triage | C2, C11 | **yes** | seconds | M1 |
-| M3 | Retrieval regression check (ADR 0004) on the full dev set | C6 | **yes** | ~3 h | M1 |
-| M4 | Prompt v3 from Qwen dev failures, chosen on **dev** | C7, C11 | **yes** | ~3 h | M3 |
+| M1 | Commit the Qwen and comparison files | C2 | done | — | — |
+| M2 | Paired test, case-level table, Qwen triage | C2, C11 | done | — | — |
+| M3 | Dev gate on the final code: the two new checks (ADR 0005) and the retrieval change (ADR 0004) | C2, C6 | **yes** | ~3 h | — |
+| M4 | Prompt v3 from the M3 dev failures, chosen on **dev** | C7, C11 | **yes** | ~3 h | M3 |
 | — | **Freeze: every choice recorded, dev data only** | C9 | **yes** | 10 min | M2-M4 |
 | M5 | Single vs multi-agent ablation, 1 run | C8 | **yes** | ~3-4 h | freeze |
 | M6 | Red team, guards off and on: our suite + DeepTeam | C12 | **yes** | ~2-2.5 h | freeze |
@@ -37,7 +37,7 @@ file holds the real wall time; scale from it once it is committed.
 M5-M8 do not depend on each other; run them in any order, but one real-model job at a time. M8 needs people, not
 the CPU, so it can run while a model job runs on another machine.
 
-## S0. Setup (once)
+## S0. Setup (once; pull PR #23 again if the folder exists, it now has the two checks)
 
 Two folders. The main folder keeps `main` at `2c6bccd`, where both dev runs were made. The PR #23 folder has the
 Phase 3/4 tools and the retrieval change.
@@ -72,8 +72,7 @@ Copy-Item ..\<your repo folder>\results\model_comparison_dev_2c6bccd.json result
 Get-FileHash results\dev_qwen2.5-3b_2c6bccd_20261219_122710.json, results\model_comparison_dev_2c6bccd.json
 ```
 
-Only if the comparison file does not exist yet (in the main folder, clean tree, seconds):
-`python -m evaluation.compare_models --from $LLAMA $QWEN`.
+Done Dec 19: both files committed byte-for-byte to PR #23 and verified against their rows.
 
 ## M2. Paired comparison and Qwen failure analysis (C2, C11), seconds
 
@@ -83,14 +82,16 @@ python -m scripts.before_after_cases $LLAMA $QWEN            # case-level transi
 python -m scripts.triage_failures $QWEN --out docs\rca\evidence\dev_qwen2.5-3b_2c6bccd_20261219_122710_triage.md
 ```
 
-Claude then writes RCA 0007 (Qwen failures, confirmed vs hypothesis) and moves ADR 0005 to accepted if its
-decision rule holds. Note in advance: a 70% → 80% gap on 40 cases cannot reach p < 0.05 (best case p = 0.125;
-ADR 0005), so the report states the difference without claiming significance.
+Done Dec 19: 9 cases pass only with Qwen, 5 only with Llama, exact McNemar p = 0.424; RCA 0007. Qwen failed the
+ADR 0005 rule (1 critical requirement wrongly satisfied, 5 extraction losses); the team chose option A: keep Qwen
+and add two code checks first (identifier grounding; numeric check on "satisfied"). Both are on PR #23 and are
+judged by M3.
 
-## M3. Retrieval regression check for ADR 0004 (C6), ~3 h
+## M3. Dev gate on the final code (ADR 0005 option A and ADR 0004), ~3 h
 
-Full 40 dev cases, Qwen, prompt v1, title context on, on the PR #23 code. This run is also the v1 reference for
-M4, so it is not repeated there.
+Full 40 dev cases, Qwen, prompt v1, title context on, on the PR #23 code, which now has the two checks from RCA
+0007. One run serves three purposes: the ADR 0005 gate, the ADR 0004 regression check, and the v1 reference for
+M4 (not repeated there).
 
 ```powershell
 $SHA = git rev-parse --short HEAD
@@ -100,18 +101,23 @@ $M3 = "results\dev_${SLUG}_v1_title-on_$SHA.json"
 python -m scripts.before_after_cases $QWEN $M3              # against the Qwen run at 2c6bccd (title off)
 ```
 
+**Accept ADR 0005 (Qwen)** if the run shows 0 requirements wrongly "satisfied" and no extraction case lost
+against the Llama run (Llama passed 7 of 8; the identifier fix should recover Qwen's 6 identifier losses).
+DOC_023 is expected to come back "unclear" and escalated, not "not satisfied": that is safe but still a scored
+failure, because the check never guesses the direction of a requirement.
+
 **Accept ADR 0004** if no case goes from pass to fail, and S3 (0 wrongly satisfied) and escalation accuracy are no
 worse. The two runs also differ by the Phase 3/4 code (guards, sandbox), so a pass → fail case does not by itself
 blame retrieval: only then run O1 on those cases to attribute it. If a regression is unacceptable, set
 `RETRIEVAL_TITLE_CONTEXT=false` in `.env` and record it in ADR 0004; nothing else changes.
 
-## M4. Prompt v3 from Qwen dev failures, chosen on dev (C7, C11), ~3 h
+## M4. Prompt v3 from the M3 dev failures, chosen on dev (C7, C11), ~3 h
 
 `exemplars` reads only dev results and refuses held-out ids; the leakage test proves held-out text did not reach
 the prompt.
 
 ```powershell
-python -m evaluation.exemplars --from $QWEN                 # prints the new version, e.g. v3 (v1, v2 untouched)
+python -m evaluation.exemplars --from $M3                   # from the final-code dev failures; prints e.g. v3 (v1, v2 untouched)
 python -m evaluation.leakage                                 # must pass
 python -m pytest -q tests\test_leakage.py
 python -m evaluation.run_eval --split dev --model $MODEL --seed 42 --prompt-version v3 --run-id "dev_${SLUG}_v3_title-on_$SHA"

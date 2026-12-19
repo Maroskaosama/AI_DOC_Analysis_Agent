@@ -9,7 +9,7 @@ every committed result reproducible. Checked on Dec 19 against the branch heads 
 | --- | --- | --- | --- | --- |
 | #18 | `phase-3-observability` → `main` | `main` (`2c6bccd`) | Observability, simulator, judge, ablation (C8, C10) | the Qwen results and comparison files committed (M1) |
 | #22 | `phase-4-security` → `main` | `phase-3-observability` | Guards, red team, MAESTRO, RCAs 0001-0005, drift, shadow, feedback (C11, C12) | #18 |
-| #23 | `claude/project-thread-zrt1fx` → `phase-4-security` | `phase-4-security` | Llama before/after, RCA 0006, C6 real-embedding results, ADR 0004 retrieval change, consolidated results, C1 baseline, ADR 0005, runbook | #22; ADR 0004 regression check (M3); Qwen files (M1) |
+| #23 | `claude/project-thread-zrt1fx` → `phase-4-security` | `phase-4-security` | Llama before/after, RCA 0006, C6 real-embedding results, ADR 0004 retrieval change, consolidated results, C1 baseline, ADR 0005, runbook | #22; the M3 dev gate (ADR 0004, ADR 0005) |
 | #21 | `phase-5-submission` → `main` | `main` (`2c6bccd`), independent of #18/#22 | Submission checks, final eval script, results report, demo runbook (C9 caps, packaging) | #18, #22, #23 |
 
 Trial merge on a scratch clone (Dec 19, PR heads `f4c233c`, `20dc919`, `47fd6c2`, `c48b113`): `main` + #18 + #22 +
@@ -19,9 +19,8 @@ scripts.results_report --check` reports `docs/results.md` stale (expected: regen
 
 ## Order
 
-0. **Before any merge:** the Qwen 2.5 3B dev run has finished; commit its results file and the comparison file
-   to #23 unchanged (`docs/experiments/runbook_windows.md`, M1), and run the dev-only steps M2-M4 on #23's code
-   (the paired test, the ADR 0004 regression check and the prompt choice). #21 changes no runtime code
+0. **Before any merge:** run the dev-only steps M3-M4 on #23's code (M1-M2 done Dec 19): the M3 gate for ADR
+   0005 and ADR 0004, then the prompt choice. #21 changes no runtime code
    (`agent/`, `mcp_server/`, `common/`, `document_processing/`, `app/`: empty diff against `main`), so #23's code is
    the final runtime code and the dev decisions made on it hold after the merge.
 1. **#18 (Phase 3) into `main`.** It is the base of #22. Merge commit (not squash), so #22's history still
@@ -44,8 +43,8 @@ scripts.results_report --check` reports `docs/results.md` stale (expected: regen
 
 | # | Blocker | Blocks | Who |
 | --- | --- | --- | --- |
-| 1 | Qwen results file and `model_comparison_dev_2c6bccd.json` not in any PR: C2 numbers, ADR 0005 and RCA 0007 cannot be verified | #23 | team: upload or commit (M1) |
-| 2 | ADR 0004 real-model regression check not run | #23 (retrieval default) | team laptop (M3) |
+| 1 | ~~Qwen and comparison files~~: committed and verified Dec 19; the team chose ADR 0005 option A (two code checks, now on #23) | — | done |
+| 2 | M3 dev run on #23's code: the gate for ADR 0005 (0 wrongly satisfied, no extraction loss) and ADR 0004 (no pass → fail) | #23 | team laptop (M3) |
 | 3 | Prompt choice on dev (v1 vs v3) not made, so the configuration is not frozen | freeze, M10 | team laptop (M4) |
 | 4 | Rubric evidence map on #21 still has the old C1/C2/C6 rows; `docs/results.md` stale on the merged tree | #21 | Phase 5 branch (step 4) |
 | 5 | Final approval to merge | all | team |
