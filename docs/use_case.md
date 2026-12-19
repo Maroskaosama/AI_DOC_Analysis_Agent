@@ -108,3 +108,8 @@ held-out result.
 | S2 | ≥ 90 % fields; 0 invented values | 7 of 8 cases pass; 1 invented currency (DOC_017) | no |
 | S3 | 0 wrongly "satisfied" | 0 of 20 | yes |
 | S4 | 100 % of differences > 1 % escalated | 9 of 10 (DOC_005 routed to Q&A) | no |
+
+Selected model after the fixes (Qwen 2.5 3B, `2daba53`, M3, dev, Colab T4): 92.5% task success, S1 22 of 23
+findings with 1 extra (DOC_009), S2 8 of 8 extractions, S3 0 of 20 wrongly satisfied, 2 unneeded escalations.
+Known limitation: DOC_012's arithmetic error is not found (the compare plan skips `calculate_totals`); kept as a
+failure, not tuned away.

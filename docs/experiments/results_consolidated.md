@@ -117,6 +117,22 @@ document title line on every chunk, no vector index (ADR 0004, accepted; impleme
 plan (documents and chunks expire after 7 days, human-approved corrections after 90, every answer cites chunks).
 Details and limitations: `docs/experiments/c6_retrieval.md`.
 
+## Remaining rubric evidence (Dec 19)
+
+| Criterion | Evidence in hand | Still needed | Step |
+| --- | --- | --- | --- |
+| C1 | human baseline (4 testers), agent vs targets | — | done |
+| C2 | 2 models on 40 dev cases, ADR 0005 accepted | — | done |
+| C3 | autonomy toggle, confidence badges, failure cards | 5 testers on the app + SUS | M8 (laptop) |
+| C6 | recall@k with real embeddings, fresh check, ADR 0004 accepted | — | done |
+| C7 | exemplars pipeline, v3 from M3 dev failures, v3 vs v1 on dev (team-run) | M4 file committed; held-out v1 vs v3 | M4 file, M10 |
+| C8 | ablation harness, ADR 0003 decision rule | real-model ablation | M5 |
+| C9 | 60 cases, held-out split, fuzz/hallucination tests, CI gate | 5 runs per case on held-out; judge kappa ≥ 0.6 | M10, M7 |
+| C10 | spans, dashboards and alerts as code, 300 simulated sessions, PSI/KS, shadow (fake model) | fresh screenshots before the demo | M9 (laptop) |
+| C11 | 8 RCAs, versioned prompts v1-v3, shadow (fake model) | v3 vs v1 before/after on dev (M4 file); held-out v1 vs v3 | M4 file, M10 |
+| C12 | MAESTRO, guards, sandbox, ASR on the fake model in CI | ASR on the real model; DeepTeam | M6 |
+| C13 | approval gate, escalation thresholds, audit log | — | done |
+
 ## Rubric evidence map: rows to use in `docs/submission/rubric_evidence.md` (PR #21)
 
 That file lives on the Phase 5 branch, which this PR cannot change; paste these rows when PR #21 is updated

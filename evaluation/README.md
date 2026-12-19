@@ -183,6 +183,12 @@ Live cases land in `dataset/unseen/`, which is git-ignored, so they never leak i
 
 ## Phase 2: experiments (C2, C6, C7, C9)
 
+**Status, Dec 19:** C2 done (Llama 70%, Qwen 80% at `2c6bccd`; Qwen selected, ADR 0005 accepted after the M3
+gate at 92.5%). C6 done (BM25 + title, ADR 0004 accepted). C7: prompt v3 built from the M3 dev failures; v3 vs v1
+on dev (M4) run by the team, waiting for its file; held-out before/after in M10. C9: 5 runs per case on held-out
+and judge kappa pending (`docs/experiments/runbook_colab.md`). Frozen configuration: `docs/frozen_config.md`.
+Known limitation kept on purpose: DOC_012 (compare plan without `calculate_totals`, RCA 0006 R2).
+
 | What | Command | Output | Needs |
 | --- | --- | --- | --- |
 | CI gate (what GitHub Actions runs) | `make eval-gate` | exit 1 on regression or leakage | nothing |
@@ -215,8 +221,8 @@ n-gram "dense" retriever is lexical; the real embedding run (`EMBED=ollama/nomic
 
 **Real embeddings (Dec 19, `results/recall_at_k_ollama-nomic-embed-text.json`):** dense r@3 0.53, hybrid 0.77,
 both below BM25 (0.80) and BM25 + title (1.00). A fresh-query check on 264 queries not used to design the title
-variant (`python -m scripts.retrieval_fresh_check`) gives r@3 0.91 → 1.00. ADR 0004 (proposed) puts the title
-line into production BM25 behind `RETRIEVAL_TITLE_CONTEXT`; the `bm25` row here stays plain BM25 as the baseline.
+variant (`python -m scripts.retrieval_fresh_check`) gives r@3 0.91 → 1.00. ADR 0004 (accepted after the M3 real-model check) puts
+the title line into production BM25 behind `RETRIEVAL_TITLE_CONTEXT`; the `bm25` row here stays plain BM25 as the baseline.
 Details: `docs/experiments/c6_retrieval.md`.
 
 ### Model comparison (`compare_models.py`, C2)
@@ -234,7 +240,10 @@ Every failed dev case in a results file becomes a worked example: the question o
 that holds the answer (read from the dev document), the right output (from the ground truth), and a one-line
 lesson naming the mistake the scorer saw. At most 3 per prompt, one per distinct lesson. They are appended to a
 copy of v1 as `agent/prompts/v2/answer.md` and `check_requirement.md` (v1 is never edited). The committed v2 is
-built from the fake-model baseline's failures (4 exemplars); rebuild it from the real model's dev failures first:
+built from the fake-model baseline's failures (4 exemplars). **v3** (Dec 19) is built from the M3 dev run of the
+selected model: `python -m evaluation.exemplars --from results/dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab.json`
+(1 exemplar, DOC_023; the other two M3 failures are comparisons, which have no exemplar prompt). The original
+commands for v2:
 
 ```bash
 make compare-models MODELS="ollama/qwen2.5:3b ollama/llama3.2:3b"     # dev runs for both models

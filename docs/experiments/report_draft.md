@@ -212,6 +212,17 @@ Unchanged from `evaluation/README.md` (Phase 2) and `docs/phase4_security.md`; e
 run. Remaining experiments, prioritized: `docs/experiments/runbook_windows.md`. C1/C2/C6 together:
 `docs/experiments/results_consolidated.md`.
 
+## 3.10 Known limitations kept at the freeze
+
+- **DOC_012** fails in every run of both models: the compare plan leaves out `calculate_totals`, so the
+  arithmetic error is never checked (RCA 0006 R2). By the team's decision it is not tuned away to reach 100% on
+  dev; it stays a failed case in every headline number.
+- Contradicted numeric requirements come back "unclear" and escalated, not "not satisfied" (the code check does not
+  interpret direction).
+- Text fields other than identifiers and currency (supplier, buyer, dates) are not grounded in code (RCA 0008).
+- Dev numbers of the frozen system are optimistic: fixes and the v3 exemplar came from dev failures. Held-out
+  (M10) is the unbiased measure. Frozen configuration: `docs/frozen_config.md`.
+
 ## 4. Threats to validity
 
 - **One run per case.** No pass^k yet. Temperature is 0, but CPU inference, context trimming and retries after timeouts can still change an answer between runs. Phase 5
