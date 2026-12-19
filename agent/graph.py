@@ -84,6 +84,7 @@ class AgentState(TypedDict, total=False):
     confidence: float
     status: Literal["running", "planned", "answered", "not_found", "failed", "unsupported", "guard_stop", "escalated"]
     errors: list[str]
+    infra_error: dict | None              # llm.LLMError.as_dict() when a model call failed after its retries
 
 
 class GuardStop(Exception):
@@ -156,7 +157,10 @@ def _recover(state: AgentState) -> bool:
 
 
 def guarded(node):
-    """A guard that fires inside a node stops the task with status guard_stop (it then escalates)."""
+    """A guard that fires inside a node stops the task with status guard_stop (it then escalates).
+    A model call that failed after its retries (llm.LLMError: timeout, connection refused, server
+    crash) fails the task gracefully and is recorded in state["infra_error"], so the UI shows a
+    failure message and the eval can tell an infrastructure failure from a wrong answer."""
     @functools.wraps(node)
     async def wrapper(state: AgentState) -> AgentState:
         try:
@@ -164,6 +168,11 @@ def guarded(node):
         except GuardStop as e:
             state.setdefault("errors", []).append(str(e))
             state.update(status="guard_stop", plan=[])
+            return state
+        except llm.LLMError as e:
+            state.setdefault("errors", []).append(f"model call failed in {node.__name__} ({e.kind}): {e.message}"[:300])
+            state["infra_error"] = {**e.as_dict(), "node": node.__name__}
+            state.update(status="failed", plan=[])
             return state
     return wrapper
 

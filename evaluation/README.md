@@ -77,6 +77,46 @@ DOC_023), answers with the first 200 characters of a chunk (DOC_026, DOC_027, DO
 question instead of saying not found (DOC_028), and its keyword classifier sends "Check the invoice against
 both..." (DOC_031) and "Pull out the header fields..." (DOC_032) to Q&A. A real model is expected to route those.
 
+## Running on a laptop: bounded calls, checkpoints, resume, failure causes
+
+The overnight Llama 3.2 3B run on a CPU laptop (17.5% pass rate) ended with timeouts **and refused connections**.
+Their cause is not established: memory pressure is a hypothesis for the Phase 4 root cause analysis, not a finding.
+A longer timeout fixes neither symptom, so a run is now bounded and restartable instead.
+
+| Guard | Where | Default (env var) |
+| --- | --- | --- |
+| Generation cap per call (short answers get 256) | `agent/llm.py` | `LLM_MAX_TOKENS=1024` |
+| Fixed context window sent to Ollama; prompts trimmed in the middle to fit, never silently cut at the start | `agent/llm.py` `fit_context` | `LLM_NUM_CTX=8192` |
+| Retry of transient failures (timeout, connection, 5xx); before retrying a connection/server error it waits for the server | `agent/llm.py` | `LLM_MAX_RETRIES=1`, `LLM_RECOVERY_WAIT_S=90` |
+| Every failure leaves as `LLMError(kind)`; the agent turns it into a failed task (`state["infra_error"]`), never a crash | `agent/graph.py` `guarded`, `mcp_server/tools.py` `_llm` | |
+| Preflight: server up, model pulled, model loads, before case 1 (exit 2) | `run_eval.py` | `--ready-wait 0` |
+| Checkpoint after every case (`results/checkpoints/<run_id>.jsonl`, fsynced) | `run_eval.py` | deleted when the run finishes |
+| After an infrastructure failure: wait for recovery; stop if it does not come back or after 3 in a row (exit 3) | `run_eval.py` | `--recovery-wait 120`, `--max-infra-streak 3` |
+| Resume: finished cases are kept, the rest run; config must match the checkpoint | `make eval-resume RUN=<run_id>` | |
+| Ollama: one request and one model at a time, context 8192 | `docker-compose.yml` | |
+
+```bash
+make pull-dev-model                         # qwen2.5:1.5b into the compose ollama (~1 GB)
+make llm-check MODEL=ollama/qwen2.5:1.5b    # READY / NOT READY, and why
+make eval-dev CASES=DOC_001,DOC_020         # the dev loop with the small model
+make eval-resume RUN=dev_ollama-qwen2.5-1.5b_20261219T060000Z   # after a stop or Ctrl+C
+make compare-models MODELS="..."            # re-running it continues each model's checkpoint
+```
+
+**Outcomes.** Every case row has `outcome`: `pass`, `wrong_answer` (the agent ran and got it wrong),
+`infra_failure` (the model server or a tool timed out, refused the connection or crashed; `infra_error` says
+which kind and where) or `agent_error` (an exception in our code). The summary adds `outcomes`,
+`infra_failure_rate` and `infra_failures_by_kind`, overall and per scenario and tag.
+
+**Infrastructure failures stay in the score.** `pass_rate`, `task_success` and every other headline metric count
+an infra failure as a failed case, so a 17.5% run stays 17.5%. `pass_rate_when_infra_ok` (pass rate on the cases
+the server could serve) is printed as *diagnostic only*, for the Phase 4 root cause analysis: it separates "the
+model is wrong" from "this laptop could not serve the model". It is never the reported number.
+
+Suggested split: the small model for the development loop, `MODEL=fake` for tests and CI, the 3B comparison and
+the final validation on a stable machine with `make llm-check` passing first, and checkpointing (on by default)
+for the Phase 5 repeated runs.
+
 ## Demo: the unseen case (B8)
 
 ```bash

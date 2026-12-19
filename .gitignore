@@ -17,3 +17,5 @@ data/
 # live "unseen" eval cases stay local (evaluation/README.md)
 evaluation/dataset/unseen/*
 !evaluation/dataset/unseen/README.md
+# eval checkpoints of unfinished runs (deleted when a run finishes)
+results/checkpoints/

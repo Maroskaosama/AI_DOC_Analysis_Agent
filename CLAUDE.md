@@ -20,12 +20,13 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 - Slow PyPI? `docker compose build --build-arg PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple`
 - Tests (no model or Docker needed): `pip install -r requirements-dev.txt && pytest -q` (uses `LLM_MODEL=fake`)
 - Eval: `make eval` (dev, fake model), `make eval-gate` (what CI runs), Phase 2 experiments in `evaluation/README.md`
+- Real model on a laptop: `make llm-check MODEL=...` first; dev loop `make pull-dev-model && make eval-dev` (qwen2.5:1.5b); runs checkpoint every case, continue with `make eval-resume RUN=<run_id>`
 - Break / fix a tool for demos: `make break-search` / `make fix-tools`
 - Switch model: `LLM_MODEL=ollama/llama3.2:3b docker compose up`
 
 ## Architecture
 - `agent/graph.py`: planner-executor in LangGraph: classify → ingest → plan → execute ⇄ inspect → compose → verify → [escalate] → report; all four workflows. `agent/planning.py`: tool allowlists, autonomy policy, plan validation + template fallback. `agent/verify.py`: claim-level checks. Why: `docs/adr/0001-planner-executor.md`.
-- `agent/llm.py`: LiteLLM wrapper; every call records tokens, cost, latency, model on an `llm.call` span. `fake` model = deterministic stand-in for tests/CI.
+- `agent/llm.py`: LiteLLM wrapper; every call records tokens, cost, latency, model on an `llm.call` span. Bounded (`LLM_MAX_TOKENS`, `LLM_NUM_CTX`), retries transient errors after a readiness check, and raises only `LLMError(kind)`; `check_ready` / `wait_until_ready` for preflight and recovery. `fake` model = deterministic stand-in for tests/CI.
 - `agent/mcp_client.py`: MCP calls with timeout and 2 retries with backoff, retrying only retryable errors.
 - `agent/prompts/v1/*.md`: versioned prompts (`PROMPT_VERSION`). New versions go in `v2/`, never edit v1 in place once results depend on it.
 - `mcp_server/`: FastMCP Streamable HTTP server; tool logic lives in `tools.py` as plain functions wrapped by `run_tool` (Pydantic input validation, structured `ToolError`, fault injection via `FAULT_<TOOL>` env or `data/faults.json`).
@@ -41,6 +42,7 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 - Held-out eval cases (`evaluation/dataset/heldout/`) never feed prompts, exemplars or tuning.
 - Never commit `.env` or keys; gitleaks runs in pre-commit and CI.
 - Every reported number must regenerate from one command with a fixed seed.
+- Infrastructure failures (timeouts, refused connections) count as failed cases in every headline metric; never drop them to raise a score.
 
 ## Gotchas
 - Windows Ollama (native app) holds port 11434 and blocks the compose `ollama` service: quit it, including the tray app, before `docker compose up`.

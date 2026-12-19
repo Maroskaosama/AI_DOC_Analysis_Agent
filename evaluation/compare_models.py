@@ -24,21 +24,37 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 METRICS = ("pass_rate", "task_success", "routing_accuracy", "tool_recall", "tool_precision", "param_accuracy",
            "escalation_accuracy", "hallucination_rate", "latency_p50_s", "latency_p95_s", "tokens_mean",
-           "cost_usd_mean")
+           "cost_usd_mean", "infra_failure_rate", "pass_rate_when_infra_ok")
 
 
 def slug(model: str) -> str:
     return re.sub(r"[^a-z0-9.]+", "-", model.lower()).strip("-")
 
 
+def eval_cmd(run_id: str, out: Path, args: list[str]) -> list[str]:
+    """run_eval command for a fixed run id; continues the run's checkpoint when an earlier attempt stopped."""
+    from evaluation.run_eval import checkpoint_path
+
+    if checkpoint_path(out, run_id).exists():
+        print(f"checkpoint found for {run_id}: resuming it", file=sys.stderr)
+        return [sys.executable, "-m", "evaluation.run_eval", "--resume", run_id, "--out", str(out), "--quiet"]
+    return [sys.executable, "-m", "evaluation.run_eval", *args, "--run-id", run_id, "--out", str(out), "--quiet"]
+
+
+def run_eval_or_exit(cmd: list[str], **kw) -> None:
+    print("$ " + " ".join(cmd[1:]), file=sys.stderr, flush=True)
+    rc = subprocess.run(cmd, cwd=ROOT, **kw).returncode
+    if rc not in (0, 1):   # 1 = gate failed, not used here; 2 = model not ready; 3 = stopped; 130 = interrupted
+        raise SystemExit(f"run_eval stopped (exit {rc}); finished cases are checkpointed, run the same command "
+                         f"again to resume")
+
+
 def run_model(model: str, split: str, seed: int, cases: str, runs: int, out: Path) -> Path:
     run_id = f"models_{split}_{slug(model)}"
-    cmd = [sys.executable, "-m", "evaluation.run_eval", "--split", split, "--model", model, "--seed", str(seed),
-           "--runs", str(runs), "--run-id", run_id, "--out", str(out), "--quiet"]
+    args = ["--split", split, "--model", model, "--seed", str(seed), "--runs", str(runs)]
     if cases:
-        cmd += ["--cases", cases]
-    print("$ " + " ".join(cmd[1:]), file=sys.stderr, flush=True)
-    subprocess.run(cmd, cwd=ROOT, check=True)
+        args += ["--cases", cases]
+    run_eval_or_exit(eval_cmd(run_id, out, args))
     return out / f"{run_id}.json"
 
 
@@ -82,11 +98,11 @@ def _f(v, pct: bool = False) -> str:
 
 def markdown(cmp: dict) -> str:
     head = ["model", "pass", "task success", "tool recall", "tool precision", "param acc", "escalation acc",
-            "hallucination", "p50 s", "p95 s", "tokens/task", "$/task"]
+            "hallucination", "p50 s", "p95 s", "tokens/task", "$/task", "infra failures"]
     pct = {"pass_rate", "task_success", "tool_recall", "tool_precision", "param_accuracy", "escalation_accuracy",
-           "hallucination_rate"}
+           "hallucination_rate", "infra_failure_rate"}
     keys = ["pass_rate", "task_success", "tool_recall", "tool_precision", "param_accuracy", "escalation_accuracy",
-            "hallucination_rate", "latency_p50_s", "latency_p95_s", "tokens_mean", "cost_usd_mean"]
+            "hallucination_rate", "latency_p50_s", "latency_p95_s", "tokens_mean", "cost_usd_mean", "infra_failure_rate"]
     out = [f"Model comparison: {cmp['n_cases']} {cmp['split']} cases, seed {cmp['seed']}, prompts {cmp['prompt_version']}", "",
            "| " + " | ".join(head) + " |", "|" + " --- |" * len(head)]
     for m in cmp["models"]:
@@ -95,6 +111,10 @@ def markdown(cmp: dict) -> str:
     out += ["", "Task success by scenario:", "", "| model | " + " | ".join(scen) + " |", "|" + " --- |" * (len(scen) + 1)]
     for m in cmp["models"]:
         out.append("| " + m["model"] + " | " + " | ".join(_f(m["by_scenario"].get(s, {}).get("task_success"), True) for s in scen) + " |")
+    if any(m.get("infra_failure_rate") for m in cmp["models"]):
+        out += ["", "Infrastructure failures (timeouts, refused connections, server crashes) count as failed cases in "
+                "every column above. Pass rate on the cases the server could serve, for root cause analysis only: "
+                + "; ".join(f"{m['model']} {_f(m.get('pass_rate_when_infra_ok'), True)}" for m in cmp["models"])]
     return "\n".join(out)
 
 

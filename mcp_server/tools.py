@@ -271,14 +271,22 @@ def _jsonable(v: Any) -> Any:
 
 
 def _llm(messages: list[dict], purpose: str):
-    """Model call from inside a tool; provider failures become retryable tool errors."""
+    """Model call from inside a tool. llm.complete already retried transient failures and waited for the
+    server, so the tool error is not retried again by the MCP client (that would multiply the wait).
+    The message keeps the failure kind ("model call failed: connection ...") for the eval report."""
     from agent import llm
 
     try:
         return llm.complete(messages, purpose, json_mode=True)
-    except Exception as e:
-        timeout = "timeout" in type(e).__name__.lower()
-        raise ToolFailure(ErrorCode.TIMEOUT if timeout else ErrorCode.INTERNAL, f"model call failed: {type(e).__name__}") from e
+    except llm.LLMError as e:
+        code = ErrorCode.TIMEOUT if e.kind == "timeout" else ErrorCode.INTERNAL
+        failure = ToolFailure(code, f"model call failed: {e.kind} ({e.message})"[:300])
+        failure.error.retryable = False
+        raise failure from e
+    except Exception as e:  # not wrapped (e.g. a test double): not retried yet, so the client may retry it
+        kind, _ = llm.classify_error(e)
+        raise ToolFailure(ErrorCode.TIMEOUT if kind == "timeout" else ErrorCode.INTERNAL,
+                          f"model call failed: {kind} ({type(e).__name__})") from e
 
 
 def _system() -> dict:

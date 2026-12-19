@@ -17,20 +17,20 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from evaluation.compare_models import slug
+from evaluation.compare_models import eval_cmd, run_eval_or_exit, slug
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 METRICS = ("pass_rate", "task_success", "routing_accuracy", "tool_recall", "tool_precision", "param_accuracy",
-           "escalation_accuracy", "hallucination_rate", "pass_all_runs", "latency_p50_s", "tokens_mean")
+           "escalation_accuracy", "hallucination_rate", "pass_all_runs", "latency_p50_s", "tokens_mean",
+           "infra_failure_rate")
 
 
 def run_version(model: str, version: str, runs: int, seed: int, out: Path) -> Path:
     run_id = f"learning_heldout_{slug(model)}_{version}"
-    cmd = [sys.executable, "-m", "evaluation.run_eval", "--split", "heldout", "--model", model, "--seed", str(seed),
-           "--runs", str(runs), "--prompt-version", version, "--run-id", run_id, "--out", str(out), "--quiet"]
-    print("$ " + " ".join(cmd[1:]), file=sys.stderr, flush=True)
-    subprocess.run(cmd, cwd=ROOT, check=True, stdout=subprocess.DEVNULL)   # per-case held-out rows stay in the file
+    cmd = eval_cmd(run_id, out, ["--split", "heldout", "--model", model, "--seed", str(seed), "--runs", str(runs),
+                                 "--prompt-version", version])
+    run_eval_or_exit(cmd, stdout=subprocess.DEVNULL)   # per-case held-out rows stay in the file
     return out / f"{run_id}.json"
 
 

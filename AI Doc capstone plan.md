@@ -166,6 +166,8 @@ Generate the documents with code so every case has exact ground truth; this is t
 
 **Reproducibility:** `make eval MODEL=... SPLIT=heldout SEED=42` writes `results/<run_id>.json` with git commit, prompt version and model id.
 
+**Real-model runs on local hardware (decided Dec 19):** the overnight Llama 3.2 3B run on a CPU laptop (the 17.5% baseline) ended in timeouts and refused connections, whose cause is not established (memory pressure is one hypothesis, not a finding), so raising the timeout again was rejected. Instead every model call is bounded (`LLM_MAX_TOKENS`, a fixed `LLM_NUM_CTX` with prompts trimmed to fit), transient failures are retried after a readiness check, the runner checkpoints after every case and resumes interrupted runs, and each case is reported as pass, wrong answer, infrastructure failure or agent error. Infrastructure failures stay in every headline metric as failed cases (the 17.5% baseline stands); the pass rate on cases the server could serve is a diagnostic for the Phase 4 root cause analysis only. qwen2.5:1.5b is the local development model, the fake model stays for tests and CI, and the 3B comparison and final validation run on a stable machine after `make llm-check`. Details: `evaluation/README.md`, "Running on a laptop".
+
 ## Security design
 
 The score comes from a measured attack success rate (ASR) before and after mitigations, so build the attack suite first, run it against the unguarded agent, then add guards and rerun.

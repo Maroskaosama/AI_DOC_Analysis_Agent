@@ -1,5 +1,6 @@
 .PHONY: up down test smoke break-search break-extract fix-tools logs eval eval-docker eval-case new-case dataset \
-        eval-gate leakage recall compare-models exemplars learning
+        eval-gate leakage recall compare-models exemplars learning \
+        eval-resume llm-check pull-dev-model eval-dev
 
 up:            ## start everything
 	docker compose up -d --build
@@ -38,6 +39,22 @@ dataset:       ## regenerate the documents and cases.jsonl of both splits from t
 
 eval:          ## score the cases through the agent -> results/<run_id>.json (in-process MCP, temp data dir)
 	$(PYTHON) -m evaluation.run_eval --split $(SPLIT) --model $(MODEL) --seed $(SEED) $(if $(CASES),--cases $(CASES),)
+
+eval-resume:   ## continue an interrupted or stopped eval from its checkpoint: make eval-resume RUN=<run_id>
+	$(PYTHON) -m evaluation.run_eval --resume $(RUN)
+
+llm-check:     ## is the model server up and the model loadable? make llm-check MODEL=ollama/qwen2.5:1.5b
+	$(PYTHON) -m evaluation.run_eval --check --model $(MODEL)
+
+# Small model for the local development loop (fast on a laptop CPU). Final numbers use the 3B models
+# on a stable machine; tests and CI keep MODEL=fake.
+DEV_MODEL ?= ollama/qwen2.5:1.5b
+
+pull-dev-model: ## download the small dev model into the compose ollama (~1 GB)
+	docker compose exec ollama ollama pull $(patsubst ollama/%,%,$(DEV_MODEL))
+
+eval-dev:      ## quick real-model check with the small model: make eval-dev [CASES=DOC_001,DOC_020]
+	$(PYTHON) -m evaluation.run_eval --split $(SPLIT) --model $(DEV_MODEL) --seed $(SEED) $(if $(CASES),--cases $(CASES),)
 
 eval-docker:   ## same, inside the app container (uses the compose ollama), results copied back to ./results
 	docker compose exec -T app python -m evaluation.run_eval --out /tmp/results --split $(SPLIT) --model $(MODEL) --seed $(SEED) $(if $(CASES),--cases $(CASES),)
