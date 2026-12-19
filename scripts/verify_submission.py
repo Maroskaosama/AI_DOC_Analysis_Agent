@@ -239,13 +239,27 @@ def check_simulator(r: Report) -> None:
           "make simulate; make grafana-check (PowerShell: docs/submission/runbook_windows.md, 4.1)")
 
 
+def superseded() -> set[str]:
+    """Results files that a README next to them marks as superseded (kept unchanged: results are append-only).
+    The first backticked .json name on a README line that says "superseded by" is the old file."""
+    out = set()
+    for readme in RESULTS.rglob("README.md"):
+        for line in readme.read_text(encoding="utf-8").splitlines():
+            if "superseded by" in line.lower():
+                names = re.findall(r"`([^`]+\.json)`", line)
+                if names:
+                    out.add(rel(readme.parent / names[0]))
+    return out
+
+
 def check_reproducibility(r: Report) -> None:
     g = "Cap: every number reproducible"
     files = [p for p in any_path("results/*.json", "results/**/*.json") if "checkpoints" not in p.parts]
     no_cmd, derived = [], []
+    old = superseded()
     for p in files:
         d = load_json(p)
-        if d is None or d.get("command"):
+        if d is None or d.get("command") or rel(p) in old:
             continue
         # A run without its command cannot be reproduced (FAIL). A file derived from other results files that
         # names them (e.g. a drift report) can be, but should still store its command (PENDING).

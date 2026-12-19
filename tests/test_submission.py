@@ -121,3 +121,12 @@ def test_environment_record_has_no_host_identity_and_is_append_only(tmp_path, la
     import platform
     assert platform.node() not in json.dumps(env) or not platform.node()
     assert record_environment.main(["--label", label, "--out-dir", str(tmp_path)]) == 1   # refuses to overwrite
+
+
+def test_files_marked_superseded_in_a_readme_are_skipped(tmp_path, monkeypatch):
+    monkeypatch.setattr(vs, "ROOT", tmp_path)
+    monkeypatch.setattr(vs, "RESULTS", tmp_path / "results")
+    sim = tmp_path / "results" / "simulated"
+    sim.mkdir(parents=True)
+    (sim / "README.md").write_text("| `old.json` | first run; superseded by `new.json` with identical numbers | |\n")
+    assert vs.superseded() == {"results/simulated/old.json"}
