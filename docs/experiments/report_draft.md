@@ -9,12 +9,13 @@ regenerate from a committed file with one command (`scripts/results_report.py` o
 
 | # | Question | Rubric | Status |
 | --- | --- | --- | --- |
-| Q1 | How well does the agent do the four workflows on the 40 dev cases with a local 3B model? | C2, C9 | Llama 3.2 3B done (verified); Qwen 2.5 3B running |
-| Q2 | Which local model should the agent use (quality, latency, cost)? | C2 | waits for Qwen on the same commit |
+| Q0 | How long does the check take by hand, and how much do people catch? | C1 | measured: 4 testers, recall 100%, precision 90.91%, median 3 min per check |
+| Q1 | How well does the agent do the four workflows on the 40 dev cases with a local 3B model? | C2, C9 | Llama 3.2 3B done (verified); Qwen 2.5 3B finished, file not yet committed |
+| Q2 | Which local model should the agent use (quality, latency, cost)? | C2 | Qwen 2.5 3B selected by the team (ADR 0005, proposed); verified once its file is committed |
 | Q3 | Did the eval hardening and the smoke-test fixes change the outcome of a full run? | C9, C11 | yes: +21 cases, 0 worse, exact McNemar p ≈ 1e-6; attribution to one change not claimed |
 | Q4 | Why do the remaining cases fail? | C11 | RCA 0006: 12 cases analysed, 3 root causes confirmed, the rest ranked hypotheses |
 | Q5 | Does prompt v2 (exemplars + Reflexion lessons) help on held-out? | C7 | waits for a real-model dev run to build v2 from, then `make learning` |
-| Q6 | Retrieval quality (recall@k) | C6 | done with real embeddings: BM25 + title wins (r@3 1.00); ADR 0004 proposed, implemented behind a flag |
+| Q6 | Retrieval quality (recall@k) | C6 | done with real embeddings: BM25 + title wins (r@3 1.00); ADR 0004 approved subject to the real-model regression check |
 
 ## 2. Setup
 
@@ -31,6 +32,22 @@ regenerate from a committed file with one command (`scripts/results_report.py` o
   `docs/experiments_windows.md`; resumable with `make eval-resume RUN=<run_id>`.
 
 ## 3. Results
+
+### 3.0 Human baseline (Q0, C1)
+
+4 testers (2 students, a doctor, a parent; no calculator) did the `docs/timing_sheet.md` tasks by hand:
+
+| Measure | Value |
+| --- | --- |
+| Differences found | 20 of 20 (recall 100%; task A 12/12, task B 8/8) |
+| False alarms | 2 over 8 checks (precision 90.91%, F1 95.24%) |
+| Median time per check | 3 min (task A 3, task B 3; range 2-4 min) |
+
+Regenerate: `python -m evaluation.c1_baseline` → `results/c1_baseline_20261219T143439Z.json` (`kind: human`)
+from `evaluation/user_study/c1_baseline.csv`. On the same task A files one Qwen app run took 77 s (2.3× faster
+than the human median, `docs/use_case.md`); the Llama dev median per comparison case is 284 s on harder cases.
+So the S1 target "≤ 2 min and 3× faster" is not met yet. The human check is small and clean (two documents, 3 and
+2 differences, no AP staff), so it is the time to beat, not a real AP error rate.
 
 ### 3.1 Reference: the fake model (not model performance)
 Deterministic keyword stand-in for CI: 32/40 dev (80%), tool recall 0.95 (`results/baseline.json`). It is the
@@ -86,13 +103,18 @@ cases, and the agent code also changed (PR #20), so we do not attribute the gain
 single change. The 4 persistent wrong answers (DOC_003, 005, 013 routed to Q&A; DOC_040 answer lost) are the same
 failures in both runs. Full analysis and an optional ablation: `docs/experiments/llama_before_after.md`.
 
-### 3.5 Qwen 2.5 3B, same commit — pending
-Running on the team laptop. Same table as 3.3.
+### 3.5 Qwen 2.5 3B, same commit — finished, file not yet committed
+The team reports 80% task success and has selected Qwen 2.5 3B. This section is filled from
+`results/dev_qwen2.5-3b_2c6bccd_20261219_122710.json` once it is committed (same table as 3.3); no Qwen number is
+quoted here before then.
 
-### 3.6 Model comparison (Q2) — pending
-`python -m evaluation.compare_models --from <llama>.json <qwen>.json`: refuses runs from different commits,
-seeds, cases or prompt versions, so both files must be from `2c6bccd`. Then a paired view of the cases each
-model fails (`make drift-runs`), and the model-choice ADR.
+### 3.6 Model comparison (Q2) — decision proposed, verification pending
+[ADR 0005](../adr/0005-model-selection.md) states the decision rule (quality first, then no loss on the safety
+targets S2-S4, infrastructure failures and p95 latency; cost is $0 for both) before the Qwen file is read.
+Paired test: on 40 matched cases a 70% → 80% gap is a net of 4 cases, and the exact McNemar p is at best 0.125
+(4 gained, 0 lost), so the difference cannot be called significant at n = 40 whatever the case pattern. Commands:
+`docs/experiments/runbook_windows.md`, M1-M2 (`compare_models --from`, `drift_runs`, `before_after_cases`,
+`triage_failures` for RCA 0007).
 
 ### 3.7 Failure analysis (Q4)
 [RCA 0006](../rca/0006-llama-dev-failures-2c6bccd.md), from the results file, the code at `2c6bccd` and 10
@@ -133,7 +155,7 @@ synthetic template, designed on the test queries, one embedding model):
 
 ### 3.9 Learning (Q5), ablation, red team
 Unchanged from `evaluation/README.md` (Phase 2) and `docs/phase4_security.md`; each still needs its real-model
-run. Commands for Qwen 2.5 3B: `docs/experiments/qwen_runbook_windows.md`. C1/C2/C6 together:
+run. Remaining experiments, prioritized: `docs/experiments/runbook_windows.md`. C1/C2/C6 together:
 `docs/experiments/results_consolidated.md`.
 
 ## 4. Threats to validity
@@ -150,7 +172,15 @@ run. Commands for Qwen 2.5 3B: `docs/experiments/qwen_runbook_windows.md`. C1/C2
 
 ## 5. Next steps
 
-2. Finish Qwen 2.5 3B on `2c6bccd`; fill 3.5 and 3.6; write the model-choice ADR.
-3. Run the RCA 0006 triage on the Qwen run and fill its cross-model check; then fix R2 and R3 (confirmed,
-   model-independent), add raw-output capture to decide R4/R5, then R1 (new prompt version, never v1 in place).
-4. Build prompt v2 from the chosen model's dev failures and run `make learning` on held-out.
+In the order of `docs/experiments/runbook_windows.md`; every system choice is made on dev data before held-out is
+touched.
+
+1. Commit the Qwen results and comparison files; fill 3.5 and 3.6; accept or revise ADR 0005; RCA 0007 with the
+   cross-model check of RCA 0006 (M1-M2).
+2. Decide whether the confirmed, model-independent fixes R2 and R3 go in before the freeze. If yes, they go in
+   before M3, because M3 is the dev reference run on the final code.
+3. ADR 0004 real-model regression check on all 40 dev cases (M3).
+4. Prompt v3 from the Qwen dev failures, chosen against v1 on dev (M4). Then freeze.
+5. Ablation, red team, judge kappa, user study, simulator screenshots (M5-M9).
+6. After the merge: held-out v1 vs the chosen prompt, 5 runs per case; reported, never used to change a choice
+   (M10).

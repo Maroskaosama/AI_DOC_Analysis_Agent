@@ -1,6 +1,6 @@
 .PHONY: redteam redteam-docs asr deepteam drift-runs triage shadow-report export-feedback security-check \
         export-failures simulate simulate-docker sim-phase2 sim-tool-errors sim-latency sim-escalations sim-injection drift \
-        grafana-check dashboards judge-sample judge judge-label kappa ablation user-study-template user-study up down test smoke break-search break-extract fix-tools logs eval eval-docker eval-case new-case dataset \
+        grafana-check dashboards judge-sample judge judge-label kappa ablation user-study-template user-study c1-baseline up down test smoke break-search break-extract fix-tools logs eval eval-docker eval-case new-case dataset \
         eval-gate leakage recall compare-models exemplars learning \
         eval-resume llm-check pull-dev-model eval-dev
 
@@ -196,6 +196,9 @@ shadow-report: ## C10/C11 shadow decision (McNemar) from simulator results: make
 
 export-feedback: ## thumbs-down feedback -> evaluation/dataset/candidates/ (human review before promotion)
 	$(PYTHON) -m scripts.export_feedback
+c1-baseline:   ## C1: score the manual timing sheet evaluation/user_study/c1_baseline.csv -> results/c1_baseline_<stamp>.json
+	python -m evaluation.c1_baseline
+
 user-study-template: ## C3: empty facilitator sheets evaluation/user_study/{sessions,sus}.csv (never overwrites)
 	$(PYTHON) -m evaluation.user_study template
 

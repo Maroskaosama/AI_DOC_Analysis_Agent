@@ -9,7 +9,7 @@ Design: `docs/adr/0001-planner-executor.md`.
 
 | Track | Work | Owns these files |
 | --- | --- | --- |
-| A: agent and UI | Phase 1 steps 3, 4 (UI) and 6 (use case) done; C1 human baseline moves to the Phase 3 user sessions | `agent/`, `app/`, `docs/use_case.md` |
+| A: agent and UI | Phase 1 steps 3, 4 (UI) and 6 (use case) done; C1 human baseline measured (4 testers, `python -m evaluation.c1_baseline`) | `agent/`, `app/`, `docs/use_case.md` |
 | B: evaluation | Phase 1 step 5 + Phase 2 evaluation work (below) | `evaluation/`, `results/`, new `tests/test_eval_*.py`, `tests/test_leakage.py`, `tests/test_fuzz.py`, `tests/test_hallucination.py` |
 
 Shared files (`common/`, `mcp_server/`, `document_processing/`, `Makefile`, `requirements*.txt`, CI): tell the other person before editing.

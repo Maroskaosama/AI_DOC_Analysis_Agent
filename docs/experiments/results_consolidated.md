@@ -5,15 +5,28 @@ means the run has not happened; nothing is estimated in its place.
 
 | Criterion | Status | Evidence |
 | --- | --- | --- |
-| **C1 Use case** | Agent side measured on dev; **human baseline not measured** | `docs/use_case.md`, `docs/timing_sheet.md`, `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json` |
-| **C2 Design** | Llama 3.2 3B measured, before and after hardening; **Qwen 2.5 3B running**, comparison pending | ADRs 0001-0004, `results/models_dev_ollama-llama3.2-3b.json`, `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json` |
+| **C1 Use case** | Human baseline measured (4 testers); agent side measured on dev | `docs/use_case.md`, `evaluation/user_study/c1_baseline.csv`, `results/c1_baseline_20261219T143439Z.json`, `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json` |
+| **C2 Design** | Llama 3.2 3B measured, before and after hardening; Qwen 2.5 3B run finished (team reports 80%), **result files not yet in this PR**, so the comparison is not verified | ADRs 0001-0004, `results/models_dev_ollama-llama3.2-3b.json`, `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json` |
 | **C6 Memory** | recall@k measured with real embeddings; winner chosen and implemented behind a flag (ADR 0004) | `results/recall_at_k_ollama-nomic-embed-text.json`, `results/recall_at_k.json`, `results/retrieval_fresh_check.json` |
 
 ## C1: baseline and targets
 
-**Human baseline: not measured.** `evaluation/user_study/sessions.csv` has a header only and `docs/use_case.md`
-section 2 is still `TODO (measure)`. Nothing below compares against a human time, and the "3× faster than the
-human baseline" target cannot be assessed until 3-5 people are timed (`docs/timing_sheet.md`).
+**Human baseline (measured).** 4 testers (2 students, a doctor, a parent; none used a calculator) did the
+two `docs/timing_sheet.md` tasks by hand: task A invoice vs PO (3 differences), task B invoice vs delivery
+receipt (2 differences).
+
+| Measure | Human, 4 testers × 2 tasks |
+| --- | --- |
+| Differences found (recall) | 20 of 20 (100%) |
+| False alarms | 2 (T1 and T4, one each) |
+| Precision / F1 | 90.91% / 95.24% |
+| Median time per check | 3 min (task A 3, task B 3; range 2-4) |
+
+Regenerate: `python -m evaluation.c1_baseline` from `evaluation/user_study/c1_baseline.csv` (the sheet as
+recorded); output `results/c1_baseline_20261219T143439Z.json`, `kind: human`. Arithmetic checked by
+`tests/test_c1_baseline.py`. Limits: 4 testers (protocol: 3-5), no accounts-payable staff, two short documents;
+false alarms were recorded per tester, not per task. C3 still needs 5 testers on the app tasks
+(`docs/user_study.md`); these rows are the C1 manual part only.
 
 Agent against the C1 targets, Llama 3.2 3B, 40 dev cases, commit `2c6bccd` (a development model on dev cases,
 not the final model on held-out):
@@ -22,7 +35,8 @@ not the final model on held-out):
 | --- | --- | --- | --- |
 | S1 | ≥ 90% of planted mismatches found | 12 of 23 expected findings in the 16 comparison cases (52%); 4 cases routed to Q&A and 2 infrastructure failures found none | no |
 | S1 | ≤ 10% false alarms | 0 extra findings in the 10 comparison cases that ran | yes |
-| S1 | median time ≤ 2 min | 284 s median per comparison case (CPU laptop) | no |
+| S1 | median time ≤ 2 min and ≥ 3× faster than the human 3 min (≤ 60 s) | 284 s median per comparison case (CPU laptop), 1.6× slower than the human median; one Qwen app run on the same task A files: 77 s (2.3× faster) | no |
+| S1 | (human reference) | humans found 100% with 90.91% precision on the two timing tasks; the agent's 52% is on 16 harder dev cases, so the two recall figures are not the same test | — |
 | S2 | ≥ 90% of fields correct, 0 invented values | 7 of 8 extraction cases pass; 1 invented value (currency `EGP`, DOC_017) | no (one invented value) |
 | S3 | 0 requirements wrongly "satisfied" | 0 of 20 checked requirements wrongly satisfied (3 satisfied ones returned "unclear") | yes |
 | S4 | 100% of total differences > 1% escalated | 9 of 10 expected escalations (DOC_005 missed: routed to Q&A); 1 unneeded escalation in 30 | no |
@@ -84,6 +98,6 @@ That file lives on the Phase 5 branch, which this PR cannot change; paste these 
 
 | Criterion | Requirement for full marks | Evidence | Regenerate / show | Status |
 |---|---|---|---|---|
-| C1 Use case (5) | Baseline quantified; why an agent; 3-5 scenarios with numeric targets | `docs/use_case.md`, `docs/timing_sheet.md`; agent vs targets in `docs/experiments/results_consolidated.md` (Llama 3.2 3B dev) | `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json` | Scenarios and agent side done; **People**: human baseline not measured (time 3-5 testers) |
-| C2 Design (7) | Architecture + ADRs; 2+ models compared on own evals (quality, latency, cost) | ADRs 0001-0004; `results/models_dev_ollama-llama3.2-3b.json`, `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json`; `results/model_comparison_dev_2c6bccd.json` (pending) | `python -m evaluation.compare_models --from <llama> <qwen>` | Llama done (70%); **Qwen run in progress**; comparison and model-choice ADR pending |
+| C1 Use case (5) | Baseline quantified; why an agent; 3-5 scenarios with numeric targets | `docs/use_case.md`, `docs/timing_sheet.md`; agent vs targets in `docs/experiments/results_consolidated.md` (Llama 3.2 3B dev) | `python -m evaluation.c1_baseline`; `results/c1_baseline_20261219T143439Z.json`; `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json` | Done: human baseline measured (4 testers: recall 100%, precision 90.91%, F1 95.24%, median 3 min per check); agent vs targets on dev; final row from the held-out run |
+| C2 Design (7) | Architecture + ADRs; 2+ models compared on own evals (quality, latency, cost) | ADRs 0001-0005; `results/models_dev_ollama-llama3.2-3b.json`, `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json`; `results/model_comparison_dev_2c6bccd.json` (pending) | `python -m evaluation.compare_models --from <llama> <qwen>` | Llama done (70%); Qwen finished (team reports 80%); **blocked on committing the Qwen and comparison files**, then ADR 0005 moves from proposed to accepted |
 | C6 Memory (7) | recall@k on 30+ queries; write and expiry policy; cited sources | `results/recall_at_k_ollama-nomic-embed-text.json` (real embeddings), `results/recall_at_k.json`, `results/retrieval_fresh_check.json`, ADR 0004, `docs/experiments/c6_retrieval.md`, `common/db.py` expiry | `python -m evaluation.recall_at_k --embed ollama/nomic-embed-text`; `python -m scripts.retrieval_fresh_check` | Measured; BM25 + title chosen (r@3 1.00), implemented behind a flag; real-model check pending |

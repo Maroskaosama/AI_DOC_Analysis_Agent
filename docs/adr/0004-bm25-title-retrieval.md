@@ -1,6 +1,6 @@
 # ADR 0004: BM25 with the document title on every chunk, no vector index
 
-Status: **proposed** (Dec 19 2026). Implemented on PR #23's branch behind `RETRIEVAL_TITLE_CONTEXT` (on by default
+Status: **proposed; approved by the team Dec 19 2026 subject to the real-model regression check** (M3 in `docs/experiments/runbook_windows.md`). Implemented on PR #23's branch behind `RETRIEVAL_TITLE_CONTEXT` (on by default
 there), validated offline; becomes accepted when the team approves it and the real-model check in "Pending" has
 run. Rubric C6 (L06: retrieval choice measured with recall@k). Evidence: `docs/experiments/c6_retrieval.md`.
 
@@ -61,7 +61,10 @@ citations are unaffected. No vector index and no hybrid.
   line would weaken the title header (the title is the first non-empty line of the first chunk).
 
 ## Pending
-1. Team approval of the change (it is a production behaviour change, outside the frozen Qwen comparison).
-2. Real-model check: re-run the 8 Q&A and 8 requirement-check dev cases with the change on the chosen model
-   (`docs/experiments/qwen_runbook_windows.md`, step 7) and compare with the run without it.
+1. Team approval: **given Dec 19 2026**, subject to the real-model regression check confirming no unacceptable
+   regressions.
+2. Real-model regression check: all 40 dev cases on Qwen 2.5 3B (ADR 0005) with the change on, compared case by
+   case with the Qwen run at `2c6bccd` (`docs/experiments/runbook_windows.md`, M3). Accept if no case goes from
+   pass to fail and S3 / escalation accuracy are no worse; a pass → fail case is attributed with a title-off run
+   on that case (O1) before anything is concluded.
 3. If accepted, set Status to accepted and record the commit.

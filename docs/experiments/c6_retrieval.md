@@ -82,9 +82,9 @@ Where each retriever wins and loses (per-query ranks in the file):
 | Fake-model dev eval, flag on vs off | 32/40 both, no case changes (eval cases search only their own documents) |
 | Full test suite, CI gate | see the PR |
 
-**Still to validate before the final freeze (needs Ollama):** the 8 Q&A and 8 requirement-check dev cases on the
-chosen model with the flag on and off, compared case by case (`docs/experiments/qwen_runbook_windows.md`, step
-7). This is the end-to-end check that better retrieval does not change answers for the worse.
+**Still to validate before the final freeze (needs Ollama):** approved by the team on Dec 19 subject to this
+check. All 40 dev cases on Qwen 2.5 3B with the flag on, compared case by case with the Qwen run at `2c6bccd`
+(`docs/experiments/runbook_windows.md`, M3; title-off attribution only for cases that regress, O1). This is the end-to-end check that better retrieval does not change answers for the worse.
 
 ## 5. Fresh-query check
 
