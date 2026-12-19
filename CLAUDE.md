@@ -12,7 +12,6 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 - Phase 0 carry-over: merged (PR #3).
 - Phase 1: steps 1–4 and 6 merged (contracts PR #4, MCP tools PR #5, agent PRs #7/#9/#10, UI PRs #11/#12, use case PR #13). Step 5 evaluation + B8 unseen case in PR #15. C1 human timing baseline moves to the Phase 3 user sessions.
 - Phase 2 (evaluation and experiments): 60 cases with held-out, leakage/fuzz/hallucination tests, recall@k, model comparison, exemplars (prompt v2) and the CI eval gate are built (see `evaluation/README.md`, Phase 2). Eval hardening (PR #19) and smoke-test fixes (PR #20) merged Dec 19; 4-case development smoke tests only (not benchmarks) in `evaluation/README.md`. Left: the full real-model runs on Ollama (`docs/experiments_windows.md`).
-- Phase 5 (submission): branch `phase-5-submission` (not merged until the user approves). `docs/submission/` holds the rubric evidence map, the rubric-to-step map pointing at the one experiments runbook (`docs/experiments/runbook_windows.md`, PR #23), the demo checklist and the security verification; `docs/results.md` is generated from `results/`.
 - Work now runs in two parallel tracks, see `docs/work_split.md`: track A = agent workflows, UI, use case (`agent/`, `app/`); track B = evaluation (`evaluation/`, `results/`, eval tests). Frozen: `FindingType` names, tool input fields, eval case format.
 - Open items only the team can do: book 5 real user testers (C3, sessions in Phase 3); record the start day in the plan's Step 1; time 3-5 people for the C1 baseline.
 
@@ -24,7 +23,7 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 - Real model on a laptop: `make llm-check MODEL=...` first; dev loop `make pull-dev-model && make eval-dev` (qwen2.5:1.5b); runs checkpoint every case, continue with `make eval-resume RUN=<run_id>`
 - Remaining Phase 2 experiments as Windows PowerShell commands: `docs/experiments_windows.md`
 - Break / fix a tool for demos: `make break-search` / `make fix-tools`
-- Submission: `make verify` (must-haves, caps, C1-C13 evidence), `make report` (regenerate `docs/results.md`), `make final-eval FINAL_MODEL=...` (held-out, 5 runs, resumable), `make record-env`, `scripts/clean_machine_check.ps1 [-Fake]`
+- Submission: `make verify` (must-haves, caps, C1-C13 evidence), `make report` (regenerate `docs/results.md`), `make final-eval FINAL_MODEL=...` (held-out, 5 runs, resumable), `make record-env`, `scripts/clean_machine_check.ps1 [-Fake]`. Phase 5 docs (PR #21, branch `phase-5-submission`): `docs/submission/` (rubric evidence map, rubric-to-step map, demo checklist, security verification); `docs/results.md` is generated from `results/`
 - Switch model: `LLM_MODEL=ollama/llama3.2:3b docker compose up`
 
 ## Architecture
