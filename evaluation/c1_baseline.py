@@ -92,6 +92,7 @@ def main(argv: list[str] | None = None) -> int:
     rep = score(read(a.sheet))
     rep["source"] = str(a.sheet.relative_to(ROOT)) if a.sheet.is_relative_to(ROOT) else str(a.sheet)
     rep["created_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    rep["command"] = "python -m evaluation.c1_baseline" + ("" if a.sheet == SHEET else f" --sheet {rep['source']}")
     out = a.out or RESULTS / f"c1_baseline_{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}.json"
     refuse_overwrite(out, False)
     out.parent.mkdir(parents=True, exist_ok=True)

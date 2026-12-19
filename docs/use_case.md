@@ -33,7 +33,7 @@ answers scored against the answer key.
 | **Median / total** | | **3** | **3 (100%)** | **3** | **2 (100%)** | **2 in total** | 0 of 4 used one |
 
 Sheet: [`evaluation/user_study/c1_baseline.csv`](../evaluation/user_study/c1_baseline.csv); scored file
-`results/c1_baseline_20261219T143439Z.json` (`kind: human`).
+`results/c1_baseline_20261219T145144Z.json` (`kind: human`).
 
 Baseline summary: a person needs a median of **3 min** per check (task A 3 min, task B 3 min) and finds
 **100 %** of the planted differences (20 of 20) with **2 false alarms** over 8 checks: precision 90.91 %,

@@ -43,7 +43,7 @@ regenerate from a committed file with one command (`scripts/results_report.py` o
 | False alarms | 2 over 8 checks (precision 90.91%, F1 95.24%) |
 | Median time per check | 3 min (task A 3, task B 3; range 2-4 min) |
 
-Regenerate: `python -m evaluation.c1_baseline` → `results/c1_baseline_20261219T143439Z.json` (`kind: human`)
+Regenerate: `python -m evaluation.c1_baseline` → `results/c1_baseline_20261219T145144Z.json` (`kind: human`)
 from `evaluation/user_study/c1_baseline.csv`. On the same task A files one Qwen app run took 77 s (2.3× faster
 than the human median, `docs/use_case.md`); the Llama dev median per comparison case is 284 s on harder cases.
 So the S1 target "≤ 2 min and 3× faster" is not met yet. The human check is small and clean (two documents, 3 and

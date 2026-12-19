@@ -20,6 +20,7 @@ def test_refuses_bad_rows_and_overwrite(tmp_path):
         c1_baseline.read(bad)
     out = tmp_path / "r.json"
     c1_baseline.main(["--out", str(out)])
-    assert json.loads(out.read_text())["recall"] == 1.0
+    d = json.loads(out.read_text())
+    assert d["recall"] == 1.0 and d["command"] == "python -m evaluation.c1_baseline"
     with pytest.raises(SystemExit):
         c1_baseline.main(["--out", str(out)])

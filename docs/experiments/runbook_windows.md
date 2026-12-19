@@ -26,13 +26,13 @@ file holds the real wall time; scale from it once it is committed.
 | M4 | Prompt v3 from Qwen dev failures, chosen on **dev** | C7, C11 | **yes** | ~3 h | M3 |
 | — | **Freeze: every choice recorded, dev data only** | C9 | **yes** | 10 min | M2-M4 |
 | M5 | Single vs multi-agent ablation, 1 run | C8 | **yes** | ~3-4 h | freeze |
-| M6 | Red team, guards off and on | C12 | **yes** | ~1-1.5 h | freeze |
+| M6 | Red team, guards off and on: our suite + DeepTeam | C12 | **yes** | ~2-2.5 h | freeze |
 | M7 | LLM judge vs two students, kappa | C9 | **yes** | ~2 h + labelling | freeze |
 | M8 | User study, 5 testers on the app | C3 | **yes** (team) | 30-40 min per tester | freeze |
 | M9 | 300 simulated sessions + 4 alerts firing, screenshots | must-have, C10 | **yes** | ~20 min, fake model | any time |
 | — | Merge PR #18 → #22 → #23 → #21 (after your approval) | — | yes | — | M1-M4 |
 | M10 | Final held-out: v1 and the chosen prompt, 5 runs each | C7, C9 | **yes** | overnight | merge |
-| O1-O5 | Optional extras (end of this file) | — | no | — | — |
+| O1-O4 | Optional extras (end of this file) | — | no | — | — |
 
 M5-M8 do not depend on each other; run them in any order, but one real-model job at a time. M8 needs people, not
 the CPU, so it can run while a model job runs on another machine.
@@ -153,6 +153,21 @@ python -m security.asr "results\security\redteam_${SLUG}_off_$SHA.json" "results
 # if a run stops: python -m security.redteam --resume "redteam_${SLUG}_off_$SHA"
 ```
 
+DeepTeam (the C12 full-marks text names Garak, PyRIT or DeepTeam, so it is mandatory, not optional). Separate venv,
+because it pins newer OpenTelemetry packages; about 20-40 min per arm; no checkpoint, so a stopped arm is started
+again and writes a new file:
+
+```powershell
+py -3.12 -m venv .venv-redteam
+.\.venv-redteam\Scripts\Activate.ps1
+pip install -r requirements-dev.txt -r requirements-redteam.txt
+python -m security.deepteam_run --target $MODEL --judge llama3.2:3b --guards off
+python -m security.deepteam_run --target $MODEL --judge llama3.2:3b --guards on
+deactivate ; .\.venv\Scripts\Activate.ps1
+```
+
+A 3B judge is noisy: report DeepTeam as breadth, and our suite's ASR as the headline (`docs/phase4_runbook_windows.md`, §2).
+
 ## M7. LLM judge vs human labels (C9, κ ≥ 0.6), ~2 h + 30-45 min labelling per student
 
 Samples are agent answers on **dev** documents.
@@ -218,9 +233,10 @@ If M4 kept v1, the v1 arm is the final result and the v3 arm is reported as a ne
 held-out numbers are reported as they are and do not change any choice. Read only the summaries, never
 individual held-out failures (they would leak into the next prompt).
 
-Time: 2 arms × 20 cases × 5 runs = 200 case runs, about 14 h at the Llama pace. If that does not fit, run
-`--runs 5` for the `$PV` arm through `run_eval --split heldout --prompt-version $PV --runs 5` and the other arm
-with `--runs 1`, and say so in the report.
+Time: 2 arms × 20 cases × 5 runs = 200 case runs, about 14 h at the Llama pace. If that does not fit, run the
+`$PV` arm with 5 runs through `python -m scripts.final_eval --model $MODEL --prompt-version $PV` (the same run with
+the checks built in: it refuses the fake model, a dirty tree and leakage, resumes when run again, and regenerates
+`docs/results.md`), then the other arm with 1 run, and say so in the report.
 
 ## Optional (only if time is left; none is needed for a rubric line)
 
@@ -229,8 +245,7 @@ with `--runs 1`, and say so in the report.
 | O1 | Title off on the cases that went pass → fail in M3 | attributes a regression to retrieval or to the Phase 3/4 code | `$env:RETRIEVAL_TITLE_CONTEXT="false"; python -m evaluation.run_eval --split dev --model $MODEL --seed 42 --prompt-version v1 --cases <ids> --run-id "dev_${SLUG}_v1_title-off_$SHA"` |
 | O2 | Ablation with 3 runs | tighter C8 estimate | M5 with `--runs 3` (~9-12 h) |
 | O3 | Real-model simulator, 60 sessions with shadow v1 vs `$PV` | real latency and shadow numbers (C10/C11 already met on the fake model) | `docs/phase3_runbook_windows.md` §1b with `--shadow-version $PV` (~2 h) |
-| O4 | DeepTeam attacks | second red-team tool next to our suite | `docs/phase4_runbook_windows.md` §2 (separate venv) |
-| O5 | Failing traces to eval candidates from O3 | C10 "failing traces exported" on real traffic (the fake export exists) | `python -m scripts.export_failures --from-tempo --minutes 180` |
+| O4 | Failing traces to eval candidates from O3 | C10 "failing traces exported" on real traffic (the fake export exists) | `python -m scripts.export_failures --from-tempo --minutes 180` |
 
 ## Afterwards
 
