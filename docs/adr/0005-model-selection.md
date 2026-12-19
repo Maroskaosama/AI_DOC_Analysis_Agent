@@ -1,11 +1,8 @@
 # ADR 0005: Qwen 2.5 3B as the production model
 
-Status: **proposed; the team chose option A on Dec 19 2026** (keep Qwen, add the two missing code checks first; accepted only if M3 on dev shows 0 wrongly satisfied requirements and no extraction loss). The team selected Qwen 2.5 3B (80% vs 70% dev task
-success). Both files are now committed byte-for-byte and verified. **Against the decision rule below, written
-before the Qwen file was read, Qwen does not pass as is:** it is better on quality, escalation and infrastructure,
-but worse on one safety target (one critical requirement wrongly "satisfied", S3) and loses 5 extraction cases.
-See "Result against the decision rule" for the options.
-Rubric C2 (L02: at least two models compared on our own evals for quality, latency and cost).
+Status: **accepted** (Dec 19 2026). The team chose option A (keep Qwen, add the two missing code checks first);
+the M3 dev run met both conditions: 0 requirements wrongly "satisfied" and no extraction loss (8 of 8, Llama 7 of
+8). See "M3 gate".
 
 ## Context
 The agent runs on a local Ollama model in `docker compose` ($0 per task, no API key; plan Step 1). Two 3B models
@@ -95,6 +92,25 @@ Options for the team:
   **Chosen by the team on Dec 19.**
 - **B. Follow the rule: switch to Llama 3.2 3B** for the remaining experiments.
 - **C. Keep Qwen as is** and report the S3 failure as a known limitation.
+
+## M3 gate (done Dec 19)
+Qwen 2.5 3B, all 40 dev cases, commit `2daba53` (the two checks and the ADR 0004 retrieval change), Colab T4
+(`results/dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab.json`; every figure recomputed from its rows):
+
+| | Qwen at `2c6bccd` (laptop CPU) | **Qwen at `2daba53` (Colab T4)** | Gate |
+| --- | --- | --- | --- |
+| Task success | 80.0% (32/40) | **92.5% (37/40)** | — |
+| Requirements wrongly "satisfied" (S3) | 1 of 20 (critical) | **0 of 20** | met |
+| Extraction cases passed (S2) | 2 of 8 | **8 of 8** (Llama 7 of 8) | met |
+| Escalation accuracy | 1.00 | 0.95 (DOC_009, DOC_023 escalated unneeded) | — |
+| Routing / tool recall / precision / parameter accuracy | 1.00 / 0.933 / 0.978 / 0.937 | 1.00 / 0.925 / 0.971 / 0.929 | — |
+| Infrastructure failures | 0 | 0 | — |
+
+Case level: 6 fail → pass (every extraction), 1 pass → fail (DOC_009), exact McNemar p = 0.125. DOC_023 now
+comes back "unclear" and escalated (safe; still scored as a failure). DOC_009 lost the supplier in one extraction
+(RCA 0008; a model-side omission the option A code does not touch). Escalation accuracy is back to Llama's 0.95,
+so rule 2 ("not lower than Llama") still holds. Latency is not compared: the two runs ran on different hardware and
+Ollama versions as well as different code.
 
 ## Option A: what changed in code (Dec 19, PR #23)
 - `mcp_server/tools.py` `_ground_text_fields` + `document_processing/structured.py` `labelled_text_fields`:

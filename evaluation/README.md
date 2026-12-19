@@ -141,6 +141,7 @@ configuration.
 | llama3.2:3b, overnight | `8e2aa6d` (before PR #19) | 17.5% (7/40) | 7 pass, 4 wrong answers, 29 infrastructure failures (retro-classified: 26 timeouts, 2 connection resets, 1 runner crash) | routing 35%, escalation 65%, tool recall 25.6%, tool precision 27.0%, parameter accuracy 31.6%; latency over the 17 cases that did not crash only |
 | llama3.2:3b | `2c6bccd` (PR #19 + #20) | 70% (28/40) | 28 pass, 10 wrong answers, 2 infrastructure failures, 0 agent errors | routing 90%, escalation 95%, tool recall 80.63%, tool precision 83.25%, parameter accuracy 71.91%, requirement coverage 100%, latency p50 139.6 s, p95 646.4 s |
 | qwen2.5:3b | `2c6bccd` (same as above) | 80% (32/40) | 32 pass, 8 wrong answers, 0 infrastructure failures, 0 agent errors | routing 100%, escalation 100%, tool recall 93.33%, tool precision 97.75%, parameter accuracy 93.67%, requirement coverage 100%, latency p50 194.1 s, p95 603.5 s |
+| qwen2.5:3b, M3 (Colab T4 GPU) | `2daba53` (option A checks + BM25 + title) | 92.5% (37/40) | 37 pass, 3 wrong answers, 0 infrastructure failures, 0 agent errors | routing 100%, escalation 95%, tool recall 92.5%, tool precision 97.13%, parameter accuracy 92.85%, requirement coverage 100%, latency p50 6.1 s, p95 20.8 s (GPU: not comparable with the CPU rows) |
 
 Both Llama rows are verified against their committed files (`results/models_dev_ollama-llama3.2-3b.json`,
 `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json`). Case level: 21 cases gained, 0 lost, exact McNemar

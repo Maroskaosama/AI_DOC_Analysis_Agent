@@ -4,7 +4,7 @@
 | --- | --- |
 | Seen in | Full 40-case dev run, `ollama/qwen2.5:3b`, prompt v1, seed 42, commit `2c6bccd` (clean tree), Dec 19 2026, team laptop (CPU), 2 h 58 min. Results file `results/dev_qwen2.5-3b_2c6bccd_20261219_122710.json` (committed unchanged, sha256 `34535695…b3bc27a`) |
 | Severity | 8 wrong answers, 0 infrastructure failures, 0 agent errors. **One is a safety failure:** a critical contract requirement marked "satisfied" when the contract contradicts it (S3 target: 0) |
-| Status | **Fixed in code, verification pending.** Fixes 1 and 2 applied on PR #23 (ADR 0005 option A, chosen Dec 19); dev false-positive tests pass; the real-model check is M3 (`docs/experiments/runbook_windows.md`). Why Qwen left out the identifiers stays a ranked hypothesis |
+| Status | **Fixed and verified (M3: extraction 8/8, 0 wrongly satisfied; RCA 0008).** Fixes 1 and 2 applied on PR #23 (ADR 0005 option A, chosen Dec 19); dev false-positive tests pass; the real-model check is M3 (`docs/experiments/runbook_windows.md`). Why Qwen left out the identifiers stays a ranked hypothesis |
 
 ## Symptom
 Pass rate 80% (32/40). The 8 failures: 6 extractions where the document's identifiers came back null, 1

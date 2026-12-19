@@ -1,5 +1,10 @@
 # Remaining experiments: one runbook (Windows PowerShell, Qwen 2.5 3B)
 
+> **Dec 19, after M3:** M1-M3 are done (M3 ran on Colab, ADR 0004 and ADR 0005 accepted). Every remaining **model
+> run** (M4-M7, M10, DOC_009 diagnostics) now runs on Google Colab with Drive checkpoints:
+> [`runbook_colab.md`](runbook_colab.md). Use this file only for M8 (user study, app in Docker) and M9 (simulator
+> into Grafana, fake model), which need Docker, and for the mandatory/optional overview below.
+
 This replaces `qwen_runbook_windows.md` and the experiment parts of `docs/experiments_windows.md`,
 `docs/phase3_runbook_windows.md` and `docs/phase4_runbook_windows.md` for what is left. Those files stay as
 background; when they disagree with this one, this one wins.

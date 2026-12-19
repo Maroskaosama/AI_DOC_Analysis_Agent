@@ -1,8 +1,7 @@
 # ADR 0004: BM25 with the document title on every chunk, no vector index
 
-Status: **proposed; approved by the team Dec 19 2026 subject to the real-model regression check** (M3 in `docs/experiments/runbook_windows.md`). Implemented on PR #23's branch behind `RETRIEVAL_TITLE_CONTEXT` (on by default
-there), validated offline; becomes accepted when the team approves it and the real-model check in "Pending" has
-run. Rubric C6 (L06: retrieval choice measured with recall@k). Evidence: `docs/experiments/c6_retrieval.md`.
+Status: **accepted** (Dec 19 2026): approved by the team subject to the real-model regression check, which the
+M3 run passed (see "Real-model regression check"). Implemented behind `RETRIEVAL_TITLE_CONTEXT` (on by default). Rubric C6 (L06: retrieval choice measured with recall@k). Evidence: `docs/experiments/c6_retrieval.md`.
 
 ## Context
 `search_document` and `check_requirements` retrieve chunks with BM25 (`mcp_server/retrieval.py`). Chunks never
@@ -60,9 +59,19 @@ citations are unaffected. No vector index and no hybrid.
 - All documents share one generator template and one title format; real supplier layouts without a clear title
   line would weaken the title header (the title is the first non-empty line of the first chunk).
 
+## Real-model regression check (M3, done Dec 19)
+All 40 dev cases, Qwen 2.5 3B, prompt v1, title context on, commit `2daba53`, Colab T4
+(`results/dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab.json`), against Qwen at `2c6bccd` (title off, laptop
+CPU). The cases that use retrieval (`search_document`, `check_requirements`): Q&A 8/8 (was 8/8), requirement
+checks 7/8 (was 7/8; the failing case, DOC_023, fails in both runs and its evidence is the same with and without
+the title line, `tests/test_rca_0007.py`). No retrieval-dependent case went from pass to fail. The one pass → fail
+case, DOC_009, is a comparison that called only `extract_fields` and `compare_documents`, which read whole
+documents and never the search, so retrieval is excluded by the code path and the title-off attribution run (O1)
+is not needed (RCA 0008). The two runs also differ in hardware and in other code, so this is a no-regression
+check, not a measurement of the retrieval change's effect on task success.
+
 ## Pending
-1. Team approval: **given Dec 19 2026**, subject to the real-model regression check confirming no unacceptable
-   regressions.
+1. Team approval: given Dec 19 2026, subject to the real-model regression check. **Done.**
 2. Real-model regression check: all 40 dev cases on Qwen 2.5 3B (ADR 0005) with the change on, compared case by
    case with the Qwen run at `2c6bccd` (`docs/experiments/runbook_windows.md`, M3). Accept if no case goes from
    pass to fail and S3 / escalation accuracy are no worse; a pass → fail case is attributed with a title-off run

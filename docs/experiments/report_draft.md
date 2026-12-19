@@ -11,11 +11,11 @@ regenerate from a committed file with one command (`scripts/results_report.py` o
 | --- | --- | --- | --- |
 | Q0 | How long does the check take by hand, and how much do people catch? | C1 | measured: 4 testers, recall 100%, precision 90.91%, median 3 min per check |
 | Q1 | How well does the agent do the four workflows on the 40 dev cases with a local 3B model? | C2, C9 | both done and verified: Llama 70%, Qwen 80% |
-| Q2 | Which local model should the agent use (quality, latency, cost)? | C2 | Qwen, option A: two missing code checks added first, gated by the M3 dev run (ADR 0005) |
+| Q2 | Which local model should the agent use (quality, latency, cost)? | C2 | Qwen 2.5 3B, ADR 0005 accepted after the M3 gate (92.5% dev, 0 wrongly satisfied) |
 | Q3 | Did the eval hardening and the smoke-test fixes change the outcome of a full run? | C9, C11 | yes: +21 cases, 0 worse, exact McNemar p ≈ 1e-6; attribution to one change not claimed |
 | Q4 | Why do the remaining cases fail? | C11 | RCA 0006 (Llama, 12 cases) and RCA 0007 (Qwen, 8 cases): value sources and missing code checks confirmed, model-side reasons ranked hypotheses |
 | Q5 | Does prompt v2 (exemplars + Reflexion lessons) help on held-out? | C7 | waits for a real-model dev run to build v2 from, then `make learning` |
-| Q6 | Retrieval quality (recall@k) | C6 | done with real embeddings: BM25 + title wins (r@3 1.00); ADR 0004 approved subject to the real-model regression check |
+| Q6 | Retrieval quality (recall@k) | C6 | done with real embeddings: BM25 + title wins (r@3 1.00); ADR 0004 accepted after the M3 real-model check |
 
 ## 2. Setup
 
@@ -185,6 +185,28 @@ proposed): BM25 with the title line on every chunk, no vector index; implemented
 synthetic template, designed on the test queries, one embedding model):
 `docs/experiments/c6_retrieval.md`.
 
+### 3.8b M3: the dev gate on the final code (ADR 0004, ADR 0005)
+
+Qwen 2.5 3B, 40 dev cases, commit `2daba53` (option A checks + BM25 + title), Colab T4; recomputed from
+`results/dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab.json`:
+
+| Metric | Qwen `2c6bccd` (laptop CPU) | Qwen `2daba53` (Colab T4) |
+| --- | --- | --- |
+| Task success | 80.0% (32/40) | **92.5% (37/40)**, Wilson 95% CI 80.1% to 97.4% |
+| Extraction / comparison / requirement / Q&A | 25% / 94% / 88% / 100% | **100%** / 88% / 88% / 100% |
+| Routing / escalation accuracy | 100% / 100% | 100% / 95% |
+| Tool recall / precision / parameter accuracy | 93.3% / 97.8% / 93.7% | 92.5% / 97.1% / 92.9% |
+| Requirements wrongly "satisfied" | 1 (critical) | **0** |
+| Outcomes | 32 pass, 8 wrong, 0 infrastructure | 37 pass, 3 wrong, 0 infrastructure |
+
+Case level: 6 fail → pass (all six identifier losses, attributable to the identifier grounding: the code now takes
+printed numbers whatever the model answers), 1 pass → fail (DOC_009), 2 fail → fail; exact McNemar p = 0.125.
+DOC_009 lost the supplier in one of its two extractions, so the comparison raised `missing_field` and escalated on
+low confidence; retrieval is excluded by the code path, option A does not touch `supplier`, and the model-side
+reason is a hypothesis (RCA 0008). DOC_023 is now "unclear" and escalated instead of wrongly "satisfied": the
+safe outcome, still a scored failure. Both gates are met: ADR 0005 (0 wrongly satisfied, extraction 8/8) and ADR
+0004 (no retrieval-dependent case regressed); both ADRs are accepted.
+
 ### 3.9 Learning (Q5), ablation, red team
 Unchanged from `evaluation/README.md` (Phase 2) and `docs/phase4_security.md`; each still needs its real-model
 run. Remaining experiments, prioritized: `docs/experiments/runbook_windows.md`. C1/C2/C6 together:
@@ -197,7 +219,11 @@ run. Remaining experiments, prioritized: `docs/experiments/runbook_windows.md`. 
 - **40 cases.** A 95% interval is about ±13 points around 70%; two models within ~10 points are not
   distinguishable without a paired test.
 - **Dev cases used for development.** Four dev cases drove the PR #20 fixes; held-out is the unbiased test.
-- **Laptop CPU.** Latency is this machine's, not a server's; infrastructure failures depend on memory and load.
+- **Two environments.** The `2c6bccd` runs ran on the team laptop's CPU; M3 ran on Colab (Tesla T4 GPU, Python
+  3.12.16, Ollama 0.40.25, as reported by the team; the results files record commit, model, seed and limits, not
+  hardware). Median latency fell from 194 s to 6.1 s per case, but code and Ollama version changed too, so the
+  drop is not attributed to the GPU alone, and no latency is compared across environments. Outputs can also differ
+  across runtimes at temperature 0 (RCA 0008, DOC_009). Every later model run uses the same Colab setup.
 - **Before/after confounded** (3.4).
 - **Before-run outcomes are retro-classified.** The overnight code did not record outcomes; its 29
   infrastructure failures are read off the recorded error text with today's scorer patterns.
@@ -211,8 +237,8 @@ touched.
 2. Decide which confirmed fixes go in before the freeze (RCA 0007: identifier grounding, numeric consistency for
    "satisfied", compare plans with `calculate_totals`). They go in before M3, because M3 is the dev reference run
    on the final code.
-3. ADR 0004 real-model regression check on all 40 dev cases (M3).
-4. Prompt v3 from the Qwen dev failures, chosen against v1 on dev (M4). Then freeze.
+3. Done: M3 (92.5%), ADR 0004 and ADR 0005 accepted, RCA 0008.
+4. Prompt v3 (built from the M3 dev failures, committed) against v1 on dev (M4), DOC_009 diagnostics (D1-D2). Then freeze. Commands: `docs/experiments/runbook_colab.md`.
 5. Ablation, red team, judge kappa, user study, simulator screenshots (M5-M9).
 6. After the merge: held-out v1 vs the chosen prompt, 5 runs per case; reported, never used to change a choice
    (M10).

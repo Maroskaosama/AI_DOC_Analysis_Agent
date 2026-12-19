@@ -6,8 +6,8 @@ means the run has not happened; nothing is estimated in its place.
 | Criterion | Status | Evidence |
 | --- | --- | --- |
 | **C1 Use case** | Human baseline measured (4 testers); agent side measured on dev | `docs/use_case.md`, `evaluation/user_study/c1_baseline.csv`, `results/c1_baseline_20261219T145144Z.json`, `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json` |
-| **C2 Design** | Both models measured at `2c6bccd` and verified: Qwen 80% vs Llama 70%, paired McNemar p = 0.42; Qwen selected by the team but **fails the pre-stated safety rule** (1 critical requirement wrongly satisfied); option A chosen: keep Qwen with two code checks, gated by M3 (ADR 0005) | ADRs 0001-0004, `results/models_dev_ollama-llama3.2-3b.json`, `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json`, `results/dev_qwen2.5-3b_2c6bccd_20261219_122710.json`, `results/model_comparison_dev_2c6bccd.json`, ADR 0005, RCA 0007 |
-| **C6 Memory** | recall@k measured with real embeddings; winner chosen and implemented behind a flag (ADR 0004) | `results/recall_at_k_ollama-nomic-embed-text.json`, `results/recall_at_k.json`, `results/retrieval_fresh_check.json` |
+| **C2 Design** | Both models measured at `2c6bccd` and verified: Qwen 80% vs Llama 70%, paired McNemar p = 0.42; Qwen selected by the team but **fails the pre-stated safety rule** (1 critical requirement wrongly satisfied); option A: two code checks added; **M3 gate met** (92.5%, 0 wrongly satisfied), ADR 0005 accepted | ADRs 0001-0004, `results/models_dev_ollama-llama3.2-3b.json`, `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json`, `results/dev_qwen2.5-3b_2c6bccd_20261219_122710.json`, `results/model_comparison_dev_2c6bccd.json`, ADR 0005, RCA 0007 |
+| **C6 Memory** | recall@k measured with real embeddings; winner chosen, on by default, real-model check passed (ADR 0004 accepted) | `results/recall_at_k_ollama-nomic-embed-text.json`, `results/recall_at_k.json`, `results/retrieval_fresh_check.json` |
 
 ## C1: baseline and targets
 
@@ -84,6 +84,20 @@ one numeric-comparison error with no code check; the compare-plan gap shared wit
 add the two missing code checks (identifier grounding; numeric consistency for "satisfied"), and accept the ADR
 only if M3 on dev shows 0 wrongly satisfied requirements and no extraction loss.
 
+**M3 gate (Dec 19): met, ADR 0005 accepted.** Qwen 2.5 3B at `2daba53` (the two checks + BM25 + title), Colab
+T4, 40 dev cases: **92.5% (37/40)**, 0 of 20 requirements wrongly satisfied, extraction 8 of 8, routing 100%,
+escalation 95%, tool recall / precision / parameter accuracy 92.5% / 97.1% / 92.9%, 0 infrastructure failures
+(`results/dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab.json`, recomputed from its rows). Against Qwen at
+`2c6bccd`: 6 fail → pass (all extractions), 1 pass → fail (DOC_009: the model left the supplier out of one
+extraction), exact McNemar p = 0.125. Remaining failures: DOC_009, DOC_012 (compare plan without
+`calculate_totals`), DOC_023 (now "unclear" and escalated: safe, still scored as a failure). RCA 0008.
+
+**Environments.** The `2c6bccd` runs (both models) ran on the team laptop's CPU; M3 ran on Colab with a Tesla T4
+GPU, Python 3.12.16, Ollama 0.40.25 (team-reported; the results files do not record hardware). Median latency per
+case fell from 194 s to 6.1 s, but the runs also differ in code and Ollama version, so the drop is not attributed
+to the hardware alone, and latency is never compared across the two environments. All later model runs use the
+same Colab T4 setup (`docs/experiments/runbook_colab.md`).
+
 Before/after for Llama on the same 40 cases: 21 cases gained, 0 lost, exact McNemar p ≈ 9.5 × 10⁻⁷; every gained
 case was an infrastructure failure in the old run, so this compares two configurations
 (`docs/experiments/llama_before_after.md`).
@@ -98,8 +112,8 @@ case was an infrastructure failure in the old run, so this compares two configur
 | **BM25 + title** | **0.87** | **1.00** | **1.00** | **0.93** |
 
 30 queries, 63 chunks; fresh-query check on 264 further queries: recall@3 0.91 → 1.00. Decision: BM25 with the
-document title line on every chunk, no vector index (ADR 0004, proposed; implemented behind
-`RETRIEVAL_TITLE_CONTEXT`; real-model check pending). Write and expiry policy and citations: unchanged from the
+document title line on every chunk, no vector index (ADR 0004, accepted; implemented behind
+`RETRIEVAL_TITLE_CONTEXT`; real-model check passed in M3: no retrieval-dependent case regressed). Write and expiry policy and citations: unchanged from the
 plan (documents and chunks expire after 7 days, human-approved corrections after 90, every answer cites chunks).
 Details and limitations: `docs/experiments/c6_retrieval.md`.
 
@@ -111,5 +125,5 @@ That file lives on the Phase 5 branch, which this PR cannot change; paste these 
 | Criterion | Requirement for full marks | Evidence | Regenerate / show | Status |
 |---|---|---|---|---|
 | C1 Use case (5) | Baseline quantified; why an agent; 3-5 scenarios with numeric targets | `docs/use_case.md`, `docs/timing_sheet.md`; agent vs targets in `docs/experiments/results_consolidated.md` (Llama 3.2 3B dev) | `python -m evaluation.c1_baseline`; `results/c1_baseline_20261219T145144Z.json`; `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json` | Done: human baseline measured (4 testers: recall 100%, precision 90.91%, F1 95.24%, median 3 min per check); agent vs targets on dev; final row from the held-out run |
-| C2 Design (7) | Architecture + ADRs; 2+ models compared on own evals (quality, latency, cost) | ADRs 0001-0005; `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json`, `results/dev_qwen2.5-3b_2c6bccd_20261219_122710.json`, `results/model_comparison_dev_2c6bccd.json`; paired test `results/drift_runs_dev_llama3.2-3b_2c6bccd_20261219_092547_vs_dev_qwen2.5-3b_2c6bccd_20261219_122710.json`; RCA 0007 | `python -m evaluation.compare_models --from <llama> <qwen>`; `python -m evaluation.drift_runs <llama> <qwen>` | Done: 2 models on 40 dev cases for quality, latency, tokens and $0 cost (Qwen 80%, Llama 70%, McNemar p = 0.42); Qwen kept (option A) with two code checks; ADR 0005 accepted after the M3 dev gate |
-| C6 Memory (7) | recall@k on 30+ queries; write and expiry policy; cited sources | `results/recall_at_k_ollama-nomic-embed-text.json` (real embeddings), `results/recall_at_k.json`, `results/retrieval_fresh_check.json`, ADR 0004, `docs/experiments/c6_retrieval.md`, `common/db.py` expiry | `python -m evaluation.recall_at_k --embed ollama/nomic-embed-text`; `python -m scripts.retrieval_fresh_check` | Measured; BM25 + title chosen (r@3 1.00), implemented behind a flag; real-model check pending |
+| C2 Design (7) | Architecture + ADRs; 2+ models compared on own evals (quality, latency, cost) | ADRs 0001-0005; `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json`, `results/dev_qwen2.5-3b_2c6bccd_20261219_122710.json`, `results/model_comparison_dev_2c6bccd.json`, `results/dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab.json` (M3); paired test `results/drift_runs_dev_llama3.2-3b_2c6bccd_20261219_092547_vs_dev_qwen2.5-3b_2c6bccd_20261219_122710.json`; RCA 0007 | `python -m evaluation.compare_models --from <llama> <qwen>`; `python -m evaluation.drift_runs <llama> <qwen>` | Done: 2 models on 40 dev cases for quality, latency, tokens and $0 cost (Qwen 80%, Llama 70%, McNemar p = 0.42); Done: Qwen kept with two code checks; M3 gate met (92.5%, 0 wrongly satisfied, extraction 8/8), ADR 0005 accepted |
+| C6 Memory (7) | recall@k on 30+ queries; write and expiry policy; cited sources | `results/recall_at_k_ollama-nomic-embed-text.json` (real embeddings), `results/recall_at_k.json`, `results/retrieval_fresh_check.json`, ADR 0004, `docs/experiments/c6_retrieval.md`, `common/db.py` expiry | `python -m evaluation.recall_at_k --embed ollama/nomic-embed-text`; `python -m scripts.retrieval_fresh_check` | Done: BM25 + title chosen (r@3 1.00), on by default; ADR 0004 accepted after the M3 real-model check (no retrieval-dependent regression) |
