@@ -15,6 +15,13 @@ class Settings(BaseSettings):
     llm_api_base: str | None = None  # e.g. http://ollama:11434
     llm_temperature: float = 0.0
     llm_timeout_s: float = 60.0
+    # Local-hardware bounds (evaluation/README.md, "Running on a laptop"). A runaway generation or an
+    # oversized prompt is what made CPU runs time out, so both are capped instead of raising the timeout.
+    llm_max_tokens: int = 1024          # cap on generated tokens per call
+    llm_num_ctx: int = 8192             # context window asked from Ollama (fixed, so memory use is predictable)
+    llm_max_retries: int = 1            # extra attempts for transient errors (timeout, connection, 5xx)
+    llm_retry_backoff_s: float = 2.0    # first backoff; doubles per attempt
+    llm_recovery_wait_s: float = 90.0   # how long to wait for the model server to come back before giving up
 
     # Storage
     data_dir: Path = Path("data")

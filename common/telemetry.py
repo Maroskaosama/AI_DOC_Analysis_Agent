@@ -63,6 +63,7 @@ meter = metrics.get_meter("aidoc")
 
 llm_tokens = meter.create_counter("aidoc_llm_tokens", unit="token", description="LLM tokens by direction and model")
 llm_cost = meter.create_counter("aidoc_llm_cost_usd", unit="USD", description="LLM cost")
+llm_errors = meter.create_counter("aidoc_llm_errors", description="LLM call failures by model, kind and whether a retry recovered")
 tool_calls = meter.create_counter("aidoc_tool_calls", description="Tool calls by tool and status")
 task_latency = meter.create_histogram("aidoc_task_latency_seconds", unit="s", description="End-to-end task latency")
 tasks = meter.create_counter("aidoc_tasks", description="Tasks by workflow and outcome")

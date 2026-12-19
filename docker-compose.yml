@@ -43,6 +43,11 @@ services:
     image: ollama/ollama:latest
     environment:
       OLLAMA_KEEP_ALIVE: 24h       # keep the model in memory; a cold load costs tens of seconds
+      # Laptop limits: one request and one model at a time, fixed context (matches LLM_NUM_CTX), so
+      # memory use stays predictable and the runner is not killed for lack of RAM mid-run.
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_CONTEXT_LENGTH: "8192"
     volumes: [ollama-models:/root/.ollama]
     ports: ["11434:11434"]
     healthcheck:

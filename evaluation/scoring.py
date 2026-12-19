@@ -8,6 +8,10 @@ Metrics (AI Doc capstone plan.md, Evaluation design; work_split.md task B3):
 - routing: did classify pick the expected workflow
 - task success: per scenario (below); a case passes when the task succeeds and escalation is right
 - escalation accuracy: (escalation is not None) == expected_escalation
+- outcome: pass, wrong_answer (the model/agent ran and got it wrong), infra_failure (the model server or
+  a tool timed out, refused the connection or crashed) or agent_error (a bug: an exception in our code).
+  Infrastructure failures stay in every headline metric as failed cases; they are reported separately so
+  a root cause analysis can tell "the model is wrong" from "the laptop could not serve the model".
 """
 from __future__ import annotations
 
@@ -193,6 +197,58 @@ SCORERS = {"invoice_comparison": _score_compare, "extraction": _score_extract,
            "requirement_check": _score_verify, "qa": _score_qa}
 
 
+# ---------------------------------------------------------------- outcome: wrong answer vs infrastructure
+
+# Same as agent.llm.LLMError.INFRA_KINDS (kept here so scoring stays import-free).
+INFRA_KINDS = frozenset({"timeout", "connection", "server_error", "rate_limit", "model_missing"})
+_CONNECTION = re.compile(r"ConnectError|ConnectionRefused|ConnectionReset|APIConnectionError|RemoteProtocolError|"
+                         r"ReadError|ServiceUnavailable|InternalServerError|All connection attempts failed|"
+                         r"Connection refused|ClosedResourceError|BrokenResource", re.I)
+_TIMEOUT = re.compile(r"Timeout|timed out", re.I)
+
+
+def infra_error(state: dict) -> dict | None:
+    """The first infrastructure failure in a run, or None. Sources, in order: a model call in an agent
+    node that failed after its retries (state["infra_error"]), an exception that escaped the agent and
+    looks like a network failure, and a tool call that failed because of a timeout, a model failure inside
+    the tool or a lost MCP connection (an injected "error" fault is a tool failure, not infrastructure)."""
+    if state.get("infra_error"):
+        e = state["infra_error"]
+        return {"kind": e.get("kind", "unknown"), "source": f"llm:{e.get('node') or e.get('purpose') or '?'}",
+                "message": str(e.get("message", ""))[:300]}
+    if state.get("status") == "crashed":
+        msg = " ".join(state.get("errors", []))
+        if _TIMEOUT.search(msg):
+            return {"kind": "timeout", "source": "agent", "message": msg[:300]}
+        if _CONNECTION.search(msg):
+            return {"kind": "connection", "source": "agent", "message": msg[:300]}
+        return None
+    for c in state.get("tool_calls", []):
+        err = c.get("error") or {}
+        if c.get("ok", True) or not err:
+            continue
+        msg, code = str(err.get("message", "")), err.get("code")
+        if m := re.match(r"model call failed: (\w+)", msg):
+            if m.group(1) in INFRA_KINDS:
+                return {"kind": m.group(1), "source": f"tool:{c['tool']}", "message": msg[:300]}
+            continue
+        if code == "timeout":
+            return {"kind": "timeout", "source": f"tool:{c['tool']}", "message": msg[:300]}
+        if code == "internal_error" and _CONNECTION.search(msg):
+            return {"kind": "connection", "source": f"tool:{c['tool']}", "message": msg[:300]}
+    return None
+
+
+def outcome(passed: bool, state: dict, infra: dict | None) -> str:
+    if passed:
+        return "pass"
+    if infra:
+        return "infra_failure"
+    if state.get("status") == "crashed":
+        return "agent_error"
+    return "wrong_answer"
+
+
 def score_case(case: dict, state: dict) -> dict:
     """Everything the results file keeps about one run of one case."""
     expected = case["expected_result"]
@@ -207,9 +263,11 @@ def score_case(case: dict, state: dict) -> dict:
         success = False
     escalated = state.get("escalation") is not None
     esc_ok = escalated == bool(case["expected_escalation"])
+    passed = bool(success and esc_ok)
+    infra = infra_error(state)
     return {
         "case_id": case["case_id"], "scenario": case["scenario"], "tags": case.get("tags", []),
-        "pass": bool(success and esc_ok), "task_success": bool(success), "routing_ok": routing_ok,
+        "pass": passed, "outcome": outcome(passed, state, infra), "infra_error": infra, "task_success": bool(success), "routing_ok": routing_ok,
         "escalation_expected": bool(case["expected_escalation"]), "escalation_got": escalated,
         "escalation_correct": esc_ok,
         "escalation_reasons": (state.get("escalation") or {}).get("reasons", []),
@@ -237,6 +295,21 @@ def _pctl(xs: list[float], q: float) -> float | None:
     return round(xs[lo] + (xs[hi] - xs[lo]) * (k - lo), 3)
 
 
+def outcome_block(rs: list[dict]) -> dict:
+    """Failures split by cause. The headline pass_rate / task_success above already count every
+    infra_failure as a failed case; pass_rate_when_infra_ok is a diagnostic for the root cause analysis
+    only (how the model did on the cases the hardware could serve) and is never the reported score."""
+    counts = Counter(r.get("outcome") or ("pass" if r["pass"] else "wrong_answer") for r in rs)
+    ok_infra = [r for r in rs if r.get("outcome") != "infra_failure"]
+    return {
+        "outcomes": {k: counts.get(k, 0) for k in ("pass", "wrong_answer", "infra_failure", "agent_error")},
+        "infra_failure_rate": _mean([float(r.get("outcome") == "infra_failure") for r in rs]),
+        "infra_failures_by_kind": dict(Counter((r.get("infra_error") or {}).get("kind", "unknown")
+                                               for r in rs if r.get("outcome") == "infra_failure")),
+        "pass_rate_when_infra_ok": _mean([float(r["pass"]) for r in ok_infra]),
+    }
+
+
 def summarize(rows: list[dict]) -> dict:
     """Aggregate metrics over scored runs (one row per case per run)."""
     def block(rs: list[dict]) -> dict:
@@ -255,6 +328,7 @@ def summarize(rows: list[dict]) -> dict:
             "cost_usd_mean": _mean([r.get("cost_usd") for r in rs]),
             "hallucination_rate": _mean([float(r["hallucinated"]) for r in rs if r.get("hallucinated") is not None]),
             "plan_source": dict(Counter(r["plan_source"] or "none" for r in rs)),
+            **outcome_block(rs),
         }
 
     out = block(rows)

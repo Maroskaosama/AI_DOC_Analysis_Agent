@@ -1,9 +1,14 @@
 """Thin LLM wrapper over LiteLLM so any provider can be swapped with LLM_MODEL
-(e.g. "ollama/qwen2.5:3b" or "ollama/llama3.2:3b", served free by the
-ollama container).
+(e.g. "ollama/qwen2.5:3b", "ollama/llama3.2:3b" or "ollama/qwen2.5:1.5b" for quick local work,
+served free by the ollama container).
 
-Every call records model, tokens, latency and cost on an OTel span; this is the
+Every call records model, tokens, latency, cost, attempts and truncation on an OTel span; this is the
 raw data for the C2 model comparison (quality / latency / cost per task).
+
+Local hardware guards: generation is capped (LLM_MAX_TOKENS), the context window is fixed
+(LLM_NUM_CTX) and prompts are trimmed to fit it, transient failures are retried after a readiness
+check, and every failure leaves as an LLMError with a kind, so callers can tell an infrastructure
+failure from a wrong answer.
 """
 from __future__ import annotations
 
@@ -13,7 +18,13 @@ import time
 from dataclasses import dataclass
 
 from common.config import get_settings
-from common.telemetry import llm_cost, llm_tokens, span
+from common.telemetry import llm_cost, llm_errors, llm_tokens, span
+
+# Short structured answers need few tokens; everything else gets LLM_MAX_TOKENS.
+_SHORT_PURPOSES = {"classify": 256, "rewrite_query": 256}
+_CHARS_PER_TOKEN = 3.5      # conservative for English + numbers, so the estimate errs towards trimming
+_CTX_MARGIN_TOKENS = 64     # chat template overhead
+_sleep = time.sleep         # tests replace it
 
 
 @dataclass
@@ -24,12 +35,111 @@ class LLMResult:
     output_tokens: int
     cost_usd: float
     latency_s: float
+    attempts: int = 1
+    truncated: bool = False         # the model hit max_tokens (finish_reason == "length")
+    prompt_trimmed: bool = False    # the prompt was shortened to fit LLM_NUM_CTX
+
+
+class LLMError(RuntimeError):
+    """A model call that failed after its retries. `kind` says whose fault it is:
+    infrastructure (timeout, connection, server_error, rate_limit, model_missing) or the request itself
+    (context_window, bad_request, auth, unknown). Callers turn it into a failed task, never a crash."""
+
+    INFRA_KINDS = frozenset({"timeout", "connection", "server_error", "rate_limit", "model_missing"})
+
+    def __init__(self, kind: str, message: str, attempts: int = 1, purpose: str = ""):
+        super().__init__(f"{kind}: {message}")
+        self.kind, self.message, self.attempts, self.purpose = kind, message, attempts, purpose
+
+    @property
+    def infra(self) -> bool:
+        return self.kind in self.INFRA_KINDS
+
+    def as_dict(self) -> dict:
+        return {"kind": self.kind, "message": self.message[:300], "attempts": self.attempts,
+                "purpose": self.purpose, "infra": self.infra}
+
+
+def classify_error(e: BaseException) -> tuple[str, bool]:
+    """(kind, retryable) for a provider exception. Goes by class names in the MRO so it covers LiteLLM,
+    OpenAI, httpx and builtin exceptions without importing them. Order matters: LiteLLM's Timeout is
+    also an APIConnectionError, and ContextWindowExceededError is also a BadRequestError."""
+    names = {c.__name__ for c in type(e).__mro__}
+    if isinstance(e, LLMError):
+        return e.kind, e.infra and e.kind != "model_missing"
+    if "ContextWindowExceededError" in names:
+        return "context_window", False
+    if names & {"Timeout", "APITimeoutError", "TimeoutError", "TimeoutException", "ReadTimeout", "ConnectTimeout"}:
+        return "timeout", True
+    if "NotFoundError" in names:
+        return "model_missing", False     # e.g. "model 'qwen2.5:1.5b' not found, try pulling it first"
+    if "RateLimitError" in names:
+        return "rate_limit", True
+    if names & {"ServiceUnavailableError", "InternalServerError", "BadGatewayError"}:
+        return "server_error", True       # e.g. Ollama's "model runner has unexpectedly stopped" (out of memory)
+    if names & {"APIConnectionError", "ConnectionError", "ConnectError", "RemoteProtocolError", "ReadError",
+                "NetworkError", "ConnectionResetError", "BrokenPipeError"}:
+        return "connection", True
+    if names & {"AuthenticationError", "PermissionDeniedError"}:
+        return "auth", False
+    if "BadRequestError" in names:
+        return "bad_request", False
+    return "unknown", False
+
+
+def max_tokens_for(purpose: str) -> int:
+    cap = get_settings().llm_max_tokens
+    return min(cap, _SHORT_PURPOSES.get(purpose, cap))
+
+
+def estimate_tokens(text: str) -> int:
+    return int(len(text) / _CHARS_PER_TOKEN) + 1
+
+
+def fit_context(messages: list[dict], num_ctx: int, max_tokens: int) -> tuple[list[dict], bool]:
+    """Keep the prompt inside the context window. Ollama silently drops the *start* of an oversized prompt
+    (the system prompt and instructions go first), so we cut the middle of the longest message instead and
+    say so in the text. Returns (messages, trimmed)."""
+    budget = num_ctx - max_tokens - _CTX_MARGIN_TOKENS
+    used = sum(estimate_tokens(m["content"]) for m in messages)
+    if used <= budget or budget <= 0:
+        return messages, False
+    i = max(range(len(messages)), key=lambda k: len(messages[k]["content"]))
+    text = messages[i]["content"]
+    keep_chars = max(0, len(text) - int((used - budget) * _CHARS_PER_TOKEN) - 80)
+    head, tail = text[: keep_chars * 2 // 3], text[len(text) - keep_chars // 3:] if keep_chars else ""
+    out = [dict(m) for m in messages]
+    out[i]["content"] = f"{head}\n[... {len(text) - keep_chars} characters left out to fit the context window ...]\n{tail}"
+    return out, True
+
+
+def _is_ollama(model: str) -> bool:
+    return model.startswith(("ollama/", "ollama_chat/"))
+
+
+def _litellm_call(messages: list[dict], max_tokens: int, json_mode: bool, timeout: float):
+    import litellm
+
+    s = get_settings()
+    kwargs: dict = {"max_tokens": max_tokens}
+    if s.llm_api_base:
+        kwargs["api_base"] = s.llm_api_base
+    if json_mode:
+        kwargs["response_format"] = {"type": "json_object"}
+    if _is_ollama(s.llm_model):
+        kwargs["num_ctx"] = s.llm_num_ctx     # Ollama option; otherwise the server default applies
+    return litellm.completion(model=s.llm_model, messages=messages, temperature=s.llm_temperature,
+                              timeout=timeout, num_retries=0, **kwargs)
 
 
 def complete(messages: list[dict], purpose: str, json_mode: bool = False) -> LLMResult:
+    """One model call. Transient failures (timeout, connection refused, 5xx) are retried LLM_MAX_RETRIES
+    times; before retrying a connection or server error it waits for the server to be ready again.
+    Raises LLMError (never a provider exception) when the call cannot be completed."""
     s = get_settings()
     start = time.perf_counter()
     with span("llm.call", **{"gen_ai.request.model": s.llm_model, "llm.purpose": purpose}) as sp:
+        attempts, truncated, trimmed = 1, False, False
         if s.llm_model == "fake":
             text = _fake(messages, purpose)
             in_tok = sum(len(m["content"].split()) for m in messages)
@@ -37,15 +147,15 @@ def complete(messages: list[dict], purpose: str, json_mode: bool = False) -> LLM
         else:
             import litellm
 
-            kwargs = {}
-            if s.llm_api_base:
-                kwargs["api_base"] = s.llm_api_base
-            if json_mode:
-                kwargs["response_format"] = {"type": "json_object"}
-            resp = litellm.completion(
-                model=s.llm_model, messages=messages, temperature=s.llm_temperature, timeout=s.llm_timeout_s, **kwargs
-            )
-            text = resp.choices[0].message.content or ""
+            max_tokens = max_tokens_for(purpose)
+            messages, trimmed = fit_context(messages, s.llm_num_ctx, max_tokens)
+            sp.set_attribute("gen_ai.request.max_tokens", max_tokens)
+            sp.set_attribute("llm.num_ctx", s.llm_num_ctx)
+            sp.set_attribute("llm.prompt_trimmed", trimmed)
+            resp, attempts = _call_with_retries(messages, purpose, max_tokens, json_mode, sp)
+            choice = resp.choices[0]
+            text = choice.message.content or ""
+            truncated = getattr(choice, "finish_reason", None) == "length"
             in_tok, out_tok = resp.usage.prompt_tokens, resp.usage.completion_tokens
             model = resp.model or s.llm_model
             try:
@@ -57,10 +167,104 @@ def complete(messages: list[dict], purpose: str, json_mode: bool = False) -> LLM
         sp.set_attribute("gen_ai.usage.input_tokens", in_tok)
         sp.set_attribute("gen_ai.usage.output_tokens", out_tok)
         sp.set_attribute("llm.cost_usd", cost)
+        sp.set_attribute("llm.attempts", attempts)
+        sp.set_attribute("llm.truncated", truncated)
         llm_tokens.add(in_tok, {"model": model, "direction": "input"})
         llm_tokens.add(out_tok, {"model": model, "direction": "output"})
         llm_cost.add(cost, {"model": model})
-        return LLMResult(text, model, in_tok, out_tok, cost, latency)
+        return LLMResult(text, model, in_tok, out_tok, cost, latency, attempts, truncated, trimmed)
+
+
+def _call_with_retries(messages: list[dict], purpose: str, max_tokens: int, json_mode: bool, sp):
+    s = get_settings()
+    last_kind = ""
+    for attempt in range(1, s.llm_max_retries + 2):
+        try:
+            resp = _litellm_call(messages, max_tokens, json_mode, s.llm_timeout_s)
+            if attempt > 1:
+                llm_errors.add(1, {"model": s.llm_model, "kind": last_kind, "recovered": True})
+            return resp, attempt
+        except Exception as e:  # provider exceptions never leave this function
+            kind, retryable = classify_error(e)
+            last_kind = kind
+            sp.set_attribute("error.type", kind)
+            msg = f"{type(e).__name__}: {e}"[:300]
+            if not retryable or attempt > s.llm_max_retries:
+                llm_errors.add(1, {"model": s.llm_model, "kind": kind, "recovered": False})
+                raise LLMError(kind, msg, attempts=attempt, purpose=purpose) from e
+            if kind in ("connection", "server_error"):
+                ready = wait_until_ready(s.llm_recovery_wait_s)
+                if not ready.ok:
+                    llm_errors.add(1, {"model": s.llm_model, "kind": kind, "recovered": False})
+                    raise LLMError(kind, f"{msg}; server not ready after {s.llm_recovery_wait_s:.0f}s: {ready.detail}",
+                                   attempts=attempt, purpose=purpose) from e
+            else:
+                _sleep(s.llm_retry_backoff_s * 2 ** (attempt - 1))
+    raise AssertionError("unreachable")
+
+
+# ---------------------------------------------------------------- readiness
+
+@dataclass
+class Readiness:
+    ok: bool
+    model: str
+    detail: str
+    kind: str = ""          # LLMError kind when not ok
+    latency_s: float = 0.0
+
+
+def _ollama_base() -> str:
+    return (get_settings().llm_api_base or "http://localhost:11434").rstrip("/")
+
+
+def _ollama_name(model: str) -> str:
+    return model.split("/", 1)[1]
+
+
+def check_ready(warm: bool = True) -> Readiness:
+    """Is the configured model usable right now? For Ollama: the server answers and the model is pulled;
+    with warm=True also one tiny generation, which loads the model into memory (a cold load on CPU takes
+    tens of seconds, so it is better paid here than inside the first eval case)."""
+    s = get_settings()
+    start = time.perf_counter()
+    model = s.llm_model
+    if model == "fake":
+        return Readiness(True, model, "fake model (offline, deterministic)")
+    if _is_ollama(model):
+        import httpx
+
+        name = _ollama_name(model)
+        try:
+            r = httpx.get(f"{_ollama_base()}/api/tags", timeout=5.0)
+            r.raise_for_status()
+            have = {m.get("name", "") for m in r.json().get("models", [])}
+        except Exception as e:
+            kind, _ = classify_error(e)
+            return Readiness(False, model, f"Ollama at {_ollama_base()} not reachable ({type(e).__name__}: {e})"[:300],
+                             kind if kind != "unknown" else "connection", time.perf_counter() - start)
+        if name not in have and f"{name}:latest" not in have:
+            return Readiness(False, model, f"model {name} is not pulled in Ollama (run: ollama pull {name}); "
+                                           f"available: {', '.join(sorted(have)) or 'none'}", "model_missing",
+                             time.perf_counter() - start)
+    if warm:
+        try:
+            _litellm_call([{"role": "user", "content": "Reply with OK."}], 4, False, max(s.llm_timeout_s, 120.0))
+        except Exception as e:
+            kind, _ = classify_error(e)
+            return Readiness(False, model, f"test generation failed ({type(e).__name__}: {e})"[:300], kind,
+                             time.perf_counter() - start)
+    return Readiness(True, model, "ready" + (" (model loaded)" if warm else ""), "", time.perf_counter() - start)
+
+
+def wait_until_ready(max_wait_s: float, interval_s: float = 5.0, warm: bool = False) -> Readiness:
+    """Poll check_ready until the server is back or max_wait_s has passed (recovery after a crash or restart)."""
+    deadline = time.monotonic() + max_wait_s
+    while True:
+        r = check_ready(warm=warm)
+        if r.ok or r.kind == "model_missing" or time.monotonic() + interval_s > deadline:
+            return r
+        _sleep(interval_s)
 
 
 def parse_json(text: str) -> dict:
