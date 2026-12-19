@@ -31,7 +31,7 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 - `agent/prompts/v1/*.md`: versioned prompts (`PROMPT_VERSION`). New versions go in `v2/`, never edit v1 in place once results depend on it.
 - `mcp_server/`: FastMCP Streamable HTTP server; tool logic lives in `tools.py` as plain functions wrapped by `run_tool` (Pydantic input validation, structured `ToolError`, fault injection via `FAULT_<TOOL>` env or `data/faults.json`).
 - `common/`: settings (env vars), Pydantic schemas, SQLite (`documents`, `chunks`, `findings`, `corrections`, `audit_log`), OTel setup with PII-redacting span processor.
-- `document_processing/`: parsers (PDF with OCR fallback, DOCX, XLSX) and page-aware chunking (chunks never cross pages, so every chunk cites one page).
+- `document_processing/`: parsers (PDF with OCR fallback, DOCX, XLSX) and page-aware chunking (chunks never cross pages, so every chunk cites one page). `structured.py` reads the labelled rows and "Label: value" lines deterministically: the fake model, and the grounding check / fallback in `extract_fields`.
 - Compose services: `app` (Streamlit + agent), `mcp`, `ollama`, `ollama-pull` (one-shot model download), `otel-lgtm` (Grafana/Tempo/Loki/Prometheus).
 
 ## Rules

@@ -111,9 +111,49 @@ def _file(step: dict, key: str, files: list[str]) -> str:
     return f
 
 
-def validate_plan(workflow: str, raw: Any, files: list[str]) -> list[dict]:
+def _words(text: str) -> set[str]:
+    return set(re.findall(r"[a-z0-9]+", text.lower()))
+
+
+def _overlap(a: str, b: str) -> float:
+    wa, wb = _words(a), _words(b)
+    return len(wa & wb) / len(wa | wb) if wa | wb else 0.0
+
+
+def cover_requirements(planned: list[dict], request: str) -> tuple[list[dict], str | None]:
+    """Requirement completeness. When the request lists two or more requirements (after a colon, separated by
+    ";", new lines or numbers), the check covers exactly those, in the user's own words: a planned requirement
+    that matches one keeps its critical flag, a listed one the plan left out is added, and a planned one that
+    matches nothing (a merged or invented requirement) is dropped. A request without such a list is left to
+    the model. Returns (requirements, note) with note None when the plan was already complete."""
+    asked = parse_requirements(request)
+    if len(asked) < 2:
+        return planned, None
+    out, used, missing = [], set(), 0
+    for a in asked:
+        best = max((i for i in range(len(planned)) if i not in used),
+                   key=lambda i: _overlap(a["text"], planned[i]["text"]), default=None)
+        if best is not None and _overlap(a["text"], planned[best]["text"]) >= 0.5:
+            used.add(best)
+            out.append({"text": a["text"], "critical": a["critical"] or planned[best]["critical"]})
+        else:
+            missing += 1
+            out.append(a)
+    extra = len(planned) - len(used)
+    if not missing and not extra:
+        return out, None
+    note = f"the plan covered {len(asked) - missing} of {len(asked)} requested requirements"
+    if missing:
+        note += f"; {missing} added from the request"
+    if extra:
+        note += f"; {extra} that matched no requested requirement dropped"
+    return out, note
+
+
+def validate_plan(workflow: str, raw: Any, files: list[str], request: str | None = None) -> list[dict]:
     """Check a plan against the workflow's rules and turn it into executor steps.
-    Raises PlanError with the first broken rule."""
+    Raises PlanError with the first broken rule. With the request, requirement checks are completed to cover
+    every requirement the user listed (cover_requirements)."""
     if not isinstance(raw, list) or not raw:
         raise PlanError("plan must be a non-empty list of steps")
     if len(raw) > MAX_PLAN_STEPS:
@@ -158,6 +198,11 @@ def validate_plan(workflow: str, raw: Any, files: list[str]) -> list[dict]:
                     raise PlanError("each requirement needs a text of 3 to 500 characters")
                 clean.append({"text": text.strip(), "critical": bool(isinstance(r, dict) and r.get("critical"))})
             args = {"requirements": clean}
+            if request:
+                args["requirements"], note = cover_requirements(clean, request)
+                if note:
+                    steps.append({"tool": tool, "args": args, "coverage_note": note})
+                    continue
         else:  # search_document
             q = step.get("query")
             if not isinstance(q, str) or not q.strip():

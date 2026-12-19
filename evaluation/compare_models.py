@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 METRICS = ("pass_rate", "task_success", "routing_accuracy", "tool_recall", "tool_precision", "param_accuracy",
            "escalation_accuracy", "hallucination_rate", "latency_p50_s", "latency_p95_s", "tokens_mean",
-           "cost_usd_mean", "infra_failure_rate", "pass_rate_when_infra_ok")
+           "cost_usd_mean", "infra_failure_rate", "pass_rate_when_infra_ok", "requirement_coverage")
 
 
 def slug(model: str) -> str:

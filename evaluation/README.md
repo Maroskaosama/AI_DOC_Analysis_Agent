@@ -117,6 +117,21 @@ Suggested split: the small model for the development loop, `MODEL=fake` for test
 the final validation on a stable machine with `make llm-check` passing first, and checkpointing (on by default)
 for the Phase 5 repeated runs.
 
+### Fixes from the qwen2.5:1.5b smoke test (Dec 19)
+
+The 4-case smoke test (1 pass, 2 wrong answers, 1 infrastructure failure) pointed at three generic weaknesses.
+The fixes are in code, not prompts (no new prompt version was needed), and change no case, ground truth or scorer.
+
+| Case | Root cause | Fix |
+| --- | --- | --- |
+| DOC_001 | The arithmetic is right; the amounts a small model extracted were not (a dropped or misread row, an invented discount), so `calculate_totals` reported two errors on a correct invoice | `mcp_server/tools.py` `_ground_in_text`: line items come from the labelled table rows our parsers print when every row validates; subtotal, discount, tax and total printed as "Label: value" win over the model's value; an amount printed nowhere in the document is dropped and reported. Every change is listed in `corrections` |
+| DOC_016 | Ollama aborted the extraction: "prediction aborted, token repeat limit reached", a repetition loop, which was classified like a server outage | `agent/llm.py`: new error kind `repetition` (not infrastructure), also detected when an answer hits `max_tokens` while repeating itself; one corrective retry with `repeat_penalty` (`LLM_RETRY_REPEAT_PENALTY=1.3`). If the model still loops, `extract_fields` reads the fields from the labelled text (`document_processing/structured.py`, the same rules the fake model uses) and says so (`source: "rules"`, `model_error`). Infrastructure failures are never replaced by the fallback |
+| DOC_020 | The plan kept 1 of 3 requested requirements | `agent/planning.py` `cover_requirements`: when the request lists two or more requirements, the check covers exactly those, in the user's words; missing ones are added, merged or invented ones dropped, and the note is kept in `plan_error` |
+
+New report fields: `requirement_coverage` (share of expected requirements the agent checked at all, per case and
+in the summary, next to task success, never instead of it) and `model_error` / `model_errors_by_kind` (repetition
+and other model failures, kept apart from `infra_failure`). The fake-model dev run is unchanged (32/40).
+
 ## Demo: the unseen case (B8)
 
 ```bash

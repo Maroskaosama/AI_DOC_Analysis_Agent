@@ -30,6 +30,7 @@ from common.schemas import (
     ErrorCode,
     ExtractFieldsInput,
     Finding,
+    LineItem,
     ParseDocumentInput,
     ParsedDocument,
     RecordDecisionInput,
@@ -42,6 +43,7 @@ from common.schemas import (
 )
 from common.telemetry import span, tool_calls
 from document_processing.chunking import chunk_pages
+from document_processing import structured
 from document_processing.parsers import ParseError, ocr_available, parse_file
 from mcp_server import business
 from mcp_server.retrieval import search
@@ -282,11 +284,14 @@ def _llm(messages: list[dict], purpose: str):
         code = ErrorCode.TIMEOUT if e.kind == "timeout" else ErrorCode.INTERNAL
         failure = ToolFailure(code, f"model call failed: {e.kind} ({e.message})"[:300])
         failure.error.retryable = False
+        failure.llm_kind = e.kind
         raise failure from e
     except Exception as e:  # not wrapped (e.g. a test double): not retried yet, so the client may retry it
         kind, _ = llm.classify_error(e)
-        raise ToolFailure(ErrorCode.TIMEOUT if kind == "timeout" else ErrorCode.INTERNAL,
-                          f"model call failed: {kind} ({type(e).__name__})") from e
+        failure = ToolFailure(ErrorCode.TIMEOUT if kind == "timeout" else ErrorCode.INTERNAL,
+                              f"model call failed: {kind} ({type(e).__name__})")
+        failure.llm_kind = kind
+        raise failure from e
 
 
 def _system() -> dict:
@@ -340,8 +345,20 @@ def _extract_fields(args: ExtractFieldsInput, s: Settings) -> dict:
         "extract", kind=args.kind.replace("_", " "), fields=field_outline(cls), document=text)}]
 
     tokens, attempts, data, model = 0, 0, {}, None
+    source, model_error = "model", None
     for attempts in (1, 2):  # one retry, with the validation errors, then a partial result
-        r = _llm(messages, "extract")
+        try:
+            r = _llm(messages, "extract")
+        except ToolFailure as e:
+            # Infrastructure failures stay failures. A model that cannot produce output (stuck repeating
+            # tokens, unusable answer) falls back to the labelled text, when the document has any.
+            kind = getattr(e, "llm_kind", None)
+            fallback = structured.rule_extract(text, list(cls.model_fields))
+            if kind in _INFRA_KINDS or kind is None or not _has_content(fallback):
+                raise
+            source, model_error, data = "rules", {"kind": kind, "message": e.error.message[:200]}, fallback
+            model = None
+            break
         tokens += r.input_tokens + r.output_tokens
         try:
             data = parse_json(r.text)
@@ -355,9 +372,14 @@ def _extract_fields(args: ExtractFieldsInput, s: Settings) -> dict:
     invalid_details: list[str] = []
     if model is None:
         model, invalid, invalid_details = _partial(cls, data if isinstance(data, dict) else {})
-    corrections = _fix_discount_signs(model)
+    corrections = [f"the model could not produce an extraction ({model_error['kind']}); fields were read "
+                   f"deterministically from the document's labelled text"] if model_error else []
+    grounded, dropped, drop_details = _ground_in_text(model, text)
+    corrections += grounded
+    invalid, invalid_details = invalid + dropped, invalid_details + drop_details
+    corrections += _fix_discount_signs(model)
     fields = model.model_dump(mode="json")
-    result = {"valid": not invalid, "attempts": attempts, "fields": fields}
+    result = {"valid": not invalid, "attempts": attempts, "fields": fields, "source": source}
     with connect(s.db_path) as conn:
         conn.execute(
             "INSERT OR REPLACE INTO extractions (doc_id, user_id, kind, payload, created_at) VALUES (?,?,?,?,?)",
@@ -365,8 +387,63 @@ def _extract_fields(args: ExtractFieldsInput, s: Settings) -> dict:
         )
     return {"doc_id": args.doc_id, "filename": doc["filename"], "kind": args.kind, "fields": fields,
             "missing": model.missing_fields(), "invalid": invalid, "invalid_details": invalid_details,
-            "corrections": corrections, "valid": not invalid,
+            "corrections": corrections, "valid": not invalid, "source": source, "model_error": model_error,
             "attempts": attempts, "llm_tokens": tokens}
+
+
+_INFRA_KINDS = {"timeout", "connection", "server_error", "rate_limit", "model_missing"}   # agent.llm.LLMError.INFRA_KINDS
+_CENT = Decimal("0.005")
+
+
+def _has_content(fields: dict) -> bool:
+    return bool(fields.get("lines")) or any(fields.get(k) for k in structured.AMOUNT_FIELDS)
+
+
+def _same_lines(a: list, b: list) -> bool:
+    def close(x, y):
+        return (x is None and y is None) or (x is not None and y is not None and abs(x - y) <= _CENT)
+    return len(a) == len(b) and all(close(x.quantity, y.quantity) and close(x.unit_price, y.unit_price)
+                                    and close(x.line_total, y.line_total) for x, y in zip(a, b))
+
+
+def _ground_in_text(doc: TradeDocument, text: str) -> tuple[list[str], list[str], list[str]]:
+    """Numbers must come from the document (no citation, no claim). Generic, not per case:
+    - line items: when the parser printed labelled table rows and every row validates, those rows are the
+      line items; a model answer that differs (a dropped or merged row, a misread amount) is replaced
+    - subtotal / discount / tax / total: a value printed as "Label: value" wins over the model's; a value
+      that appears nowhere in the document is dropped and reported, never kept as a guess
+    Returns (corrections, dropped fields, details). Every change is reported to the user."""
+    notes: list[str] = []
+    dropped: list[str] = []
+    details: list[str] = []
+    rows = structured.table_rows(text)
+    if rows:
+        try:
+            items = [LineItem.model_validate(r) for r in rows]
+        except ValidationError:
+            items = []
+        if items and not _same_lines(doc.lines, items):
+            notes.append(f"line items read from the document's {len(items)} table row(s); the model's "
+                         f"{len(doc.lines)} extracted line(s) did not match them")
+            doc.lines = items
+    printed = structured.labelled_amounts(text)
+    in_text = structured.numbers_in(text)
+    for field in structured.AMOUNT_FIELDS:
+        if field not in type(doc).model_fields:
+            continue
+        cur = getattr(doc, field)
+        want = structured.to_decimal(printed.get(field))
+        if want is not None:
+            want = abs(want) if field in ("discount", "tax") else want
+            if cur is None or abs(cur - want) > _CENT:
+                notes.append(f"{field}: {want} as printed in the document"
+                             + (f" (the model read {cur})" if cur is not None else " (the model left it out)"))
+                setattr(doc, field, want)
+        elif cur is not None and abs(cur) not in in_text:
+            dropped.append(field)
+            details.append(f"{field}: {cur} does not appear in the document; left out, not guessed")
+            setattr(doc, field, None)
+    return notes, dropped, details
 
 
 def _fix_discount_signs(doc: TradeDocument) -> list[str]:

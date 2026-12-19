@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     llm_max_retries: int = 1            # extra attempts for transient errors (timeout, connection, 5xx)
     llm_retry_backoff_s: float = 2.0    # first backoff; doubles per attempt
     llm_recovery_wait_s: float = 90.0   # how long to wait for the model server to come back before giving up
+    llm_retry_repeat_penalty: float = 1.3  # Ollama repeat_penalty for the one retry after a repetition loop
 
     # Storage
     data_dir: Path = Path("data")

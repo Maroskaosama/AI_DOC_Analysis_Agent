@@ -226,6 +226,8 @@ def outcome_line(summary: dict) -> str:
     kinds = ", ".join(f"{k} {v}" for k, v in sorted(summary["infra_failures_by_kind"].items()))
     line = (f"pass {o['pass']}/{n} ({(summary['pass_rate'] or 0) * 100:.1f}%) | wrong answer {o['wrong_answer']} | "
             f"infrastructure failure {o['infra_failure']}{f' ({kinds})' if kinds else ''} | agent error {o['agent_error']}")
+    if summary.get("model_errors_by_kind"):
+        line += " | model errors: " + ", ".join(f"{k} {v}" for k, v in sorted(summary["model_errors_by_kind"].items()))
     if o["infra_failure"]:
         served = n - o["infra_failure"]
         diag = summary.get("pass_rate_when_infra_ok")
@@ -247,7 +249,7 @@ def print_table(rows: list[dict], summary: dict, out=None) -> None:
               f"{'ok' if r['task_success'] else 'x':5} {esc:9} {r['tool_recall']:<6.2f} {r['tool_precision']:<5.2f} "
               f"{param:5} {str(r['plan_source']):8} {r.get('outcome', '-'):14} {r['status']}{infra}", file=out)
     keys = ("pass_rate", "task_success", "routing_accuracy", "escalation_accuracy", "tool_recall", "tool_precision",
-            "param_accuracy", "latency_p50_s", "latency_p95_s")
+            "param_accuracy", "requirement_coverage", "latency_p50_s", "latency_p95_s")
     print("\n" + "  ".join(f"{k}={summary.get(k)}" for k in keys), file=out)
     if "outcomes" in summary:
         print(outcome_line(summary), file=out)
@@ -350,7 +352,8 @@ async def run(args: argparse.Namespace) -> dict:
             append_line(ckpt, line)
             done[(case["case_id"], run_no)] = line
             if not args.quiet:
-                infra = f" {row['infra_error']['kind']} @ {row['infra_error']['source']}" if row["infra_error"] else ""
+                err = row["infra_error"] or row.get("model_error")
+                infra = f" {err['kind']} @ {err['source']}" if err else ""
                 print(f"[{run_no}/{args.runs}] {case['case_id']} {'PASS' if row['pass'] else 'FAIL'} "
                       f"{row['outcome']}{infra} ({row['latency_s']}s) [{len(done)}/{len(cases) * args.runs}]",
                       file=sys.stderr, flush=True)
