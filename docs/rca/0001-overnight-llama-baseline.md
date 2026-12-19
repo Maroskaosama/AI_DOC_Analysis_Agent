@@ -76,23 +76,29 @@ Ranked hypotheses and the test that confirms or rejects each:
   Commands: `docs/phase4_runbook_windows.md`, section RCA.
 
 ## Update, Dec 19: the full run on the hardened code
-Reported by the team (results file `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json`, not committed yet):
-the same model on the team laptop, at commit `2c6bccd` (PR #19 and PR #20), finished all 40 dev cases with
-**70% pass (28/40): 10 wrong answers, 2 infrastructure failures, 0 agent errors**; latency p50 139.6 s, p95
-646.4 s. Analysis: `docs/experiments/llama_before_after.md`.
+Results file `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json` (committed): the same model on the team
+laptop, at commit `2c6bccd` (PR #19 and PR #20), finished all 40 dev cases in 10,381 s with **70% pass (28/40):
+10 wrong answers, 2 infrastructure failures, 0 agent errors**; latency p50 139.6 s, p95 646.4 s. Analysis:
+`docs/experiments/llama_before_after.md`; the 12 failures: [RCA 0006](0006-llama-dev-failures-2c6bccd.md).
+
+The two infrastructure failures, from the file:
+- DOC_011: `timeout` in the `plan` model call, 300 s twice (the call and its one retry), case latency 613 s.
+- DOC_031: `server_error` in `extract_fields`: Ollama's `Post ".../tokenize": http: server closed idle
+  connection`, i.e. the Ollama server lost the connection to its own model runner. Case latency 1,747 s. Later
+  calls in the case and the following cases succeeded, so the server recovered.
 
 What this changes here:
-- The run no longer collapses: 2 infrastructure failures in 40 cases, instead of a run that ended in timeouts and
-  refused connections. That is consistent with the PR #19 bounds (generation cap, fixed context, one request
-  and one model at a time) removing the conditions in which the server failed.
-- It does **not** establish the root cause. No memory log was taken, and the code also changed what the agent
-  does (PR #20), so H1-H4 are neither confirmed nor rejected. The 17.5% stays the recorded baseline for the old
+- The run no longer collapses: 2 infrastructure failures in 40 cases, no refused connections, instead of a run
+  that ended in timeouts and refused connections. That is consistent with the PR #19 bounds (generation cap,
+  fixed context, one request and one model at a time) removing the conditions in which the server failed.
+- **H4 (host sleep) is rejected for gaps between cases in this run:** the case latencies add up to the wall time
+  (10,379 s vs 10,381 s). A pause inside a case is not excluded, and the overnight run is not covered.
+- **H1 (memory pressure) is still the leading hypothesis and still untested:** a runner that restarts would
+  explain both a stalled call (DOC_011) and a closed runner connection (DOC_031), but no memory log or Ollama log
+  was taken. H2 (a long generation holding the slot) also fits DOC_011.
+- The root cause of the overnight failures stays **not established**, and the code also changed what the agent
+  does (PR #20), so the two runs do not isolate the harness. The 17.5% stays the recorded baseline for the old
   configuration.
-- Next evidence, from the new file: `infra_failures_by_kind` and each failed row's `infra_error.source` (model
-  call in which node, or which tool), and whether the two failures sit in the slow tail (p95 646 s). If a long
-  run is repeated, take the memory log from `docs/phase4_runbook_windows.md` section 3 so H1 can be tested.
-- The 10 wrong answers are not this RCA's subject (the server served those cases); they are triaged in
-  [RCA 0006](0006-llama-dev-failures-2c6bccd.md).
 
 ## Open
 - Confirm or reject H1-H4 from the new run; update this file with the result. Until then the write-up says

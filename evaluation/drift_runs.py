@@ -11,7 +11,8 @@ behaviour shift before the pass rate says why:
   KS  (numeric, per case): latency, tokens used, tool calls
 
 PSI > 0.2 = drift, 0.1-0.2 moderate; KS p < 0.05 = the distributions differ. Same thresholds as Phase 3.
-A paired view lists the cases whose outcome changed. The script refuses runs on different case lists unless
+A paired view lists the cases whose outcome changed, and the exact McNemar test on pass/fail of the cases both
+runs share (b = passed only in the reference, c = passed only in the current run). The script refuses runs on different case lists unless
 --allow-different-cases, because otherwise the "drift" is just a different sample.
 
 Writes results/drift_runs_<ref>_vs_<cur>.json (append-only; under results/simulated/ when both runs are fake).
@@ -23,6 +24,7 @@ import json
 import sys
 from pathlib import Path
 
+from evaluation.shadow_report import mcnemar_exact
 from simulator.drift import KS_ALPHA, PSI_DRIFT, PSI_MODERATE, ks_2samp, psi
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -73,6 +75,13 @@ def report(ref: dict, cur: dict, allow_different: bool = False) -> dict:
     by_r = {r["case_id"]: _outcome(r) for r in rr}
     changed = [{"case_id": r["case_id"], "reference": by_r[r["case_id"]], "current": _outcome(r)}
                for r in cr if r["case_id"] in by_r and by_r[r["case_id"]] != _outcome(r)]
+    pass_r = {r["case_id"]: bool(r.get("pass")) for r in rr}
+    pairs = [(pass_r[r["case_id"]], bool(r.get("pass"))) for r in cr if r["case_id"] in pass_r]
+    b = sum(1 for x, y in pairs if x and not y)
+    c = sum(1 for x, y in pairs if y and not x)
+    paired = {"n_matched": len(pairs), "both_pass": sum(1 for x, y in pairs if x and y),
+              "reference_only_pass": b, "current_only_pass": c, "both_fail": sum(1 for x, y in pairs if not x and not y),
+              "mcnemar_exact_p": mcnemar_exact(b, c)}
     both_fake = ref.get("model") == "fake" and cur.get("model") == "fake"
     return {"kind": "simulated" if both_fake else "real",
             "reference_run": ref.get("run_id"), "current_run": cur.get("run_id"),
@@ -81,7 +90,7 @@ def report(ref: dict, cur: dict, allow_different: bool = False) -> dict:
             "n_cases": [len(rr), len(cr)],
             "pass_rate": [(ref.get("summary") or {}).get("pass_rate"), (cur.get("summary") or {}).get("pass_rate")],
             "thresholds": {"psi_drift": PSI_DRIFT, "psi_moderate": PSI_MODERATE, "ks_alpha": KS_ALPHA},
-            "psi": out_psi, "ks": out_ks, "changed_cases": changed,
+            "psi": out_psi, "ks": out_ks, "changed_cases": changed, "paired_pass": paired,
             "drift_detected": any(v["drift"] for v in out_psi.values()) or any(v["drift"] for v in out_ks.values())}
 
 
@@ -107,6 +116,9 @@ def main(argv: list[str] | None = None) -> int:
     for k, v in r["ks"].items():
         print(f"  KS  {k:12} D={v['ks_stat']:.3f} p={v['p_value']:.4f}  median {v['median_reference']} -> {v['median_current']}")
     print(f"  {len(r['changed_cases'])} case(s) changed outcome")
+    pp = r["paired_pass"]
+    print(f"  paired pass/fail on {pp['n_matched']} matched cases: reference-only {pp['reference_only_pass']}, "
+          f"current-only {pp['current_only_pass']}, exact McNemar p={pp['mcnemar_exact_p']}")
     print(f"results -> {out}")
     return 0
 

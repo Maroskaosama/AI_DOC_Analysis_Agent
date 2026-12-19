@@ -141,10 +141,10 @@ configuration.
 | llama3.2:3b | `2c6bccd` (PR #19 + #20) | 70% (28/40) | 28 pass, 10 wrong answers, 2 infrastructure failures, 0 agent errors | routing 90%, escalation 95%, tool recall 80.63%, tool precision 83.25%, parameter accuracy 71.91%, requirement coverage 100%, latency p50 139.6 s, p95 646.4 s |
 | qwen2.5:3b | `2c6bccd` | running | | |
 
-As reported from the local runs; `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json` is not committed yet.
-The two Llama rows differ in harness **and** agent code, so they compare configurations, not the effect of the
-hardening: `docs/experiments/llama_before_after.md`. Failed-case triage: `make triage RUN=<results file>`
-(RCA 0006).
+The `2c6bccd` row is verified against `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json` (committed); the
+overnight row is as reported (no per-case file). The two Llama rows differ in harness **and** agent code, so they compare configurations, not the effect of the
+hardening: `docs/experiments/llama_before_after.md`. The 12 failures and their root causes:
+`docs/rca/0006-llama-dev-failures-2c6bccd.md` (`make triage RUN=<results file>` for the mechanical table).
 
 ### Fixes from the qwen2.5:1.5b smoke test (Dec 19)
 

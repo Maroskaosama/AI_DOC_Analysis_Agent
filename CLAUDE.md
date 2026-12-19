@@ -27,7 +27,7 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 - Break / fix a tool for demos: `make break-search` / `make fix-tools`
 - Switch model: `LLM_MODEL=ollama/llama3.2:3b docker compose up`
 - Phase 3: `make simulate` (300 sessions into Grafana), `make sim-tool-errors|sim-latency|sim-escalations|sim-injection` (fire each alert), `make grafana-check`, `make dashboards`, `make ablation`, `make judge-sample|judge|judge-label|kappa`, `make user-study-template|user-study`; real-model runs, times and resume: `docs/phase3_runbook_windows.md`
-- Phase 4: `make security-check` (red team both arms, fake model, ASR gate; CI job `redteam`), `make redteam MODEL=... GUARDS=off|on`, `make asr BEFORE=... AFTER=...`, `make deepteam` (separate venv, `requirements-redteam.txt`), `make redteam-docs` (poisoned demo files), `make drift-runs REF=... CUR=...`, `make shadow-report SIM_FILES=...`, `make export-feedback`
+- Phase 4: `make security-check` (red team both arms, fake model, ASR gate; CI job `redteam`), `make redteam MODEL=... GUARDS=off|on`, `make asr BEFORE=... AFTER=...`, `make deepteam` (separate venv, `requirements-redteam.txt`), `make redteam-docs` (poisoned demo files), `make drift-runs REF=... CUR=...` (PSI/KS + exact McNemar on matched cases), `make triage RUN=results/<run>.json` (failed-case table for an RCA), `make shadow-report SIM_FILES=...`, `make export-feedback`
 
 ## Architecture
 - `agent/graph.py`: planner-executor in LangGraph: classify → ingest → plan → execute ⇄ inspect → compose → verify → [escalate] → report; all four workflows. `agent/planning.py`: tool allowlists, autonomy policy, plan validation + template fallback. `agent/verify.py`: claim-level checks. Why: `docs/adr/0001-planner-executor.md`.

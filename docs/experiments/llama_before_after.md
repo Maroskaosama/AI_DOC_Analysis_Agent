@@ -1,21 +1,21 @@
-# Llama 3.2 3B, full dev run: before and after (draft, Dec 19 2026)
+# Llama 3.2 3B, full dev run: before and after (Dec 19 2026)
 
-**Status: draft built from the numbers reported by the team, not from committed results files.** Neither the
-new results file nor the overnight 17.5% file is in the repository yet. Every number below that is marked
-"reported" must be checked against its file once committed; every number marked "derived" is arithmetic on the
-reported numbers, and is regenerated from the file by the commands at the end. Nothing here is a model
-comparison (that waits for the Qwen 2.5 3B run on the same commit).
+**Status:** the after-run is verified against its committed results file. The before-run (overnight, 17.5%) has
+no per-case file in the repository, so the before column is its reported pass rate only, and the case-level
+comparison and the paired test wait for that file. Nothing here is a model comparison (that waits for the
+Qwen 2.5 3B run on the same commit).
 
 ## What is compared
 
 | | Before | After |
 | --- | --- | --- |
-| Run | Overnight 40-case dev run, Dec 18-19 | Full 40-case dev run, Dec 19 |
-| Results file | not committed (team laptop, if it still exists) | `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json` (on the team laptop, not committed yet) |
+| Run | Overnight 40-case dev run, Dec 18-19 | `dev_llama3.2-3b_2c6bccd_20261219_092547`, Dec 19 |
+| Results file | **not available** (team laptop, if it still exists) | `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json`, committed unchanged (sha256 `5f2557f35c9b99226eeafd3b75162911cb28f8d11ae3d32cfb9e9dd2387d5618`) |
 | Model | `ollama/llama3.2:3b` | `ollama/llama3.2:3b` |
-| Code | before PR #19 (exact commit to be read from the file's `git.commit`) | `2c6bccd` (main after PR #19 and PR #20) |
-| Cases, split, prompts | 40 dev cases, prompt v1 (to confirm from the file) | 40 dev cases, prompt v1 (to confirm from the file) |
-| Hardware | team laptop, CPU only | team laptop, CPU only (to confirm: same machine, same Docker memory limit) |
+| Code | before PR #19 (exact commit unknown until the file is found) | `2c6bccd`, clean tree |
+| Cases, prompts, seed | 40 dev cases (reported) | 40 dev cases, prompt v1, seed 42, 1 run per case |
+| Model-call bounds | none | `max_tokens` 1024, `num_ctx` 8192, timeout 300 s, 1 retry |
+| Hardware | team laptop, CPU | team laptop, CPU; wall time 10,381 s (2 h 53 min) |
 
 **This compares two configurations, not the effect of one change.** Between the two runs the code changed in
 two ways that both touch the score:
@@ -27,74 +27,88 @@ two ways that both touch the score:
    retried and then read with the deterministic rules, requirement checks forced to cover every listed
    requirement. These change what the agent answers.
 
-Other things may also differ (machine load, Docker memory, Ollama version, whether the laptop slept). So the
-gain below is the gain of the **current configuration over the old one**. It is not evidence that the
-hardening alone caused it, and the write-up must not say so. Separating the two needs an ablation (see
-"What would attribute the gain").
+Machine state may also differ. So the gain below is the gain of the **current configuration over the old one**,
+not evidence that the hardening alone caused it.
 
-A second caveat: the PR #20 fixes were found on four dev cases (DOC_001, DOC_016, DOC_020, DOC_025), which are
-part of these 40. Those four were tuned against, so the fair comparison of the fixes' generalisation is the pass
-rate on the other 36 dev cases, and in the end the held-out run.
+The PR #20 fixes were found on four dev cases (DOC_001, DOC_016, DOC_020, DOC_025), which are part of these 40
+and all passed. On the other 36 cases the pass rate is **24/36 = 66.7%**, the fairer number for how the fixes
+generalise; the held-out run is the unbiased one.
 
-## Headline numbers
+## Metrics verified against the results file
 
-| Metric | Before (reported) | After (reported) | Change |
+Every number the team reported matches the file's summary, and the summary matches a recomputation from the 40
+case rows (`evaluation.scoring.summarize`).
+
+| Metric | Reported | In the file | Recomputed from rows |
 | --- | --- | --- | --- |
-| Pass rate / task success | 17.5% (7/40) | 70.0% (28/40) | +52.5 points, +21 cases (derived) |
-| Routing accuracy | not available | 90% | |
-| Escalation accuracy | not available | 95% | |
-| Tool recall | not available | 80.63% | |
-| Tool precision | not available | 83.25% | |
-| Parameter accuracy | not available | 71.91% | |
-| Requirement coverage | metric did not exist | 100% | |
-| Median latency per case | not available | 139.6 s | |
-| P95 latency per case | not available | 646.4 s | |
-| Wrong answers | unknown (not classified) | 10 | |
-| Infrastructure failures | unknown (not classified; run ended in timeouts and refused connections) | 2 | |
-| Agent errors | unknown | 0 | |
+| Task success / pass rate | 70% (28/40) | 0.70 / 0.70, 28 rows pass | 0.70 |
+| Routing accuracy | 90% | 0.90 | 0.90 (4 misses: DOC_003, 005, 007, 013) |
+| Escalation accuracy | 95% | 0.95 | 0.95 (2 misses: DOC_005, DOC_037) |
+| Tool recall | 80.63% | 0.8063 | 0.8063 |
+| Tool precision | 83.25% | 0.8325 | 0.8325 |
+| Parameter accuracy | 71.91% | 0.7191 | 0.7191 |
+| Requirement coverage | 100% | 1.0 | 1.0 |
+| Median latency | 139.557 s | 139.557 | 139.557 |
+| P95 latency | 646.35 s | 646.35 | 646.35 |
+| Wrong answers / infra failures / agent errors | 10 / 2 / 0 | 10 / 2 / 0 | 10 / 2 / 0 |
 
-"Not available" means the team reported only the pass rate for the overnight run. If that results file
-still exists, the empty cells fill in from it (the overnight code already wrote routing, escalation and tool
-scores; it did not write outcomes or requirement coverage).
+Not reported but in the file: hallucination rate 0.0 (Q&A), tokens per case 2,129 (mean), cost $0, plan source
+20 model / 18 template / 2 none, infrastructure failures by kind: 1 timeout, 1 server error,
+`pass_rate_when_infra_ok` 73.7% (diagnostic only, never the score).
 
-The two infrastructure failures stay in every headline number as failed cases (CLAUDE.md rule): the reported
-score is **70%**, not 28/38.
+### By scenario (after)
 
-### Derived from the reported numbers
+| Scenario | Pass | Routing | Tool recall | Latency p50 | Failed cases |
+| --- | --- | --- | --- | --- | --- |
+| Invoice comparison | 9/16 (56%) | 75% | 52% | 284 s | DOC_003, 005, 007, 013 (routed to Q&A), DOC_012 (no arithmetic check), DOC_011, DOC_031 (infrastructure) |
+| Extraction | 7/8 (88%) | 100% | 100% | 111 s | DOC_017 (invented currency) |
+| Requirement check | 5/8 (62%) | 100% | 100% | 220 s | DOC_023, 037, 038 (satisfied read as unclear) |
+| Q&A | 7/8 (88%) | 100% | 100% | 56 s | DOC_040 (answer lost) |
 
-| Quantity | Value | How |
-| --- | --- | --- |
-| Failed cases after | 12 = 10 wrong answers + 2 infrastructure failures + 0 agent errors | outcome counts |
-| Pass rate when the server could serve the case (diagnostic only, never reported as the score) | 73.7% (28/38) | `pass_rate_when_infra_ok` |
-| Infrastructure failure rate after | 5% (2/40) | |
-| 95% Wilson interval, before | 8.7% to 32.0% | 7/40 |
-| 95% Wilson interval, after | 54.6% to 81.9% | 28/40 |
-| Fisher exact test, 7/40 vs 28/40 (unpaired) | p ≈ 4e-6 | two-sided |
-| Escalation errors after | about 2 of 40 | 95% of 40 |
-| Routing errors after | about 4 of 40 (may include the 2 infrastructure failures if they stopped before routing) | 90% of 40 |
+Invoice comparison holds 7 of the 12 failures and both infrastructure failures; root causes in
+[RCA 0006](../rca/0006-llama-dev-failures-2c6bccd.md).
 
-The intervals do not overlap and the unpaired test is far below 0.05, so the difference is larger than the
-sampling noise of 40 cases. It still says nothing about *which* change caused it (above). The proper test on
-the same 40 cases is paired (McNemar on the cases that changed outcome), which needs both per-case files:
-`make drift-runs` lists those cases.
+Latency: the slow tail is mostly failures and comparisons. The two longest cases are DOC_031 (1,747 s,
+infrastructure) and DOC_008 (1,284 s, a pass); DOC_011 (613 s) is the third. The case latencies add up to the
+wall time, so there were no pauses between cases.
 
-Latency: the median of 139.6 s per case is above the 4-case smoke test's 100.9 s, and the p95 of 646 s is long.
-Whether the slow tail is the two infrastructure failures (each waits for retries and recovery) or slow
-successful cases can only be read from the per-case `latency_s` and `outcome` in the file.
+## Before vs after
+
+| | Before (reported) | After (verified) | Change |
+| --- | --- | --- | --- |
+| Pass rate | 17.5% (7/40), 95% Wilson 8.7%–32.0% | 70.0% (28/40), 95% Wilson 54.6%–81.9% | +52.5 points, +21 cases |
+| How the run ended | timeouts, then refused connections | all 40 cases served; 2 infrastructure failures | |
+| Failure breakdown | not classified by that code | 10 wrong answers, 2 infrastructure, 0 agent errors | |
+| Other metrics | not reported | table above | |
+
+**Statistical test.** The right test is paired: the same 40 cases in both runs, so the exact McNemar test on the
+cases whose pass/fail changed. **It cannot be run yet**, because the before-run has no per-case file. With it, one
+command gives the test and the list of changed cases:
+
+```bash
+make drift-runs REF=results/<overnight run>.json CUR=results/dev_llama3.2-3b_2c6bccd_20261219_092547.json
+# prints PSI/KS, the cases that changed outcome, and "paired pass/fail on N matched cases: ... exact McNemar p=..."
+```
+
+What can be said without the file: the unpaired Fisher exact test on 7/40 vs 28/40 gives p ≈ 4e-6, and the
+Wilson intervals do not overlap, so the difference is larger than the sampling noise of 40 cases. For reference
+only, the paired test's best and worst cases given the two totals: if no case went from pass to fail (21 changed
+one way, 0 the other), exact McNemar p = 2/2^21 ≈ 1e-6; even if all 7 old passes had failed in the new run
+(28 one way, 7 the other), p ≈ 5e-4. So the paired test will be significant whatever the case-level file shows;
+what it adds is **which** cases changed, which is what the RCAs need. These bounds follow from the totals and are
+not a substitute for the test.
+
+None of this says which change caused the gain.
 
 ## What the after-run says about RCA 0001 (overnight run)
 
-- The same model on the same kind of laptop finished all 40 cases with 2 infrastructure failures, against an
-  overnight run that ended in timeouts and refused connections. That is consistent with the PR #19 bounds
-  (generation cap, fixed context, one request at a time) having removed the conditions under which the server
-  failed. It does **not** confirm the memory-pressure hypothesis (H1): no memory log was taken in either run.
-- The two remaining infrastructure failures are the next evidence for H1-H4: their `infra_error.kind` and
-  `source` are in the new file (`infra_failures_by_kind`). RCA 0001 is updated to say what is now known and what
-  is still open.
+- The same model on the same kind of laptop finished all 40 cases with 2 infrastructure failures (a 300 s plan
+  timeout and an Ollama server error), and no refused connections. That is consistent with the PR #19 bounds
+  having removed the conditions in which the server failed. It does **not** confirm memory pressure (H1): no
+  memory log was taken in either run.
+- Host sleep between cases (H4) is rejected for this run. Details in RCA 0001.
 
 ## What would attribute the gain (optional, after Qwen)
-
-Run the same 40 cases on one machine with:
 
 | Arm | Harness (PR #19) | Agent fixes (PR #20) | Commit |
 | --- | --- | --- | --- |
@@ -102,26 +116,18 @@ Run the same 40 cases on one machine with:
 | B | yes | no | `0ad3666` (main after PR #19, before PR #20) |
 | C | yes | yes | `2c6bccd` (this run) |
 
-B vs A isolates the harness, C vs B the agent fixes, each with a paired McNemar test. This costs two more
-~2-hour CPU runs; it is worth doing only if the report needs to claim what caused the gain. Otherwise the
-report states the before/after as a configuration comparison, as this document does.
+B vs A isolates the harness, C vs B the agent fixes, each with `make drift-runs` (exact McNemar). This costs two
+more ~3-hour CPU runs, so it is worth doing only if the report needs to say what caused the gain.
 
-## Regenerate every number here (once the files are committed)
+## Regenerate
 
 ```bash
-# headline and outcome split of the new run
-python -c "import json,sys; s=json.load(open(sys.argv[1]))['summary']; print({k: s.get(k) for k in ('pass_rate','task_success','routing_accuracy','escalation_accuracy','tool_recall','tool_precision','param_accuracy','requirement_coverage','latency_p50_s','latency_p95_s','outcomes','infra_failures_by_kind','model_errors_by_kind','pass_rate_when_infra_ok')})" results/dev_llama3.2-3b_2c6bccd_20261219_092547.json
-
-# failed-case triage table for RCA 0006 (reads the file only, writes a new evidence file)
-make triage RUN=results/dev_llama3.2-3b_2c6bccd_20261219_092547.json
-
-# paired view: PSI/KS and the cases that changed outcome (needs the overnight file)
-make drift-runs REF=results/<overnight run>.json CUR=results/dev_llama3.2-3b_2c6bccd_20261219_092547.json
+python -c "import json,sys; s=json.load(open(sys.argv[1]))['summary']; print({k: s.get(k) for k in ('pass_rate','task_success','routing_accuracy','escalation_accuracy','tool_recall','tool_precision','param_accuracy','requirement_coverage','latency_p50_s','latency_p95_s','outcomes','infra_failures_by_kind','pass_rate_when_infra_ok')})" results/dev_llama3.2-3b_2c6bccd_20261219_092547.json
+make triage RUN=results/dev_llama3.2-3b_2c6bccd_20261219_092547.json   # refuses to overwrite the committed evidence file
 ```
 
 ## Still needed from the team
 
-1. Commit `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json` (or upload it to the project).
-2. Commit the overnight 17.5% results file if it still exists on the laptop, under its original name. If it is
-   gone, say so here, and the before column stays "pass rate only".
-3. Confirm the overnight run's commit, prompt version and machine.
+1. The overnight 17.5% per-case results file, committed under its original name (or a note here that it is
+   gone; then the before column stays "pass rate only" and no paired test is possible).
+2. Its commit, prompt version and machine, if known.
