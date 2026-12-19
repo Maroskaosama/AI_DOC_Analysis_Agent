@@ -1,7 +1,7 @@
 # Submission runbook (Windows PowerShell)
 
 **The experiments have one runbook: [`docs/experiments/runbook_windows.md`](../experiments/runbook_windows.md)**
-(it comes with PR #23). It lists the mandatory steps M1-M10 and the optional steps O1-O5 in order, with runtimes,
+(it comes with PR #23). It lists the mandatory steps M1-M10 and the optional steps O1-O4 in order, with runtimes,
 resume commands and the freeze on dev data before held-out. This page does not repeat those commands. It adds
 only the Phase 5 checks that run before and after the merge, and maps each rubric line to its step.
 
