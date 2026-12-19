@@ -71,8 +71,9 @@ commands for every item: [`phase3_runbook_windows.md`](phase3_runbook_windows.md
 
 ## Pending: not model-dependent, but outside this phase's list
 
-- [ ] Failing traces exported to eval candidates (`scripts/export_failures.py`, plan Phase 4). The simulator
-      already records each session's `trace_id` and Tempo finds failures with `{status = error}`.
+- [x] Failing traces exported to eval candidates (`make export-failures`, Dec 19). Verified on the live stack:
+      60 simulator sessions with 40% faults -> 16 failing traces in Tempo -> 16 candidates, each linked to its dev
+      case via `sim.case_id`. Promotion to `dev/` stays a human step (`evaluation/dataset/candidates/README.md`).
 - [ ] Blocking input/output guards and attack success rate before/after (Phase 4, C12); injection is only
       counted for now.
 - [ ] 5 real user tests and the C1 timing baseline (team only).
@@ -97,6 +98,11 @@ Screenshots of this run (fake model, simulator traffic): `docs/screenshots/phase
 | LLM judge pipeline (fake) | sample 60 -> judge -> kappa with synthetic labels (tests) | works; label sheets carry no verdict |
 | Ablation harness (fake) | `make ablation` | both arms run and scored identically; shared state persisted per hand-off |
 | Secrets | gitleaks over the whole history and the working tree | no leaks (one verified false positive ignored by fingerprint) |
+
+### Found and fixed on Dec 19
+- Tool timeouts were reported as `internal_error`: the MCP client's task group wraps the deadline in an
+  `ExceptionGroup`, so the timeout branch never ran (pre-existing since Phase 0, also on `main`). Timeouts now get
+  the `timeout` code, so dashboards, alerts and failure reports show the right cause. Regression test added.
 
 ### Fixed during the audit
 - Multi-agent shared state (`agent_state`, holds document text) had no expiry: it now expires with documents (7 days).
@@ -133,6 +139,6 @@ Screenshots of this run (fake model, simulator traffic): `docs/screenshots/phase
 | C10 | 3+ alerts shown firing | done (4 fired, fake-model traffic); real-stack screenshots pending |
 | C10 | Drift test (PSI or KS) | done (both), fake-model traffic; real-model rerun pending |
 | C10 | Shadow or canary rollout | done (shadow v2 on 20%); **real-model result pending** |
-| C10 | Failing traces exported to evals | **not built** (plan Phase 4): sessions record `trace_id`, Tempo finds `{status = error}` |
+| C10 | Failing traces exported to evals | done: `make export-failures` (Tempo + simulator results -> `evaluation/dataset/candidates/`, redacted, human review before promotion to dev), verified live |
 | C10 | PII redacted | done, verified in Tempo and Loki |
 | Must-have | Simulator 300+ sessions with faults into live Grafana | done with the fake model; real-model run pending (overnight on CPU) |

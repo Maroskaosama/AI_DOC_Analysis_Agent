@@ -1,4 +1,4 @@
-.PHONY: simulate simulate-docker sim-phase2 sim-tool-errors sim-latency sim-escalations sim-injection drift \
+.PHONY: export-failures simulate simulate-docker sim-phase2 sim-tool-errors sim-latency sim-escalations sim-injection drift \
         grafana-check dashboards judge-sample judge kappa ablation up down test smoke break-search break-extract fix-tools logs eval eval-docker eval-case new-case dataset \
         eval-gate leakage recall compare-models exemplars learning
 
@@ -114,6 +114,9 @@ drift:         ## recompute the drift report from two simulator results files
 
 grafana-check: ## every dashboard panel has data? alert states (WAIT="aidoc-tool-error-rate" to wait for firing)
 	$(PYTHON) -m scripts.grafana_check $(if $(WAIT),--wait-firing $(WAIT),)
+
+export-failures: ## C10 failing traces -> evaluation/dataset/candidates/ (MINUTES=120, SIM_FILE=results/simulated/...json)
+	$(PYTHON) -m scripts.export_failures --from-tempo --minutes $(or $(MINUTES),120) $(if $(SIM_FILE),--from-sim $(SIM_FILE),)
 
 dashboards:    ## regenerate monitoring/grafana/dashboards/*.json from monitoring/build_dashboards.py
 	$(PYTHON) -m monitoring.build_dashboards

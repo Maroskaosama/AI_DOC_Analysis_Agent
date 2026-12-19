@@ -91,6 +91,16 @@ python -m scripts.grafana_check --skip-dashboards --wait-firing aidoc-injection-
 python -m scripts.grafana_check            # every dashboard panel: data / NO DATA
 ```
 
+## 3b. Failing traces to eval candidates (C10)
+
+After any simulator run (fake or real model), with the stack still up:
+
+```powershell
+python -m scripts.export_failures --from-tempo --minutes 180 `
+  --from-sim "results\simulated\sim_normal_phase1_${SLUG}_seed42.json"
+# -> evaluation\dataset\candidates\CAND_*.json  (needs_review: true; promote by hand, see the README there)
+```
+
 ## 4. Multi-agent ablation (C8)
 
 Time: 40 dev cases x 2 arms x 3 runs; the multi-agent arm adds 2 model calls per task. Plan for several hours.

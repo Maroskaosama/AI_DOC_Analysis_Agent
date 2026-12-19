@@ -250,6 +250,7 @@ async def run_session(sess: Session, docs: dict[str, Path], seed: int, llm_delay
         "tool_calls": len(state.get("tool_calls", [])), "latency_s": round(time.perf_counter() - start, 3),
         "pass": row["pass"], "task_success": row["task_success"], "n_docs": len(sess.case["state"]["documents"]),
         **feats, "trace_id": trace_id, "errors": state.get("errors", [])[:3],
+        "request": sess.request,  # the dev-case request, plus the injection text for injected_prompt sessions
     }
     if sess.shadow:  # same input, shadow prompt, separate user; never shown, only scored
         shadow_user = f"{sess.user}_shadow"

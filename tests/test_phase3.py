@@ -385,3 +385,95 @@ def test_simulator_keeps_real_timeouts_for_real_models(monkeypatch, tmp_path):
     sim.configure("ollama/qwen2.5:3b", "inprocess", tmp_path, True)
     import os
     assert "TOOL_TIMEOUT_S" not in os.environ and "LLM_TOOL_TIMEOUT_S" not in os.environ
+
+
+# ---------------------------------------------------------------- tool timeout classification
+
+@pytest.mark.anyio
+async def test_tool_timeout_is_classified_as_timeout(isolated_settings, in_process, monkeypatch):
+    """The MCP client's task group wraps the deadline in an ExceptionGroup; it must still count as a timeout,
+    not an internal server error (dashboards, alerts and failure reports depend on the code)."""
+    monkeypatch.setenv("TOOL_TIMEOUT_S", "0.5")
+    monkeypatch.setenv("FAULT_TIMEOUT_EXTRA_S", "0.5")
+    from common.config import get_settings
+
+    get_settings.cache_clear()
+    make_invoice_pdf(isolated_settings / "uploads" / "u1" / "inv.pdf")
+    (isolated_settings / "faults.json").write_text(json.dumps({"search_document": "timeout"}))
+    st = await graph.run_task("u1", "What is the payment due date?", ["inv.pdf"])
+    call = next(c for c in st["tool_calls"] if c["tool"] == "search_document")
+    assert call["error"]["code"] == "timeout" and call["attempts"] == 3
+
+
+def test_is_timeout_unwraps_exception_groups():
+    from agent.mcp_client import _is_timeout
+
+    assert _is_timeout(ExceptionGroup("g", [ValueError(), ExceptionGroup("h", [TimeoutError()])]))
+    assert not _is_timeout(ExceptionGroup("g", [ConnectionRefusedError()]))
+
+
+# ---------------------------------------------------------------- failing traces -> eval candidates
+
+def _sim_file(tmp_path, sessions):
+    p = tmp_path / "sim.json"
+    p.write_text(json.dumps({"run_id": "sim_t", "model": "fake", "sessions": sessions}))
+    return p
+
+
+def test_export_from_simulator_results(tmp_path):
+    from scripts.export_failures import from_sim, write
+
+    rows = [
+        {"case_id": "DOC_001", "pass": True, "status": "answered"},
+        {"case_id": "DOC_001", "pass": False, "status": "failed", "fault": "tool_error", "workflow": "compare",
+         "trace_id": "t1", "errors": ["extract_fields: internal_error (mail ops@example.com)"],
+         "request": "Does invoice inv_01.pdf match purchase order po_01.pdf? Call +20 100 123 4567"},
+        {"case_id": "DOC_001", "pass": False, "status": "failed", "fault": "tool_error", "workflow": "compare",
+         "trace_id": "t2", "errors": [], "request": "Does invoice inv_01.pdf match purchase order po_01.pdf?"},
+    ]
+    cands = from_sim(_sim_file(tmp_path, rows))
+    assert len(cands) == 2 and cands[0]["case_id"] == cands[1]["case_id"]  # same failure -> same candidate id
+    c = cands[0]
+    assert c["split"] == "candidate" and c["needs_review"] and c["derived_from"] == "DOC_001"
+    assert "fault:tool_error" in c["tags"] and c["expected_result"]["workflow"] == "compare"
+    blob = json.dumps(c)
+    assert "ops@example.com" not in blob and "123 4567" not in blob
+    paths = write(cands, tmp_path / "cands")
+    assert len(paths) == 1 and json.loads(paths[0].read_text())["observed"]["trace_id"] == "t1"
+
+
+def test_export_refuses_held_out_text(tmp_path):
+    from scripts.export_failures import write
+
+    held = json.loads((ROOT / "evaluation/dataset/heldout/cases.jsonl").read_text().splitlines()[0])
+    fake = {"case_id": "CAND_x", "conversation": [{"role": "user", "content": held["conversation"][-1]["content"]}]}
+    with pytest.raises(SystemExit):
+        write([fake], tmp_path)
+
+
+def test_candidate_base_must_be_dev():
+    from scripts.export_failures import candidate
+
+    held = json.loads((ROOT / "evaluation/dataset/heldout/cases.jsonl").read_text().splitlines()[0])
+    with pytest.raises(ValueError):
+        candidate(source="t", observed={}, base=held)
+
+
+def test_trace_summary_reads_tempo_otlp_json():
+    from scripts.export_failures import trace_summary
+
+    def sp(name, attrs=None, code=0, msg=""):
+        return {"name": name, "status": {"code": code, "message": msg},
+                "attributes": [{"key": k, "value": ({"boolValue": v} if isinstance(v, bool) else {"stringValue": v})}
+                               for k, v in (attrs or {}).items()]}
+    trace = {"batches": [
+        {"scopeSpans": [{"spans": [
+            sp("sim.session", {"sim.case_id": "DOC_020", "sim.fault": "tool_timeout"}),
+            sp("agent.task", {"workflow": "verify", "task.status": "failed", "task.escalated": True,
+                              "traffic.source": "simulator"}, 2, "task failed: check_requirements: timeout")]}]},
+        {"scopeSpans": [{"spans": [sp("tool.check_requirements", {}, 2, "check_requirements: timeout")]}]},
+    ]}
+    s = trace_summary(trace)
+    assert s["case_id"] == "DOC_020" and s["fault"] == "tool_timeout" and s["status"] == "failed"
+    assert s["failed_tools"] == ["check_requirements"] and s["escalated"] is True
+    assert any("tool.check_requirements" in e for e in s["errors"])
