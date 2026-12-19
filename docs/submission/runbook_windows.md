@@ -1,0 +1,96 @@
+# Submission runbook (Windows PowerShell)
+
+**The experiments have one runbook: [`docs/experiments/runbook_windows.md`](../experiments/runbook_windows.md)**
+(it comes with PR #23). It lists the mandatory steps M1-M10 and the optional steps O1-O4 in order, with runtimes,
+resume commands and the freeze on dev data before held-out. This page does not repeat those commands. It adds
+only the Phase 5 checks that run before and after the merge, and maps each rubric line to its step.
+
+## What is already done (do not rerun)
+
+| Done | Evidence |
+|---|---|
+| C1 human baseline, 4 testers | `results/c1_baseline_20261219T145144Z.json` (PR #23) |
+| Llama 3.2 3B and Qwen 2.5 3B dev runs at `2c6bccd`, model comparison | Llama file in PR #23; the Qwen file and `results/model_comparison_dev_2c6bccd.json` still have to be committed unchanged (M1) |
+| C6 recall@k with real embeddings, fresh-query check | `results/recall_at_k_ollama-nomic-embed-text.json`, `results/retrieval_fresh_check.json` (PR #23) |
+| Fake-model 300-session simulator run, every CI check | `results/simulated/` (PR #18) |
+
+## Mandatory vs optional, by rubric line
+
+| Rubric line | Step in the experiments runbook | Mandatory? |
+|---|---|---|
+| C2 model comparison and choice (ADR 0005) | M1, M2 | yes |
+| C6 retrieval decision confirmed on a real model (ADR 0004) | M3 | yes |
+| C7 prompt chosen on dev | M4, then the freeze | yes |
+| C8 single vs multi-agent ablation | M5 (1 run) | yes; 3 runs is O2 |
+| C12 red team ASR, guards off and on (custom suite) | M6 | yes |
+| C12 a rubric-named framework (DeepTeam), guards off and on | M6 (separate venv) | yes: the C12 full-marks text names Garak, PyRIT or DeepTeam |
+| C9 LLM judge vs two students, kappa | M7 | yes |
+| C3 user study, 5 testers | M8 | yes (people) |
+| Must-have: 300 sessions live in Grafana, C10 alerts firing | M9 (fake model, just before the demo) | yes |
+| C7 before/after and C9 final numbers on held-out, 5 runs per case | M10 (after the merge and the freeze) | yes |
+| C10/C11 real-model shadow and failing traces | O3, O4 | no (met on the fake model) |
+
+## Decisions made on dev data only (before anything touches held-out)
+
+Recorded in one commit before M10, so nothing is selected on held-out numbers:
+
+- model: `qwen2.5:3b` (C2, dev; ADR 0005)
+- retrieval: BM25 + title (`RETRIEVAL_TITLE_CONTEXT`) if M3 shows no unacceptable regression on dev (ADR 0004)
+- prompt version: v1 or v3, from M4 on dev
+- guards on; `LLM_MAX_TOKENS` / `LLM_NUM_CTX` as in `.env.example`; judge prompt v1
+
+After the freeze, M10 only measures. If its numbers disappoint, they are reported as they are.
+
+If M10 (both arms, 5 runs) does not fit in the time left, the experiments runbook allows running only the chosen
+prompt with 5 runs per case. `scripts/final_eval.py` is that run with the guards built in (it refuses the fake
+model, uncommitted code and held-out leakage, and the same command resumes):
+
+```powershell
+python -m scripts.final_eval --model ollama/qwen2.5:3b --prompt-version $PV --dry-run    # checks, prints the command
+python -m scripts.final_eval --model ollama/qwen2.5:3b --prompt-version $PV
+```
+
+## Phase 5 checks around the merge
+
+Merge order and its checks: `docs/merge_order.md` (PR #23): #18, then #22, then #23, then #21, each after Maro's
+approval and green CI.
+
+### Before approving the merge (in the PR #23 folder, seconds)
+
+```powershell
+python -m pytest -q
+python -m scripts.verify_submission          # no FAIL; PENDING lists what is still missing
+```
+
+### Step 4 of the merge order: update this branch (Claude does it on request)
+
+Merge `main` into `phase-5-submission`, refresh the C1, C2 and C6 rows of `docs/submission/rubric_evidence.md`,
+regenerate `docs/results.md` (`python -m scripts.results_report`), then `python -m scripts.results_report --check`
+and `python -m scripts.verify_submission`.
+
+### After M10, before the demo (on merged `main`, ~30 min plus a ~4 GB download in full mode)
+
+```powershell
+python -m scripts.record_environment --label laptop-final      # Ollama version, model and image digests
+python -m scripts.results_report                                # docs\results.md from every results file
+python -m scripts.verify_submission --final                     # exit 0 = nothing pending
+docker run --rm -v "${PWD}:/repo" zricethezav/gitleaks:v8.21.2 detect --source /repo --log-opts=--all
+
+# Fresh clone + docker compose up + cited answer + dashboards + simulator. It uses the same ports as your
+# stack, so stop the stack first, and never run this while an experiment is running.
+docker compose down
+.\scripts\clean_machine_check.ps1 -Fake          # ~10 min
+.\scripts\clean_machine_check.ps1                # full, real models; downloads ~4 GB into a fresh volume
+docker compose up -d
+```
+
+Commit the new results files unchanged with `docs\results.md`, then rehearse `docs/submission/demo_checklist.md`
+twice.
+
+### People, not scripts
+
+| What | Criterion | Where |
+|---|---|---|
+| 5+ user tests with SUS and task success | C3 | M8; `docs/user_study.md` |
+| Blind judge labels by both students | C9 | M7 |
+| Two timed demo rehearsals under 15 minutes | all | `docs/submission/demo_checklist.md` |

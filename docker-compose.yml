@@ -18,6 +18,12 @@ services:
     environment: *app-env
     ports: ["8501:8501"]
     volumes: [aidoc-data:/srv/data]
+    healthcheck:               # `docker compose ps` shows healthy once Streamlit serves
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8501/_stcore/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
     depends_on:
       mcp: {condition: service_started}
       otel-lgtm: {condition: service_started}
@@ -33,6 +39,12 @@ services:
     volumes: [aidoc-data:/srv/data]
     read_only: true            # sandbox: only the data volume and /tmp are writable
     tmpfs: [/tmp]
+    healthcheck:               # the MCP endpoint accepts connections
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('localhost', 8000), 3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
     deploy:
       resources:
         limits: {cpus: "1.0", memory: 1g}

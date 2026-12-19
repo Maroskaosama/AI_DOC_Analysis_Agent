@@ -23,6 +23,7 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 - Real model on a laptop: `make llm-check MODEL=...` first; dev loop `make pull-dev-model && make eval-dev` (qwen2.5:1.5b); runs checkpoint every case, continue with `make eval-resume RUN=<run_id>`
 - Remaining Phase 2 experiments as Windows PowerShell commands: `docs/experiments_windows.md`
 - Break / fix a tool for demos: `make break-search` / `make fix-tools`
+- Submission: `make verify` (must-haves, caps, C1-C13 evidence), `make report` (regenerate `docs/results.md`), `make final-eval FINAL_MODEL=...` (held-out, 5 runs, resumable), `make record-env`, `scripts/clean_machine_check.ps1 [-Fake]`. Phase 5 docs (PR #21, branch `phase-5-submission`): `docs/submission/` (rubric evidence map, rubric-to-step map, demo checklist, security verification); `docs/results.md` is generated from `results/`
 - Switch model: `LLM_MODEL=ollama/llama3.2:3b docker compose up`
 
 ## Architecture
@@ -45,6 +46,7 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 - Every reported number must regenerate from one command with a fixed seed.
 - Results are append-only: experiment scripts refuse to overwrite an existing results file or prompt version; never bypass with `--overwrite` to replace evidence.
 - Infrastructure failures (timeouts, refused connections) count as failed cases in every headline metric; never drop them to raise a score.
+- Quote numbers only from `docs/results.md` (regenerate with `python -m scripts.results_report`); fake-model and simulated results are pipeline checks, never model performance.
 
 ## Gotchas
 - Windows Ollama (native app) holds port 11434 and blocks the compose `ollama` service: quit it, including the tray app, before `docker compose up`.
