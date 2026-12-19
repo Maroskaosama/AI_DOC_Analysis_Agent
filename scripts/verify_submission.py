@@ -254,7 +254,7 @@ def superseded() -> set[str]:
 
 def check_reproducibility(r: Report) -> None:
     g = "Cap: every number reproducible"
-    files = [p for p in any_path("results/*.json", "results/**/*.json") if "checkpoints" not in p.parts]
+    files = sorted({p for p in any_path("results/**/*.json") if "checkpoints" not in p.parts})
     no_cmd, derived = [], []
     old = superseded()
     for p in files:
