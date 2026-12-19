@@ -207,6 +207,17 @@ reason is a hypothesis (RCA 0008). DOC_023 is now "unclear" and escalated instea
 safe outcome, still a scored failure. Both gates are met: ADR 0005 (0 wrongly satisfied, extraction 8/8) and ADR
 0004 (no retrieval-dependent case regressed); both ADRs are accepted.
 
+### 3.8c M4: prompt v3 vs v1 on dev, and the freeze (C7, C11)
+v3 is v1 plus one `check_requirement` exemplar built from the M3 failure on DOC_023. On dev, v3 passes 39/40
+against 37/40 for v1 (2 fail→pass: DOC_009, DOC_023; 0 pass→fail; DOC_012 fails in both; exact McNemar p = 0.5).
+The rule fixed before the run leaves out DOC_023, the exemplar's own case: 38/39 vs 37/39, p = 1.0. S3 stays at 0
+wrongly satisfied, escalation accuracy rises from 0.95 to 1.00, extraction stays 8/8, and no requirement expected
+"satisfied" changed. DOC_009 cannot be a v3 effect (its path never calls `check_requirements`), so it is run-to-run
+variation. No drift between the runs (all PSI < 0.1, KS p ≥ 0.98); the exemplar adds about 400 prompt tokens per
+requirement case (median 2,601 → 3,005). Every criterion was met, so v3 was frozen with the rest of the
+configuration (`docs/frozen_config.md`). The dev gain is small and partly built in; the held-out run (M10) is the
+measure of the learning step.
+
 ### 3.9 Learning (Q5), ablation, red team
 Unchanged from `evaluation/README.md` (Phase 2) and `docs/phase4_security.md`; each still needs its real-model
 run. Remaining experiments, prioritized: `docs/experiments/runbook_windows.md`. C1/C2/C6 together:
@@ -249,7 +260,7 @@ touched.
    "satisfied", compare plans with `calculate_totals`). They go in before M3, because M3 is the dev reference run
    on the final code.
 3. Done: M3 (92.5%), ADR 0004 and ADR 0005 accepted, RCA 0008.
-4. Prompt v3 (built from the M3 dev failures, committed) against v1 on dev (M4), DOC_009 diagnostics (D1-D2). Then freeze. Commands: `docs/experiments/runbook_colab.md`.
+4. ~~Prompt v3 against v1 on dev (M4), then freeze~~: done Dec 19, v3 frozen. DOC_009 diagnostics (D1-D2) optional. Commands: `docs/experiments/runbook_colab.md`.
 5. Ablation, red team, judge kappa, user study, simulator screenshots (M5-M9).
 6. After the merge: held-out v1 vs the chosen prompt, 5 runs per case; reported, never used to change a choice
    (M10).

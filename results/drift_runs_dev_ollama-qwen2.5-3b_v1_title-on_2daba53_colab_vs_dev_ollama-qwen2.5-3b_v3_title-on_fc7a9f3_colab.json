@@ -1,0 +1,191 @@
+{
+  "command": "python -m evaluation.drift_runs /content/drive/MyDrive/AI_DOC_results/dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab.json /content/drive/MyDrive/AI_DOC_results/dev_ollama-qwen2.5-3b_v3_title-on_fc7a9f3_colab.json",
+  "kind": "real",
+  "reference_run": "dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab",
+  "current_run": "dev_ollama-qwen2.5-3b_v3_title-on_fc7a9f3_colab",
+  "model": "ollama/qwen2.5:3b",
+  "models": [
+    "ollama/qwen2.5:3b",
+    "ollama/qwen2.5:3b"
+  ],
+  "commits": [
+    "2daba5343c33ec1944147e9c632046623e13d34c",
+    "fc7a9f31acec7288e3b5b551c89fbb8d623cd3fb"
+  ],
+  "n_cases": [
+    40,
+    40
+  ],
+  "pass_rate": [
+    0.925,
+    0.975
+  ],
+  "thresholds": {
+    "psi_drift": 0.2,
+    "psi_moderate": 0.1,
+    "ks_alpha": 0.05
+  },
+  "psi": {
+    "outcome": {
+      "psi": 0.0576,
+      "drift": false,
+      "level": "stable",
+      "bins": {
+        "pass": {
+          "reference": 0.925,
+          "current": 0.975,
+          "psi_term": 0.0026
+        },
+        "wrong_answer": {
+          "reference": 0.075,
+          "current": 0.025,
+          "psi_term": 0.0549
+        }
+      }
+    },
+    "status": {
+      "psi": 0.013,
+      "drift": false,
+      "level": "stable",
+      "bins": {
+        "answered": {
+          "reference": 0.625,
+          "current": 0.675,
+          "psi_term": 0.0038
+        },
+        "escalated": {
+          "reference": 0.3,
+          "current": 0.25,
+          "psi_term": 0.0091
+        },
+        "failed": {
+          "reference": 0.025,
+          "current": 0.025,
+          "psi_term": 0.0
+        },
+        "not_found": {
+          "reference": 0.05,
+          "current": 0.05,
+          "psi_term": 0.0
+        }
+      }
+    },
+    "workflow": {
+      "psi": 0.0,
+      "drift": false,
+      "level": "stable",
+      "bins": {
+        "compare": {
+          "reference": 0.4,
+          "current": 0.4,
+          "psi_term": 0.0
+        },
+        "extract": {
+          "reference": 0.2,
+          "current": 0.2,
+          "psi_term": 0.0
+        },
+        "qa": {
+          "reference": 0.2,
+          "current": 0.2,
+          "psi_term": 0.0
+        },
+        "verify": {
+          "reference": 0.2,
+          "current": 0.2,
+          "psi_term": 0.0
+        }
+      }
+    },
+    "plan_source": {
+      "psi": 0.0106,
+      "drift": false,
+      "level": "stable",
+      "bins": {
+        "None": {
+          "reference": 0.025,
+          "current": 0.025,
+          "psi_term": 0.0
+        },
+        "model": {
+          "reference": 0.55,
+          "current": 0.6,
+          "psi_term": 0.0044
+        },
+        "template": {
+          "reference": 0.425,
+          "current": 0.375,
+          "psi_term": 0.0063
+        }
+      }
+    },
+    "infra_kind": {
+      "psi": 0.0,
+      "drift": false,
+      "level": "stable",
+      "bins": {
+        "none": {
+          "reference": 1.0,
+          "current": 1.0,
+          "psi_term": 0.0
+        }
+      }
+    }
+  },
+  "ks": {
+    "latency_s": {
+      "ks_stat": 0.05,
+      "p_value": 1.0,
+      "drift": false,
+      "median_reference": 6.231,
+      "median_current": 6.307,
+      "n": [
+        40,
+        40
+      ]
+    },
+    "tokens_used": {
+      "ks_stat": 0.1,
+      "p_value": 0.983366,
+      "drift": false,
+      "median_reference": 2601.0,
+      "median_current": 3005.0,
+      "n": [
+        40,
+        40
+      ]
+    },
+    "tool_calls": {
+      "ks_stat": 0.05,
+      "p_value": 1.0,
+      "drift": false,
+      "median_reference": 2.0,
+      "median_current": 2.0,
+      "n": [
+        40,
+        40
+      ]
+    }
+  },
+  "changed_cases": [
+    {
+      "case_id": "DOC_009",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_023",
+      "reference": "wrong_answer",
+      "current": "pass"
+    }
+  ],
+  "paired_pass": {
+    "n_matched": 40,
+    "both_pass": 37,
+    "reference_only_pass": 0,
+    "current_only_pass": 2,
+    "both_fail": 1,
+    "mcnemar_exact_p": 0.5
+  },
+  "drift_detected": false
+}

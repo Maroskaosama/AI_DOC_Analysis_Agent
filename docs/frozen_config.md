@@ -1,6 +1,6 @@
 # Frozen system configuration (before the held-out run)
 
-Status: **frozen except the prompt version**, which waits for verification of the M4 results file (see "Prompt").
+Status: **frozen Dec 19** (prompt v3 confirmed by the M4 results file, verified against the predefined rule; see "Prompt").
 Every choice below was made on dev data only; the held-out split has not been read, run or inspected for any of
 them. After the freeze, M5-M7 and M10 only measure. A change after this point needs a new ADR and a new dev run
 before any held-out number is reported.
@@ -9,7 +9,7 @@ before any held-out number is reported.
 | --- | --- | --- | --- |
 | Model | `ollama/qwen2.5:3b` (Ollama model id `357c53fb659c` in M3) | ADR 0005, accepted Dec 19 (option A + M3 gate) | `results/dev_qwen2.5-3b_2c6bccd_20261219_122710.json`, `results/model_comparison_dev_2c6bccd.json`, `results/dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab.json` |
 | Retrieval | BM25 with the document title line on every chunk, no vector index (`RETRIEVAL_TITLE_CONTEXT=true`); `search_top_k=5` for Q&A, 3 per requirement | ADR 0004, accepted Dec 19 (M3 check) | `results/recall_at_k_ollama-nomic-embed-text.json`, `results/retrieval_fresh_check.json`, M3 |
-| Prompt | **v3 if the M4 file confirms the predefined rule** (v1 + one `check_requirement` exemplar from DOC_023); otherwise v1 | M4 rule in `docs/experiments/runbook_colab.md` | M4 file **not yet committed** (`results/dev_ollama-qwen2.5-3b_v3_title-on_<sha>_colab.json`) |
+| Prompt | **v3** (v1 + one `check_requirement` exemplar from DOC_023); `PROMPT_VERSION=v3` in `.env.example`, compose and `common/config.py` | M4 rule in `docs/experiments/runbook_colab.md`, every criterion met (below) | `results/dev_ollama-qwen2.5-3b_v3_title-on_fc7a9f3_colab.json`, `results/drift_runs_dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab_vs_dev_ollama-qwen2.5-3b_v3_title-on_fc7a9f3_colab.json` |
 | Code checks | identifier and currency grounding in `extract_fields`; numeric check on "satisfied" verdicts in `check_requirements` (always on) | ADR 0005 option A | RCA 0007, `tests/test_grounding_checks.py` |
 | Guards | on (`GUARDS=true`): input guard on document text, request guard, output guards (PII, action claims, prompt leak) | Phase 4 | `docs/phase4_security.md` |
 | Parsing | sandboxed child process in compose (`PARSE_SANDBOX=true`, 60 s, 2048 MB) | Phase 4 | `document_processing/sandbox.py` |
@@ -36,6 +36,30 @@ grades outputs and changes no system behaviour.
 - **Dev scores of the frozen configuration are optimistic**: several fixes and the v3 exemplar came from dev
   failures. Held-out (M10) is the unbiased measure.
 
-## When the prompt is confirmed
-Set `PROMPT_VERSION` in `.env.example` and the compose default to the frozen version, record the M4 file here, and
-tag the merge commit after the merge (`docs/merge_order.md`, step 5).
+## M4: v3 against the predefined rule (verified Dec 19)
+v3 ran at `fc7a9f3` (clean tree, seed 42, Colab T4); v1 is M3 at `2daba53`. Both runs use the same runtime code for
+every path except the prompt. Every number below recomputes from the committed files (`scoring.summarize`,
+`evaluation.drift_runs`); the summary block and the drift file match exactly.
+
+| Criterion (fixed before the run) | v1 (M3) | v3 (M4) | Met |
+| --- | --- | --- | --- |
+| Dev passes not counting DOC_023, at least v1's | 37/39 | 38/39 | yes |
+| Wrongly "satisfied" requirements (S3) | 0 | 0 | yes |
+| Escalation accuracy not lower | 0.95 (38/40) | 1.00 (40/40) | yes |
+| Invented values (extraction 8/8, hallucination rate) | 8/8, 0.0 | 8/8, 0.0 | yes |
+| A requirement expected "satisfied" turned "not satisfied" | — | none (all 21 "satisfied" requirements unchanged) | yes |
+
+- All 40 cases: v1 37/40, v3 39/40. Transitions: 37 pass→pass, 2 fail→pass (DOC_009, DOC_023), 0 pass→fail,
+  1 fail→fail (DOC_012). Exact McNemar p = 0.5 (all cases), p = 1.0 without DOC_023: the gain is not significant.
+- DOC_023 passes because its own exemplar is in the prompt (the 14-day delivery requirement is now "not satisfied",
+  not "unclear"), which is why the rule leaves it out.
+- DOC_009 (compare, supplier) cannot be explained by v3: its path never calls `check_requirements`, the only prompt
+  that changed. It is run-to-run variation of the model, the same case that flipped the other way in M3 (RCA 0008).
+- No drift between the runs: PSI outcome 0.058, status 0.013, workflow 0, plan_source 0.011, infra 0 (all below
+  0.1); KS latency p = 1.0, tokens p = 0.983, tool calls p = 1.0. Median tokens rose from 2,601 to 3,005 per case
+  (mean 2,805 to 2,857), the cost of the exemplar in the prompt.
+- DOC_012 still fails the same way (no `calculate_totals` in the compare plan); it is the known limitation below.
+
+## After the freeze
+`PROMPT_VERSION=v3` is set in `.env.example`, the compose default and `common/config.py`. Tag the merge commit after
+the merge (`docs/merge_order.md`, step 5). M5-M7 and M10 run on this configuration only.

@@ -10,7 +10,7 @@ x-app-env: &app-env
   LLM_API_BASE: http://ollama:11434
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
   APP_ENV: ${APP_ENV:-dev}
-  PROMPT_VERSION: ${PROMPT_VERSION:-v1}
+  PROMPT_VERSION: ${PROMPT_VERSION:-v3}
   GUARDS: ${GUARDS:-true}          # input/output guards (common/guards.py); false only for the red-team "before" arm
   PARSE_SANDBOX: "true"            # parse uploads in a memory/CPU/time-capped child process
 

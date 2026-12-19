@@ -68,7 +68,7 @@ python -m scripts.raw_extract grn_09.pdf delivery_receipt --model $MODEL | tee r
 If D1 fails DOC_009 in 2 or more of 5 runs, the supplier fill (RCA 0008, step 3) goes in before the freeze, and
 only the 24 comparison and extraction dev cases are re-run.
 
-## M4. Prompt v3 vs v1 on dev (C7, C11), ~6 min on the T4 — run Dec 19 (team: v3 39/40, v1 37/40); file to be committed
+## M4. Prompt v3 vs v1 on dev (C7, C11), ~6 min on the T4 — done Dec 19: v3 39/40, v1 37/40, rule met, v3 frozen
 
 v3 = v1 plus one exemplar (DOC_023) in `check_requirement.md`. v1 on dev is M3; only v3 runs.
 
@@ -97,7 +97,7 @@ Record in the plan (Step 11) and one commit on PR #23: model `qwen2.5:3b` (ADR 0
 title (ADR 0004, accepted), prompt `$PV` from M4, guards on, `LLM_MAX_TOKENS=1024`, `LLM_NUM_CTX=8192`, judge
 prompt v1, and the D1 outcome. Send the M4 and D1 files to the thread (or upload them from Drive); Claude commits
 them unchanged. The cells below use `PV=v3`; start M5 only after the freeze is recorded in
-`docs/frozen_config.md` (it waits for the M4 file). If the M4 check keeps v1, replace v3 by v1 in every cell.
+`docs/frozen_config.md` (recorded Dec 19: v3 frozen).
 
 ## M5. Single vs multi-agent ablation (C8)
 

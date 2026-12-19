@@ -19,8 +19,8 @@ scripts.results_report --check` reports `docs/results.md` stale (expected: regen
 
 ## Order
 
-0. **Before any merge:** the dev-only prompt choice M4 and the DOC_009 diagnostics D1-D2 on #23's code (M1-M3
-   done Dec 19), on Colab (`docs/experiments/runbook_colab.md`). #21 changes no runtime code
+0. **Before any merge:** done Dec 19: M1-M4 on #23's code, v3 frozen (`docs/frozen_config.md`); the DOC_009
+   diagnostics D1-D2 are optional (DOC_009 is a documented limitation), on Colab (`docs/experiments/runbook_colab.md`). #21 changes no runtime code
    (`agent/`, `mcp_server/`, `common/`, `document_processing/`, `app/`: empty diff against `main`), so #23's code is
    the final runtime code and the dev decisions made on it hold after the merge.
 1. **#18 (Phase 3) into `main`.** It is the base of #22. Merge commit (not squash), so #22's history still
@@ -45,7 +45,7 @@ scripts.results_report --check` reports `docs/results.md` stale (expected: regen
 | --- | --- | --- | --- |
 | 1 | ~~Qwen and comparison files~~: committed and verified Dec 19; the team chose ADR 0005 option A (two code checks, now on #23) | — | done |
 | 2 | ~~M3 dev gate~~: passed Dec 19 (92.5%), ADR 0004 and ADR 0005 accepted | — | done |
-| 3 | Prompt choice on dev (v1 vs v3) not made, so the configuration is not frozen | freeze, M10 | team laptop (M4) |
+| 3 | ~~Prompt choice on dev~~: M4 verified Dec 19, v3 frozen (`docs/frozen_config.md`) | — | done |
 | 4 | Rubric evidence map on #21 still has the old C1/C2/C6 rows; `docs/results.md` stale on the merged tree | #21 | Phase 5 branch (step 4) |
 | 5 | Final approval to merge | all | team |
 

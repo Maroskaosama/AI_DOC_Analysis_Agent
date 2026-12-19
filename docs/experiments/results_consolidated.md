@@ -125,11 +125,11 @@ Details and limitations: `docs/experiments/c6_retrieval.md`.
 | C2 | 2 models on 40 dev cases, ADR 0005 accepted | — | done |
 | C3 | autonomy toggle, confidence badges, failure cards | 5 testers on the app + SUS | M8 (laptop) |
 | C6 | recall@k with real embeddings, fresh check, ADR 0004 accepted | — | done |
-| C7 | exemplars pipeline, v3 from M3 dev failures, v3 vs v1 on dev (team-run) | M4 file committed; held-out v1 vs v3 | M4 file, M10 |
+| C7 | exemplars pipeline, v3 from M3 dev failures, v3 vs v1 on dev verified (39/40 vs 37/40; 38/39 vs 37/39 without DOC_023, p = 1.0) | held-out v1 vs v3 | M10 |
 | C8 | ablation harness, ADR 0003 decision rule | real-model ablation | M5 |
 | C9 | 60 cases, held-out split, fuzz/hallucination tests, CI gate | 5 runs per case on held-out; judge kappa ≥ 0.6 | M10, M7 |
 | C10 | spans, dashboards and alerts as code, 300 simulated sessions, PSI/KS, shadow (fake model) | fresh screenshots before the demo | M9 (laptop) |
-| C11 | 8 RCAs, versioned prompts v1-v3, shadow (fake model) | v3 vs v1 before/after on dev (M4 file); held-out v1 vs v3 | M4 file, M10 |
+| C11 | 8 RCAs, versioned prompts v1-v3, shadow (fake model), M4 before/after on dev with drift check (no drift) | held-out v1 vs v3 | M10 |
 | C12 | MAESTRO, guards, sandbox, ASR on the fake model in CI | ASR on the real model; DeepTeam | M6 |
 | C13 | approval gate, escalation thresholds, audit log | — | done |
 

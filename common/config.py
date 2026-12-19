@@ -68,7 +68,7 @@ class Settings(BaseSettings):
 
     # Versions (attached to every span)
     app_version: str = "0.1.0"
-    prompt_version: str = "v1"
+    prompt_version: str = "v3"
 
     # Fault injection for demos and the traffic simulator ("", "timeout", "error")
     fault_search: str = ""

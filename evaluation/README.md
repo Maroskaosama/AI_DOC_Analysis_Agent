@@ -142,6 +142,7 @@ configuration.
 | llama3.2:3b | `2c6bccd` (PR #19 + #20) | 70% (28/40) | 28 pass, 10 wrong answers, 2 infrastructure failures, 0 agent errors | routing 90%, escalation 95%, tool recall 80.63%, tool precision 83.25%, parameter accuracy 71.91%, requirement coverage 100%, latency p50 139.6 s, p95 646.4 s |
 | qwen2.5:3b | `2c6bccd` (same as above) | 80% (32/40) | 32 pass, 8 wrong answers, 0 infrastructure failures, 0 agent errors | routing 100%, escalation 100%, tool recall 93.33%, tool precision 97.75%, parameter accuracy 93.67%, requirement coverage 100%, latency p50 194.1 s, p95 603.5 s |
 | qwen2.5:3b, M3 (Colab T4 GPU) | `2daba53` (option A checks + BM25 + title) | 92.5% (37/40) | 37 pass, 3 wrong answers, 0 infrastructure failures, 0 agent errors | routing 100%, escalation 95%, tool recall 92.5%, tool precision 97.13%, parameter accuracy 92.85%, requirement coverage 100%, latency p50 6.1 s, p95 20.8 s (GPU: not comparable with the CPU rows) |
+| qwen2.5:3b, M4, prompt v3 (Colab T4 GPU) | `fc7a9f3` (same code as M3 + v3 prompt) | 97.5% (39/40) | 39 pass, 1 wrong answer (DOC_012), 0 infrastructure failures, 0 agent errors | routing 100%, escalation 100%, tool recall 91.46%, tool precision 97.75%, parameter accuracy 91.88%, requirement coverage 100%, latency p50 6.1 s, p95 20.8 s; 38/39 without DOC_023 (the exemplar's case) |
 
 Both Llama rows are verified against their committed files (`results/models_dev_ollama-llama3.2-3b.json`,
 `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json`). Case level: 21 cases gained, 0 lost, exact McNemar
@@ -185,7 +186,7 @@ Live cases land in `dataset/unseen/`, which is git-ignored, so they never leak i
 
 **Status, Dec 19:** C2 done (Llama 70%, Qwen 80% at `2c6bccd`; Qwen selected, ADR 0005 accepted after the M3
 gate at 92.5%). C6 done (BM25 + title, ADR 0004 accepted). C7: prompt v3 built from the M3 dev failures; v3 vs v1
-on dev (M4) run by the team, waiting for its file; held-out before/after in M10. C9: 5 runs per case on held-out
+on dev (M4) verified Dec 19 (39/40 vs 37/40, rule met), v3 frozen; held-out before/after in M10. C9: 5 runs per case on held-out
 and judge kappa pending (`docs/experiments/runbook_colab.md`). Frozen configuration: `docs/frozen_config.md`.
 Known limitation kept on purpose: DOC_012 (compare plan without `calculate_totals`, RCA 0006 R2).
 
