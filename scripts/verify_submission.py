@@ -242,15 +242,17 @@ def check_simulator(r: Report) -> None:
 def check_reproducibility(r: Report) -> None:
     g = "Cap: every number reproducible"
     files = [p for p in any_path("results/*.json", "results/**/*.json") if "checkpoints" not in p.parts]
-    no_cmd = []
+    no_cmd, derived = [], []
     for p in files:
         d = load_json(p)
-        if d is None:
+        if d is None or d.get("command"):
             continue
-        if not d.get("command"):
-            no_cmd.append(rel(p))
-    r.add(g, "every results file stores the command that made it", FAIL if no_cmd else PASS,
-          (", ".join(no_cmd[:8])) if no_cmd else f"{len(files)} files")
+        # A run without its command cannot be reproduced (FAIL). A file derived from other results files that
+        # names them (e.g. a drift report) can be, but should still store its command (PENDING).
+        (derived if any(k.endswith(("_run", "_runs", "_file", "_files")) for k in d) else no_cmd).append(rel(p))
+    r.add(g, "every results file stores the command that made it", FAIL if no_cmd else (PENDING if derived else PASS),
+          ", ".join(no_cmd[:8]) if no_cmd else
+          (f"derived files without their command: {', '.join(derived[:8])}" if derived else f"{len(files)} files"))
     unseeded = []
     for p in files:
         d = load_json(p) or {}
