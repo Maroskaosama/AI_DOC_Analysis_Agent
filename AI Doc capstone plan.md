@@ -172,6 +172,8 @@ Generate the documents with code so every case has exact ground truth; this is t
 
 **Results are append-only (decided Dec 19):** no experiment script overwrites an existing results file or prompt version: `run_eval`, `recall_at_k`, `compare_models` and `learning` refuse an existing output (`--overwrite` only on purpose), comparison and learning run ids carry the commit, `exemplars` writes the next free prompt version (v3, ...), and a model comparison refuses runs from different commits or with uncommitted code changes.
 
+**Phase 5 submission checks (decided Dec 19):** `scripts/verify_submission.py` checks the four must-haves, the score caps and the evidence for C1-C13 (PASS / PENDING / LIVE / FAIL) and runs in CI (job `submission`); a fresh-clone `docker compose up` with the fake model runs in CI (job `clean-machine`), and the real-model version is `scripts/clean_machine_check.ps1` on the demo laptop. `docs/results.md` is generated from `results/` and keeps real-model and fake/simulated results in separate sections, so no fake number is reported as model performance. The final held-out run goes through `scripts/final_eval.py` (5 runs per case; refuses the fake model, uncommitted code and leakage; resumes). The final prompt is decided before any held-out number is seen (default v1, the prompt of the C2 comparison), so nothing is selected on held-out. Remaining real-model steps, in order with runtimes: `docs/submission/runbook_windows.md`.
+
 ## Security design
 
 The score comes from a measured attack success rate (ASR) before and after mitigations, so build the attack suite first, run it against the unguarded agent, then add guards and rerun.
@@ -283,4 +285,4 @@ We work through these in order; each step ends with something committed to the r
 - [ ] Step 11: Learning before/after (C7) and multi-agent ablation (C8). C7 pipeline done Dec 18 (prompt v2 = exemplars + Reflexion lessons from dev failures, `make learning` on held-out); left: build the next prompt version (v3; v1 and v2 stay as they are) from the chosen model's dev failures and run held-out v1 vs v3 on Ollama.
 - [ ] Step 12: Threat model and red-team before/after (C12)
 - [ ] Step 13: RCAs and prompt versions (C11)
-- [ ] Step 14: Final held-out run, README, demo rehearsal
+- [ ] Step 14: Final held-out run, README, demo rehearsal. Built Dec 19 on `phase-5-submission`: submission check, results report, final-eval wrapper, environment record, clean-machine check, compose healthchecks, demo checklist, security verification, master runbook (`docs/submission/`). Left: the real-model runs in the runbook, two demo rehearsals.

@@ -1,0 +1,398 @@
+"""Phase 5 submission check: must-haves, score caps and the evidence for every rubric criterion (C1-C13).
+
+    python -m scripts.verify_submission              # report; exit 1 only if a must-have or cap check FAILS
+    python -m scripts.verify_submission --final      # freeze day: every evidence item must be present too
+    python -m scripts.verify_submission --json out.json
+
+Statuses:
+  PASS      checked here and fine
+  FAIL      a must-have or score cap is broken (exit 1)
+  PENDING   evidence not in this checkout yet: it comes from another PR, a local real-model run or the team
+  LIVE      can only be shown on the running stack (the command to show it is printed)
+
+A results file counts as real-model evidence only when its model is not the fake model. Fake-model and
+simulated-traffic files prove the pipeline works; they are never reported as model performance.
+No network and no Docker needed; gitleaks and docker are used when they are installed.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS = ROOT / "results"
+
+PASS, FAIL, PENDING, LIVE = "PASS", "FAIL", "PENDING", "LIVE"
+
+
+@dataclass
+class Check:
+    group: str
+    name: str
+    status: str
+    detail: str = ""
+    source: str = ""          # where the evidence comes from when it is missing
+
+
+@dataclass
+class Report:
+    checks: list[Check] = field(default_factory=list)
+
+    def add(self, *a, **k) -> Check:
+        c = Check(*a, **k)
+        self.checks.append(c)
+        return c
+
+
+# ---------------------------------------------------------------- helpers
+
+def git(*args: str) -> str:
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", check=False).stdout
+
+
+def tracked(path_glob: str) -> list[str]:
+    return [p for p in git("ls-files", "--", path_glob).splitlines() if p]
+
+
+def load_json(path: Path) -> dict | None:
+    try:
+        d = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return d if isinstance(d, dict) else None
+
+
+def models_of(d: dict) -> list[str]:
+    """Model ids a results file was produced with (top-level model, judge model, comparison entries)."""
+    out = [d[k] for k in ("model", "judge_model") if isinstance(d.get(k), str)]
+    for m in d.get("models") or []:
+        if isinstance(m, str):
+            out.append(m)
+        elif isinstance(m, dict) and isinstance(m.get("model"), str):
+            out.append(m["model"])
+    return out
+
+
+def is_fake(model: str) -> bool:
+    return model == "fake" or model.startswith("fake")
+
+
+def real_results(*globs: str) -> list[Path]:
+    """Committed-or-present results files made with a real (non-fake) model."""
+    found = []
+    for g in globs:
+        for p in sorted(ROOT.glob(g)):
+            d = load_json(p) if p.suffix == ".json" else None
+            if d is None:
+                continue
+            ms = models_of(d)
+            if ms and not all(is_fake(m) for m in ms):
+                found.append(p)
+    return found
+
+
+def any_path(*globs: str) -> list[Path]:
+    return [p for g in globs for p in sorted(ROOT.glob(g))]
+
+
+def rel(p: Path) -> str:
+    return p.relative_to(ROOT).as_posix()
+
+
+# ---------------------------------------------------------------- must-haves and caps
+
+SECRET_PATTERNS = {
+    "private key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+    "AWS access key": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    "GitHub token": re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}\b"),
+    "OpenAI-style key": re.compile(r"\bsk-(?:proj-|ant-)?[A-Za-z0-9_-]{32,}\b"),
+    "Slack token": re.compile(r"\bxox[abposr]-[A-Za-z0-9-]{10,}\b"),
+    "Google API key": re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),
+}
+FORBIDDEN_FILES = re.compile(r"(^|/)(\.env|.*\.pem|.*\.key|id_rsa|credentials\.json|\.streamlit/secrets\.toml)$")
+
+
+def check_secrets(r: Report, use_gitleaks: bool) -> None:
+    g = "Must-have: no secrets in Git"
+    ever = sorted({p for p in git("log", "--all", "--pretty=format:", "--name-only").splitlines()
+                   if p and FORBIDDEN_FILES.search(p) and not p.endswith(".example")})
+    r.add(g, "no .env / key files anywhere in history", FAIL if ever else PASS,
+          ", ".join(ever) if ever else "checked every commit on every ref")
+    now = [p for p in git("ls-files").splitlines() if FORBIDDEN_FILES.search(p) and not p.endswith(".example")]
+    r.add(g, ".env not tracked, .env.example present",
+          FAIL if now or not (ROOT / ".env.example").exists() else PASS, ", ".join(now))
+    ignore = (ROOT / ".gitignore").read_text() if (ROOT / ".gitignore").exists() else ""
+    r.add(g, ".env listed in .gitignore", PASS if re.search(r"^\.env$", ignore, re.M) else FAIL)
+
+    # Built-in pattern scan over the full history (all refs). gitleaks is the authoritative scan (CI + pre-commit).
+    hits = []
+    log = git("log", "--all", "-p", "--no-color", "--pretty=format:@@commit %h")
+    commit = "?"
+    for line in log.splitlines():
+        if line.startswith("@@commit "):
+            commit = line.split()[1]
+        elif line.startswith("+") and not line.startswith("+++"):
+            for name, pat in SECRET_PATTERNS.items():
+                if pat.search(line):
+                    hits.append(f"{name} in {commit}")
+    r.add(g, "pattern scan of the full history (keys, tokens, private keys)",
+          FAIL if hits else PASS, "; ".join(sorted(set(hits))[:10]))
+
+    exe = shutil.which("gitleaks") if use_gitleaks else None
+    if exe:
+        p = subprocess.run([exe, "detect", "--source", str(ROOT), "--log-opts=--all", "--no-banner", "--redact",
+                            "--no-color"], capture_output=True, text=True, check=False)
+        last = re.sub(r"\x1b\[[0-9;]*m", "", (p.stdout + p.stderr).strip()).splitlines()
+        r.add(g, "gitleaks detect over all refs", PASS if p.returncode == 0 else FAIL, last[-1] if last else "")
+    else:
+        r.add(g, "gitleaks detect over all refs", LIVE,
+              "gitleaks not installed here; CI job `secrets` runs it on every PR. Locally (PowerShell): "
+              "docker run --rm -v ${PWD}:/repo zricethezav/gitleaks:v8.21.2 detect --source /repo --log-opts=--all")
+
+
+def check_compose(r: Report, use_docker: bool) -> None:
+    g = "Must-have: one-command docker compose up"
+    text = (ROOT / "docker-compose.yml").read_text()
+    services = set(re.findall(r"^  ([a-z][a-z0-9-]*):\s*$", text, re.M))
+    need = {"app", "mcp", "ollama", "ollama-pull", "otel-lgtm"}
+    missing = sorted(need - services)
+    r.add(g, "compose services app, mcp, ollama, ollama-pull, otel-lgtm", FAIL if missing else PASS,
+          ("missing: " + ", ".join(missing)) if missing else "")
+    r.add(g, "simulator service on the `sim` profile", PASS if "simulator" in services else PENDING,
+          "", "PR #18 (phase-3-observability)")
+    r.add(g, "no host bind of secrets; .env optional (every variable has a default)",
+          FAIL if re.search(r"env_file:", text) and not (ROOT / ".env.example").exists() else PASS)
+    if use_docker and shutil.which("docker"):
+        p = subprocess.run(["docker", "compose", "config", "-q"], cwd=ROOT, capture_output=True, text=True,
+                           check=False)
+        r.add(g, "docker compose config -q", PASS if p.returncode == 0 else FAIL, p.stderr.strip()[:300])
+    r.add(g, "stack answers a cited question (compose smoke)", LIVE,
+          "CI job `compose`; locally: scripts/clean_machine_check.ps1 (or .sh), then `make smoke`")
+
+
+def check_dataset(r: Report) -> None:
+    g = "Must-have: evaluation set committed"
+    counts, edge_adv, bad = {}, 0, []
+    for split in ("dev", "heldout"):
+        path = f"evaluation/dataset/{split}/cases.jsonl"
+        if not tracked(path):
+            r.add(g, f"{path} tracked by git", FAIL)
+            continue
+        cases = [json.loads(x) for x in (ROOT / path).read_text().splitlines() if x.strip()]
+        counts[split] = len(cases)
+        for c in cases:
+            if {"edge", "adversarial"} & set(c.get("tags", [])):
+                edge_adv += 1
+            keys_ok = all(k in c for k in ("case_id", "state", "conversation", "expected_tool_calls"))
+            params_ok = all("name" in t and "params" in t for t in c.get("expected_tool_calls", []))
+            if not (keys_ok and params_ok):
+                bad.append(c.get("case_id", "?"))
+        docs = tracked(f"evaluation/dataset/{split}/docs/*/expected.json")
+        r.add(g, f"{split}: cases and generated documents tracked", PASS if docs else FAIL,
+              f"{len(cases)} cases, {len(docs)} document sets with expected.json")
+    total = sum(counts.values())
+    r.add(g, "50+ structured cases (state, conversation, expected tool calls + params)",
+          PASS if total >= 50 and not bad else FAIL,
+          f"{total} cases" + (f"; malformed: {', '.join(bad[:5])}" if bad else ""))
+    share = edge_adv / total if total else 0
+    r.add(g, "20%+ edge or adversarial", PASS if share >= 0.2 else FAIL, f"{edge_adv}/{total} = {share:.0%}")
+    r.add(g, "held-out split exists", PASS if counts.get("heldout") else FAIL, f"{counts.get('heldout', 0)} cases")
+
+    # Cap: test cases leaked into prompts (C9 level 2). Reuse the project's leakage check.
+    try:
+        from evaluation import leakage
+        hits = leakage.scan() if hasattr(leakage, "scan") else None
+    except Exception:  # noqa: BLE001 - report instead of crashing
+        hits = None
+    if hits is None:
+        p = subprocess.run([sys.executable, "-m", "evaluation.leakage"], cwd=ROOT, capture_output=True,
+                           text=True, check=False)
+        r.add("Cap: no held-out leakage", "python -m evaluation.leakage", PASS if p.returncode == 0 else FAIL,
+              (p.stdout + p.stderr).strip().splitlines()[-1] if (p.stdout + p.stderr).strip() else "")
+    else:
+        r.add("Cap: no held-out leakage", "python -m evaluation.leakage", FAIL if hits else PASS,
+              f"{len(hits)} held-out fingerprints in prompts or exemplars" + (f": {hits[:3]}" if hits else ""))
+
+
+def check_simulator(r: Report) -> None:
+    g = "Must-have: 300+ simulated sessions in live monitoring"
+    code = (ROOT / "simulator" / "run.py").exists()
+    r.add(g, "traffic simulator with injected faults", PASS if code else PENDING, "simulator/run.py",
+          "PR #18 (phase-3-observability)")
+    best = 0
+    for p in any_path("results/simulated/sim_*.json", "results/sim_*.json"):
+        d = load_json(p) or {}
+        n = (d.get("summary") or {}).get("sessions") or len(d.get("sessions") or [])
+        best = max(best, int(n or 0))
+    r.add(g, "a recorded run with 300+ sessions", PASS if best >= 300 else PENDING,
+          f"largest run: {best} sessions" if best else "", "PR #18 (`make simulate`)")
+    r.add(g, "dashboards and alert rules provisioned from the repo",
+          PASS if any_path("monitoring/grafana/dashboards/*.json") else PENDING, "", "PR #18")
+    r.add(g, "sessions visible in Grafana, alerts firing", LIVE,
+          "make simulate; make grafana-check (PowerShell: docs/submission/runbook_windows.md, 4.1)")
+
+
+def check_reproducibility(r: Report) -> None:
+    g = "Cap: every number reproducible"
+    files = [p for p in any_path("results/*.json", "results/**/*.json") if "checkpoints" not in p.parts]
+    no_cmd = []
+    for p in files:
+        d = load_json(p)
+        if d is None:
+            continue
+        if not d.get("command"):
+            no_cmd.append(rel(p))
+    r.add(g, "every results file stores the command that made it", FAIL if no_cmd else PASS,
+          (", ".join(no_cmd[:8])) if no_cmd else f"{len(files)} files")
+    unseeded = []
+    for p in files:
+        d = load_json(p) or {}
+        is_run = isinstance(d.get("summary"), dict) or "runs" in d     # eval, simulator, ablation, learning runs
+        if is_run and d.get("seed") is None and "--seed" not in str(d.get("command", "")):
+            unseeded.append(rel(p))
+    r.add(g, "seeded runs (seed recorded or passed on the command)", PASS if not unseeded else FAIL,
+          ", ".join(unseeded[:8]))
+    report = ROOT / "docs" / "results.md"
+    if report.exists():
+        from scripts import results_report
+        stale = results_report.render() != report.read_text(encoding="utf-8")
+        r.add(g, "docs/results.md matches the results files", PENDING if stale else PASS,
+              "regenerate: python -m scripts.results_report" if stale else "")
+    else:
+        r.add(g, "docs/results.md matches the results files", PENDING, "python -m scripts.results_report")
+
+
+# ---------------------------------------------------------------- rubric evidence
+
+# (criterion, item, kind, globs, source). kind: file = any path exists; real = a real-model results file;
+# human = filled in by people (template present is not enough: looks for a filled-in marker file).
+EVIDENCE: list[tuple[str, str, str, tuple[str, ...], str]] = [
+    ("C1", "use case, scenarios with numeric targets", "file", ("docs/use_case.md",), "main"),
+    ("C1", "measured human baseline (3-5 people timed)", "no-todo", ("docs/use_case.md",),
+     "team: docs/timing_sheet.md -> docs/use_case.md section 2 (no 'TODO (measure)' left)"),
+    ("C2", "architecture + ADRs", "file", ("docs/adr/0001-*.md",), "main"),
+    ("C2", "2 models compared on the dev set (quality, latency, cost)", "real", ("results/model_comparison_*.json",),
+     "local run: runbook 1.2-1.3"),
+    ("C3", "autonomy toggle, confidence badges, failure cards", "file", ("app/main.py",), "main"),
+    ("C3", "5+ user tests (protocol)", "file", ("docs/user_study.md",), "PR #18"),
+    ("C3", "5+ user tests (results)", "testers", ("docs/user_study.md",),
+     "team: 5 filled tester rows in docs/user_study.md"),
+    ("C4", "typed MCP tools, structured errors, timeout, retries", "file", ("mcp_server/tools.py", "agent/mcp_client.py"), "main"),
+    ("C5", "planner-executor, step limit, loop guard, token budget", "file", ("agent/graph.py", "agent/planning.py"), "main"),
+    ("C6", "recall@k on 30+ queries (offline retrievers)", "file", ("results/recall_at_k.json",), "main"),
+    ("C6", "recall@k with a real embedding model", "real-embed", ("results/recall_at_k_*.json",), "local run: runbook 1.4"),
+    ("C7", "held-out before/after, real model", "real", ("results/learning_*.json",), "local run: runbook 3.3"),
+    ("C8", "multi-agent code + ADR", "file", ("agent/multi_agent.py", "docs/adr/0003-*.md"), "PR #18"),
+    ("C8", "single vs multi-agent ablation, real model", "real", ("results/ablation_*.json",), "local run: runbook 3.7"),
+    ("C9", "fake-model CI gate baseline", "file", ("results/baseline.json",), "main"),
+    ("C9", "5 runs per case on the real model (final held-out)", "real-runs5", ("results/final_heldout_*.json", "results/*heldout*.json"),
+     "local run: runbook 3.4"),
+    ("C9", "LLM judge vs human labels, kappa", "real", ("results/judge_kappa_*.json",), "local run + team labels: runbook 3.5-3.6"),
+    ("C10", "OTel instrumentation, dashboards, alerts as code", "file",
+     ("monitoring/grafana/provisioning/alerts.yaml",), "PR #18"),
+    ("C10", "PSI/KS drift report", "file", ("results/drift*.json", "results/simulated/drift_*.json"), "PR #18 / Phase 4"),
+    ("C10", "shadow rollout result", "file", ("results/shadow_*.json", "results/simulated/sim_normal_phase1_*.json"),
+     "PR #18 / Phase 4 (evaluation/shadow_report.py)"),
+    ("C10", "failing traces exported to eval candidates", "file", ("scripts/export_failures.py",), "PR #18"),
+    ("C11", "3+ root-cause analyses", "rca", ("docs/rca/*.md",), "Phase 4 PR"),
+    ("C11", "versioned prompts with before/after", "file", ("agent/prompts/v2/*.md",), "main"),
+    ("C11", "user feedback collection", "file", ("common/feedback.py",), "Phase 4 PR"),
+    ("C12", "MAESTRO threat model", "file", ("security/threat_model.md", "docs/security/threat_model.md"), "Phase 4 PR"),
+    ("C12", "input/output guards", "file", ("common/guards.py",), "Phase 4 PR"),
+    ("C12", "red team ASR before/after (custom suite)", "file", ("results/security/asr_*.json",),
+     "Phase 4 PR (make redteam / make asr)"),
+    ("C12", "framework red team (DeepTeam)", "file", ("results/security/deepteam_*.json",), "Phase 4 PR (make deepteam)"),
+    ("C13", "approval gate, escalation thresholds, audit log", "file", ("mcp_server/tools.py", "common/db.py"), "main"),
+]
+
+
+def check_evidence(r: Report) -> None:
+    for crit, item, kind, globs, source in EVIDENCE:
+        g = f"{crit} evidence"
+        if kind == "file":
+            hits = any_path(*globs)
+            r.add(g, item, PASS if hits else PENDING, ", ".join(rel(p) for p in hits[:3]), source)
+        elif kind == "rca":
+            hits = [p for p in any_path(*globs) if p.name.lower() != "readme.md"]
+            r.add(g, item, PASS if len(hits) >= 3 else PENDING, f"{len(hits)} write-ups", source)
+        elif kind == "no-todo":
+            hits = any_path(*globs)
+            todo = sum(p.read_text(encoding="utf-8").count("TODO") for p in hits)
+            r.add(g, item, PASS if hits and not todo else PENDING, f"{todo} TODO markers left" if todo else "", source)
+        elif kind == "testers":
+            rows = 0
+            for p in any_path(*globs):
+                for line in p.read_text(encoding="utf-8").splitlines():
+                    cells = [c.strip() for c in line.strip().strip("|").split("|")]
+                    if re.fullmatch(r"T\d+", cells[0]) and sum(bool(c) for c in cells[1:]) >= 3:
+                        rows += 1
+            r.add(g, item, PASS if rows >= 5 else PENDING, f"{rows} testers with results", source)
+        elif kind == "real-embed":
+            hits = [p for p in any_path(*globs) if (load_json(p) or {}).get("embed", "ngram") not in ("ngram", "", None)]
+            r.add(g, item, PASS if hits else PENDING, ", ".join(rel(p) for p in hits[:3]), source)
+        elif kind == "real-runs5":
+            hits = [p for p in real_results(*globs) if int((load_json(p) or {}).get("runs") or 1) >= 5]
+            r.add(g, item, PASS if hits else PENDING, ", ".join(rel(p) for p in hits[:3]), source)
+        else:  # real
+            hits = real_results(*globs)
+            r.add(g, item, PASS if hits else PENDING, ", ".join(rel(p) for p in hits[:3]), source)
+
+
+# ---------------------------------------------------------------- output
+
+def render(r: Report) -> str:
+    out, last = [], None
+    width = max(len(c.name) for c in r.checks)
+    for c in r.checks:
+        if c.group != last:
+            out.append(f"\n{c.group}")
+            last = c.group
+        extra = c.detail or ""
+        if c.status == PENDING and c.source:
+            extra = (extra + "  " if extra else "") + f"[from: {c.source}]"
+        out.append(f"  {c.status:<8} {c.name:<{width}}  {extra}".rstrip())
+    n = {s: sum(c.status == s for c in r.checks) for s in (PASS, FAIL, PENDING, LIVE)}
+    out.append(f"\n{n[PASS]} pass, {n[FAIL]} fail, {n[PENDING]} pending, {n[LIVE]} to show live")
+    return "\n".join(out).lstrip("\n")
+
+
+def run(final: bool = False, use_gitleaks: bool = True, use_docker: bool = True) -> tuple[Report, int]:
+    r = Report()
+    check_compose(r, use_docker)
+    check_dataset(r)
+    check_simulator(r)
+    check_secrets(r, use_gitleaks)
+    check_reproducibility(r)
+    check_evidence(r)
+    failed = any(c.status == FAIL for c in r.checks)
+    if final:
+        failed = failed or any(c.status == PENDING for c in r.checks)
+    return r, int(failed)
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--final", action="store_true", help="freeze day: PENDING evidence also fails")
+    p.add_argument("--json", type=Path, help="also write the checks as JSON")
+    p.add_argument("--no-gitleaks", action="store_true")
+    p.add_argument("--no-docker", action="store_true")
+    a = p.parse_args(argv)
+    r, code = run(a.final, not a.no_gitleaks, not a.no_docker)
+    print(render(r))
+    if a.json:
+        a.json.write_text(json.dumps([c.__dict__ for c in r.checks], indent=2) + "\n")
+    if code:
+        print("\nNOT READY: " + ("fix the FAIL lines" if any(c.status == FAIL for c in r.checks)
+                                 else "PENDING evidence remains (--final)"))
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

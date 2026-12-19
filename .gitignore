@@ -19,3 +19,5 @@ evaluation/dataset/unseen/*
 !evaluation/dataset/unseen/README.md
 # eval checkpoints of unfinished runs (deleted when a run finishes)
 results/checkpoints/
+# local logs of long runs (docs/submission/runbook_windows.md)
+logs/

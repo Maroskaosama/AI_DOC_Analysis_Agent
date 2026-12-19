@@ -14,6 +14,7 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 - Phase 2 (evaluation and experiments): 60 cases with held-out, leakage/fuzz/hallucination tests, recall@k, model comparison, exemplars (prompt v2) and the CI eval gate are built (see `evaluation/README.md`, Phase 2). Eval hardening (PR #19) and smoke-test fixes (PR #20) merged Dec 19; 4-case development smoke tests only (not benchmarks) in `evaluation/README.md`. Left: the full real-model runs on Ollama (`docs/experiments_windows.md`).
 - Work now runs in two parallel tracks, see `docs/work_split.md`: track A = agent workflows, UI, use case (`agent/`, `app/`); track B = evaluation (`evaluation/`, `results/`, eval tests). Frozen: `FindingType` names, tool input fields, eval case format.
 - Open items only the team can do: book 5 real user testers (C3, sessions in Phase 3); record the start day in the plan's Step 1; time 3-5 people for the C1 baseline.
+- Phase 5 (submission): branch `phase-5-submission` (not merged until the user approves). `docs/submission/` holds the rubric evidence map, the master PowerShell runbook for every remaining local experiment, the demo checklist and the security verification; `docs/results.md` is generated from `results/`.
 
 ## Commands
 - Run everything: `docker compose up -d --build` (app :8501, Grafana :3000 admin/admin). First start pulls ~4 GB of models.
@@ -23,6 +24,7 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 - Real model on a laptop: `make llm-check MODEL=...` first; dev loop `make pull-dev-model && make eval-dev` (qwen2.5:1.5b); runs checkpoint every case, continue with `make eval-resume RUN=<run_id>`
 - Remaining Phase 2 experiments as Windows PowerShell commands: `docs/experiments_windows.md`
 - Break / fix a tool for demos: `make break-search` / `make fix-tools`
+- Submission: `make verify` (must-haves, caps, C1-C13 evidence), `make report` (regenerate `docs/results.md`), `make final-eval FINAL_MODEL=...` (held-out, 5 runs, resumable), `make record-env`, `scripts/clean_machine_check.ps1 [-Fake]`
 - Switch model: `LLM_MODEL=ollama/llama3.2:3b docker compose up`
 
 ## Architecture
@@ -45,6 +47,7 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 - Every reported number must regenerate from one command with a fixed seed.
 - Results are append-only: experiment scripts refuse to overwrite an existing results file or prompt version; never bypass with `--overwrite` to replace evidence.
 - Infrastructure failures (timeouts, refused connections) count as failed cases in every headline metric; never drop them to raise a score.
+- Quote numbers only from `docs/results.md` (regenerate with `python -m scripts.results_report`); fake-model and simulated results are pipeline checks, never model performance.
 
 ## Gotchas
 - Windows Ollama (native app) holds port 11434 and blocks the compose `ollama` service: quit it, including the tray app, before `docker compose up`.
