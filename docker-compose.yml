@@ -75,10 +75,36 @@ services:
     restart: "no"
 
   # Grafana + Prometheus + Tempo + Loki + OTel collector in one container.
+  # Dashboards and alert rules are provisioned from monitoring/ (dashboards as code, C10).
   otel-lgtm:
     image: grafana/otel-lgtm:latest
     ports: ["3000:3000", "4317:4317", "4318:4318"]
-    volumes: [lgtm-data:/data]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "false"   # the image default gives anonymous visitors Admin; log in as admin/admin
+    volumes:
+      - lgtm-data:/data
+      - ./monitoring/grafana/dashboards:/otel-lgtm/aidoc-dashboards:ro
+      - ./monitoring/grafana/provisioning/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/aidoc.yaml:ro
+      - ./monitoring/grafana/provisioning/alerts.yaml:/otel-lgtm/grafana/conf/provisioning/alerting/aidoc-alerts.yaml:ro
+
+  # Traffic simulator (C10 must-have): 300 sessions from dev-case templates with injected faults, against the
+  # running mcp service, into the same Grafana. Not started by default:
+  #   docker compose --profile sim run --rm simulator                       (fake model: infrastructure check)
+  #   docker compose --profile sim run --rm -e LLM_MODEL=ollama/qwen2.5:3b simulator --sessions 300   (real model)
+  simulator:
+    build: .
+    profiles: [sim]
+    entrypoint: ["python", "-m", "simulator.run", "--mcp", "remote", "--out", "/srv/data/simulated"]
+    command: ["--sessions", "300", "--fault-rate", "0.15", "--concurrency", "4"]
+    environment:
+      <<: *app-env
+      LLM_MODEL: ${SIM_LLM_MODEL:-fake}
+      OTEL_SERVICE_NAME: aidoc-simulator
+      OTEL_METRIC_EXPORT_INTERVAL: "5000"
+    volumes: [aidoc-data:/srv/data]
+    depends_on:
+      mcp: {condition: service_started}
+      otel-lgtm: {condition: service_started}
 
 volumes:
   aidoc-data:

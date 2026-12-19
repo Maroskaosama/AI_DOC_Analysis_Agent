@@ -1,0 +1,135 @@
+{
+  "kind": "simulated",
+  "note": "Reference = sim_normal_phase1_fake_seed42, current = sim_normal_phase2_fake_seed42. Model fake: simulated traffic on the fake model; request-feature PSI is meaningful as a pipeline check, latency/confidence KS reflects the fake model only.",
+  "reference_run": "sim_normal_phase1_fake_seed42",
+  "current_run": "sim_normal_phase2_fake_seed42",
+  "n_reference": 300,
+  "n_current": 300,
+  "thresholds": {
+    "psi_drift": 0.2,
+    "psi_moderate": 0.1,
+    "ks_alpha": 0.05
+  },
+  "psi": {
+    "workflow": {
+      "psi": 0.439,
+      "drift": true,
+      "level": "drift",
+      "bins": {
+        "extraction": {
+          "reference": 0.1867,
+          "current": 0.1467,
+          "psi_term": 0.0096
+        },
+        "invoice_comparison": {
+          "reference": 0.28,
+          "current": 0.5833,
+          "psi_term": 0.2226
+        },
+        "qa": {
+          "reference": 0.3,
+          "current": 0.1167,
+          "psi_term": 0.1732
+        },
+        "requirement_check": {
+          "reference": 0.2333,
+          "current": 0.1533,
+          "psi_term": 0.0336
+        }
+      }
+    },
+    "n_docs": {
+      "psi": 0.5366,
+      "drift": true,
+      "level": "drift",
+      "bins": {
+        "0": {
+          "reference": 0.03,
+          "current": 0.0001,
+          "psi_term": 0.1705
+        },
+        "1": {
+          "reference": 0.69,
+          "current": 0.4167,
+          "psi_term": 0.1379
+        },
+        "2": {
+          "reference": 0.2667,
+          "current": 0.54,
+          "psi_term": 0.1929
+        },
+        "3": {
+          "reference": 0.0133,
+          "current": 0.0433,
+          "psi_term": 0.0354
+        }
+      }
+    },
+    "pages_bucket": {
+      "psi": 0.0944,
+      "drift": false,
+      "level": "stable",
+      "bins": {
+        "<=1": {
+          "reference": 0.4367,
+          "current": 0.3867,
+          "psi_term": 0.0061
+        },
+        "<=2": {
+          "reference": 0.4967,
+          "current": 0.46,
+          "psi_term": 0.0028
+        },
+        "<=3": {
+          "reference": 0.0367,
+          "current": 0.11,
+          "psi_term": 0.0806
+        },
+        "<=5": {
+          "reference": 0.03,
+          "current": 0.0433,
+          "psi_term": 0.0049
+        }
+      }
+    },
+    "chars_bucket": {
+      "psi": 0.4008,
+      "drift": true,
+      "level": "drift",
+      "bins": {
+        "<=1000": {
+          "reference": 0.7333,
+          "current": 0.4267,
+          "psi_term": 0.1661
+        },
+        "<=2000": {
+          "reference": 0.2667,
+          "current": 0.5733,
+          "psi_term": 0.2347
+        }
+      }
+    }
+  },
+  "ks": {
+    "latency_s": {
+      "ks_stat": 0.1633,
+      "p_value": 0.000564,
+      "drift": true
+    },
+    "confidence": {
+      "ks_stat": 0.2567,
+      "p_value": 0.0,
+      "drift": true
+    },
+    "tokens": {
+      "ks_stat": 0.2733,
+      "p_value": 0.0,
+      "drift": true
+    }
+  },
+  "drift_detected": true,
+  "command": "python -m simulator.drift --reference results/simulated/sim_normal_phase1_fake_seed42.json --current results/simulated/sim_normal_phase2_fake_seed42.json --out results/simulated/drift_fake_seed42.json",
+  "reference": "results/simulated/sim_normal_phase1_fake_seed42.json",
+  "current": "results/simulated/sim_normal_phase2_fake_seed42.json",
+  "model": "fake"
+}

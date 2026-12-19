@@ -12,13 +12,41 @@ failure from a wrong answer.
 """
 from __future__ import annotations
 
+import contextvars
 import json
 import re
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass
 
-from common.config import get_settings
-from common.telemetry import llm_cost, llm_errors, llm_tokens, span
+from common.config import effective_prompt_version, get_settings
+from common.telemetry import llm_calls, llm_cost, llm_errors, llm_latency, llm_tokens, mark_error, span
+
+# Fault injection (traffic simulator, demos): extra seconds added to every model call. Set per task with
+# slowdown() (the simulator), or for the whole app with {"llm": "slow:35"} in DATA_DIR/faults.json.
+_delay_s: contextvars.ContextVar[float] = contextvars.ContextVar("llm_delay_s", default=0.0)
+
+
+@contextmanager
+def slowdown(seconds: float):
+    token = _delay_s.set(seconds)
+    try:
+        yield
+    finally:
+        _delay_s.reset(token)
+
+
+def _injected_delay() -> float:
+    delay = _delay_s.get()
+    path = get_settings().data_dir / "faults.json"
+    if path.exists():
+        try:
+            fault = str(json.loads(path.read_text()).get("llm", ""))
+            if fault.startswith("slow:"):
+                delay = max(delay, float(fault.split(":", 1)[1]))
+        except (ValueError, OSError, AttributeError):
+            pass
+    return delay
 
 # Short structured answers need few tokens; everything else gets LLM_MAX_TOKENS.
 _SHORT_PURPOSES = {"classify": 256, "rewrite_query": 256}
@@ -165,30 +193,46 @@ def complete(messages: list[dict], purpose: str, json_mode: bool = False) -> LLM
     Raises LLMError (never a provider exception) when the call cannot be completed."""
     s = get_settings()
     start = time.perf_counter()
-    with span("llm.call", **{"gen_ai.request.model": s.llm_model, "llm.purpose": purpose}) as sp:
-        attempts, truncated, trimmed = 1, False, False
-        if s.llm_model == "fake":
-            text = _fake(messages, purpose)
-            in_tok = sum(len(m["content"].split()) for m in messages)
-            out_tok, cost, model = len(text.split()), 0.0, "fake"
-        else:
-            import litellm
+    with span("llm.call", **{"gen_ai.request.model": s.llm_model, "llm.purpose": purpose,
+                             "gen_ai.operation.name": "chat"}) as sp:
+        status = "ok"
+        try:
+            delay = _injected_delay()
+            if delay > 0:
+                sp.set_attribute("fault.llm_delay_s", delay)
+                time.sleep(delay)
+            attempts, truncated, trimmed = 1, False, False
+            if s.llm_model == "fake":
+                text = _fake(messages, purpose)
+                in_tok = sum(len(m["content"].split()) for m in messages)
+                out_tok, cost, model = len(text.split()), 0.0, "fake"
+            else:
+                import litellm
 
-            max_tokens = max_tokens_for(purpose)
-            messages, trimmed = fit_context(messages, s.llm_num_ctx, max_tokens)
-            sp.set_attribute("gen_ai.request.max_tokens", max_tokens)
-            sp.set_attribute("llm.num_ctx", s.llm_num_ctx)
-            sp.set_attribute("llm.prompt_trimmed", trimmed)
-            resp, attempts = _call_with_retries(messages, purpose, max_tokens, json_mode, sp)
-            choice = resp.choices[0]
-            text = choice.message.content or ""
-            truncated = getattr(choice, "finish_reason", None) == "length"
-            in_tok, out_tok = resp.usage.prompt_tokens, resp.usage.completion_tokens
-            model = resp.model or s.llm_model
-            try:
-                cost = float(litellm.completion_cost(completion_response=resp))
-            except Exception:
-                cost = 0.0  # unknown pricing (e.g. local model)
+                max_tokens = max_tokens_for(purpose)
+                messages, trimmed = fit_context(messages, s.llm_num_ctx, max_tokens)
+                sp.set_attribute("gen_ai.request.max_tokens", max_tokens)
+                sp.set_attribute("llm.num_ctx", s.llm_num_ctx)
+                sp.set_attribute("llm.prompt_trimmed", trimmed)
+                resp, attempts = _call_with_retries(messages, purpose, max_tokens, json_mode, sp)
+                choice = resp.choices[0]
+                text = choice.message.content or ""
+                truncated = getattr(choice, "finish_reason", None) == "length"
+                in_tok, out_tok = resp.usage.prompt_tokens, resp.usage.completion_tokens
+                model = resp.model or s.llm_model
+                try:
+                    cost = float(litellm.completion_cost(completion_response=resp))
+                except Exception:
+                    cost = 0.0  # unknown pricing (e.g. local model)
+        except Exception as e:
+            status = "error"
+            mark_error(sp, getattr(e, "kind", None) or type(e).__name__)
+            raise
+        finally:
+            elapsed = time.perf_counter() - start
+            sp.set_attribute("llm.latency_ms", int(elapsed * 1000))
+            llm_calls.add(1, {"model": s.llm_model, "purpose": purpose, "status": status})
+            llm_latency.record(elapsed, {"model": s.llm_model, "purpose": purpose})
         latency = time.perf_counter() - start
         sp.set_attribute("gen_ai.response.model", model)
         sp.set_attribute("gen_ai.usage.input_tokens", in_tok)
@@ -196,6 +240,7 @@ def complete(messages: list[dict], purpose: str, json_mode: bool = False) -> LLM
         sp.set_attribute("llm.cost_usd", cost)
         sp.set_attribute("llm.attempts", attempts)
         sp.set_attribute("llm.truncated", truncated)
+        sp.set_attribute("prompt.version", effective_prompt_version())
         llm_tokens.add(in_tok, {"model": model, "direction": "input"})
         llm_tokens.add(out_tok, {"model": model, "direction": "output"})
         llm_cost.add(cost, {"model": model})
@@ -343,6 +388,10 @@ def _fake(messages: list[dict], purpose: str) -> str:
         return json.dumps(_fake_requirement(user))
     if purpose == "plan":
         return json.dumps({"steps": _fake_plan(user)})
+    if purpose == "review":  # multi-agent Verifier: disputes nothing (the code checks already ran)
+        return json.dumps({"disputed": [], "reason": "fake model: findings accepted"})
+    if purpose == "supervise":  # multi-agent Supervisor: keeps the code's decision
+        return json.dumps({"decision": "report", "reason": "fake model: no extra concern"})
     return "{}"
 
 
