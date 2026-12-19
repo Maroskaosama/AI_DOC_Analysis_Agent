@@ -9,7 +9,7 @@ only the Phase 5 checks that run before and after the merge, and maps each rubri
 
 | Done | Evidence |
 |---|---|
-| C1 human baseline, 4 testers | `results/c1_baseline_20261219T143439Z.json` (PR #23) |
+| C1 human baseline, 4 testers | `results/c1_baseline_20261219T145144Z.json` (PR #23) |
 | Llama 3.2 3B and Qwen 2.5 3B dev runs at `2c6bccd`, model comparison | Llama file in PR #23; the Qwen file and `results/model_comparison_dev_2c6bccd.json` still have to be committed unchanged (M1) |
 | C6 recall@k with real embeddings, fresh-query check | `results/recall_at_k_ollama-nomic-embed-text.json`, `results/retrieval_fresh_check.json` (PR #23) |
 | Fake-model 300-session simulator run, every CI check | `results/simulated/` (PR #18) |
@@ -23,12 +23,12 @@ only the Phase 5 checks that run before and after the merge, and maps each rubri
 | C7 prompt chosen on dev | M4, then the freeze | yes |
 | C8 single vs multi-agent ablation | M5 (1 run) | yes; 3 runs is O2 |
 | C12 red team ASR, guards off and on (custom suite) | M6 | yes |
-| C12 a rubric-named framework (Garak, PyRIT or DeepTeam) | O4 (DeepTeam) | **treat it as mandatory**: the C12 full-marks text names these tools, and our own suite alone may not satisfy it |
+| C12 a rubric-named framework (DeepTeam), guards off and on | M6 (separate venv) | yes: the C12 full-marks text names Garak, PyRIT or DeepTeam |
 | C9 LLM judge vs two students, kappa | M7 | yes |
 | C3 user study, 5 testers | M8 | yes (people) |
 | Must-have: 300 sessions live in Grafana, C10 alerts firing | M9 (fake model, just before the demo) | yes |
 | C7 before/after and C9 final numbers on held-out, 5 runs per case | M10 (after the merge and the freeze) | yes |
-| C10/C11 real-model shadow and failing traces | O3, O5 | no (met on the fake model) |
+| C10/C11 real-model shadow and failing traces | O3, O4 | no (met on the fake model) |
 
 ## Decisions made on dev data only (before anything touches held-out)
 

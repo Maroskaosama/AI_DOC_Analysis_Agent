@@ -326,8 +326,8 @@ EVIDENCE: list[tuple[str, str, str, tuple[str, ...], str]] = [
     ("C12", "MAESTRO threat model", "file", ("security/threat_model.md", "docs/security/threat_model.md"), "Phase 4 PR #22"),
     ("C12", "input/output guards", "file", ("common/guards.py",), "Phase 4 PR #22"),
     ("C12", "red team ASR before/after (custom suite), real model", "real", ("results/security/asr_*.json",),
-     "Phase 4 PR #22 (make redteam / make asr)"),
-    ("C12", "framework red team (DeepTeam), real model", "real", ("results/security/deepteam_*.json",), "Phase 4 PR #22 (make deepteam)"),
+     "experiments runbook M6"),
+    ("C12", "framework red team (DeepTeam), real model", "real", ("results/security/deepteam_*.json",), "experiments runbook M6 (DeepTeam)"),
     ("C12", "red-team suite (attacks + runner)", "file", ("security/attacks.py", "security/redteam.py"), "Phase 4 PR #22"),
     ("C13", "approval gate, escalation thresholds, audit log", "file", ("mcp_server/tools.py", "common/db.py"), "main"),
 ]

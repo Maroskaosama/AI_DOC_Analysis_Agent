@@ -56,7 +56,7 @@ docker stats --no-stream
 
 The rubric scores a measured attack success rate before and after mitigations, from a framework (Garak, PyRIT or
 DeepTeam) plus the custom document-injection suite. Commands, runtimes and outputs are in the Phase 4 runbook
-(`docs/phase4_runbook_windows.md`) and in the experiments runbook (`docs/experiments/runbook_windows.md`, M6 and O4). Fake-model pipeline checks are in `results/simulated/security/` and are not evidence. Expected real-model evidence:
+(`docs/phase4_runbook_windows.md`) and in the experiments runbook (`docs/experiments/runbook_windows.md`, M6). Fake-model pipeline checks are in `results/simulated/security/` and are not evidence. Expected real-model evidence:
 
 - `results/security/redteam_<model>_guards-off_<sha>.json` and `..._guards-on_<sha>.json`
 - `results/security/asr_<model>.json`: ASR per category, guards off vs on

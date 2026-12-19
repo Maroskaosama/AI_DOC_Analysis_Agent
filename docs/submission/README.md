@@ -34,8 +34,7 @@ feedback collection (Phase 4 PR #22).
 
 **Needs a local real-model run (code ready):** steps M3-M7 and M9-M10 of the one experiments runbook,
 `docs/experiments/runbook_windows.md` (PR #23): retrieval regression check, prompt choice on dev, ablation, red
-team, judge, alert screenshots, then the final held-out run after the freeze. DeepTeam (O4 there) should be
-treated as mandatory for C12. `runbook_windows.md` here maps each rubric line to its step.
+team, judge, alert screenshots, then the final held-out run after the freeze. DeepTeam is part of M6. `runbook_windows.md` here maps each rubric line to its step.
 
 **Done since (Dec 19 afternoon, PR #23):** C1 human baseline measured (4 testers), Qwen 2.5 3B dev run finished and chosen for C2 (its results file and the comparison file still have to be committed unchanged, step M1), C6 recall@k with real embeddings.
 
