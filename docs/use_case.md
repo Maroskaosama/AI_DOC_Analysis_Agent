@@ -1,8 +1,7 @@
 # Use case: checking supplier invoices against purchase orders (C1, Ch 1)
 
-> **Status:** draft. Everything marked `TODO (measure)` must come from the timing study in
-> [`timing_sheet.md`](timing_sheet.md). Do not fill it with estimates: the rubric caps C1 when the
-> baseline is invented instead of measured.
+> **Status:** baseline measured (4 testers, Dec 2026, [`timing_sheet.md`](timing_sheet.md) protocol).
+> The numbers in section 2 regenerate from the recorded sheet with `python -m evaluation.c1_baseline`.
 
 ## 1. The problem
 
@@ -25,17 +24,25 @@ same totals, and the terms in the supply contract. The work is:
 Protocol in [`timing_sheet.md`](timing_sheet.md): 3–5 people, the same two tasks, timed with a stopwatch,
 answers scored against the answer key.
 
-| Tester | Background | Task A time (min) | Task A found / 3 | Task B time (min) | Task B found / 2 | False alarms |
-|---|---|---|---|---|---|---|
-| T1 | TODO (measure) | | | | | |
-| T2 | | | | | | |
-| T3 | | | | | | |
-| T4 (optional) | | | | | | |
-| T5 (optional) | | | | | | |
-| **Median** | | **TODO** | **TODO** | **TODO** | **TODO** | **TODO** |
+| Tester | Background | Task A time (min) | Task A found / 3 | Task B time (min) | Task B found / 2 | False alarms (A+B) | Calculator |
+|---|---|---|---|---|---|---|---|
+| T1 | Student | 3 | 3 | 3 | 2 | 1 | No |
+| T2 | Student | 4 | 3 | 3 | 2 | 0 | No |
+| T3 | Doctor | 3 | 3 | 3 | 2 | 0 | No |
+| T4 | Parent | 3 | 3 | 2 | 2 | 1 | No |
+| **Median / total** | | **3** | **3 (100%)** | **3** | **2 (100%)** | **2 in total** | 0 of 4 used one |
 
-Baseline summary (fill in after the study): a person needs **TODO min** per invoice-vs-PO check and
-finds **TODO %** of the planted differences.
+Sheet: [`evaluation/user_study/c1_baseline.csv`](../evaluation/user_study/c1_baseline.csv); scored file
+`results/c1_baseline_20261219T145144Z.json` (`kind: human`).
+
+Baseline summary: a person needs a median of **3 min** per check (task A 3 min, task B 3 min) and finds
+**100 %** of the planted differences (20 of 20) with **2 false alarms** over 8 checks: precision 90.91 %,
+F1 95.24 %. False alarms were recorded per tester over both tasks, so they are not split by task.
+
+What this baseline does and does not show: 4 testers (the protocol asks for 3–5), none from accounts payable,
+on two short documents with 3 and 2 differences. It measures a small, clean check; it does not measure fatigue
+over a day of invoices, scanned or messy layouts, or the cost of a missed difference. Treat it as the time to
+beat on the same files, not as the error rate of a real AP team.
 
 ### The agent on the same tasks (measured, Dec 18 2026)
 
@@ -47,6 +54,11 @@ finds **TODO %** of the planted differences.
 | Control: `3_invoice_matching_INV-2042.pdf` vs the PO | No differences reported, answered without escalation | 68 s |
 | Extraction of a real scanned invoice (`6_scanned_invoice_123456.pdf`) | All fields valid on the first try, discount row kept, totals 600 − 100 = 500 check out; marked as OCR text | 36 s |
 | Broken extract tool (fault injected), Assist mode | 3 attempts, then a failure card with next steps; nothing guessed | — |
+
+Against the baseline (same files, task A): the single agent run took 77 s against the human median of
+180 s, about 2.3× faster, so the S1 "≤ 2 min" target is met on this run and the "3× faster" target is not.
+The human testers found all 3 task A differences; the agent reported the unit price and the total. One run is
+an example, not a measurement: the dev eval gives the distribution (`docs/experiments/results_consolidated.md`).
 
 Known weakness found in the same runs: invoice vs delivery receipt also flags the total, because the
 receipt has no VAT line. That gap is tracked for the eval set, not hidden.
@@ -85,11 +97,14 @@ the eval cases; every answer and finding cites a chunk that exists.
 
 ## 5. Results against targets
 
-Filled in at the Phase 1 exit gate from `results/<run_id>.json` (one command, fixed seed).
+Development numbers so far: Llama 3.2 3B on the 40 dev cases at commit `2c6bccd`
+(`results/dev_llama3.2-3b_2c6bccd_20261219_092547.json`). The final row comes from the selected model on the
+held-out set (`docs/experiments/runbook_windows.md`, step M6) and replaces this table; nothing here is a
+held-out result.
 
-| # | Target | Result | Met? |
+| # | Target | Result (Llama 3.2 3B, dev) | Met? |
 |---|---|---|---|
-| S1 | TODO | TODO (`make eval`) | |
-| S2 | TODO | TODO | |
-| S3 | TODO | TODO | |
-| S4 | TODO | TODO | |
+| S1 | ≥ 90 % found; ≤ 10 % false alarms; ≤ 2 min and 3× faster than the human 3 min | 12 of 23 findings (52 %); 0 false alarms; median 284 s per comparison case on a CPU laptop (human: 100 %, 180 s) | no (found, time) / yes (false alarms) |
+| S2 | ≥ 90 % fields; 0 invented values | 7 of 8 cases pass; 1 invented currency (DOC_017) | no |
+| S3 | 0 wrongly "satisfied" | 0 of 20 | yes |
+| S4 | 100 % of differences > 1 % escalated | 9 of 10 (DOC_005 routed to Q&A) | no |

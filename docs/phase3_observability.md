@@ -73,7 +73,8 @@ item: [`phase3_runbook_windows.md`](phase3_runbook_windows.md). Every run is che
 ## Pending: needs your laptop, not the model choice
 
 - [ ] Alert screenshots on your stack (runbook 3, fake model, about 15 min).
-- [ ] 5 real user tests + SUS and the C1 timing baseline (runbook 6; team only, 30-40 min per tester).
+- [x] C1 timing baseline: 4 testers, `evaluation/user_study/c1_baseline.csv`, `python -m evaluation.c1_baseline`.
+- [ ] 5 real user tests + SUS (C3; runbook 6; team only, 30-40 min per tester).
 
 ## Pending: not model-dependent, but outside this phase's list
 

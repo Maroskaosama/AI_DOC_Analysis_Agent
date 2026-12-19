@@ -159,6 +159,16 @@ def test_drift_runs_no_drift_on_identical_runs_and_refuses_different_cases():
         report(_run("a", "fake", rows), _run("b", "fake", rows[:5]))
 
 
+def test_drift_runs_paired_pass_uses_exact_mcnemar_on_matched_cases():
+    from evaluation.drift_runs import report
+
+    ref = _run("a", "ollama/x", [_row(f"C{i}", "pass" if i < 7 else "wrong_answer", 50) for i in range(40)])
+    cur = _run("b", "ollama/x", [_row(f"C{i}", "pass" if i < 28 else "wrong_answer", 50) for i in range(40)])
+    pp = report(ref, cur)["paired_pass"]
+    assert (pp["n_matched"], pp["both_pass"], pp["reference_only_pass"], pp["current_only_pass"]) == (40, 7, 0, 21)
+    assert pp["mcnemar_exact_p"] == round(2 / 2 ** 21, 6)
+
+
 def test_drift_runs_on_the_committed_baseline_against_itself():
     from evaluation.drift_runs import report
 

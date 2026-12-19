@@ -15,12 +15,14 @@ ids or on any retriever. Half the queries reuse the document's words ("literal")
 ("paraphrase": "guarantee" for warranty, "arrive" for delivery date), which is where vectors should help.
 
 Retrievers:
-- bm25: mcp_server.retrieval.search, exactly what search_document runs in production
+- bm25: mcp_server.retrieval.search with title_context=False: plain BM25, what search_document ran before
+  ADR 0004 (the C6 baseline)
 - dense: cosine over embeddings. "ngram" = hashed word + character 3-gram vectors (offline, deterministic,
   no model; a lexical stand-in, NOT a semantic model); "ollama/<model>" = real embeddings via LiteLLM
 - hybrid: reciprocal rank fusion (RRF, k=60) of the bm25 and dense rankings
-- bm25_title: experiment, BM25 over chunks prefixed with their document's title line (contextual chunk
-  header), to test whether BM25's misses come from chunks that lack the document's identifier
+- bm25_title: BM25 over chunks prefixed with their document's title line (contextual chunk header), to test
+  whether BM25's misses come from chunks that lack the document's identifier. Since ADR 0004 this is what
+  search_document runs in production (tests/test_retrieval_title.py checks the two rank the same)
 
 Output: results/recall_at_k.json (per retriever recall@1/3/5 and MRR, by query style, and per query ranks).
 """
@@ -174,7 +176,7 @@ def relevant(q: dict, chunks: list[dict]) -> set[str]:
 def bm25_ranking(db_path: Path, query: str, n: int) -> list[str]:
     from mcp_server.retrieval import search
 
-    return [c.chunk_id for c in search(db_path, USER, query, top_k=n)]
+    return [c.chunk_id for c in search(db_path, USER, query, top_k=n, title_context=False)]   # plain BM25 baseline
 
 
 def contextual_bm25(chunks: list[dict]):

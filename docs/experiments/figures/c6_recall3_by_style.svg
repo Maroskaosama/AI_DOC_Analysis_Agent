@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="340" viewBox="0 0 760 340" font-family="Inter, Helvetica, Arial, sans-serif" role="img" aria-label="C6 recall@3: literal vs paraphrased queries">
+<rect width="760" height="340" fill="#ffffff"/>
+<text x="24" y="30" font-size="17" font-weight="600" fill="#191919">C6 recall@3: literal vs paraphrased queries</text>
+<text x="24" y="52" font-size="12.5" fill="#666666">15 literal and 15 paraphrased queries; dense helps on paraphrases, BM25 + title on both</text>
+<rect x="190" y="64" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="205" y="73" font-size="12" fill="#191919">literal</text>
+<rect x="262.4" y="64" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="277.4" y="73" font-size="12" fill="#191919">paraphrase</text>
+<line x1="190.0" y1="86" x2="190.0" y2="272" stroke="#e6e6e6" stroke-width="1"/>
+<text x="190.0" y="288" font-size="11" fill="#666666" text-anchor="middle">0.00</text>
+<line x1="317.5" y1="86" x2="317.5" y2="272" stroke="#e6e6e6" stroke-width="1"/>
+<text x="317.5" y="288" font-size="11" fill="#666666" text-anchor="middle">0.25</text>
+<line x1="445.0" y1="86" x2="445.0" y2="272" stroke="#e6e6e6" stroke-width="1"/>
+<text x="445.0" y="288" font-size="11" fill="#666666" text-anchor="middle">0.50</text>
+<line x1="572.5" y1="86" x2="572.5" y2="272" stroke="#e6e6e6" stroke-width="1"/>
+<text x="572.5" y="288" font-size="11" fill="#666666" text-anchor="middle">0.75</text>
+<line x1="700.0" y1="86" x2="700.0" y2="272" stroke="#e6e6e6" stroke-width="1"/>
+<text x="700.0" y="288" font-size="11" fill="#666666" text-anchor="middle">1.00</text>
+<text x="178" y="111.0" font-size="12.5" fill="#191919" text-anchor="end">BM25 (plain)</text>
+<path d="M190,92 h404.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-404.0 z" fill="#257de0"><title>BM25 (plain), literal: 0.80</title></path>
+<text x="603.0" y="103" font-size="11" fill="#191919">0.80</text>
+<path d="M190,108 h404.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-404.0 z" fill="#f47230"><title>BM25 (plain), paraphrase: 0.80</title></path>
+<text x="603.0" y="119" font-size="11" fill="#191919">0.80</text>
+<text x="178" y="159.0" font-size="12.5" fill="#191919" text-anchor="end">Dense (nomic-embed-text)</text>
+<path d="M190,140 h200.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-200.0 z" fill="#257de0"><title>Dense (nomic-embed-text), literal: 0.40</title></path>
+<text x="399.0" y="151" font-size="11" fill="#191919">0.40</text>
+<path d="M190,156 h336.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-336.0 z" fill="#f47230"><title>Dense (nomic-embed-text), paraphrase: 0.67</title></path>
+<text x="535.0" y="167" font-size="11" fill="#191919">0.67</text>
+<text x="178" y="207.0" font-size="12.5" fill="#191919" text-anchor="end">Hybrid (RRF)</text>
+<path d="M190,188 h370.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-370.0 z" fill="#257de0"><title>Hybrid (RRF), literal: 0.73</title></path>
+<text x="569.0" y="199" font-size="11" fill="#191919">0.73</text>
+<path d="M190,204 h404.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-404.0 z" fill="#f47230"><title>Hybrid (RRF), paraphrase: 0.80</title></path>
+<text x="603.0" y="215" font-size="11" fill="#191919">0.80</text>
+<text x="178" y="255.0" font-size="12.5" fill="#191919" text-anchor="end">BM25 + title</text>
+<path d="M190,236 h506.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-506.0 z" fill="#257de0"><title>BM25 + title, literal: 1.00</title></path>
+<text x="705.0" y="247" font-size="11" fill="#191919">1.00</text>
+<path d="M190,252 h506.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-506.0 z" fill="#f47230"><title>BM25 + title, paraphrase: 1.00</title></path>
+<text x="705.0" y="263" font-size="11" fill="#191919">1.00</text>
+<text x="24" y="326" font-size="11" fill="#666666">Source: results/recall_at_k_ollama-nomic-embed-text.json (n = 15 per style: one query = 0.07).</text>
+</svg>

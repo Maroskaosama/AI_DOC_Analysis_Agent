@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="404" viewBox="0 0 760 404" font-family="Inter, Helvetica, Arial, sans-serif" role="img" aria-label="C6 recall@k by retriever (real embeddings)">
+<rect width="760" height="404" fill="#ffffff"/>
+<text x="24" y="30" font-size="17" font-weight="600" fill="#191919">C6 recall@k by retriever (real embeddings)</text>
+<text x="24" y="52" font-size="12.5" fill="#666666">30 labelled queries over 63 dev chunks; dense = ollama/nomic-embed-text</text>
+<rect x="190" y="64" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="205" y="73" font-size="12" fill="#191919">recall@1</text>
+<rect x="269.6" y="64" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="284.6" y="73" font-size="12" fill="#191919">recall@3</text>
+<rect x="349.20000000000005" y="64" width="10" height="10" rx="2" fill="#00b894"/>
+<text x="364.20000000000005" y="73" font-size="12" fill="#191919">recall@5</text>
+<line x1="190.0" y1="86" x2="190.0" y2="336" stroke="#e6e6e6" stroke-width="1"/>
+<text x="190.0" y="352" font-size="11" fill="#666666" text-anchor="middle">0.00</text>
+<line x1="317.5" y1="86" x2="317.5" y2="336" stroke="#e6e6e6" stroke-width="1"/>
+<text x="317.5" y="352" font-size="11" fill="#666666" text-anchor="middle">0.25</text>
+<line x1="445.0" y1="86" x2="445.0" y2="336" stroke="#e6e6e6" stroke-width="1"/>
+<text x="445.0" y="352" font-size="11" fill="#666666" text-anchor="middle">0.50</text>
+<line x1="572.5" y1="86" x2="572.5" y2="336" stroke="#e6e6e6" stroke-width="1"/>
+<text x="572.5" y="352" font-size="11" fill="#666666" text-anchor="middle">0.75</text>
+<line x1="700.0" y1="86" x2="700.0" y2="336" stroke="#e6e6e6" stroke-width="1"/>
+<text x="700.0" y="352" font-size="11" fill="#666666" text-anchor="middle">1.00</text>
+<text x="178" y="119.0" font-size="12.5" fill="#191919" text-anchor="end">BM25 (plain)</text>
+<path d="M190,92 h370.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-370.0 z" fill="#257de0"><title>BM25 (plain), recall@1: 0.73</title></path>
+<text x="569.0" y="103" font-size="11" fill="#191919">0.73</text>
+<path d="M190,108 h404.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-404.0 z" fill="#f47230"><title>BM25 (plain), recall@3: 0.80</title></path>
+<text x="603.0" y="119" font-size="11" fill="#191919">0.80</text>
+<path d="M190,124 h421.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-421.0 z" fill="#00b894"><title>BM25 (plain), recall@5: 0.83</title></path>
+<text x="620.0" y="135" font-size="11" fill="#191919">0.83</text>
+<text x="178" y="183.0" font-size="12.5" fill="#191919" text-anchor="end">Dense (nomic-embed-text)</text>
+<path d="M190,156 h183.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-183.0 z" fill="#257de0"><title>Dense (nomic-embed-text), recall@1: 0.37</title></path>
+<text x="382.0" y="167" font-size="11" fill="#191919">0.37</text>
+<path d="M190,172 h268.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-268.0 z" fill="#f47230"><title>Dense (nomic-embed-text), recall@3: 0.53</title></path>
+<text x="467.0" y="183" font-size="11" fill="#191919">0.53</text>
+<path d="M190,188 h404.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-404.0 z" fill="#00b894"><title>Dense (nomic-embed-text), recall@5: 0.80</title></path>
+<text x="603.0" y="199" font-size="11" fill="#191919">0.80</text>
+<text x="178" y="247.0" font-size="12.5" fill="#191919" text-anchor="end">Hybrid (RRF)</text>
+<path d="M190,220 h268.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-268.0 z" fill="#257de0"><title>Hybrid (RRF), recall@1: 0.53</title></path>
+<text x="467.0" y="231" font-size="11" fill="#191919">0.53</text>
+<path d="M190,236 h387.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-387.0 z" fill="#f47230"><title>Hybrid (RRF), recall@3: 0.77</title></path>
+<text x="586.0" y="247" font-size="11" fill="#191919">0.77</text>
+<path d="M190,252 h404.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-404.0 z" fill="#00b894"><title>Hybrid (RRF), recall@5: 0.80</title></path>
+<text x="603.0" y="263" font-size="11" fill="#191919">0.80</text>
+<text x="178" y="311.0" font-size="12.5" fill="#191919" text-anchor="end">BM25 + title</text>
+<path d="M190,284 h438.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-438.0 z" fill="#257de0"><title>BM25 + title, recall@1: 0.87</title></path>
+<text x="637.0" y="295" font-size="11" fill="#191919">0.87</text>
+<path d="M190,300 h506.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-506.0 z" fill="#f47230"><title>BM25 + title, recall@3: 1.00</title></path>
+<text x="705.0" y="311" font-size="11" fill="#191919">1.00</text>
+<path d="M190,316 h506.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-506.0 z" fill="#00b894"><title>BM25 + title, recall@5: 1.00</title></path>
+<text x="705.0" y="327" font-size="11" fill="#191919">1.00</text>
+<text x="24" y="390" font-size="11" fill="#666666">Source: results/recall_at_k_ollama-nomic-embed-text.json. BM25 + title was designed after seeing BM25's misses on these queries.</text>
+</svg>
