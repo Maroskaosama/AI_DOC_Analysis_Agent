@@ -11,7 +11,7 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 - Phase 0 (foundation): exit gate passed (cited Q&A through compose with the real model, Grafana traces, CI green).
 - Phase 0 carry-over: merged (PR #3).
 - Phase 1: steps 1–4 and 6 merged (contracts PR #4, MCP tools PR #5, agent PRs #7/#9/#10, UI PRs #11/#12, use case PR #13). Step 5 evaluation + B8 unseen case in PR #15. C1 human timing baseline moves to the Phase 3 user sessions.
-- Phase 2 (evaluation and experiments): 60 cases with held-out, leakage/fuzz/hallucination tests, recall@k, model comparison, exemplars (prompt v2) and the CI eval gate are built (see `evaluation/README.md`, Phase 2). Left: the real-model runs on Ollama (`make compare-models`, `make recall EMBED=ollama/nomic-embed-text`, `make exemplars FROM=...`, `make learning MODEL=...`).
+- Phase 2 (evaluation and experiments): 60 cases with held-out, leakage/fuzz/hallucination tests, recall@k, model comparison, exemplars (prompt v2) and the CI eval gate are built (see `evaluation/README.md`, Phase 2). Eval hardening (PR #19) and smoke-test fixes (PR #20) merged Dec 19; 4-case development smoke tests only (not benchmarks) in `evaluation/README.md`. Left: the full real-model runs on Ollama (`docs/experiments_windows.md`).
 - Work now runs in two parallel tracks, see `docs/work_split.md`: track A = agent workflows, UI, use case (`agent/`, `app/`); track B = evaluation (`evaluation/`, `results/`, eval tests). Frozen: `FindingType` names, tool input fields, eval case format.
 - Open items only the team can do: book 5 real user testers (C3, sessions in Phase 3); record the start day in the plan's Step 1; time 3-5 people for the C1 baseline.
 
@@ -21,6 +21,7 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 - Tests (no model or Docker needed): `pip install -r requirements-dev.txt && pytest -q` (uses `LLM_MODEL=fake`)
 - Eval: `make eval` (dev, fake model), `make eval-gate` (what CI runs), Phase 2 experiments in `evaluation/README.md`
 - Real model on a laptop: `make llm-check MODEL=...` first; dev loop `make pull-dev-model && make eval-dev` (qwen2.5:1.5b); runs checkpoint every case, continue with `make eval-resume RUN=<run_id>`
+- Remaining Phase 2 experiments as Windows PowerShell commands: `docs/experiments_windows.md`
 - Break / fix a tool for demos: `make break-search` / `make fix-tools`
 - Switch model: `LLM_MODEL=ollama/llama3.2:3b docker compose up`
 
@@ -31,7 +32,7 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 - `agent/prompts/v1/*.md`: versioned prompts (`PROMPT_VERSION`). New versions go in `v2/`, never edit v1 in place once results depend on it.
 - `mcp_server/`: FastMCP Streamable HTTP server; tool logic lives in `tools.py` as plain functions wrapped by `run_tool` (Pydantic input validation, structured `ToolError`, fault injection via `FAULT_<TOOL>` env or `data/faults.json`).
 - `common/`: settings (env vars), Pydantic schemas, SQLite (`documents`, `chunks`, `findings`, `corrections`, `audit_log`), OTel setup with PII-redacting span processor.
-- `document_processing/`: parsers (PDF with OCR fallback, DOCX, XLSX) and page-aware chunking (chunks never cross pages, so every chunk cites one page).
+- `document_processing/`: parsers (PDF with OCR fallback, DOCX, XLSX) and page-aware chunking (chunks never cross pages, so every chunk cites one page). `structured.py` reads the labelled rows and "Label: value" lines deterministically: the fake model, and the grounding check / fallback in `extract_fields`.
 - Compose services: `app` (Streamlit + agent), `mcp`, `ollama`, `ollama-pull` (one-shot model download), `otel-lgtm` (Grafana/Tempo/Loki/Prometheus).
 
 ## Rules
@@ -42,6 +43,7 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 - Held-out eval cases (`evaluation/dataset/heldout/`) never feed prompts, exemplars or tuning.
 - Never commit `.env` or keys; gitleaks runs in pre-commit and CI.
 - Every reported number must regenerate from one command with a fixed seed.
+- Results are append-only: experiment scripts refuse to overwrite an existing results file or prompt version; never bypass with `--overwrite` to replace evidence.
 - Infrastructure failures (timeouts, refused connections) count as failed cases in every headline metric; never drop them to raise a score.
 
 ## Gotchas

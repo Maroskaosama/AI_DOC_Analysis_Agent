@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 METRICS = ("pass_rate", "task_success", "routing_accuracy", "tool_recall", "tool_precision", "param_accuracy",
            "escalation_accuracy", "hallucination_rate", "latency_p50_s", "latency_p95_s", "tokens_mean",
-           "cost_usd_mean", "infra_failure_rate", "pass_rate_when_infra_ok")
+           "cost_usd_mean", "infra_failure_rate", "pass_rate_when_infra_ok", "requirement_coverage")
 
 
 def slug(model: str) -> str:
@@ -49,26 +49,41 @@ def run_eval_or_exit(cmd: list[str], **kw) -> None:
                          f"again to resume")
 
 
-def run_model(model: str, split: str, seed: int, cases: str, runs: int, out: Path) -> Path:
-    run_id = f"models_{split}_{slug(model)}"
+def run_model(model: str, split: str, seed: int, cases: str, runs: int, out: Path, tag: str = "") -> Path:
+    """One model's eval at the current commit. The run id carries the commit (and an optional tag), so a later
+    commit never overwrites it; a finished run at this commit is reused, an unfinished one is resumed."""
+    from evaluation.run_eval import short_commit
+
+    run_id = f"models_{split}_{slug(model)}_{short_commit()}" + (f"_{slug(tag)}" if tag else "")
+    done = out / f"{run_id}.json"
+    if done.exists():
+        print(f"{done.name} already finished at this commit: reusing it (use --tag to run again)", file=sys.stderr)
+        return done
     args = ["--split", split, "--model", model, "--seed", str(seed), "--runs", str(runs)]
     if cases:
         args += ["--cases", cases]
     run_eval_or_exit(eval_cmd(run_id, out, args))
-    return out / f"{run_id}.json"
+    return done
 
 
 def _case_ids(r: dict) -> list[str]:
     return sorted({c["case_id"] for c in r["cases"]})
 
 
-def compare(paths: list[Path]) -> dict:
+def compare(paths: list[Path], allow_mixed_commits: bool = False) -> dict:
     runs = [json.loads(p.read_text()) for p in paths]
     first = runs[0]
     for p, r in zip(paths, runs):
         for key in ("split", "seed", "prompt_version"):
             if r[key] != first[key]:
                 raise SystemExit(f"{p.name}: {key}={r[key]!r} but {paths[0].name} has {first[key]!r}")
+        commit, first_commit = (r.get("git") or {}).get("commit"), (first.get("git") or {}).get("commit")
+        if commit != first_commit and not allow_mixed_commits:
+            raise SystemExit(f"{p.name} ran at commit {commit} but {paths[0].name} at {first_commit}: a fair "
+                             f"comparison uses the same code (pass --allow-mixed-commits to compare anyway)")
+        if (r.get("git") or {}).get("dirty") and not allow_mixed_commits:
+            raise SystemExit(f"{p.name} ran with uncommitted changes in agent/, mcp_server/, common/ or evaluation/; "
+                             f"commit them and rerun (or pass --allow-mixed-commits)")
         if _case_ids(r) != _case_ids(first):
             raise SystemExit(f"{p.name} scored other cases than {paths[0].name}")
     models = []
@@ -126,16 +141,23 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--cases", default="", help="comma-separated case ids (default: all cases of the split)")
     p.add_argument("--runs", type=int, default=1)
-    p.add_argument("--out", type=Path, default=RESULTS / "model_comparison.json")
+    p.add_argument("--tag", default="", help="label for a deliberate second run at the same commit")
+    p.add_argument("--out", type=Path, default=None, help="default: results/model_comparison_<split>_<commit>.json")
+    p.add_argument("--overwrite", action="store_true", help="allow replacing an existing comparison file")
+    p.add_argument("--allow-mixed-commits", action="store_true", help="compare runs made at different commits")
     a = p.parse_args(argv)
+    from evaluation.run_eval import refuse_overwrite, short_commit
+
+    a.out = a.out or RESULTS / (f"model_comparison_{a.split}_{short_commit()}" + (f"_{slug(a.tag)}" if a.tag else "") + ".json")
+    refuse_overwrite(a.out, a.overwrite)
     if a.from_files:
         paths = a.from_files
     else:
         models = [m.strip() for m in re.split(r"[,\s]+", a.models) if m.strip()]
         if len(models) < 2:
             p.error("give at least two models (--models a,b) or --from files")
-        paths = [run_model(m, a.split, a.seed, a.cases, a.runs, a.out.parent) for m in models]
-    cmp = compare(paths)
+        paths = [run_model(m, a.split, a.seed, a.cases, a.runs, a.out.parent, a.tag) for m in models]
+    cmp = compare(paths, a.allow_mixed_commits)
     cmp["command"] = "python -m evaluation.compare_models " + " ".join(argv if argv is not None else sys.argv[1:])
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(cmp, indent=2) + "\n")

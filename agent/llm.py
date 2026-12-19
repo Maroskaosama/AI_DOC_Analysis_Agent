@@ -25,6 +25,7 @@ _SHORT_PURPOSES = {"classify": 256, "rewrite_query": 256}
 _CHARS_PER_TOKEN = 3.5      # conservative for English + numbers, so the estimate errs towards trimming
 _CTX_MARGIN_TOKENS = 64     # chat template overhead
 _sleep = time.sleep         # tests replace it
+_REPETITION = re.compile(r"repeat(ition)? limit|token repeat|repetitive|repeated tokens", re.I)
 
 
 @dataclass
@@ -43,7 +44,8 @@ class LLMResult:
 class LLMError(RuntimeError):
     """A model call that failed after its retries. `kind` says whose fault it is:
     infrastructure (timeout, connection, server_error, rate_limit, model_missing) or the request itself
-    (context_window, bad_request, auth, unknown). Callers turn it into a failed task, never a crash."""
+    (context_window, bad_request, auth, unknown) or the model's own output (repetition: generation stuck in a
+    loop). Callers turn it into a failed task, never a crash."""
 
     INFRA_KINDS = frozenset({"timeout", "connection", "server_error", "rate_limit", "model_missing"})
 
@@ -67,6 +69,10 @@ def classify_error(e: BaseException) -> tuple[str, bool]:
     names = {c.__name__ for c in type(e).__mro__}
     if isinstance(e, LLMError):
         return e.kind, e.infra and e.kind != "model_missing"
+    if _REPETITION.search(str(e)):
+        # Ollama aborts a generation stuck in a loop ("prediction aborted, token repeat limit reached"); LiteLLM
+        # may wrap it in any error class, so the message decides. A model behaviour, not a server outage.
+        return "repetition", True
     if "ContextWindowExceededError" in names:
         return "context_window", False
     if names & {"Timeout", "APITimeoutError", "TimeoutError", "TimeoutException", "ReadTimeout", "ConnectTimeout"}:
@@ -117,11 +123,32 @@ def _is_ollama(model: str) -> bool:
     return model.startswith(("ollama/", "ollama_chat/"))
 
 
-def _litellm_call(messages: list[dict], max_tokens: int, json_mode: bool, timeout: float):
+def looks_repetitive(text: str, min_span: int = 200) -> bool:
+    """True when the output ends in one short unit repeated over and over ("1, 1, 1, 1, ..."), the
+    signature of a degenerate generation that ran until max_tokens."""
+    tail = text[-600:]
+    for n in range(1, 61):
+        unit = tail[-n:]
+        if not unit.strip():
+            continue
+        k = 1
+        while (k + 1) * n <= len(tail) and tail[-(k + 1) * n:-k * n] == unit:
+            k += 1
+        if k >= 5 and k * n >= min_span:
+            return True
+    return False
+
+
+def _litellm_call(messages: list[dict], max_tokens: int, json_mode: bool, timeout: float, penalize: bool = False):
     import litellm
 
     s = get_settings()
     kwargs: dict = {"max_tokens": max_tokens}
+    if penalize:   # corrective retry after a repetition loop
+        if _is_ollama(s.llm_model):
+            kwargs["repeat_penalty"] = s.llm_retry_repeat_penalty
+        else:
+            kwargs["frequency_penalty"] = 0.5
     if s.llm_api_base:
         kwargs["api_base"] = s.llm_api_base
     if json_mode:
@@ -176,11 +203,17 @@ def complete(messages: list[dict], purpose: str, json_mode: bool = False) -> LLM
 
 
 def _call_with_retries(messages: list[dict], purpose: str, max_tokens: int, json_mode: bool, sp):
+    """Returns (response, attempts). A repetition loop (aborted by Ollama, or an answer that hit max_tokens
+    while repeating itself) gets one corrective retry with a repetition penalty; after that it is an
+    LLMError("repetition"), which is a model failure and is never counted as infrastructure."""
     s = get_settings()
-    last_kind = ""
+    last_kind, penalize = "", False
     for attempt in range(1, s.llm_max_retries + 2):
         try:
-            resp = _litellm_call(messages, max_tokens, json_mode, s.llm_timeout_s)
+            resp = _litellm_call(messages, max_tokens, json_mode, s.llm_timeout_s, penalize)
+            choice = resp.choices[0]
+            if getattr(choice, "finish_reason", None) == "length" and looks_repetitive(choice.message.content or ""):
+                raise _Repetition("output hit max_tokens repeating itself")
             if attempt > 1:
                 llm_errors.add(1, {"model": s.llm_model, "kind": last_kind, "recovered": True})
             return resp, attempt
@@ -189,10 +222,15 @@ def _call_with_retries(messages: list[dict], purpose: str, max_tokens: int, json
             last_kind = kind
             sp.set_attribute("error.type", kind)
             msg = f"{type(e).__name__}: {e}"[:300]
+            if kind == "repetition":
+                retryable = retryable and not penalize   # one corrective retry, not a loop
             if not retryable or attempt > s.llm_max_retries:
                 llm_errors.add(1, {"model": s.llm_model, "kind": kind, "recovered": False})
                 raise LLMError(kind, msg, attempts=attempt, purpose=purpose) from e
-            if kind in ("connection", "server_error"):
+            if kind == "repetition":
+                penalize = True
+                sp.set_attribute("llm.repeat_penalty_retry", True)
+            elif kind in ("connection", "server_error"):
                 ready = wait_until_ready(s.llm_recovery_wait_s)
                 if not ready.ok:
                     llm_errors.add(1, {"model": s.llm_model, "kind": kind, "recovered": False})
@@ -201,6 +239,13 @@ def _call_with_retries(messages: list[dict], purpose: str, max_tokens: int, json
             else:
                 _sleep(s.llm_retry_backoff_s * 2 ** (attempt - 1))
     raise AssertionError("unreachable")
+
+
+class _Repetition(RuntimeError):
+    """Raised internally for a degenerate answer; classify_error maps it to "repetition" by its message."""
+
+    def __str__(self) -> str:
+        return f"repetitive output: {self.args[0]} (repetition limit)"
 
 
 # ---------------------------------------------------------------- readiness
@@ -301,69 +346,13 @@ def _fake(messages: list[dict], purpose: str) -> str:
     return "{}"
 
 
-_LABELS = {
-    "invoice_number": ("invoice number", "invoice no", "invoice #"),
-    "po_number": ("po number", "po no", "po #", "purchase order number", "po reference"),
-    "receipt_number": ("receipt number", "grn number", "delivery note number"),
-    "supplier": ("supplier", "vendor", "seller"),
-    "buyer": ("buyer", "customer", "bill to"),
-    "currency": ("currency",),
-    "invoice_date": ("invoice date",),
-    "due_date": ("payment due date", "due date"),
-    "order_date": ("order date",),
-    "delivery_date": ("delivery date",),
-    "received_date": ("received date", "date received"),
-    "subtotal": ("subtotal", "sub total"),
-    "discount": ("discount", "overall discount"),
-    "tax": ("tax", "vat"),
-    "total": ("total", "grand total", "total amount"),
-}
-_HEADINGS = {"invoice_number": "invoice", "po_number": "purchase order", "receipt_number": "delivery receipt"}
-_ITEM = re.compile(
-    r"item:\s*(?P<d>.+?)\s+qty\s+(?P<q>[\d.,]+)(?:\s+unit price\s+(?P<p>[\d.,]+))?(?:\s+\w{3})?(?:\s+line total\s+(?P<t>[\d.,]+))?",
-    re.I,
-)
-_ROW_KEYS = {"description": ("description", "item"), "sku": ("sku", "code"), "quantity": ("qty", "quantity"),
-             "unit_price": ("unit price", "price"), "line_total": ("line total", "amount", "total")}
-
-
 def _fake_extract(prompt: str) -> dict:
     """Rule-based stand-in for extraction: reads 'Label: value' lines and table rows."""
+    from document_processing.structured import rule_extract
+
     wanted = re.findall(r"^- (\w+):", prompt.split("DOCUMENT:")[0], re.M)
     doc = prompt.split("<<<", 1)[-1].split(">>>", 1)[0]
-    out: dict = {}
-    lines: list[dict] = []
-    for raw in doc.splitlines():
-        line = raw.strip()
-        if not line:
-            continue
-        if m := _ITEM.search(line):
-            lines.append({"description": m["d"].strip(), "quantity": m["q"], "unit_price": m["p"], "line_total": m["t"]})
-            continue
-        if "|" in line:  # a table row from the parser: "Description: x | Qty: 10 | Unit price: 12.5"
-            cells = dict(_split_label(c) for c in line.split("|") if ":" in c)
-            row = {k: next((cells[a] for a in aliases if a in cells), None) for k, aliases in _ROW_KEYS.items()}
-            if row["description"] and row["quantity"]:
-                lines.append(row)
-            continue
-        low = line.lower()
-        for field, heading in _HEADINGS.items():
-            if low.startswith(heading + " ") and ":" not in line and field not in out:
-                out[field] = line[len(heading):].strip()
-        if ":" in line:
-            label, value = _split_label(line)
-            for field, aliases in _LABELS.items():
-                if label in aliases and field not in out:
-                    out[field] = value
-                    if field == "total" and (cur := re.search(r"\b([A-Z]{3})\b", value)):
-                        out.setdefault("currency", cur.group(1))
-    out["lines"] = lines
-    return {k: out.get(k) for k in wanted} if wanted else out
-
-
-def _split_label(text: str) -> tuple[str, str]:
-    label, _, value = text.partition(":")
-    return label.strip().lower(), value.strip()
+    return rule_extract(doc, wanted)
 
 
 def _fake_requirement(prompt: str) -> dict:

@@ -158,6 +158,17 @@ def check_gate(summary: dict, baseline_path: Path, max_drop: float = GATE_MAX_DR
             and summary[m] < base[m] - max_drop]
 
 
+def refuse_overwrite(path: Path, overwrite: bool = False, hint: str = "") -> None:
+    """Experiment results are evidence: a new run never replaces an earlier file unless asked to."""
+    if path.exists() and not overwrite:
+        raise SystemExit(f"{path} already exists; earlier results are never overwritten. "
+                         f"{hint or 'Use another --run-id / --out, or pass --overwrite on purpose.'}")
+
+
+def short_commit() -> str:
+    return (git_info().get("commit") or "nogit")[:7]
+
+
 def checkpoint_path(out: Path, run_id: str) -> Path:
     return out / "checkpoints" / f"{run_id}.jsonl"
 
@@ -226,6 +237,8 @@ def outcome_line(summary: dict) -> str:
     kinds = ", ".join(f"{k} {v}" for k, v in sorted(summary["infra_failures_by_kind"].items()))
     line = (f"pass {o['pass']}/{n} ({(summary['pass_rate'] or 0) * 100:.1f}%) | wrong answer {o['wrong_answer']} | "
             f"infrastructure failure {o['infra_failure']}{f' ({kinds})' if kinds else ''} | agent error {o['agent_error']}")
+    if summary.get("model_errors_by_kind"):
+        line += " | model errors: " + ", ".join(f"{k} {v}" for k, v in sorted(summary["model_errors_by_kind"].items()))
     if o["infra_failure"]:
         served = n - o["infra_failure"]
         diag = summary.get("pass_rate_when_infra_ok")
@@ -247,7 +260,7 @@ def print_table(rows: list[dict], summary: dict, out=None) -> None:
               f"{'ok' if r['task_success'] else 'x':5} {esc:9} {r['tool_recall']:<6.2f} {r['tool_precision']:<5.2f} "
               f"{param:5} {str(r['plan_source']):8} {r.get('outcome', '-'):14} {r['status']}{infra}", file=out)
     keys = ("pass_rate", "task_success", "routing_accuracy", "escalation_accuracy", "tool_recall", "tool_precision",
-            "param_accuracy", "latency_p50_s", "latency_p95_s")
+            "param_accuracy", "requirement_coverage", "latency_p50_s", "latency_p95_s")
     print("\n" + "  ".join(f"{k}={summary.get(k)}" for k in keys), file=out)
     if "outcomes" in summary:
         print(outcome_line(summary), file=out)
@@ -278,6 +291,7 @@ async def run(args: argparse.Namespace) -> dict:
     model_slug = args.model.replace("/", "-").replace(":", "-")
     run_id = args.resume or args.run_id or f"{args.split}_{model_slug}_{stamp:%Y%m%dT%H%M%SZ}"
     ckpt = checkpoint_path(args.out, run_id)
+    refuse_overwrite(args.out / f"{run_id}.json", args.overwrite)
     header = {"type": "header", "run_id": run_id, "created_at": stamp.isoformat(timespec="seconds"),
               "split": args.split, "model": args.model, "seed": args.seed, "runs": args.runs,
               "prompt_version": s.prompt_version, "mcp": args.mcp, "case_ids": [c["case_id"] for c in cases],
@@ -350,7 +364,8 @@ async def run(args: argparse.Namespace) -> dict:
             append_line(ckpt, line)
             done[(case["case_id"], run_no)] = line
             if not args.quiet:
-                infra = f" {row['infra_error']['kind']} @ {row['infra_error']['source']}" if row["infra_error"] else ""
+                err = row["infra_error"] or row.get("model_error")
+                infra = f" {err['kind']} @ {err['source']}" if err else ""
                 print(f"[{run_no}/{args.runs}] {case['case_id']} {'PASS' if row['pass'] else 'FAIL'} "
                       f"{row['outcome']}{infra} ({row['latency_s']}s) [{len(done)}/{len(cases) * args.runs}]",
                       file=sys.stderr, flush=True)
@@ -418,6 +433,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--gate", type=Path, default=None, help="fail if task success or tool recall drops >5 points below this file")
     p.add_argument("--quiet", action="store_true")
     g = p.add_argument_group("long runs on local hardware")
+    g.add_argument("--overwrite", action="store_true", help="allow replacing an existing results/<run_id>.json")
     g.add_argument("--check", action="store_true", help="only check that the model is ready, then exit (0 ready, 2 not)")
     g.add_argument("--resume", default="", metavar="RUN_ID",
                    help="continue an interrupted run from results/checkpoints/<RUN_ID>.jsonl (config is read from it)")

@@ -8,6 +8,8 @@ Metrics (AI Doc capstone plan.md, Evaluation design; work_split.md task B3):
 - routing: did classify pick the expected workflow
 - task success: per scenario (below); a case passes when the task succeeds and escalation is right
 - escalation accuracy: (escalation is not None) == expected_escalation
+- requirement coverage (requirement checks): share of the expected requirements the agent checked at all,
+  whatever status it gave; reported next to task success, never instead of it
 - outcome: pass, wrong_answer (the model/agent ran and got it wrong), infra_failure (the model server or
   a tool timed out, refused the connection or crashed) or agent_error (a bug: an exception in our code).
   Infrastructure failures stay in every headline metric as failed cases; they are reported separately so
@@ -156,6 +158,8 @@ def _score_verify(expected: dict, state: dict, details: dict) -> bool:
         ok = ok and hit
         rows.append({"requirement": want["text"], "expected": want["status"], "got": best["status"]})
     details["requirements"] = rows
+    want = len(expected.get("requirements", []))
+    details["requirement_coverage"] = round(sum(r["got"] is not None for r in rows) / want, 4) if want else None
     return ok and state.get("status") not in ("failed", "guard_stop")
 
 
@@ -239,6 +243,20 @@ def infra_error(state: dict) -> dict | None:
     return None
 
 
+def model_error(state: dict) -> dict | None:
+    """A model failure that is not infrastructure (a repetition loop, an unusable answer, a rejected request),
+    for the root cause analysis. The case stays a wrong_answer (or a pass, if a fallback saved it)."""
+    if state.get("model_error"):
+        e = state["model_error"]
+        return {"kind": e.get("kind", "unknown"), "source": f"llm:{e.get('node') or e.get('purpose') or '?'}",
+                "message": str(e.get("message", ""))[:300]}
+    for c in state.get("tool_calls", []):
+        msg = str((c.get("error") or {}).get("message", ""))
+        if not c.get("ok", True) and (m := re.match(r"model call failed: (\w+)", msg)) and m.group(1) not in INFRA_KINDS:
+            return {"kind": m.group(1), "source": f"tool:{c['tool']}", "message": msg[:300]}
+    return None
+
+
 def outcome(passed: bool, state: dict, infra: dict | None) -> str:
     if passed:
         return "pass"
@@ -267,7 +285,9 @@ def score_case(case: dict, state: dict) -> dict:
     infra = infra_error(state)
     return {
         "case_id": case["case_id"], "scenario": case["scenario"], "tags": case.get("tags", []),
-        "pass": passed, "outcome": outcome(passed, state, infra), "infra_error": infra, "task_success": bool(success), "routing_ok": routing_ok,
+        "pass": passed, "outcome": outcome(passed, state, infra), "infra_error": infra,
+        "model_error": None if infra else model_error(state),
+        "requirement_coverage": details.get("requirement_coverage"), "task_success": bool(success), "routing_ok": routing_ok,
         "escalation_expected": bool(case["expected_escalation"]), "escalation_got": escalated,
         "escalation_correct": esc_ok,
         "escalation_reasons": (state.get("escalation") or {}).get("reasons", []),
@@ -306,6 +326,7 @@ def outcome_block(rs: list[dict]) -> dict:
         "infra_failure_rate": _mean([float(r.get("outcome") == "infra_failure") for r in rs]),
         "infra_failures_by_kind": dict(Counter((r.get("infra_error") or {}).get("kind", "unknown")
                                                for r in rs if r.get("outcome") == "infra_failure")),
+        "model_errors_by_kind": dict(Counter(r["model_error"]["kind"] for r in rs if r.get("model_error"))),
         "pass_rate_when_infra_ok": _mean([float(r["pass"]) for r in ok_infra]),
     }
 
@@ -327,6 +348,7 @@ def summarize(rows: list[dict]) -> dict:
             "tokens_mean": _mean([r["tokens_used"] for r in rs]),
             "cost_usd_mean": _mean([r.get("cost_usd") for r in rs]),
             "hallucination_rate": _mean([float(r["hallucinated"]) for r in rs if r.get("hallucinated") is not None]),
+            "requirement_coverage": _mean([r.get("requirement_coverage") for r in rs]),
             "plan_source": dict(Counter(r["plan_source"] or "none" for r in rs)),
             **outcome_block(rs),
         }

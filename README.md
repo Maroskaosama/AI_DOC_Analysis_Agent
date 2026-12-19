@@ -49,3 +49,8 @@ Demo helpers: `make break-search` makes `search_document` fail (watch retries an
 
 Phase 0 (foundation): question answering with citations, two typed MCP tools, guards, telemetry wiring, compose, CI.
 Phases 1 to 5: see the project plan.
+
+Real-model evaluation on a laptop: `make llm-check MODEL=...`, then `make eval MODEL=...`. Runs checkpoint every
+case and resume with `make eval-resume RUN=<run_id>`, and they never overwrite earlier results. Development smoke
+tests so far are in `evaluation/README.md`. They are not benchmark results. The remaining Phase 2 experiments,
+as Windows PowerShell commands: `docs/experiments_windows.md`.

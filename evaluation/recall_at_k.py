@@ -328,12 +328,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--embed", default="ngram", help="ngram (offline) or a LiteLLM embedding model, e.g. ollama/nomic-embed-text")
     p.add_argument("--write-queries", action="store_true", help="rebuild queries.jsonl from the ground truth")
     p.add_argument("--out", type=Path, default=None, help="default: results/recall_at_k.json (ngram) or recall_at_k_<model>.json")
+    p.add_argument("--overwrite", action="store_true", help="allow replacing an existing results file")
     a = p.parse_args(argv)
     if a.write_queries or not QUERIES.exists():
         write_queries()
-    result = run(a.embed)
     slug = "" if a.embed == "ngram" else "_" + re.sub(r"[^a-z0-9]+", "-", a.embed.lower()).strip("-")
     out = a.out or RESULTS / f"recall_at_k{slug}.json"
+    from evaluation.run_eval import refuse_overwrite
+
+    refuse_overwrite(out, a.overwrite, "Pass --out results/<new name>.json, or --overwrite on purpose.")
+    result = run(a.embed)
     out.parent.mkdir(parents=True, exist_ok=True)
     result["command"] = "python -m evaluation.recall_at_k " + " ".join(argv if argv is not None else sys.argv[1:])
     out.write_text(json.dumps(result, indent=2) + "\n")
