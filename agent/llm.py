@@ -76,7 +76,7 @@ def classify_error(e: BaseException) -> tuple[str, bool]:
     if "RateLimitError" in names:
         return "rate_limit", True
     if names & {"ServiceUnavailableError", "InternalServerError", "BadGatewayError"}:
-        return "server_error", True       # e.g. Ollama's "model runner has unexpectedly stopped" (out of memory)
+        return "server_error", True       # e.g. Ollama's "model runner has unexpectedly stopped"
     if names & {"APIConnectionError", "ConnectionError", "ConnectError", "RemoteProtocolError", "ReadError",
                 "NetworkError", "ConnectionResetError", "BrokenPipeError"}:
         return "connection", True

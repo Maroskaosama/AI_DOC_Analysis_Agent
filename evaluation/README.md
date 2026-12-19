@@ -79,8 +79,9 @@ both..." (DOC_031) and "Pull out the header fields..." (DOC_032) to Q&A. A real 
 
 ## Running on a laptop: bounded calls, checkpoints, resume, failure causes
 
-An overnight qwen2.5:3b run on a CPU laptop ended with timeouts **and refused connections** (the Ollama runner
-died under memory pressure). A longer timeout fixes neither, so a run is now bounded and restartable instead.
+The overnight Llama 3.2 3B run on a CPU laptop (17.5% pass rate) ended with timeouts **and refused connections**.
+Their cause is not established: memory pressure is a hypothesis for the Phase 4 root cause analysis, not a finding.
+A longer timeout fixes neither symptom, so a run is now bounded and restartable instead.
 
 | Guard | Where | Default (env var) |
 | --- | --- | --- |
