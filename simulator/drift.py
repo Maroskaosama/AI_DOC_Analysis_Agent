@@ -11,6 +11,7 @@ Pure Python, no SciPy.
 from __future__ import annotations
 
 import argparse
+import sys
 import json
 import math
 from pathlib import Path
@@ -129,6 +130,11 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit(f"reference ({ref.get('model')}) and current ({cur.get('model')}) use different models; "
                          "drift between them would measure the model change, not the traffic")
     report = drift_report(ref, cur)
+    report["command"] = "python -m simulator.drift " + " ".join(x for x in (argv if argv is not None else sys.argv[1:])
+                                                                if x not in ("--overwrite", "--push"))
+    report["reference"], report["current"] = str(a.reference), str(a.current)
+    report["kind"] = "simulated" if ref.get("model") == "fake" else "experiment"
+    report["model"] = ref.get("model")
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(report, indent=2) + "\n")
     if a.push:

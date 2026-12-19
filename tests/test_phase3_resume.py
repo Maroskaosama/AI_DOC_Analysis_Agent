@@ -254,3 +254,15 @@ def test_user_study_template_never_overwrites(tmp_path):
     (tmp_path / "sessions.csv").write_text("tester\nT1\n")
     U.main(["template", "--dir", str(tmp_path)])
     assert (tmp_path / "sessions.csv").read_text() == "tester\nT1\n" and (tmp_path / "sus.csv").exists()
+
+
+def test_drift_report_records_the_command_that_made_it(tmp_path):
+    from simulator import drift
+
+    sim = "results/simulated/sim_normal_phase{}_fake_seed42.json"
+    out = tmp_path / "d.json"
+    drift.main(["--reference", sim.format(1), "--current", sim.format(2), "--out", str(out)])
+    rep = json.loads(out.read_text())
+    assert rep["command"].startswith("python -m simulator.drift --reference") and rep["model"] == "fake"
+    committed = json.loads(open("results/simulated/drift_fake_seed42.json").read())
+    assert {k: rep[k] for k in ("psi", "ks", "drift_detected")} == {k: committed[k] for k in ("psi", "ks", "drift_detected")}

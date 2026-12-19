@@ -452,6 +452,8 @@ def run(args: argparse.Namespace) -> dict:
         from simulator.drift import drift_report, push_gauges
 
         report = drift_report(json.loads(Path(args.reference).read_text()), out)
+        report["command"] = out["command"]  # the phase 2 run that produced it (reference = --reference)
+        report["reference"], report["current"] = str(args.reference), run_id
         out["drift"] = report
         push_gauges(report)
         if args.drift_out:
