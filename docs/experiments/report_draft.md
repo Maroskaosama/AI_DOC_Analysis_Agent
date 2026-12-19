@@ -1,7 +1,7 @@
 # Experimental report (draft)
 
-**Status, Dec 19 2026: draft.** The Llama 3.2 3B full dev run is verified against its committed results file.
-The overnight 17.5% run has no per-case file, so it is quoted as reported; the final report quotes only numbers that
+**Status, Dec 19 2026: draft.** Both Llama 3.2 3B dev runs (overnight 17.5% and full 70%) are verified against
+their committed results files; the final report quotes only numbers that
 regenerate from a committed file with one command (`scripts/results_report.py` on the Phase 5 branch builds
 `docs/results.md` from those files). Fake-model and simulated numbers are never presented as model performance.
 
@@ -11,7 +11,7 @@ regenerate from a committed file with one command (`scripts/results_report.py` o
 | --- | --- | --- | --- |
 | Q1 | How well does the agent do the four workflows on the 40 dev cases with a local 3B model? | C2, C9 | Llama 3.2 3B done (verified); Qwen 2.5 3B running |
 | Q2 | Which local model should the agent use (quality, latency, cost)? | C2 | waits for Qwen on the same commit |
-| Q3 | Did the eval hardening and the smoke-test fixes change the outcome of a full run? | C9, C11 | configuration before/after below; attribution not claimed; paired test waits for the overnight per-case file |
+| Q3 | Did the eval hardening and the smoke-test fixes change the outcome of a full run? | C9, C11 | yes: +21 cases, 0 worse, exact McNemar p ≈ 1e-6; attribution to one change not claimed |
 | Q4 | Why do the remaining cases fail? | C11 | RCA 0006: 12 cases analysed, 3 root causes confirmed, the rest ranked hypotheses |
 | Q5 | Does prompt v2 (exemplars + Reflexion lessons) help on held-out? | C7 | waits for a real-model dev run to build v2 from, then `make learning` |
 | Q6 | Retrieval quality (recall@k) | C6 | offline BM25 done; real-embedding run pending |
@@ -70,19 +70,21 @@ Invoice comparison is the weak workflow: 7 of the 12 failures, 4 of them request
 
 ### 3.4 Before and after: overnight run vs the current configuration (Q3)
 
-| | Overnight run (code before PR #19) | Full run at `2c6bccd` |
+| | Overnight run, `8e2aa6d` (before PR #19) | Full run, `2c6bccd` |
 | --- | --- | --- |
-| Pass rate | 17.5% (7/40), 95% CI 8.7% to 32.0% (reported) | 70.0% (28/40), 95% CI 54.6% to 81.9% (verified) |
-| How it ended | timeouts, then refused connections | all 40 cases served; 2 infrastructure failures |
-| Failure breakdown | not classified by that code | 10 wrong answers, 2 infrastructure, 0 agent errors |
+| Pass rate | 17.5% (7/40), 95% CI 8.7% to 32.0% | 70.0% (28/40), 95% CI 54.6% to 81.9% |
+| Outcomes | 7 pass, 4 wrong answers, 29 infrastructure failures (retro-classified from error text: 26 timeouts, 2 connection resets, 1 runner crash) | 28 pass, 10 wrong answers, 2 infrastructure failures |
+| Wall time | 6 h 1 min | 2 h 53 min |
 
-The paired test (exact McNemar on the same 40 cases, `make drift-runs`) needs the overnight per-case file, which
-is not available, so the case-level comparison is not done. Unpaired, Fisher exact p ≈ 4e-6 and the intervals do
-not overlap: the difference is larger than the sampling noise of 40 cases; given the two totals, the paired test
-would be significant whatever the per-case file shows (p between 1e-6 and 5e-4). It is a comparison of **two
-configurations**: the harness was hardened (PR #19) *and* the agent changed (PR #20), and the machine state may
-differ, so we do not attribute the gain to the hardening or to any single change. Full analysis and an optional
-three-arm ablation that would attribute it: `docs/experiments/llama_before_after.md`.
+Both files are committed; same 40 cases, prompt v1, seed 42, and the same pass/fail rule. At case level: 7 pass →
+pass, 21 infrastructure → pass, 6 infrastructure → wrong answer, 2 infrastructure in both, 4 wrong answers in
+both, and **0 pass → fail**. Exact McNemar (paired): 0 vs 21 discordant cases, p ≈ 9.5 × 10⁻⁷.
+
+Every gained case was one the old run could not finish, so the old 17.5% mostly measured the old harness on that
+laptop. That is still a comparison of **two configurations**: the old run never produced answers for those 29
+cases, and the agent code also changed (PR #20), so we do not attribute the gain to the hardening or to any
+single change. The 4 persistent wrong answers (DOC_003, 005, 013 routed to Q&A; DOC_040 answer lost) are the same
+failures in both runs. Full analysis and an optional ablation: `docs/experiments/llama_before_after.md`.
 
 ### 3.5 Qwen 2.5 3B, same commit — pending
 Running on the team laptop. Same table as 3.3.
@@ -122,12 +124,11 @@ run.
 - **Dev cases used for development.** Four dev cases drove the PR #20 fixes; held-out is the unbiased test.
 - **Laptop CPU.** Latency is this machine's, not a server's; infrastructure failures depend on memory and load.
 - **Before/after confounded** (3.4).
-- **Before-run file missing.** The 17.5% has no per-case file, so the before/after has no paired test and no
-  case-level view; the after-run regenerates from its committed file.
+- **Before-run outcomes are retro-classified.** The overnight code did not record outcomes; its 29
+  infrastructure failures are read off the recorded error text with today's scorer patterns.
 
 ## 5. Next steps
 
-1. Commit the overnight per-case file, if it still exists, and run the paired test.
 2. Finish Qwen 2.5 3B on `2c6bccd`; fill 3.5 and 3.6; write the model-choice ADR.
 3. Run the RCA 0006 triage on the Qwen run and fill its cross-model check; then fix R2 and R3 (confirmed,
    model-independent), add raw-output capture to decide R4/R5, then R1 (new prompt version, never v1 in place).

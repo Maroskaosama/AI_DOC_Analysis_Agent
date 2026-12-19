@@ -79,7 +79,8 @@ both..." (DOC_031) and "Pull out the header fields..." (DOC_032) to Q&A. A real 
 
 ## Running on a laptop: bounded calls, checkpoints, resume, failure causes
 
-The overnight Llama 3.2 3B run on a CPU laptop (17.5% pass rate) ended with timeouts **and refused connections**.
+The overnight Llama 3.2 3B run on a CPU laptop (17.5% pass rate) ended with timeouts **and connection failures** (its committed file shows connection resets, `WinError 10054`,
+and one model-runner crash; the team first described them as refused connections).
 Their cause is not established: memory pressure is a hypothesis for the Phase 4 root cause analysis, not a finding.
 A longer timeout fixes neither symptom, so a run is now bounded and restartable instead.
 
@@ -130,19 +131,20 @@ results files are not committed yet, so commit them before quoting these numbers
 | llama3.2:3b | PR #20 | DOC_001, DOC_016, DOC_020, DOC_025 | 100% (4/4) | 4 pass, 0 infrastructure failures, 0 agent errors | routing 100%, escalation 100%, tool recall 93.75%, tool precision 81.25%, parameter accuracy 92.85%, requirement coverage 100%, latency p50 100.9 s, p95 203.7 s |
 
 The two rows use different models and code, so they are not a model comparison. The overnight 40-case
-Llama 3.2 3B run (17.5%, with timeouts and refused connections) remains the recorded baseline for that
+Llama 3.2 3B run (17.5%, with timeouts, connection resets and a runner crash) remains the recorded baseline for that
 configuration.
 
 ### Full 40-case dev runs on a real model (Dec 19)
 
 | Run | Code | Pass rate | Outcomes | Other metrics |
 | --- | --- | --- | --- | --- |
-| llama3.2:3b, overnight | before PR #19 | 17.5% (7/40) | not classified (ended in timeouts and refused connections) | not reported |
+| llama3.2:3b, overnight | `8e2aa6d` (before PR #19) | 17.5% (7/40) | 7 pass, 4 wrong answers, 29 infrastructure failures (retro-classified: 26 timeouts, 2 connection resets, 1 runner crash) | routing 35%, escalation 65%, tool recall 25.6%, tool precision 27.0%, parameter accuracy 31.6%; latency over the 17 cases that did not crash only |
 | llama3.2:3b | `2c6bccd` (PR #19 + #20) | 70% (28/40) | 28 pass, 10 wrong answers, 2 infrastructure failures, 0 agent errors | routing 90%, escalation 95%, tool recall 80.63%, tool precision 83.25%, parameter accuracy 71.91%, requirement coverage 100%, latency p50 139.6 s, p95 646.4 s |
 | qwen2.5:3b | `2c6bccd` | running | | |
 
-The `2c6bccd` row is verified against `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json` (committed); the
-overnight row is as reported (no per-case file). The two Llama rows differ in harness **and** agent code, so they compare configurations, not the effect of the
+Both Llama rows are verified against their committed files (`results/models_dev_ollama-llama3.2-3b.json`,
+`results/dev_llama3.2-3b_2c6bccd_20261219_092547.json`). Case level: 21 cases gained, 0 lost, exact McNemar
+p ≈ 9.5e-7 (`python -m scripts.before_after_cases <before> <after>`). The two Llama rows differ in harness **and** agent code, so they compare configurations, not the effect of the
 hardening: `docs/experiments/llama_before_after.md`. The 12 failures and their root causes:
 `docs/rca/0006-llama-dev-failures-2c6bccd.md` (`make triage RUN=<results file>` for the mechanical table).
 

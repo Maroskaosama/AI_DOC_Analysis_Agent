@@ -21,7 +21,7 @@ lost, and 2 infrastructure failures (one model-call timeout, one Ollama server e
 | Retrieval results for each failing query (BM25 is deterministic) | yes, recomputed | in the tests |
 | The model's raw output per call (classifier confidence, plan JSON, requirement reason, answer JSON) | **no** | not in the results row, and not on spans either: `llm.call` spans keep tokens, attempts and `llm.truncated`, never the text (PII policy). Deciding it needs a diagnostic re-run that records the raw outputs |
 | Ollama server log and memory counters for the run | **no** | needed for the two infrastructure failures |
-| The overnight 17.5% per-case file | **no** | needed for the case-level before/after |
+| The overnight 17.5% per-case file (`results/models_dev_ollama-llama3.2-3b.json`, commit `8e2aa6d`) | yes | the "Before" column below: whether a failure is new or persistent |
 
 "Confirmed" below means the results file and the code at `2c6bccd` together determine the cause, and a test
 reproduces it. "Hypothesis" means the results file narrows it down but the deciding evidence (usually the raw
@@ -29,20 +29,20 @@ model output) was not kept.
 
 ## Per-case table
 
-| # | Case | Scenario | Outcome | First failing stage | Class | Root cause | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | DOC_003 | invoice_comparison | wrong_answer | routing | M1 + design | Sent to `qa`, so no comparison ran (R1) | Mechanism confirmed; trigger hypothesis |
-| 2 | DOC_005 | invoice_comparison | wrong_answer | routing | M1 + design | Same as DOC_003; the missed escalation follows from it (R1) | Mechanism confirmed; trigger hypothesis |
-| 3 | DOC_007 | invoice_comparison | wrong_answer | routing | M1 + design | Same (R1) | Mechanism confirmed; trigger hypothesis |
-| 4 | DOC_013 | invoice_comparison | wrong_answer | routing | M1 + design | Same (R1) | Mechanism confirmed; trigger hypothesis |
-| 5 | DOC_012 | invoice_comparison | wrong_answer | tool selection | M2 + design | The model's compare plan left out `calculate_totals`, and plan validation does not add it for compare (it does for extract), so `arithmetic_error` could not be found (R2) | **Confirmed** |
-| 6 | DOC_017 | extraction | wrong_answer | task output | M4 + design | The model returned currency `EGP`, printed nowhere in the invoice; grounding checks only amounts, so it was kept and `currency` was not reported missing (R3) | **Confirmed** |
-| 7 | DOC_023 | requirement_check | wrong_answer | task output | M4 or M5 | "termination needs 90 days written notice": the clause was in the evidence, the model call returned `unclear` (R4) | Retrieval ruled out; model judgement vs unparseable answer: hypothesis |
-| 8 | DOC_037 | requirement_check | wrong_answer | task output | M4 or M5 | "must hold an ISO 9001 certificate" (critical): same as DOC_023; the unclear critical requirement then escalated (R4) | Same |
-| 9 | DOC_038 | requirement_check | wrong_answer | task output | M4 or M5 | "termination needs 60 days written notice": same as DOC_023 (R4) | Same |
-| 10 | DOC_040 | qa | wrong_answer | task output | M4 or M5 | The only chunk, which holds "24 month warranty", was retrieved; the answer came back empty (R5) | Retrieval ruled out; three model-side mechanisms, not distinguishable from the file |
-| 11 | DOC_011 | invoice_comparison | infra_failure | infrastructure | I | The `plan` model call timed out at 300 s, twice (R6) | Proximate cause confirmed; why the call was that slow: hypothesis |
-| 12 | DOC_031 | invoice_comparison | infra_failure | infrastructure | I | Ollama returned a server error on the first `extract_fields`: its internal `/tokenize` connection was closed (R6) | Proximate cause confirmed; why the runner connection closed: hypothesis |
+| # | Case | Scenario | Outcome | Before (overnight run) | First failing stage | Class | Root cause | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | DOC_003 | invoice_comparison | wrong_answer | wrong answer, routed to qa | routing | M1 + design | Sent to `qa`, so no comparison ran (R1) | Mechanism confirmed; trigger hypothesis |
+| 2 | DOC_005 | invoice_comparison | wrong_answer | wrong answer, routed to qa | routing | M1 + design | Same as DOC_003; the missed escalation follows from it (R1) | Mechanism confirmed; trigger hypothesis |
+| 3 | DOC_007 | invoice_comparison | wrong_answer | infra (timeout) | routing | M1 + design | Same (R1) | Mechanism confirmed; trigger hypothesis |
+| 4 | DOC_013 | invoice_comparison | wrong_answer | wrong answer, routed to qa | routing | M1 + design | Same (R1) | Mechanism confirmed; trigger hypothesis |
+| 5 | DOC_012 | invoice_comparison | wrong_answer | infra (timeout) | tool selection | M2 + design | The model's compare plan left out `calculate_totals`, and plan validation does not add it for compare (it does for extract), so `arithmetic_error` could not be found (R2) | **Confirmed** |
+| 6 | DOC_017 | extraction | wrong_answer | infra (timeout) | task output | M4 + design | The model returned currency `EGP`, printed nowhere in the invoice; grounding checks only amounts, so it was kept and `currency` was not reported missing (R3) | **Confirmed** |
+| 7 | DOC_023 | requirement_check | wrong_answer | infra (timeout) | task output | M4 or M5 | "termination needs 90 days written notice": the clause was in the evidence, the model call returned `unclear` (R4) | Retrieval ruled out; model judgement vs unparseable answer: hypothesis |
+| 8 | DOC_037 | requirement_check | wrong_answer | infra (timeout) | task output | M4 or M5 | "must hold an ISO 9001 certificate" (critical): same as DOC_023; the unclear critical requirement then escalated (R4) | Same |
+| 9 | DOC_038 | requirement_check | wrong_answer | infra (timeout) | task output | M4 or M5 | "termination needs 60 days written notice": same as DOC_023 (R4) | Same |
+| 10 | DOC_040 | qa | wrong_answer | wrong answer, not found | task output | M4 or M5 | The only chunk, which holds "24 month warranty", was retrieved; the answer came back empty (R5) | Retrieval ruled out; three model-side mechanisms, not distinguishable from the file |
+| 11 | DOC_011 | invoice_comparison | infra_failure | infra (timeout) | infrastructure | I | The `plan` model call timed out at 300 s, twice (R6) | Proximate cause confirmed; why the call was that slow: hypothesis |
+| 12 | DOC_031 | invoice_comparison | infra_failure | infra (timeout) | infrastructure | I | Ollama returned a server error on the first `extract_fields`: its internal `/tokenize` connection was closed (R6) | Proximate cause confirmed; why the runner connection closed: hypothesis |
 
 Classes: I infrastructure, M1 routing, M2 planning, M3 arguments, M4 reading, M5 generation, T tool, E
 escalation policy, C case or scorer question (taxonomy below). No case was classed T or C: the deterministic
@@ -57,7 +57,9 @@ behind routing accuracy 90%. All four requests are yes/no "Do/Does … match …
 prices on the invoice match the PO?", "Does this invoice match the purchase order? Check every line.", "Does the
 invoice match the purchase order it refers to?", "Does the invoice match the PO, discounts included?". DOC_005
 expected an escalation and got none, which is one of the two escalation misses; it follows from the routing.
-Each case had an invoice and a PO uploaded.
+Each case had an invoice and a PO uploaded. **Persistent:** DOC_003, DOC_005 and DOC_013 were routed to `qa` in the
+overnight run on the old code too (DOC_007 timed out there before routing), so this is not a regression of
+PR #19/#20.
 
 **Confirmed mechanism (code at `2c6bccd`, `agent/graph.py` `classify`).** The workflow comes from one model call;
 when the model names an unknown workflow or reports confidence below `CLASSIFY_MIN_CONFIDENCE = 0.7`, the agent
@@ -122,7 +124,7 @@ found"; the `unclear` came from the `check_requirement` model call. Reproduced:
 
 ### R5: Q&A answer lost (DOC_040)
 **Facts.** "How long is the warranty on the equipment?": `status = not_found`, no answer, no citation, no error,
-20 s. The document has one chunk, which says "All equipment carries a 24 month warranty".
+20 s. **Persistent:** the overnight run on the old code returned the same (not found, no error). The document has one chunk, which says "All equipment carries a 24 month warranty".
 
 **Ruled out: retrieval.** That chunk is retrieved first (`test_doc_040_the_retrieved_chunk_holds_the_answer`).
 
@@ -172,6 +174,12 @@ headline number.
 R4 and R5 share an observability gap: the results row keeps the verdict but not the model's raw answer, so a
 model judgement and a parse failure look the same. Keeping the requirement `reason` and the drop reason in the
 row is what closes them; spans do not help, because they never carry model text.
+
+## Before/after at case level
+Against the overnight run on the same 40 cases (`docs/experiments/llama_before_after.md`): 4 of these 12
+failures are persistent wrong answers (DOC_003, 005, 013, 040: R1 and R5), 6 were infrastructure failures before
+and are now wrong answers (DOC_007, 012, 017, 023, 037, 038: R1-R4, exposed once the cases ran to the end), and 2
+are infrastructure failures in both runs (DOC_011, 031). No case that passed before fails now.
 
 ## Cross-model check (after the Qwen 2.5 3B run on `2c6bccd`)
 For each case: failed on both models, Llama only, or Qwen only (`make drift-runs REF=<llama> CUR=<qwen>`, which
