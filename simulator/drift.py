@@ -117,10 +117,18 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="PSI / KS drift between two simulator runs")
     p.add_argument("--reference", type=Path, required=True)
     p.add_argument("--current", type=Path, required=True)
-    p.add_argument("--out", type=Path, default=Path("results/simulated/drift_fake.json"))
+    p.add_argument("--out", type=Path, required=True, help="a new file: earlier drift reports are never replaced")
+    p.add_argument("--overwrite", action="store_true")
     p.add_argument("--push", action="store_true", help="also export the gauges over OTLP")
     a = p.parse_args(argv)
-    report = drift_report(json.loads(a.reference.read_text()), json.loads(a.current.read_text()))
+    from evaluation.run_eval import refuse_overwrite
+
+    refuse_overwrite(a.out, a.overwrite)
+    ref, cur = json.loads(a.reference.read_text()), json.loads(a.current.read_text())
+    if ref.get("model") != cur.get("model"):
+        raise SystemExit(f"reference ({ref.get('model')}) and current ({cur.get('model')}) use different models; "
+                         "drift between them would measure the model change, not the traffic")
+    report = drift_report(ref, cur)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(report, indent=2) + "\n")
     if a.push:

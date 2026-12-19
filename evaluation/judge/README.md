@@ -12,7 +12,10 @@ make judge-sample MODEL=ollama/qwen2.5:3b          # 60 answers to questions ove
 ```
 
 1. **Each student labels their own sheet alone** (A and B), without looking at the other sheet or at any judge
-   output. Put `pass` or `fail` in the `label` column:
+   output. Either use the terminal tool, which shows one item at a time and saves after every answer (stop and
+   continue any time): `make judge-label MODEL=... WHO=A` (or
+   `python -m evaluation.llm_judge label --sheet evaluation/judge/labels/<tag>_A.csv`), or put `pass` / `fail` in
+   the `label` column in a spreadsheet and save as CSV:
    - `pass`: the answer states the reference value (any date/number format) and that value is in the evidence
      shown; or, when the reference is `NOT IN DOCUMENT`, the answer says it was not found.
    - `fail`: anything else (wrong value, value not in the evidence, empty answer to an answerable question,
@@ -20,9 +23,13 @@ make judge-sample MODEL=ollama/qwen2.5:3b          # 60 answers to questions ove
 2. Run the judge and compute kappa:
    ```bash
    make judge MODEL=ollama/qwen2.5:3b JUDGE_MODEL=ollama/qwen2.5:3b
-   make kappa MODEL=ollama/qwen2.5:3b JUDGE_MODEL=ollama/qwen2.5:3b   # -> results/judge_kappa_<judge model>.json
+   make kappa MODEL=ollama/qwen2.5:3b JUDGE_MODEL=ollama/qwen2.5:3b   # -> results/judge_kappa_<judge model>_<timestamp>.json
    ```
-   The report has judge vs A, judge vs B, A vs B and judge vs consensus (items where A and B agree).
+   The report has judge vs A, judge vs B, A vs B and judge vs consensus (items where A and B agree). `kappa`
+   refuses until both sheets are complete (`--allow-incomplete` gives a progress check marked incomplete, never a
+   reportable number). Every file is append-only: `sample` refuses to replace existing samples or label sheets
+   (use `--tag`), `judge` and `kappa` write new files; `sample` and `judge` checkpoint every item and continue
+   with `--resume`.
 3. If the lowest judge-vs-human kappa is below 0.6: write `prompt_v2.md` (tighter rubric), sample **fresh**
    outputs with another seed (`SEED=43`), relabel, rerun. Never tune the rubric on the items used to report kappa.
 

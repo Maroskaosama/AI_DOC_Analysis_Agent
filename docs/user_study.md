@@ -44,6 +44,21 @@ SUS = 2.5 × (Σ(odd items − 1) + Σ(5 − even items)); 68 is average, 80+ is
 
 Plus two open questions: "When did you trust the answer, and when not?" and "Was the confidence badge useful?"
 
+## Recording and scoring (Dec 19)
+Record straight into the facilitator sheets instead of (or as well as) the table below:
+
+```powershell
+python -m evaluation.user_study template      # evaluation/user_study/sessions.csv and sus.csv (never overwrites)
+python -m evaluation.user_study report --model ollama/llama3.2:3b   # validate + score -> results/user_study_<stamp>.json
+```
+
+`sessions.csv` has one row per tester and task: `mode` = `app` (tasks 1-5 above, `success` yes / partly / no) or
+`manual` (C1 baseline tasks A / B from `docs/timing_sheet.md`, with `found` and `false_alarms`); `seconds`,
+`asked_help`, `quote`. `sus.csv` has one row per tester with q1..q10 (1-5). The report computes SUS per tester and
+mean, success rate, median time and help rate per task, and the C1 baseline recall and time; it rejects names
+(codes T1, T2, ... only), e-mails or phone numbers in quotes and out-of-range values, says whether the 5-tester
+bar is met, and never fills in missing testers. It prints the table below ready to paste.
+
 ## Results (fill in)
 | Tester | Background | T1 | T2 | T3 | T4 | T5 | SUS | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
