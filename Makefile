@@ -29,7 +29,7 @@ logs:
 # ---- Phase 5: submission checks and final evaluation (docs/submission/)
 .PHONY: verify verify-final report report-check final-eval record-env clean-check clean-check-fake
 FINAL_MODEL ?=
-FINAL_PROMPT ?= v1
+FINAL_PROMPT ?=
 LABEL ?= laptop
 
 verify:        ## must-haves, score caps and C1-C13 evidence (exit 1 only on a FAIL)
@@ -44,9 +44,9 @@ report:        ## regenerate docs/results.md from results/ (real-model and fake/
 report-check:  ## is docs/results.md up to date?
 	$(PYTHON) -m scripts.results_report --check
 
-final-eval:    ## C9 final held-out run, 5 runs per case, resumable: make final-eval FINAL_MODEL=... FINAL_PROMPT=v1
+final-eval:    ## C9 final held-out run, 5 runs per case, resumable: make final-eval FINAL_MODEL=... [FINAL_PROMPT=v3]
 	$(if $(FINAL_MODEL),,$(error set FINAL_MODEL to the model chosen in the C2 comparison, e.g. FINAL_MODEL=ollama/qwen2.5:3b))
-	$(PYTHON) -m scripts.final_eval --model $(FINAL_MODEL) --prompt-version $(FINAL_PROMPT) --runs 5 --seed $(SEED)
+	$(PYTHON) -m scripts.final_eval --model $(FINAL_MODEL) $(if $(FINAL_PROMPT),--prompt-version $(FINAL_PROMPT),) --runs 5 --seed $(SEED)
 
 record-env:    ## model digests, image digests and package versions behind the real-model runs
 	$(PYTHON) -m scripts.record_environment --label $(LABEL)

@@ -1,8 +1,8 @@
 """Phase 5 final evaluation (C9: 5+ runs per case on the held-out split, one frozen model and prompt).
 
-    python -m scripts.final_eval --model ollama/llama3.2:3b                      # held-out, 5 runs, prompt v1
-    python -m scripts.final_eval --model ollama/llama3.2:3b --prompt-version v3  # the prompt chosen in C7
-    python -m scripts.final_eval --model ollama/llama3.2:3b --dry-run            # print the checks and the command
+    python -m scripts.final_eval --model ollama/qwen2.5:3b                       # held-out, 5 runs, the frozen prompt
+    python -m scripts.final_eval --model ollama/qwen2.5:3b --prompt-version v1   # an explicit prompt version
+    python -m scripts.final_eval --model ollama/qwen2.5:3b --dry-run             # print the checks and the command
     python -m scripts.final_eval --model fake --rehearsal                        # demo rehearsal, temp folder only
 
 Before anything runs it checks what makes the number defensible:
@@ -66,11 +66,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--split", default="heldout", choices=("heldout", "dev"))
     p.add_argument("--runs", type=int, default=5, help="runs per case (C9 needs 5+)")
     p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--prompt-version", default="v1")
+    p.add_argument("--prompt-version", default="",
+                   help="default: the frozen PROMPT_VERSION (env, else common/config.py)")
     p.add_argument("--tag", default="", help="label for a deliberate second run at the same commit")
     p.add_argument("--rehearsal", action="store_true", help="allow the fake model and a dirty tree; temp output only")
     p.add_argument("--dry-run", action="store_true", help="print the checks and the command, run nothing")
     a = p.parse_args(argv)
+    if not a.prompt_version:
+        from common.config import Settings
+        a.prompt_version = Settings().prompt_version
 
     if a.runs < 5 and not a.rehearsal:
         print(f"note: --runs {a.runs} is below the 5 runs per case that C9 asks for", file=sys.stderr)

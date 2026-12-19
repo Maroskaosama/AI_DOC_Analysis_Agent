@@ -128,7 +128,7 @@ python -m evaluation.run_eval --split dev --model fake --seed 42 --quiet --out "
 python -m evaluation.recall_at_k --out "$env:TEMP\recall.json"       # equals results\recall_at_k.json
 
 # A real-model number: show its file and command, then rerun two of its cases (~4 min) and compare per case
-$FILE = "results\learning_heldout_ollama-qwen2.5-3b_v1_<sha>.json"   # <- the file named in docs\results.md
+$FILE = "results\learning_heldout_ollama-qwen2.5-3b_v3_<sha>.json"   # <- the file named in docs\results.md
 python -c "import json,sys; d=json.load(open(sys.argv[1])); print(d['command']); print(d['git']); print(d['summary']['pass_rate'])" $FILE
 python -m evaluation.run_eval --split heldout --model $MODEL --seed 42 --cases HO_001,HO_002 --out "$env:TEMP\repro"
 ```

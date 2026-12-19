@@ -23,7 +23,7 @@ only the Phase 5 checks that run before and after the merge, and maps each rubri
 |---|---|---|
 | C2 model comparison and choice (ADR 0005, accepted) | M1, M2, M3 (done) | yes |
 | C6 retrieval decision confirmed on a real model (ADR 0004, accepted) | M3 (done) | yes |
-| C7 prompt chosen on dev | M4, then the freeze | yes |
+| C7 prompt chosen on dev (v3) | M4 and the freeze (done) | yes |
 | C8 single vs multi-agent ablation | M5 (1 run) | yes; 3 runs is O2 |
 | C12 red team ASR, guards off and on (custom suite) | M6 | yes |
 | C12 a rubric-named framework (DeepTeam), guards off and on | M6 (separate venv) | yes: the C12 full-marks text names Garak, PyRIT or DeepTeam |
@@ -35,11 +35,11 @@ only the Phase 5 checks that run before and after the merge, and maps each rubri
 
 ## Decisions made on dev data only (before anything touches held-out)
 
-Recorded in one commit before M10, so nothing is selected on held-out numbers:
+Frozen Dec 19 in `docs/frozen_config.md` (PR #23) before M10, so nothing is selected on held-out numbers:
 
 - model: `qwen2.5:3b` (C2, dev; ADR 0005)
 - retrieval: BM25 + title (`RETRIEVAL_TITLE_CONTEXT=true`), accepted after the M3 dev run (ADR 0004)
-- prompt version: v1 or v3, from M4 on dev
+- prompt version: v3, from M4 on dev (39/40 vs 37/40 for v1; McNemar p = 1.0 without DOC_023)
 - guards on; `LLM_MAX_TOKENS` / `LLM_NUM_CTX` as in `.env.example`; judge prompt v1
 
 After the freeze, M10 only measures. If its numbers disappoint, they are reported as they are.
@@ -49,8 +49,8 @@ prompt with 5 runs per case. `scripts/final_eval.py` is that run with the guards
 model, uncommitted code and held-out leakage, and the same command resumes):
 
 ```powershell
-python -m scripts.final_eval --model ollama/qwen2.5:3b --prompt-version $PV --dry-run    # checks, prints the command
-python -m scripts.final_eval --model ollama/qwen2.5:3b --prompt-version $PV
+python -m scripts.final_eval --model ollama/qwen2.5:3b --dry-run    # frozen prompt (v3) by default; checks, prints the command
+python -m scripts.final_eval --model ollama/qwen2.5:3b
 ```
 
 ## Phase 5 checks around the merge
