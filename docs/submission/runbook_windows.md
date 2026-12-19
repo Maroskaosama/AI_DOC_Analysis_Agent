@@ -1,8 +1,10 @@
 # Submission runbook (Windows PowerShell)
 
-**The experiments have one runbook: [`docs/experiments/runbook_windows.md`](../experiments/runbook_windows.md)**
-(it comes with PR #23). It lists the mandatory steps M1-M10 and the optional steps O1-O4 in order, with runtimes,
-resume commands and the freeze on dev data before held-out. This page does not repeat those commands. It adds
+**The experiments runbook is [`docs/experiments/runbook_windows.md`](../experiments/runbook_windows.md)** (PR #23):
+mandatory steps M1-M10 and optional O1-O4 in order, with the freeze on dev data before held-out. The remaining
+model runs (M4-M7, M10) run on Google Colab with results and checkpoints on Drive:
+[`docs/experiments/runbook_colab.md`](../experiments/runbook_colab.md). M8 (user study) and M9 (simulator and
+alerts) stay on the laptop. This page does not repeat those commands. It adds
 only the Phase 5 checks that run before and after the merge, and maps each rubric line to its step.
 
 ## What is already done (do not rerun)
@@ -11,6 +13,7 @@ only the Phase 5 checks that run before and after the merge, and maps each rubri
 |---|---|
 | C1 human baseline, 4 testers | `results/c1_baseline_20261219T145144Z.json` (PR #23) |
 | Llama 3.2 3B and Qwen 2.5 3B dev runs at `2c6bccd`, model comparison, paired test (M1, M2) | `results/dev_qwen2.5-3b_2c6bccd_20261219_122710.json`, `results/model_comparison_dev_2c6bccd.json`, `results/drift_runs_dev_llama3.2-3b_..._vs_dev_qwen2.5-3b_....json`, RCA 0007 (PR #23) |
+| M3 retrieval regression check on dev (Qwen, title on, 92.5%) | `results/dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab.json` and its paired drift_runs file (PR #23) |
 | C6 recall@k with real embeddings, fresh-query check | `results/recall_at_k_ollama-nomic-embed-text.json`, `results/retrieval_fresh_check.json` (PR #23) |
 | Fake-model 300-session simulator run, every CI check | `results/simulated/` (PR #18) |
 
@@ -18,8 +21,8 @@ only the Phase 5 checks that run before and after the merge, and maps each rubri
 
 | Rubric line | Step in the experiments runbook | Mandatory? |
 |---|---|---|
-| C2 model comparison and choice (ADR 0005) | M1, M2 (done); ADR 0005 accepted after M3 | yes |
-| C6 retrieval decision confirmed on a real model (ADR 0004) | M3 | yes |
+| C2 model comparison and choice (ADR 0005, accepted) | M1, M2, M3 (done) | yes |
+| C6 retrieval decision confirmed on a real model (ADR 0004, accepted) | M3 (done) | yes |
 | C7 prompt chosen on dev | M4, then the freeze | yes |
 | C8 single vs multi-agent ablation | M5 (1 run) | yes; 3 runs is O2 |
 | C12 red team ASR, guards off and on (custom suite) | M6 | yes |
@@ -35,7 +38,7 @@ only the Phase 5 checks that run before and after the merge, and maps each rubri
 Recorded in one commit before M10, so nothing is selected on held-out numbers:
 
 - model: `qwen2.5:3b` (C2, dev; ADR 0005)
-- retrieval: BM25 + title (`RETRIEVAL_TITLE_CONTEXT`) if M3 shows no unacceptable regression on dev (ADR 0004)
+- retrieval: BM25 + title (`RETRIEVAL_TITLE_CONTEXT=true`), accepted after the M3 dev run (ADR 0004)
 - prompt version: v1 or v3, from M4 on dev
 - guards on; `LLM_MAX_TOKENS` / `LLM_NUM_CTX` as in `.env.example`; judge prompt v1
 
@@ -72,6 +75,7 @@ and `python -m scripts.verify_submission`.
 
 ```powershell
 python -m scripts.record_environment --label laptop-final      # Ollama version, model and image digests
+# On Colab, run the same command once in the notebook before M10 with --label colab-final (model digests there)
 python -m scripts.results_report                                # docs\results.md from every results file
 python -m scripts.verify_submission --final                     # exit 0 = nothing pending
 docker run --rm -v "${PWD}:/repo" zricethezav/gitleaks:v8.21.2 detect --source /repo --log-opts=--all
