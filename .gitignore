@@ -21,3 +21,5 @@ evaluation/dataset/unseen/*
 results/checkpoints/
 # red-team documents (regenerate with make redteam-docs; deterministic from the seed)
 security/redteam_docs/
+results/simulated/checkpoints/
+evaluation/judge/checkpoints/

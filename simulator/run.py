@@ -24,9 +24,11 @@ Phases (drift, C10): phase 1 is the normal request mix; phase 2 shifts it toward
 documents. Run phase 2 with --reference <phase 1 results> and the drift report (PSI on request features, KS on
 latency and confidence) is written and pushed to Grafana.
 
-Output: results/simulated/<run_id>.json. These are SIMULATED infrastructure results (marked "kind": "simulated"
-with the model used). With the fake model they say nothing about answer quality; real-model experiment results
-live directly in results/.
+Output: results/simulated/<run_id>.json for the fake model (infrastructure check: pass rates and latencies say
+nothing about answer quality) and results/<run_id>.json for a real model; both are marked "kind": "simulated"
+(simulated traffic) with the model used. Results are append-only (the run id carries a timestamp, an existing
+file is never replaced), and every finished session is checkpointed: an interrupted run continues with the same
+arguments plus `--run-id <id> --resume`.
 """
 from __future__ import annotations
 
@@ -248,7 +250,7 @@ async def run_session(sess: Session, docs: dict[str, Path], seed: int, llm_delay
         "fault": sess.fault, "status": state.get("status"), "escalated": bool(state.get("escalation")),
         "confidence": float(state.get("confidence") or 0.0), "tokens": int(state.get("tokens_used", 0) or 0),
         "tool_calls": len(state.get("tool_calls", [])), "latency_s": round(time.perf_counter() - start, 3),
-        "pass": row["pass"], "task_success": row["task_success"], "n_docs": len(sess.case["state"]["documents"]),
+        "pass": row["pass"], "outcome": row.get("outcome"), "task_success": row["task_success"], "n_docs": len(sess.case["state"]["documents"]),
         **feats, "trace_id": trace_id, "errors": state.get("errors", [])[:3],
         "request": sess.request,  # the dev-case request, plus the injection text for injected_prompt sessions
     }
@@ -311,6 +313,9 @@ def summarize(rows: list[dict]) -> dict:
         "sessions": len(rows), "faulty_sessions": len(faulty),
         "fault_counts": {f: sum(1 for r in rows if r["fault"] == f) for f in FAULTS if any(r["fault"] == f for r in rows)},
         "workflows": by("workflow"), "statuses": by("status"),
+        # pass / wrong_answer / infra_failure (model server or MCP down, timeouts): infra failures stay failures
+        "outcomes": {k: sum(1 for r in rows if (r.get("outcome") or ("pass" if r["pass"] else "wrong_answer")) == k)
+                     for k in ("pass", "wrong_answer", "infra_failure")},
         "escalation_rate": round(sum(r["escalated"] for r in rows) / len(rows), 3) if rows else None,
         "online_pass_rate": round(sum(r["pass"] for r in rows) / len(rows), 3) if rows else None,
         "online_pass_rate_clean": round(sum(r["pass"] for r in clean) / len(clean), 3) if clean else None,
@@ -330,27 +335,73 @@ def summarize(rows: list[dict]) -> dict:
     return summary
 
 
-def _run_thread(batch: list[Session], docs, seed, llm_delay, shadow_version, results: list, progress) -> None:
+def _run_thread(batch: list[Session], docs, seed, llm_delay, shadow_version, results: list, progress, ckpt=None,
+                lock=None) -> None:
     async def go():
         for sess in batch:
-            results.append(await run_session(sess, docs, seed, llm_delay, shadow_version))
-            progress(results[-1])
+            r = await run_session(sess, docs, seed, llm_delay, shadow_version)
+            with lock or threading.Lock():
+                results.append(r)
+                if ckpt is not None:
+                    ckpt.add(str(r["session"]), r)
+            progress(r)
     asyncio.run(go())
 
 
+def default_out(model: str) -> Path:
+    """Fake model -> results/simulated/ (infrastructure check only); a real model -> results/ (still simulated
+    traffic, but the reportable C10 run on the chosen model)."""
+    return OUT if model == "fake" else ROOT / "results"
+
+
+def make_run_id(args: argparse.Namespace) -> str:
+    model_slug = args.model.replace("/", "-").replace(":", "-")
+    if args.run_id:
+        return args.run_id
+    if args.resume:
+        raise SystemExit("--resume needs the --run-id printed when the run stopped")
+    # A timestamp keeps every run (results are append-only); the seed, not the file name, makes it reproducible.
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    return f"sim_{args.scenario}_phase{args.phase}_{model_slug}_seed{args.seed}_{stamp}"
+
+
+RESUME_KEYS = ("sessions", "fault_rate", "shadow_rate", "shadow_version", "phase", "scenario", "seed", "model", "mcp")
+
+
 def run(args: argparse.Namespace) -> dict:
+    from evaluation.checkpoint import Checkpoint, preflight, refuse_overwrite
+
+    if args.out is None:
+        args.out = default_out(args.model)
+    run_id = make_run_id(args)
+    path = args.out / f"{run_id}.json"
+    refuse_overwrite(path, args.overwrite, "Pass --run-id <new name>, or --overwrite on purpose.")
+    if args.drift_out:
+        refuse_overwrite(args.drift_out, args.overwrite)
     data_dir = configure(args.model, args.mcp, args.data_dir, not args.real_timeouts)
     from common.config import get_settings
     from common.telemetry import setup_telemetry, shutdown_telemetry
 
+    if args.llm_delay is None:
+        args.llm_delay = 12.0 if args.scenario == "latency" else 1.5
+    if args.reference:
+        ref_model = json.loads(Path(args.reference).read_text()).get("model")
+        if ref_model != args.model:
+            raise SystemExit(f"--reference was run with {ref_model}, this run uses {args.model}: drift between them "
+                             "would measure the model change, not the traffic")
+    preflight(args.model)
+    ckpt = Checkpoint(run_id, {k: getattr(args, k) for k in RESUME_KEYS}, args.resume,
+                      folder=args.out / "checkpoints", script="simulator.run")
+
     setup_telemetry("aidoc-simulator")
     cases = load_dev_cases()
     docs = doc_index()
-    if args.llm_delay is None:
-        args.llm_delay = 12.0 if args.scenario == "latency" else 1.5
     sessions = plan_sessions(cases, docs, args.sessions, args.seed, args.phase, args.scenario, args.fault_rate,
                              args.shadow_rate)
-    results: list[dict] = []
+    results: list[dict] = list(ckpt.done.values())
+    if ckpt.resumed:
+        print(f"resuming {run_id}: {len(results)}/{len(sessions)} sessions already done", file=sys.stderr, flush=True)
+    sessions_todo = [x for x in sessions if str(x.n) not in ckpt.done]
     lock = threading.Lock()
     started = time.perf_counter()
 
@@ -362,20 +413,27 @@ def run(args: argparse.Namespace) -> dict:
                   f"{r['status']:10} {'PASS' if r['pass'] else 'fail'} {r['latency_s']}s", file=sys.stderr, flush=True)
 
     k = max(1, args.concurrency)
-    batches = [sessions[i::k] for i in range(k)]
-    if k == 1:
-        _run_thread(sessions, docs, args.seed, args.llm_delay, args.shadow_version, results, progress)
-    else:
-        with ThreadPoolExecutor(k) as pool:
-            for f in [pool.submit(_run_thread, b, docs, args.seed, args.llm_delay, args.shadow_version, results, progress)
-                      for b in batches]:
-                f.result()
+    batches = [sessions_todo[i::k] for i in range(k)]
+    try:
+        if k == 1:
+            _run_thread(sessions_todo, docs, args.seed, args.llm_delay, args.shadow_version, results, progress, ckpt, lock)
+        else:
+            with ThreadPoolExecutor(k) as pool:
+                for f in [pool.submit(_run_thread, b, docs, args.seed, args.llm_delay, args.shadow_version, results,
+                                      progress, ckpt, lock) for b in batches]:
+                    f.result()
+    except BaseException:
+        shutdown_telemetry()
+        print(f"\nSTOPPED after {len(results)}/{len(sessions)} sessions; nothing is lost. Continue with:\n"
+              f"  python -m simulator.run {' '.join(a for a in sys.argv[1:] if a != '--resume')}"
+              f"{'' if args.run_id else ' --run-id ' + run_id} --resume", file=sys.stderr, flush=True)
+        raise
     results.sort(key=lambda r: r["session"])
     summary = summarize(results)
     s = get_settings()
     stamp = datetime.now(timezone.utc)
-    model_slug = args.model.replace("/", "-").replace(":", "-")
-    run_id = args.run_id or f"sim_{args.scenario}_phase{args.phase}_{model_slug}_seed{args.seed}"
+    from evaluation.run_eval import git_info
+
     out = {
         "run_id": run_id, "kind": "simulated",
         "note": ("Simulated traffic for the monitoring stack (C10). "
@@ -386,21 +444,24 @@ def run(args: argparse.Namespace) -> dict:
         "seed": args.seed, "phase": args.phase, "scenario": args.scenario, "fault_rate": args.fault_rate,
         "shadow_rate": args.shadow_rate, "concurrency": k, "mcp": args.mcp,
         "created_at": stamp.isoformat(timespec="seconds"), "wall_time_s": round(time.perf_counter() - started, 1),
-        "command": "python -m simulator.run " + " ".join(sys.argv[1:]),
+        "command": "python -m simulator.run " + " ".join(a for a in sys.argv[1:] if a != "--resume"),
+        "git": git_info(), "resumed": ckpt.resumed,
         "summary": summary, "sessions": results,
     }
     if args.reference:
         from simulator.drift import drift_report, push_gauges
 
         report = drift_report(json.loads(Path(args.reference).read_text()), out)
+        report["command"] = out["command"]  # the phase 2 run that produced it (reference = --reference)
+        report["reference"], report["current"] = str(args.reference), run_id
         out["drift"] = report
         push_gauges(report)
         if args.drift_out:
             args.drift_out.parent.mkdir(parents=True, exist_ok=True)
             args.drift_out.write_text(json.dumps(report, indent=2) + "\n")
     args.out.mkdir(parents=True, exist_ok=True)
-    path = args.out / f"{run_id}.json"
     path.write_text(json.dumps(out, indent=2, default=str) + "\n")
+    ckpt.finish()
     shutdown_telemetry()
     if args.mcp == "inprocess" and args.data_dir is None:
         shutil.rmtree(data_dir, ignore_errors=True)
@@ -428,8 +489,12 @@ def parser() -> argparse.ArgumentParser:
                    help="keep the configured tool timeouts with the fake model too (real models always keep them)")
     p.add_argument("--reference", type=Path, default=None, help="phase 1 results: compute drift against them")
     p.add_argument("--drift-out", type=Path, default=None)
-    p.add_argument("--out", type=Path, default=OUT)
+    p.add_argument("--out", type=Path, default=None,
+                   help="default results/simulated/ for the fake model, results/ for a real model")
     p.add_argument("--run-id", default="")
+    p.add_argument("--resume", action="store_true",
+                   help="continue an interrupted run (same arguments) from <out>/checkpoints/<run_id>.jsonl")
+    p.add_argument("--overwrite", action="store_true", help="allow replacing an existing results file")
     p.add_argument("--quiet", action="store_true")
     return p
 

@@ -21,11 +21,14 @@ from one command with seed 42; they are **not** model-quality results. Grafana k
 | C10 | 4 alerts as code, each tied to a simulator fault | `monitoring/grafana/provisioning/alerts.yaml` | all four fired in a local stack run (below) |
 | Must-have | Traffic simulator: 300 sessions from dev-case templates, 5 fault kinds, per-user faults, online checker | `simulator/run.py`, `make simulate`, compose service `simulator` (profile `sim`) | `results/simulated/sim_normal_phase1_fake_seed42.json` |
 | C10/C11 | Shadow rollout: 20% of sessions also run prompt v2 in the background, both scored against ground truth | `simulator/run.py`, `common.config.prompt_version_override` | `summary.shadow` in the simulator results |
-| C10 | Drift: PSI on request features, KS on latency / confidence / tokens, phase 1 vs phase 2 mix | `simulator/drift.py`, `make sim-phase2` | `results/simulated/drift_fake.json`, Experiments dashboard |
+| C10 | Drift: PSI on request features, KS on latency / confidence / tokens, phase 1 vs phase 2 mix | `simulator/drift.py`, `make sim-phase2` | `results/simulated/drift_fake_seed42.json` (same numbers as the original `drift_fake.json`, plus the command that regenerates it), Experiments dashboard |
 | C9 | LLM judge (rubric prompt), blind label sheets for both students, Cohen's kappa judge vs each human and vs consensus | `evaluation/llm_judge.py`, `evaluation/judge/` | `tests/test_phase3.py` (pipeline with synthetic labels in a temp folder) |
 | C8 | Multi-agent ablation: Supervisor / Extractor / Verifier with per-agent tool allowlists and persistent shared state in SQLite (`agent_state`) | `agent/multi_agent.py`, `evaluation/ablation.py`, ADR 0003 | `results/simulated/ablation_fake.json` |
 | C10 | Prompt-injection monitoring (detection only; blocking is Phase 4) | `common/injection.py` | `test_injection_text_is_flagged` |
 | C2 | ADRs | `docs/adr/0002-observability-stack.md`, `docs/adr/0003-single-vs-multi-agent.md` | |
+| C9 | Human labelling tool for the blind judge sheets (one item at a time, saved after every answer); kappa refuses incomplete labels | `evaluation/llm_judge.py label`, `make judge-label` | `tests/test_phase3_resume.py` |
+| C3 / C1 | User-study sheets and scorer: 5 app tasks + SUS, C1 manual baseline (time, recall, false alarms); rejects names and PII, never pads testers | `evaluation/user_study.py`, `evaluation/user_study/`, `docs/user_study.md` | `tests/test_phase3_resume.py` |
+| All | Phase 2 evidence rules for every Phase 3 script: append-only results, checkpoint per session / case / item with `--resume`, real-model preflight, infrastructure failures counted under `outcomes` | `evaluation/checkpoint.py`, simulator, ablation, drift, judge | `tests/test_phase3_resume.py` (crash mid-run, resume, nothing redone) |
 
 ### Local stack run (fake model, Dec 18)
 
@@ -53,21 +56,24 @@ from one command with seed 42; they are **not** model-quality results. Grafana k
 
 Alerts evaluate every 30 s; `noDataState: OK`, so a quiet system is not an incident.
 
-## Pending: depends on the Phase 2 model choice
+## Pending: depends on the Phase 2 model choice (runs on your laptop)
 
-Run these with `MODEL` / `SIM_MODEL` set to the winning model (e.g. `ollama/qwen2.5:3b`). Exact Windows PowerShell
-commands for every item: [`phase3_runbook_windows.md`](phase3_runbook_windows.md).
+Exact Windows PowerShell commands, time estimates (Llama 3.2 3B: about 100 s per task) and resume steps for every
+item: [`phase3_runbook_windows.md`](phase3_runbook_windows.md). Every run is checkpointed and resumable.
 
-- [ ] Simulator on the real model: `make simulate SIM_MODEL=<model>` then `make sim-phase2 SIM_MODEL=<model>` (or
-      `docker compose --profile sim run --rm -e SIM_LLM_MODEL=<model> simulator`). On a CPU this takes hours at
-      ~30 s per call; consider `SESSIONS=300` overnight. This is what ticks the must-have box with real traffic.
-- [ ] Shadow experiment result on the real model (v1 vs v2 from the run above). Prompt v2 should first be rebuilt
-      from the chosen model's dev failures (`make exemplars FROM=...`, Phase 2).
-- [ ] Multi-agent ablation: `make ablation MODEL=<model> RUNS=3`, then fill in ADR 0003 and set it to accepted.
-- [ ] LLM judge: `make judge-sample MODEL=<model>`, both students label blind, `make judge` + `make kappa`
-      (target kappa >= 0.6; `evaluation/judge/README.md`).
-- [ ] Re-run `make sim-tool-errors / sim-latency / sim-escalations / sim-injection` on the real stack and take
-      screenshots of the four alerts firing for the report.
+- [ ] Simulator on the real model (runbook 1b): 60 sessions about 2 h, 300 sessions about 10 h. The must-have
+      (300 sessions with faults into live Grafana) is already met with the fake model; the real-model run adds real
+      latency and the shadow result.
+- [ ] Shadow experiment result on the real model (`summary.shadow` of that run; `--shadow-version v3` for a prompt
+      built from the chosen model's dev failures).
+- [ ] Multi-agent ablation (runbook 4): `--runs 1` about 3 h, `--runs 3` about 9 h; then fill in ADR 0003.
+- [ ] LLM judge (runbook 5): sample about 1.5 h, two students label blind (30-45 min each), judge about 30 min, kappa.
+- [ ] Final held-out run, 5 runs per case (runbook 7, Phase 5): about 3 h.
+
+## Pending: needs your laptop, not the model choice
+
+- [ ] Alert screenshots on your stack (runbook 3, fake model, about 15 min).
+- [ ] 5 real user tests + SUS and the C1 timing baseline (runbook 6; team only, 30-40 min per tester).
 
 ## Pending: not model-dependent, but outside this phase's list
 
@@ -76,7 +82,6 @@ commands for every item: [`phase3_runbook_windows.md`](phase3_runbook_windows.md
       case via `sim.case_id`. Promotion to `dev/` stays a human step (`evaluation/dataset/candidates/README.md`).
 - [ ] Blocking input/output guards and attack success rate before/after (Phase 4, C12); injection is only
       counted for now.
-- [ ] 5 real user tests and the C1 timing baseline (team only).
 
 Screenshots of this run (fake model, simulator traffic): `docs/screenshots/phase3/sim_fake_*.png`.
 
@@ -98,6 +103,21 @@ Screenshots of this run (fake model, simulator traffic): `docs/screenshots/phase
 | LLM judge pipeline (fake) | sample 60 -> judge -> kappa with synthetic labels (tests) | works; label sheets carry no verdict |
 | Ablation harness (fake) | `make ablation` | both arms run and scored identically; shared state persisted per hand-off |
 | Secrets | gitleaks over the whole history and the working tree | no leaks (one verified false positive ignored by fingerprint) |
+
+### Gaps closed on Dec 19 (second pass against the plan, the rubric and main after PRs 19 and 20)
+- Phase 3 scripts now follow the evidence rules main adopted in PR 20: no results file, label sheet or verdicts
+  file is ever replaced (timestamped run ids, `--overwrite` only on purpose, never for label sheets), and the
+  simulator, ablation and judge checkpoint every finished unit, so an overnight real-model run that stops resumes
+  instead of starting over. Real models get a preflight check; infrastructure failures are counted under
+  `outcomes` and stay failures.
+- Human evaluation support: terminal labelling tool, a complete-labels check before kappa, and the user-study /
+  C1-baseline sheets with a validating scorer.
+- `build_questions` returned almost every question when asked for fewer than 6 (negative slice); fixed.
+- PII redaction masked dates (`2026-12-19`) as phone numbers, hiding due dates in traces; dates are kept now,
+  phone numbers still redacted (test added).
+- Drift refuses to compare runs from different models (it would measure the model change, not the traffic).
+- Full suite after this pass: 345 passed, 2 skipped; dev eval identical to main (pass 0.80, 0 infrastructure
+  failures); leakage 0 hits.
 
 ### Found and fixed on Dec 19
 - Tool timeouts were reported as `internal_error`: the MCP client's task group wraps the deadline in an
@@ -125,14 +145,14 @@ Screenshots of this run (fake model, simulator traffic): `docs/screenshots/phase
 | C3 | User controls autonomy | done (Phase 1: Manual / Assist / Agent) |
 | C3 | Confidence shown | done (Phase 1 badges) |
 | C3 | Graceful failure | done (Phase 1 failure cards; `make break-search`) |
-| C3 | Tested with 5+ users | **pending, team only**: protocol, tasks and SUS in `docs/user_study.md` |
+| C3 | Tested with 5+ users | **pending, team only**: protocol in `docs/user_study.md`; sheets and scorer (`evaluation/user_study.py`) ready |
 | C8 | Agent count justified, single vs multi-agent ablation | harness done and verified (fake); **real-model run pending**, decision rule fixed in ADR 0003 |
 | C8 | Persistent shared state | done: SQLite `agent_state`, every hand-off saved, scoped by user, expires in 7 days |
 | C9 | 50+ structured cases, 20% edge/adversarial, held-out split | done (Phase 2) |
 | C9 | Tool recall, precision, parameter accuracy | done (Phase 2) |
 | C9 | 5+ runs per case | **pending**: final held-out run, `--runs 5` (Phase 5) |
 | C9 | Hallucination and fuzz tests | done (Phase 2) |
-| C9 | LLM judge checked against human labels, kappa >= 0.6 | pipeline done; **pending**: real-model samples, two blind label sheets, kappa |
+| C9 | LLM judge checked against human labels, kappa >= 0.6 | pipeline and labelling tool done; **pending**: real-model samples, two blind label sheets, kappa |
 | C9 | Evals in CI block regressions | done (Phase 2 eval gate; still green) |
 | C10 | OTel spans per node, tool, LLM call (tokens, latency, version) into Grafana + Tempo/Loki/Prometheus | done, verified live |
 | C10 | Dashboards as code | done (5), verified live |

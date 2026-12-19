@@ -12,6 +12,15 @@ blind). `judge` grades each output with the rubric in evaluation/judge/prompt_v1
 with each student and the students with each other; the plan's bar is kappa >= 0.6, otherwise tighten the rubric
 (prompt_v2.md) and relabel on fresh outputs.
 
+Human labelling (C9): `python -m evaluation.llm_judge label --sheet evaluation/judge/labels/<tag>_A.csv` walks one
+student through their sheet in the terminal (saved after every answer, so it can stop and continue any time);
+filling the `label` column in a spreadsheet works too. `kappa` refuses to report until both sheets are complete
+(override with --allow-incomplete for a progress check; the result then says it is incomplete).
+
+Append-only and resumable: `sample` and `judge` never replace an existing samples, label-sheet or verdicts file
+(human labels are evidence), and checkpoint every finished question under results/checkpoints/; after a crash rerun
+the same command with --resume.
+
 Questions come only from DEV documents (never held-out). `--model fake` / `--judge-model fake` run the whole
 pipeline offline with the deterministic stand-ins: useful to test the plumbing, never a reportable kappa.
 """
@@ -97,7 +106,8 @@ def build_questions(n: int = 60, seed: int = 42, unanswerable: int = 6) -> list[
                 answerable.append({"doc": fname, "set_id": exp.parent.name, "field": field,
                                    "question": template.format(doc=fname), "reference": forms[0], "forms": forms})
     rng.shuffle(answerable)
-    picked = answerable[: n - unanswerable]
+    unanswerable = min(unanswerable, n)
+    picked = answerable[: n - unanswerable]  # (n < unanswerable used to slice from the end and return ~all)
     for i in range(unanswerable):
         doc = rng.choice(docs)
         picked.append({"doc": doc, "set_id": None, "field": None, "question": UNANSWERABLE[i % len(UNANSWERABLE)].format(doc=doc),
@@ -108,31 +118,43 @@ def build_questions(n: int = 60, seed: int = 42, unanswerable: int = 6) -> list[
     return picked
 
 
-async def _answer_all(questions: list[dict], model: str) -> list[dict]:
+async def _answer_all(questions: list[dict], model: str, ckpt=None) -> list[dict]:
+    from evaluation.checkpoint import preflight
     from evaluation.run_eval import _copy, configure, index_files
+    from evaluation.scoring import infra_error
 
     configure(model, Path(tempfile.mkdtemp(prefix="aidoc_judge_")), "inprocess")
     from agent.graph import run_task
     from common.config import get_settings
     from common.telemetry import traffic_source
 
+    if ckpt is None or len(ckpt.done) < len(questions):
+        preflight(model)
     files = index_files(DEV_DOCS)
     out = []
     for q in questions:
+        if ckpt is not None and q["sample_id"] in ckpt.done:
+            out.append(ckpt.done[q["sample_id"]])
+            continue
         user = f"judge_{q['sample_id']}"
         _copy(files, q["doc"], get_settings().upload_dir / user)
         with traffic_source("eval"):
             st = await run_task(user, q["question"], [q["doc"]], autonomy_mode="agent")
-        out.append({**q, "answer": st.get("answer"), "status": st.get("status"),
-                    "evidence": [c["text"] for c in st.get("citations", [])],
-                    "citations": [c["source"] for c in st.get("citations", [])]})
+        infra = infra_error(st)
+        row = {**q, "answer": st.get("answer"), "status": st.get("status"),
+               "infra_failure": bool(infra),  # kept and labelled like any other answer: never dropped
+               "evidence": [c["text"] for c in st.get("citations", [])],
+               "citations": [c["source"] for c in st.get("citations", [])]}
+        out.append(row)
+        if ckpt is not None:
+            ckpt.add(q["sample_id"], row)
     return out
 
 
 def write_label_sheet(path: Path, samples: list[dict]) -> None:
     """Blind sheet: question, answer, evidence and reference; no judge verdict. Fill `label` with pass/fail."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", newline="") as f:
+    with path.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["sample_id", "question", "reference", "answer", "evidence", "label", "notes"])
         for s in samples:
@@ -140,8 +162,54 @@ def write_label_sheet(path: Path, samples: list[dict]) -> None:
                         " | ".join(e[:300] for e in s["evidence"]) or "(none)", "", ""])
 
 
+LABEL_FIELDS = ["sample_id", "question", "reference", "answer", "evidence", "label", "notes"]
+
+
+def read_sheet(path: Path) -> list[dict]:
+    with path.open(newline="", encoding="utf-8-sig") as f:
+        return list(csv.DictReader(f))
+
+
+def write_sheet(path: Path, rows: list[dict]) -> None:
+    """Atomic: a crash mid-write never leaves a half sheet (labels are hours of human work)."""
+    tmp = path.with_suffix(".csv.tmp")
+    with tmp.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=LABEL_FIELDS, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+    tmp.replace(path)
+
+
+def label_sheet(path: Path, ask=input, show=print) -> dict:
+    """Terminal labelling for one student: shows each unlabelled item and asks pass / fail / skip / quit.
+    Saves after every answer, so it can stop and continue later. Never shows the judge's verdict."""
+    rows = read_sheet(path)
+    todo = [r for r in rows if (r.get("label") or "").strip().lower() not in ("pass", "fail")]
+    show(f"{path.name}: {len(rows) - len(todo)}/{len(rows)} labelled. "
+         "pass = the answer gives the reference value (or correctly says not found) AND the evidence supports it.")
+    for i, r in enumerate(todo, 1):
+        show(f"\n[{i}/{len(todo)}] {r['sample_id']}\nQUESTION : {r['question']}\nREFERENCE: {r['reference']}\n"
+             f"ANSWER   : {r['answer']}\nEVIDENCE : {r['evidence'][:900]}")
+        while True:
+            k = ask("label [p]ass / [f]ail / [s]kip / [q]uit: ").strip().lower()[:1]
+            if k in ("p", "f", "s", "q"):
+                break
+        if k == "q":
+            break
+        if k == "s":
+            continue
+        r["label"] = "pass" if k == "p" else "fail"
+        note = ask("note (optional, Enter to skip): ").strip()
+        if note:
+            r["notes"] = note
+        write_sheet(path, rows)
+    done = sum((r.get("label") or "").strip().lower() in ("pass", "fail") for r in rows)
+    show(f"\n{done}/{len(rows)} labelled -> {path}")
+    return {"labelled": done, "total": len(rows)}
+
+
 def read_labels(path: Path) -> dict[str, str]:
-    with path.open(newline="") as f:
+    with path.open(newline="", encoding="utf-8-sig") as f:  # -sig: Excel on Windows saves CSV with a BOM
         rows = list(csv.DictReader(f))
     out = {}
     for r in rows:
@@ -198,36 +266,59 @@ def llm_judge(sample: dict, prompt_version: str = "v1") -> dict:
 # ---------------------------------------------------------------- commands
 
 def cmd_sample(a: argparse.Namespace) -> Path:
+    from evaluation.checkpoint import Checkpoint, refuse_overwrite
+
     qs = build_questions(a.n, a.seed)
-    samples = asyncio.run(_answer_all(qs, a.model))
     tag = a.tag or f"{a.model.replace('/', '-').replace(':', '-')}_seed{a.seed}"
     path = a.out / f"samples_{tag}.jsonl"
+    sheets = [a.out / "labels" / f"{tag}_{who}.csv" for who in ("A", "B")]
+    hint = "Pass --tag <new name>: earlier samples and (possibly filled) label sheets are never replaced."
+    for p_ in (path, *sheets):
+        refuse_overwrite(p_, False, hint)  # no --overwrite here: a filled label sheet is human work
+    ckpt = Checkpoint(f"judge_sample_{tag}", {"model": a.model, "n": a.n, "seed": a.seed}, a.resume,
+                      folder=a.out / "checkpoints", script="evaluation.llm_judge sample")
+    samples = asyncio.run(_answer_all(qs, a.model, ckpt))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(json.dumps({**s, "model": a.model}) + "\n" for s in samples))
-    for who in ("A", "B"):
-        write_label_sheet(a.out / "labels" / f"{tag}_{who}.csv", samples)
+    for sheet in sheets:
+        write_label_sheet(sheet, samples)
+    ckpt.finish()
     print(f"{len(samples)} samples -> {path}\nlabel sheets -> {a.out / 'labels'}/{tag}_A.csv, _B.csv (blind)")
     return path
 
 
 def cmd_judge(a: argparse.Namespace) -> Path:
+    from evaluation.checkpoint import Checkpoint, preflight, refuse_overwrite
     from evaluation.run_eval import configure
 
+    path = a.out or a.samples.with_name(a.samples.name.replace("samples_", "verdicts_").replace(".jsonl", ".json"))
+    if a.prompt_version != "v1" and not a.out:
+        path = path.with_name(path.stem + f"_{a.prompt_version}.json")
+    refuse_overwrite(path, a.overwrite, "Pass --out <new file>, or --overwrite on purpose.")
     configure(a.judge_model, Path(tempfile.mkdtemp(prefix="aidoc_judge_")), "inprocess")
     samples = [json.loads(line) for line in a.samples.read_text().splitlines() if line.strip()]
-    verdicts = {}
+    ckpt = Checkpoint(f"judge_{path.stem}", {"samples": str(a.samples), "judge_model": a.judge_model,
+                                             "prompt_version": a.prompt_version}, a.resume,
+                      folder=path.parent / "checkpoints", script="evaluation.llm_judge judge")
+    if a.judge_model != "fake" and len(ckpt.done) < len(samples):
+        preflight(a.judge_model)
+    verdicts = dict(ckpt.done)
     for s in samples:
+        if s["sample_id"] in verdicts:
+            continue
         verdicts[s["sample_id"]] = rule_judge(s) if a.judge_model == "fake" else llm_judge(s, a.prompt_version)
+        ckpt.add(s["sample_id"], verdicts[s["sample_id"]])
     out = {
         "kind": "simulated" if a.judge_model == "fake" or samples[0].get("model") == "fake" else "experiment",
         "note": "fake judge/agent: pipeline check only, not a reportable kappa" if a.judge_model == "fake" else "",
         "samples": str(a.samples), "answer_model": samples[0].get("model"), "judge_model": a.judge_model,
         "judge_prompt": a.prompt_version, "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "pass_rate": round(sum(v["verdict"] == "pass" for v in verdicts.values()) / len(verdicts), 3),
+        "parse_errors": sum(bool(v.get("parse_error")) for v in verdicts.values()),
         "verdicts": verdicts,
     }
-    path = a.out or a.samples.with_name(a.samples.name.replace("samples_", "verdicts_").replace(".jsonl", ".json"))
     path.write_text(json.dumps(out, indent=2) + "\n")
+    ckpt.finish()
     print(f"judge pass rate {out['pass_rate']} -> {path}")
     return path
 
@@ -256,12 +347,29 @@ def kappa_report(verdicts: dict, labels: dict[str, dict[str, str]]) -> dict:
 
 
 def cmd_kappa(a: argparse.Namespace) -> Path:
+    from evaluation.checkpoint import refuse_overwrite
+
     verdicts = json.loads(a.verdicts.read_text())
     labels = {f"human_{chr(65 + i)}": read_labels(p) for i, p in enumerate(a.labels)}
     if not any(labels.values()):
         raise SystemExit("no labels yet: fill the label column (pass/fail) in the sheets first")
+    ids = set(verdicts["verdicts"])
+    missing = {h: len(ids - set(lab)) for h, lab in labels.items()}
+    complete = not any(missing.values()) and len(labels) >= 2
+    if not complete and not a.allow_incomplete:
+        raise SystemExit(f"labels incomplete ({missing} unlabelled of {len(ids)}; two sheets needed): finish them with "
+                         f"`python -m evaluation.llm_judge label --sheet <sheet>`, or pass --allow-incomplete for a "
+                         f"progress check (not reportable)")
     rep = kappa_report(verdicts, labels)
-    path = a.out or RESULTS / f"judge_kappa_{(verdicts.get('judge_model') or 'judge').replace('/', '-').replace(':', '-')}.json"
+    rep["complete"] = complete
+    rep["unlabelled"] = missing
+    if not complete:
+        rep["meets_target"] = False
+        rep["note"] = "INCOMPLETE labels: progress check only, not a reportable kappa"
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    slug = (verdicts.get("judge_model") or "judge").replace("/", "-").replace(":", "-")
+    path = a.out or RESULTS / f"judge_kappa_{slug}_{stamp}.json"
+    refuse_overwrite(path, a.overwrite)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({**rep, "verdicts": str(a.verdicts), "labels": [str(p) for p in a.labels],
                                 "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}, indent=2) + "\n")
@@ -280,16 +388,26 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--seed", type=int, default=42)
     s.add_argument("--tag", default="")
     s.add_argument("--out", type=Path, default=JUDGE_DIR)
+    s.add_argument("--resume", action="store_true", help="continue an interrupted sample run (same arguments)")
     j = sub.add_parser("judge", help="grade the samples with the LLM judge")
     j.add_argument("--samples", type=Path, required=True)
     j.add_argument("--judge-model", default="fake")
     j.add_argument("--prompt-version", default="v1")
     j.add_argument("--out", type=Path, default=None)
+    j.add_argument("--resume", action="store_true", help="continue an interrupted judge run (same arguments)")
+    j.add_argument("--overwrite", action="store_true")
     k = sub.add_parser("kappa", help="judge vs human labels")
     k.add_argument("--verdicts", type=Path, required=True)
     k.add_argument("--labels", type=Path, nargs="+", required=True)
     k.add_argument("--out", type=Path, default=None)
+    k.add_argument("--allow-incomplete", action="store_true", help="progress check before both sheets are done")
+    k.add_argument("--overwrite", action="store_true")
+    lb = sub.add_parser("label", help="label one blind sheet in the terminal (resumable)")
+    lb.add_argument("--sheet", type=Path, required=True)
     a = p.parse_args(argv)
+    if a.cmd == "label":
+        label_sheet(a.sheet)
+        return 0
     {"sample": cmd_sample, "judge": cmd_judge, "kappa": cmd_kappa}[a.cmd](a)
     return 0
 
