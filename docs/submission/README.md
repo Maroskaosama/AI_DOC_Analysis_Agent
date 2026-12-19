@@ -36,7 +36,7 @@ feedback collection (Phase 4 PR #22).
 `docs/experiments/runbook_windows.md` (PR #23): retrieval regression check, prompt choice on dev, ablation, red
 team, judge, alert screenshots, then the final held-out run after the freeze. DeepTeam is part of M6. `runbook_windows.md` here maps each rubric line to its step.
 
-**Done since (Dec 19 afternoon, PR #23):** C1 human baseline measured (4 testers), Qwen 2.5 3B dev run finished and chosen for C2 (its results file and the comparison file still have to be committed unchanged, step M1), C6 recall@k with real embeddings.
+**Done since (Dec 19 afternoon, PR #23):** C1 human baseline measured (4 testers), Qwen 2.5 3B chosen for C2 (80% vs 70% on 40 dev cases; paired McNemar p = 0.424, so not significant; RCA 0007; ADR 0005 accepted after M3), C6 recall@k with real embeddings.
 
 **Needs people:** C3 user study (5+ testers), blind judge labels by both students
 (kappa), two timed demo rehearsals.

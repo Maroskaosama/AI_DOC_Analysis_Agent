@@ -10,7 +10,7 @@ only the Phase 5 checks that run before and after the merge, and maps each rubri
 | Done | Evidence |
 |---|---|
 | C1 human baseline, 4 testers | `results/c1_baseline_20261219T145144Z.json` (PR #23) |
-| Llama 3.2 3B and Qwen 2.5 3B dev runs at `2c6bccd`, model comparison | Llama file in PR #23; the Qwen file and `results/model_comparison_dev_2c6bccd.json` still have to be committed unchanged (M1) |
+| Llama 3.2 3B and Qwen 2.5 3B dev runs at `2c6bccd`, model comparison, paired test (M1, M2) | `results/dev_qwen2.5-3b_2c6bccd_20261219_122710.json`, `results/model_comparison_dev_2c6bccd.json`, `results/drift_runs_dev_llama3.2-3b_..._vs_dev_qwen2.5-3b_....json`, RCA 0007 (PR #23) |
 | C6 recall@k with real embeddings, fresh-query check | `results/recall_at_k_ollama-nomic-embed-text.json`, `results/retrieval_fresh_check.json` (PR #23) |
 | Fake-model 300-session simulator run, every CI check | `results/simulated/` (PR #18) |
 
@@ -18,7 +18,7 @@ only the Phase 5 checks that run before and after the merge, and maps each rubri
 
 | Rubric line | Step in the experiments runbook | Mandatory? |
 |---|---|---|
-| C2 model comparison and choice (ADR 0005) | M1, M2 | yes |
+| C2 model comparison and choice (ADR 0005) | M1, M2 (done); ADR 0005 accepted after M3 | yes |
 | C6 retrieval decision confirmed on a real model (ADR 0004) | M3 | yes |
 | C7 prompt chosen on dev | M4, then the freeze | yes |
 | C8 single vs multi-agent ablation | M5 (1 run) | yes; 3 runs is O2 |
