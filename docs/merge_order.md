@@ -12,8 +12,10 @@ every committed result reproducible. Checked on Dec 19 against the branch heads 
 | #23 | `claude/project-thread-zrt1fx` → `phase-4-security` | `phase-4-security` | Llama before/after, RCA 0006, C6 real-embedding results, ADR 0004 retrieval change, consolidated results | #22, and team approval of ADR 0004 |
 | #21 | `phase-5-submission` → `main` | `main` (`2c6bccd`), independent of #18/#22 | Submission checks, final eval script, results report, demo runbook (C9 caps, packaging) | #18, #22, #23 |
 
-Trial merge on a scratch clone (Dec 19): `main` + #18 + #22 + #23 + #21, in that order, merges with **no
-conflicts**. Tests on the merged tree are listed in PR #23's description.
+Trial merge on a scratch clone (Dec 19, PR heads `f4c233c`, `20dc919`, `47fd6c2`, `c48b113`): `main` + #18 + #22 +
+#23 + #21, in that order, merges with **no conflicts**. On the merged tree: `pytest -q` 421 passed, 2 skipped;
+`python -m scripts.verify_submission` 40 pass, 0 fail, 10 pending (real-model and people items); `python -m
+scripts.results_report --check` reports `docs/results.md` stale (expected: regenerate it in step 4).
 
 ## Order
 
@@ -29,8 +31,9 @@ conflicts**. Tests on the merged tree are listed in PR #23's description.
    - not yet: merge with `RETRIEVAL_TITLE_CONTEXT=false` in `.env.example`/compose, or drop that one commit.
 4. **#21 (Phase 5) last.** Merge `main` into `phase-5-submission` first (no conflicts expected), then update
    `docs/submission/rubric_evidence.md` with the C1, C2 and C6 rows from `docs/experiments/results_consolidated.md`
-   (they live on that branch), run `python -m scripts.verify_submission` and `python -m scripts.results_report
-   --check`, and merge.
+   (they live on that branch), regenerate the results report (`python -m scripts.results_report`: on the merged tree it is stale
+   because #22 and #23 add results files), run `python -m scripts.verify_submission` and `python -m
+   scripts.results_report --check`, and merge.
 5. **Freeze.** Tag the merge commit (for example `final-freeze`), then run the final held-out evaluation (5 runs
    per case) on that commit only.
 
