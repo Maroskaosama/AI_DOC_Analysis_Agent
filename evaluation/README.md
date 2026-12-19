@@ -77,6 +77,77 @@ DOC_023), answers with the first 200 characters of a chunk (DOC_026, DOC_027, DO
 question instead of saying not found (DOC_028), and its keyword classifier sends "Check the invoice against
 both..." (DOC_031) and "Pull out the header fields..." (DOC_032) to Q&A. A real model is expected to route those.
 
+## Running on a laptop: bounded calls, checkpoints, resume, failure causes
+
+The overnight Llama 3.2 3B run on a CPU laptop (17.5% pass rate) ended with timeouts **and refused connections**.
+Their cause is not established: memory pressure is a hypothesis for the Phase 4 root cause analysis, not a finding.
+A longer timeout fixes neither symptom, so a run is now bounded and restartable instead.
+
+| Guard | Where | Default (env var) |
+| --- | --- | --- |
+| Generation cap per call (short answers get 256) | `agent/llm.py` | `LLM_MAX_TOKENS=1024` |
+| Fixed context window sent to Ollama; prompts trimmed in the middle to fit, never silently cut at the start | `agent/llm.py` `fit_context` | `LLM_NUM_CTX=8192` |
+| Retry of transient failures (timeout, connection, 5xx); before retrying a connection/server error it waits for the server | `agent/llm.py` | `LLM_MAX_RETRIES=1`, `LLM_RECOVERY_WAIT_S=90` |
+| Every failure leaves as `LLMError(kind)`; the agent turns it into a failed task (`state["infra_error"]`), never a crash | `agent/graph.py` `guarded`, `mcp_server/tools.py` `_llm` | |
+| Preflight: server up, model pulled, model loads, before case 1 (exit 2) | `run_eval.py` | `--ready-wait 0` |
+| Checkpoint after every case (`results/checkpoints/<run_id>.jsonl`, fsynced) | `run_eval.py` | deleted when the run finishes |
+| After an infrastructure failure: wait for recovery; stop if it does not come back or after 3 in a row (exit 3) | `run_eval.py` | `--recovery-wait 120`, `--max-infra-streak 3` |
+| Resume: finished cases are kept, the rest run; config must match the checkpoint | `make eval-resume RUN=<run_id>` | |
+| Ollama: one request and one model at a time, context 8192 | `docker-compose.yml` | |
+
+```bash
+make pull-dev-model                         # qwen2.5:1.5b into the compose ollama (~1 GB)
+make llm-check MODEL=ollama/qwen2.5:1.5b    # READY / NOT READY, and why
+make eval-dev CASES=DOC_001,DOC_020         # the dev loop with the small model
+make eval-resume RUN=dev_ollama-qwen2.5-1.5b_20261219T060000Z   # after a stop or Ctrl+C
+make compare-models MODELS="..."            # re-running it continues each model's checkpoint
+```
+
+**Outcomes.** Every case row has `outcome`: `pass`, `wrong_answer` (the agent ran and got it wrong),
+`infra_failure` (the model server or a tool timed out, refused the connection or crashed; `infra_error` says
+which kind and where) or `agent_error` (an exception in our code). The summary adds `outcomes`,
+`infra_failure_rate` and `infra_failures_by_kind`, overall and per scenario and tag.
+
+**Infrastructure failures stay in the score.** `pass_rate`, `task_success` and every other headline metric count
+an infra failure as a failed case, so a 17.5% run stays 17.5%. `pass_rate_when_infra_ok` (pass rate on the cases
+the server could serve) is printed as *diagnostic only*, for the Phase 4 root cause analysis: it separates "the
+model is wrong" from "this laptop could not serve the model". It is never the reported number.
+
+Suggested split: the small model for the development loop, `MODEL=fake` for tests and CI, the 3B comparison and
+the final validation on a stable machine with `make llm-check` passing first, and checkpointing (on by default)
+for the Phase 5 repeated runs.
+
+### Development smoke tests on a real model (Dec 19)
+
+These are **development smoke tests on 4 dev cases**, run on the team laptop to check the pipeline. They are
+not benchmark results, and they are not the C2 comparison or the final numbers. Those need the full 40-case
+dev runs and the held-out run (`docs/experiments_windows.md`). Numbers are as reported from the local runs. The
+results files are not committed yet, so commit them before quoting these numbers anywhere else.
+
+| Smoke test | Code | Cases | Task success | Outcomes | Other metrics |
+| --- | --- | --- | --- | --- | --- |
+| qwen2.5:1.5b | PR #19 | 4 dev cases, incl. DOC_001, DOC_016, DOC_020 | 25% (1/4) | 1 pass, 2 wrong answers, 1 infrastructure failure (DOC_016, as classified then; it was a repetition loop, which is now a model error, see below), 0 agent errors | routing 100%, escalation 25%, tool recall 87.5%, tool precision 82.5%, latency p50 47.8 s |
+| llama3.2:3b | PR #20 | DOC_001, DOC_016, DOC_020, DOC_025 | 100% (4/4) | 4 pass, 0 infrastructure failures, 0 agent errors | routing 100%, escalation 100%, tool recall 93.75%, tool precision 81.25%, parameter accuracy 92.85%, requirement coverage 100%, latency p50 100.9 s, p95 203.7 s |
+
+The two rows use different models and code, so they are not a model comparison. The overnight 40-case
+Llama 3.2 3B run (17.5%, with timeouts and refused connections) remains the recorded baseline for that
+configuration.
+
+### Fixes from the qwen2.5:1.5b smoke test (Dec 19)
+
+The 4-case smoke test (1 pass, 2 wrong answers, 1 infrastructure failure) pointed at three generic weaknesses.
+The fixes are in code, not prompts (no new prompt version was needed), and change no case, ground truth or scorer.
+
+| Case | Root cause | Fix |
+| --- | --- | --- |
+| DOC_001 | The arithmetic is right; the amounts a small model extracted were not (a dropped or misread row, an invented discount), so `calculate_totals` reported two errors on a correct invoice | `mcp_server/tools.py` `_ground_in_text`: line items come from the labelled table rows our parsers print when every row validates; subtotal, discount, tax and total printed as "Label: value" win over the model's value; an amount printed nowhere in the document is dropped and reported. Every change is listed in `corrections` |
+| DOC_016 | Ollama aborted the extraction: "prediction aborted, token repeat limit reached", a repetition loop, which was classified like a server outage | `agent/llm.py`: new error kind `repetition` (not infrastructure), also detected when an answer hits `max_tokens` while repeating itself; one corrective retry with `repeat_penalty` (`LLM_RETRY_REPEAT_PENALTY=1.3`). If the model still loops, `extract_fields` reads the fields from the labelled text (`document_processing/structured.py`, the same rules the fake model uses) and says so (`source: "rules"`, `model_error`). Infrastructure failures are never replaced by the fallback |
+| DOC_020 | The plan kept 1 of 3 requested requirements | `agent/planning.py` `cover_requirements`: when the request lists two or more requirements, the check covers exactly those, in the user's words; missing ones are added, merged or invented ones dropped, and the note is kept in `plan_error` |
+
+New report fields: `requirement_coverage` (share of expected requirements the agent checked at all, per case and
+in the summary, next to task success, never instead of it) and `model_error` / `model_errors_by_kind` (repetition
+and other model failures, kept apart from `infra_failure`). The fake-model dev run is unchanged (32/40).
+
 ## Demo: the unseen case (B8)
 
 ```bash

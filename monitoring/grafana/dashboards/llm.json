@@ -345,6 +345,65 @@
     },
     {
       "id": 7,
+      "type": "timeseries",
+      "title": "LLM failures by kind (recovered by retry or not)",
+      "description": "Infrastructure kinds (timeout, connection, server_error, ...) vs model behaviour (repetition).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 18,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (kind, recovered) (increase(aidoc_llm_errors_total[5m]))",
+          "legendFormat": "{{kind}} recovered={{recovered}}",
+          "refId": "A",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 8,
       "type": "stat",
       "title": "Cost (USD, range)",
       "description": "",
@@ -353,8 +412,8 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 12,
-        "y": 18,
+        "x": 0,
+        "y": 26,
         "w": 12,
         "h": 8
       },

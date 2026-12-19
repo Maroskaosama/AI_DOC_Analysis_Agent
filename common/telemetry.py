@@ -234,6 +234,7 @@ task_tokens = meter.create_histogram("aidoc_task_tokens", description="LLM token
                                      explicit_bucket_boundaries_advisory=[100, 250, 500, 1000, 2500, 5000, 10000, 30000])
 llm_tokens = meter.create_counter("aidoc_llm_tokens", description="LLM tokens by direction and model")
 llm_cost = meter.create_counter("aidoc_llm_cost_usd", description="LLM cost in USD (0 for local models)")
+llm_errors = meter.create_counter("aidoc_llm_errors", description="LLM call failures by model, kind and whether a retry recovered")
 llm_calls = meter.create_counter("aidoc_llm_calls", description="LLM calls by model, purpose and status")
 llm_latency = meter.create_histogram("aidoc_llm_latency_seconds", unit="s", description="LLM call latency",
                                      explicit_bucket_boundaries_advisory=_LATENCY_BUCKETS)

@@ -187,6 +187,9 @@ def llm() -> Board:
         "sum by (purpose) (rate(aidoc_llm_calls_total[$__rate_interval])) * 60", "{{purpose}}")], w=12)
     b.add("timeseries", "LLM errors per minute", [_target(
         'sum by (model, purpose) (rate(aidoc_llm_calls_total{status="error"}[$__rate_interval])) * 60', "{{model}} {{purpose}}")], w=12)
+    b.add("timeseries", "LLM failures by kind (recovered by retry or not)", [_target(
+        "sum by (kind, recovered) (increase(aidoc_llm_errors_total[5m]))", "{{kind}} recovered={{recovered}}")], w=12,
+          description="Infrastructure kinds (timeout, connection, server_error, ...) vs model behaviour (repetition).")
     b.add("stat", "Cost (USD, range)", [_target("sum(increase(aidoc_llm_cost_usd_total[$__range]))", "USD", instant=True)],
           w=12, unit="currencyUSD")
     return b

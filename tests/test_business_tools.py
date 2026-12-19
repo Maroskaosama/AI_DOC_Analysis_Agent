@@ -88,7 +88,9 @@ def test_extract_retries_once_with_the_validation_errors(isolated_settings, monk
 
 
 def test_extract_returns_partial_result_when_retry_also_fails(isolated_settings, monkeypatch):
-    doc = _pdf(isolated_settings, "u1", "inv.pdf", INVOICE)
+    # Free text without "Label: value" amounts or item rows, so nothing can be read deterministically and the
+    # partial-validation path is what decides (labelled documents: tests/test_extraction_grounding.py).
+    doc = _pdf(isolated_settings, "u1", "inv.pdf", ["INVOICE 9", "Nile Office Supplies Ltd sends ten boxes of paper."])
     bad = {"supplier": "Nile Office Supplies Ltd", "total": "lots", "currency": "Egyptian pounds",
            "lines": [{"description": "Paper", "quantity": 10}, {"description": "Bad", "quantity": -1}]}
     monkeypatch.setattr(llm, "_fake", lambda m, p: json.dumps(bad) if p == "extract" else "{}")

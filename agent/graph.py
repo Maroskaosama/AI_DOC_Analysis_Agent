@@ -88,6 +88,8 @@ class AgentState(TypedDict, total=False):
     confidence: float
     status: Literal["running", "planned", "answered", "not_found", "failed", "unsupported", "guard_stop", "escalated"]
     errors: list[str]
+    infra_error: dict | None              # llm.LLMError.as_dict() when a model call failed for an infrastructure reason
+    model_error: dict | None              # same, for a model failure (repetition loop, rejected request)
 
 
 class GuardStop(Exception):
@@ -166,7 +168,10 @@ def _recover(state: AgentState) -> bool:
 
 
 def guarded(node):
-    """A guard that fires inside a node stops the task with status guard_stop (it then escalates)."""
+    """A guard that fires inside a node stops the task with status guard_stop (it then escalates).
+    A model call that failed after its retries (llm.LLMError: timeout, connection refused, server
+    crash) fails the task gracefully and is recorded in state["infra_error"], so the UI shows a
+    failure message and the eval can tell an infrastructure failure from a wrong answer."""
     @functools.wraps(node)
     async def wrapper(state: AgentState) -> AgentState:
         try:
@@ -176,6 +181,12 @@ def guarded(node):
             set_task_attribute("guard.last", e.kind)
             state.setdefault("errors", []).append(str(e))
             state.update(status="guard_stop", plan=[])
+            return state
+        except llm.LLMError as e:
+            state.setdefault("errors", []).append(f"model call failed in {node.__name__} ({e.kind}): {e.message}"[:300])
+            # Only server-side failures are infrastructure; a repetition loop or a rejected request is the model's.
+            state["infra_error" if e.infra else "model_error"] = {**e.as_dict(), "node": node.__name__}
+            state.update(status="failed", plan=[])
             return state
     return wrapper
 
@@ -280,8 +291,12 @@ async def _model_plan(state: AgentState, wf: str, docs: list[dict], files: list[
     _track(state, r)
     try:
         raw = llm.parse_json(r.text).get("steps")
-        steps = planning.validate_plan(wf, raw, files)
+        steps = planning.validate_plan(wf, raw, files, request=state["request"])
         state["plan_source"] = "model"
+        notes = [st.pop("coverage_note") for st in steps if "coverage_note" in st]
+        if notes:   # the plan left out requested requirements; code completed it from the request
+            state["plan_error"] = "; ".join(notes)
+            state.setdefault("errors", []).append(f"model plan completed by code: {'; '.join(notes)}")
         return steps
     except (ValueError, AttributeError) as e:  # PlanError is a ValueError
         state["plan_error"] = str(e)
@@ -355,6 +370,8 @@ def _absorb(state: AgentState, step: dict, data: dict) -> None:
             "invalid_details": data.get("invalid_details", []), "corrections": data.get("corrections", []),
             "confidence": _extraction_confidence(data)}
         state["tokens_used"] = state.get("tokens_used", 0) + int(data.get("llm_tokens", 0))
+        if data.get("model_error"):   # the tool fell back to the labelled text; keep the cause for the report
+            state.setdefault("model_error", {**data["model_error"], "node": "extract_fields"})
     elif tool in ("calculate_totals", "compare_documents"):
         state.setdefault("findings", []).extend(data["findings"])
         _add_evidence(state, data.get("evidence", []))
