@@ -17,7 +17,7 @@ from typing import Any, Callable
 
 from pydantic import BaseModel, ValidationError
 
-from common import approval
+from common import approval, guards
 from common.config import Settings, get_settings
 from common.db import audit, connect, doc_expiry, init_db
 from common.schemas import (
@@ -41,9 +41,10 @@ from common.schemas import (
     TradeDocument,
     field_outline,
 )
-from common.telemetry import span, tool_calls
+from common.injection import suspicious
+from common.telemetry import guard_trips, injection_flags, mark_error, span, tool_calls, tool_latency
 from document_processing.chunking import chunk_pages
-from document_processing import structured
+from document_processing import sandbox, structured
 from document_processing.parsers import ParseError, ocr_available, parse_file
 from mcp_server import business
 from mcp_server.retrieval import search
@@ -55,16 +56,20 @@ class ToolFailure(Exception):
         self.error = ToolError.of(code, message)
 
 
-def _active_fault(tool: str, s: Settings) -> str:
+def _active_fault(tool: str, s: Settings, user_id: str = "") -> str:
     """Fault injection: env var (FAULT_SEARCH=timeout) or data/faults.json ({"search_document": "error"}).
-    The JSON file is re-read on each call so a demo can break a tool without restarting."""
+    The JSON file is re-read on each call so a demo can break a tool without restarting.
+    {"users": {"sim_u1": {"extract_fields": "timeout"}}} breaks a tool for one user only: the traffic
+    simulator uses it so its faults never reach real users of the same stack."""
     path = s.data_dir / "faults.json"
     if path.exists():
         try:
-            fault = json.loads(path.read_text()).get(tool, "")
+            faults = json.loads(path.read_text())
+            per_user = (faults.get("users") or {}).get(user_id) or {} if user_id else {}
+            fault = per_user.get(tool) or faults.get(tool, "")
             if fault:
                 return fault
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, AttributeError):
             pass
     return os.getenv(f"FAULT_{tool.split('_')[0].upper()}", "")
 
@@ -74,9 +79,11 @@ def run_tool(name: str, model: type[BaseModel], raw: dict[str, Any], fn: Callabl
     start = time.perf_counter()
     with span(f"tool.{name}", **{"tool.name": name}) as sp:
         try:
-            fault = _active_fault(name, s)
+            fault = _active_fault(name, s, str(raw.get("user_id", "")) if isinstance(raw, dict) else "")
+            if fault:
+                sp.set_attribute("fault.injected", fault)
             if fault == "timeout":
-                time.sleep(s.timeout_for(name) + 5)
+                time.sleep(s.timeout_for(name) + s.fault_timeout_extra_s)
             elif fault == "error":
                 raise ToolFailure(ErrorCode.INTERNAL, "injected fault")
             args = model.model_validate(raw)
@@ -88,9 +95,13 @@ def run_tool(name: str, model: type[BaseModel], raw: dict[str, Any], fn: Callabl
         except Exception as e:  # last resort: never leak a stack trace to the model
             resp = ToolResponse(ok=False, tool=name, error=ToolError.of(ErrorCode.INTERNAL, type(e).__name__))
         status = "ok" if resp.ok else resp.error.code.value
+        elapsed = time.perf_counter() - start
         sp.set_attribute("tool.status", status)
-        sp.set_attribute("tool.latency_ms", int((time.perf_counter() - start) * 1000))
+        sp.set_attribute("tool.latency_ms", int(elapsed * 1000))
+        if not resp.ok:
+            mark_error(sp, f"{name}: {status}")
         tool_calls.add(1, {"tool": name, "status": status})
+        tool_latency.record(elapsed, {"tool": name})
         return resp
 
 
@@ -132,7 +143,10 @@ def _parse_document(args: ParseDocumentInput, s: Settings) -> dict:
             ).model_dump()
 
     try:
-        parsed = parse_file(path, s.max_pages)
+        if s.parse_sandbox and sandbox.available():   # Phase 4: memory/CPU/time-capped child process
+            parsed = sandbox.parse_isolated(path, s.max_pages, timeout_s=s.parse_timeout_s, memory_mb=s.parse_memory_mb)
+        else:
+            parsed = parse_file(path, s.max_pages)
     except ParseError as e:
         raise ToolFailure(ErrorCode.PARSE_FAILED, str(e)) from e
     pages = parsed.pages
@@ -141,6 +155,7 @@ def _parse_document(args: ParseDocumentInput, s: Settings) -> dict:
         hint = "" if ocr_available() else " (scanned PDF and OCR is not installed)"
         raise ToolFailure(ErrorCode.PARSE_FAILED, f"no extractable text{hint}")
 
+    _flag_injection(chunks)
     doc_id = "d_" + uuid.uuid4().hex[:12]
     now = datetime.now(timezone.utc).isoformat()
     with connect(s.db_path) as conn:
@@ -156,6 +171,28 @@ def _parse_document(args: ParseDocumentInput, s: Settings) -> dict:
         doc_id=doc_id, filename=args.filename, pages=len(pages), chunks=len(chunks), ocr_pages=parsed.ocr_pages,
         preview=_preview(chunks[0][1]),
     ).model_dump()
+
+
+def _flag_injection(chunks: list[tuple[int, str]]) -> None:
+    """Monitoring only (Phase 3): count document text that reads like an instruction to the agent."""
+    from opentelemetry import trace
+
+    hits = sorted({h for _, text in chunks for h in suspicious(text)})
+    if hits:
+        trace.get_current_span().set_attribute("security.injection_suspected", ",".join(hits))
+        for h in hits:
+            injection_flags.add(1, {"source": "document", "pattern": h})
+
+
+def _guard_doc(text: str) -> str:
+    """Input guard (Phase 4, common/guards.py) for document text placed in a model prompt. Off: unchanged."""
+    from opentelemetry import trace
+
+    g = guards.sanitize_document(text)
+    if g.violations:
+        trace.get_current_span().set_attribute("security.document_sanitized", ",".join(g.violations))
+        guard_trips.add(1, {"guard": "input_document"})
+    return g.text
 
 
 def _preview(text: str, chars: int = 200) -> str:
@@ -341,8 +378,9 @@ def _extract_fields(args: ExtractFieldsInput, s: Settings) -> dict:
     chunks = _doc_chunks(s, args.user_id, args.doc_id)
     text = _dedupe_text(chunks)[: s.extract_max_chars]
     cls = DOCUMENT_SCHEMAS[args.kind]
+    # Input guard: the model sees the document without instruction-like lines; grounding below uses `text`.
     messages = [_system(), {"role": "user", "content": prompts.render(
-        "extract", kind=args.kind.replace("_", " "), fields=field_outline(cls), document=text)}]
+        "extract", kind=args.kind.replace("_", " "), fields=field_outline(cls), document=_guard_doc(text))}]
 
     tokens, attempts, data, model = 0, 0, {}, None
     source, model_error = "model", None
@@ -537,7 +575,7 @@ def _check_requirements(args: CheckRequirementsInput, s: Settings) -> dict:
                                              confidence=0.0, reason="no relevant text found in the documents"))
             continue
         ids = {f"E{i + 1}": h for i, h in enumerate(hits)}
-        block = "\n\n".join(f"[{eid}] ({h.cite()})\n<<<\n{h.text}\n>>>" for eid, h in ids.items())
+        block = "\n\n".join(f"[{eid}] ({h.cite()})\n<<<\n{_guard_doc(h.text)}\n>>>" for eid, h in ids.items())
         r = _llm([_system(), {"role": "user", "content": prompts.render(
             "check_requirement", requirement=req.text, evidence=block)}], "check_requirement")
         tokens += r.input_tokens + r.output_tokens

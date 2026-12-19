@@ -1,0 +1,8 @@
+# Optional red-team extras (C12): DeepTeam with a local Ollama judge. Not in the app image.
+# Install in a SEPARATE virtual environment, because deepeval pins newer OpenTelemetry exporter versions than
+# requirements.txt:
+#   python -m venv .venv-redteam ; .venv-redteam\Scripts\Activate.ps1
+#   pip install -r requirements-dev.txt -r requirements-redteam.txt
+deepteam==1.0.10
+ollama>=0.4
+sentry-sdk>=2,<4   # imported by deepteam even with telemetry off (security/deepteam_run.py sets DEEPTEAM_TELEMETRY_OPT_OUT=YES)

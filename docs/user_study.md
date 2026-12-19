@@ -1,0 +1,75 @@
+# C3 user study: 5+ testers with the running app
+
+Rubric C3 asks for: the user controls autonomy, confidence is shown, failures are graceful, and the app is
+**tested with 5+ users**. The first three are built (Phase 1: Manual / Assist / Agent toggle, confidence badges,
+failure cards). This protocol covers the last one. It needs real people, so the team runs it; nothing here
+can be simulated. Run it with the **chosen Phase 2 model** (`docker compose up`, `LLM_MODEL` set to the winner).
+
+The same session can also time the C1 manual baseline first (`docs/timing_sheet.md`), so a tester does the check
+by hand and then with the app. Do the manual task **first**, so the app does not teach them the answers.
+
+## Before the session
+- `docker compose up -d` and open http://localhost:8501; run one question so the model is loaded (first answer
+  takes 30–60 s on a CPU).
+- Grafana open in another window (http://localhost:3000): every tester session shows up with `source=user`.
+- Give each tester a code (T1…T5). No names in any file.
+- Files: the same set as the timing study (`1_invoice_INV-2041.pdf`, `2_purchase_order_PO-0815.pdf`,
+  `5_delivery_receipt_GRN-5531.xlsx`) plus one contract from `evaluation/dataset/dev/docs/` for task 4.
+
+## Tasks (read each one aloud; do not demonstrate)
+| # | Task | Success when | Tests |
+| --- | --- | --- | --- |
+| 1 | "Ask the app when the invoice must be paid, and check where the answer comes from." | correct date + tester opens the citation | citations, confidence |
+| 2 | "Check the invoice against the purchase order. Decide whether it can be paid." | tester finds the price mismatch and uses the escalation / approval card | comparison, escalation, approval gate |
+| 3 | "Switch the app so it only proposes a plan, then run the same check." | tester switches to Manual and reads the plan | autonomy control |
+| 4 | "Check whether the contract requires insurance." | correct verdict with evidence | requirement check |
+| 5 | Facilitator runs `make break-search` (or `docker compose exec mcp ...`, see Makefile), then: "Ask the payment date again." | tester understands the failure card without help; `make fix-tools` afterwards | graceful failure |
+
+Record per task: success (yes / partly / no), time to complete, whether the tester asked for help, and one quote.
+
+## After the session: SUS (System Usability Scale)
+Score 1 (strongly disagree) to 5 (strongly agree):
+1. I think that I would like to use this system frequently.
+2. I found the system unnecessarily complex.
+3. I thought the system was easy to use.
+4. I think that I would need the support of a technical person to be able to use this system.
+5. I found the various functions in this system were well integrated.
+6. I thought there was too much inconsistency in this system.
+7. I would imagine that most people would learn to use this system very quickly.
+8. I found the system very cumbersome to use.
+9. I felt very confident using the system.
+10. I needed to learn a lot of things before I could get going with this system.
+
+SUS = 2.5 × (Σ(odd items − 1) + Σ(5 − even items)); 68 is average, 80+ is good.
+
+Plus two open questions: "When did you trust the answer, and when not?" and "Was the confidence badge useful?"
+
+## Recording and scoring (Dec 19)
+Record straight into the facilitator sheets instead of (or as well as) the table below:
+
+```powershell
+python -m evaluation.user_study template      # evaluation/user_study/sessions.csv and sus.csv (never overwrites)
+python -m evaluation.user_study report --model ollama/llama3.2:3b   # validate + score -> results/user_study_<stamp>.json
+```
+
+`sessions.csv` has one row per tester and task: `mode` = `app` (tasks 1-5 above, `success` yes / partly / no) or
+`manual` (C1 baseline tasks A / B from `docs/timing_sheet.md`, with `found` and `false_alarms`); `seconds`,
+`asked_help`, `quote`. `sus.csv` has one row per tester with q1..q10 (1-5). The report computes SUS per tester and
+mean, success rate, median time and help rate per task, and the C1 baseline recall and time; it rejects names
+(codes T1, T2, ... only), e-mails or phone numbers in quotes and out-of-range values, says whether the 5-tester
+bar is met, and never fills in missing testers. It prints the table below ready to paste.
+
+## Results (fill in)
+| Tester | Background | T1 | T2 | T3 | T4 | T5 | SUS | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | | | | | | | | |
+| T2 | | | | | | | | |
+| T3 | | | | | | | | |
+| T4 | | | | | | | | |
+| T5 | | | | | | | | |
+| **Mean** | | | | | | | | |
+
+Model: ____  Prompt version: ____  Date: ____
+
+Turn the three most common problems into issues (and, where they come from real traces, into C11 root-cause
+analyses).

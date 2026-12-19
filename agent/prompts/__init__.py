@@ -1,12 +1,12 @@
 from pathlib import Path
 
-from common.config import get_settings
+from common.config import effective_prompt_version
 
 _DIR = Path(__file__).parent
 
 
 def load(name: str, version: str | None = None) -> str:
-    v = version or get_settings().prompt_version
+    v = version or effective_prompt_version()
     return (_DIR / v / f"{name}.md").read_text()
 
 
