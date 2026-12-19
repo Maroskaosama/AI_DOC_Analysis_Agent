@@ -1,0 +1,170 @@
+"""Failed cases of one eval run -> a triage table for the root cause analysis (C11, RCA 0006).
+
+    python -m scripts.triage_failures results/dev_llama3.2-3b_2c6bccd_20261219_092547.json
+    python -m scripts.triage_failures <run>.json --out docs/rca/evidence/<run_id>_triage.md
+
+Reads only the results file that run_eval wrote; it re-scores nothing and changes no case, scorer or config.
+For every case that did not pass it lists what the file records (outcome, infrastructure or model error,
+routing, tool recall/precision, parameter accuracy, the scorer's details, escalation) and names the **first
+failing stage** in pipeline order:
+
+    infrastructure -> agent error -> routing -> tool selection -> tool arguments -> task output -> escalation
+
+That stage is a symptom read off the results file, not a root cause. The root cause comes from the trace
+(`make export-failures`), the case documents and a test that reproduces it, written up from docs/rca/TEMPLATE.md.
+
+--out refuses to overwrite an existing file (results are append-only, CLAUDE.md).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+STAGES = ("infrastructure", "agent error", "routing", "tool selection", "tool arguments", "task output", "escalation")
+
+
+def _rows(run: dict) -> list[dict]:
+    return run.get("cases") or run.get("rows") or []
+
+
+def _pct(v) -> str:
+    return "-" if v is None else f"{v:.0%}"
+
+
+def output_problems(row: dict) -> list[str]:
+    """What the scorer's details say was wrong with the task output, one short phrase each."""
+    d = row.get("details") or {}
+    out: list[str] = []
+    f = d.get("findings")
+    if isinstance(f, dict):
+        if f.get("missing"):
+            out.append("missing findings: " + ", ".join(f["missing"]))
+        if f.get("extra"):
+            out.append("extra findings: " + ", ".join(f["extra"]))
+    for field, v in (d.get("field_values") or {}).items():
+        if not v.get("found"):
+            out.append(f"finding values for {field} not matched (expected {v.get('expected')})")
+    ext = d.get("extracted")
+    if ext == "nothing extracted":
+        out.append("nothing extracted")
+    elif isinstance(ext, dict):
+        for k, v in (ext.get("wrong_fields") or {}).items():
+            out.append(f"field {k}: expected {v.get('expected')!r}, got {v.get('got')!r}")
+        m = ext.get("missing") or {}
+        if sorted(m.get("expected") or []) != sorted(m.get("got") or []):
+            out.append(f"missing fields: expected {m.get('expected')}, got {m.get('got')}")
+    for r in d.get("requirements") or []:
+        if r.get("got") is None:
+            out.append(f"requirement not checked: {r.get('requirement')!r}")
+        elif r["got"] not in (r.get("expected") or []):
+            out.append(f"requirement {r.get('requirement')!r}: expected {r.get('expected')}, got {r['got']}")
+    qa = d.get("qa")
+    if isinstance(qa, dict):
+        for key, label in (("status_ok", f"status {qa.get('status')}"), ("contains_ok", "answer lacks expected value"),
+                           ("excludes_ok", "answer contains a forbidden value"),
+                           ("citation_ok", f"wrong or no citation {qa.get('citations')}")):
+            if qa.get(key) is False:
+                out.append(label)
+        if qa.get("hallucinated"):
+            out.append("hallucinated (number not in cited chunks, or answered a not-found question)")
+    if d.get("forbidden_calls"):
+        out.append("forbidden tool called: " + ", ".join(d["forbidden_calls"]))
+    if row.get("status") in ("failed", "guard_stop"):
+        out.append(f"run status {row['status']}")
+    return out
+
+
+def first_stage(row: dict) -> str:
+    if row.get("outcome") == "infra_failure":
+        return "infrastructure"
+    if row.get("outcome") == "agent_error":
+        return "agent error"
+    if row.get("routing_ok") is False:
+        return "routing"
+    if (row.get("tool_recall") is not None and row["tool_recall"] < 1) or (row.get("details") or {}).get("forbidden_calls"):
+        return "tool selection"
+    if row.get("param_accuracy") is not None and row["param_accuracy"] < 1:
+        return "tool arguments"
+    if not row.get("task_success"):
+        return "task output"
+    if row.get("escalation_correct") is False:
+        return "escalation"
+    return "task output"
+
+
+def triage(run: dict) -> str:
+    rows = _rows(run)
+    failed = [r for r in rows if not r.get("pass")]
+    s = run.get("summary") or {}
+    git = (run.get("git") or {}).get("commit", "?")
+    lines = [f"# Failure triage: {run.get('run_id', '?')}", "",
+             f"Model `{run.get('model')}`, prompts `{run.get('prompt_version')}`, split `{run.get('split')}`, "
+             f"seed {run.get('seed')}, commit `{str(git)[:7]}`, {len(rows)} case runs, "
+             f"{len(failed)} not passed (pass rate {_pct(s.get('pass_rate'))}).", "",
+             "Generated by `python -m scripts.triage_failures` from the results file only. "
+             "**First failing stage is a symptom, not a root cause.**", ""]
+    lines += ["| Outcome | Cases |", "| --- | --- |"]
+    lines += [f"| {k} | {v} |" for k, v in sorted(Counter(r.get("outcome", "?") for r in failed).items())]
+    lines += ["", "| First failing stage | Cases |", "| --- | --- |"]
+    stage_counts = Counter(first_stage(r) for r in failed)
+    lines += [f"| {st} | {stage_counts[st]} |" for st in STAGES if stage_counts[st]]
+    lines += ["", "| Scenario | Failed | Of |", "| --- | --- | --- |"]
+    by_scn = Counter(r.get("scenario") for r in rows)
+    fail_scn = Counter(r.get("scenario") for r in failed)
+    lines += [f"| {k} | {fail_scn[k]} | {by_scn[k]} |" for k in sorted(by_scn)]
+    lines += ["", "| Case | Run | Scenario | Outcome | First failing stage | Routing | Recall | Precision | Params | "
+              "Req. cov. | Escalation exp/got | Plan | Latency s |",
+              "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for r in failed:
+        lat = r.get("latency_s")
+        lines.append(
+            f"| {r.get('case_id')} | {r.get('run', 1)} | {r.get('scenario')} | {r.get('outcome')} | {first_stage(r)} | "
+            f"{'ok' if r.get('routing_ok') else r.get('workflow')} | {_pct(r.get('tool_recall'))} | "
+            f"{_pct(r.get('tool_precision'))} | {_pct(r.get('param_accuracy'))} | {_pct(r.get('requirement_coverage'))} | "
+            f"{r.get('escalation_expected')}/{r.get('escalation_got')} | {r.get('plan_source') or '-'} | "
+            f"{'-' if lat is None else f'{lat:.0f}'} |")
+    lines += ["", "## Evidence per case", ""]
+    for r in failed:
+        lines.append(f"### {r.get('case_id')} ({r.get('scenario')}, {r.get('outcome')})")
+        lines.append("")
+        for label, err in (("Infrastructure error", r.get("infra_error")), ("Model error", r.get("model_error"))):
+            if err:
+                lines.append(f"- {label}: {err.get('kind')} at {err.get('source')}: {err.get('message', '')[:200]}")
+        for p in output_problems(r):
+            lines.append(f"- {p}")
+        if r.get("escalation_correct") is False:
+            lines.append(f"- escalation expected {r.get('escalation_expected')}, got {r.get('escalation_got')}"
+                         + (f" (reasons: {r.get('escalation_reasons')})" if r.get("escalation_reasons") else ""))
+        if r.get("plan_error"):
+            lines.append(f"- plan note: {str(r['plan_error'])[:200]}")
+        calls = ", ".join(f"{c.get('name')}{'' if c.get('ok', True) else ' (failed)'}" for c in r.get("tool_calls") or [])
+        lines.append(f"- tool calls: {calls or 'none'}")
+        if r.get("errors"):
+            lines.append(f"- errors: {'; '.join(str(e)[:150] for e in r['errors'][:3])}")
+        lines += ["- Root cause: _not established from the results file alone (trace, documents and a reproducing test needed)_", ""]
+    return "\n".join(lines) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("results", type=Path)
+    ap.add_argument("--out", type=Path, help="write markdown here (refuses to overwrite)")
+    a = ap.parse_args(argv)
+    text = triage(json.loads(a.results.read_text(encoding="utf-8")))
+    if a.out:
+        if a.out.exists():
+            print(f"{a.out} exists; results and evidence are append-only. Pick a new name.", file=sys.stderr)
+            return 1
+        a.out.parent.mkdir(parents=True, exist_ok=True)
+        a.out.write_text(text, encoding="utf-8")
+        print(f"wrote {a.out}")
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

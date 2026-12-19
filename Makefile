@@ -1,4 +1,4 @@
-.PHONY: redteam redteam-docs asr deepteam drift-runs shadow-report export-feedback security-check \
+.PHONY: redteam redteam-docs asr deepteam drift-runs triage shadow-report export-feedback security-check \
         export-failures simulate simulate-docker sim-phase2 sim-tool-errors sim-latency sim-escalations sim-injection drift \
         grafana-check dashboards judge-sample judge judge-label kappa ablation user-study-template user-study up down test smoke break-search break-extract fix-tools logs eval eval-docker eval-case new-case dataset \
         eval-gate leakage recall compare-models exemplars learning \
@@ -140,6 +140,9 @@ grafana-check: ## every dashboard panel has data? alert states (WAIT="aidoc-tool
 
 export-failures: ## C10 failing traces -> evaluation/dataset/candidates/ (MINUTES=120, SIM_FILE=results/simulated/...json)
 	$(PYTHON) -m scripts.export_failures --from-tempo --minutes $(or $(MINUTES),120) $(if $(SIM_FILE),--from-sim $(SIM_FILE),)
+
+triage:        ## C11 failed cases of one eval run -> docs/rca/evidence/<run>_triage.md: make triage RUN=results/<run>.json
+	$(PYTHON) -m scripts.triage_failures $(RUN) --out docs/rca/evidence/$(basename $(notdir $(RUN)))_triage.md
 
 dashboards:    ## regenerate monitoring/grafana/dashboards/*.json from monitoring/build_dashboards.py
 	$(PYTHON) -m monitoring.build_dashboards

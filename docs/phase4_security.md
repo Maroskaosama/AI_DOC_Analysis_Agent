@@ -23,7 +23,7 @@ the commands in [`phase4_runbook_windows.md`](phase4_runbook_windows.md).
 | DeepTeam (rubric-named framework) with local Ollama judge | C12 | code done; wiring checked with a stub judge (not committed as a result) | **both arms** (~20-40 min each) | |
 | Drift between eval runs (PSI/KS, changed cases) | C10 | yes: `evaluation/drift_runs.py` (Phase 3's traffic drift stays in `simulator/drift.py`) | on real runs | needs two real eval runs |
 | Shadow decision (paired McNemar, bootstrap CI, rule fixed in advance) | C10, C11 | yes: `evaluation/shadow_report.py`; fake result committed | | **needs the real-model simulator run** (Phase 3 runbook) |
-| Root cause analyses (5, from real failures) | C11 | 0002-0005 written and verified | | **0001 (17.5% baseline): diagnosis needs the finished 40-case run** |
+| Root cause analyses (6, from real failures) | C11 | 0002-0005 written and verified; 0006 triage framework + `make triage` | **0006: triage of the 12 failed Llama cases from the results file** | **0001 (17.5% baseline): the `2c6bccd` run finished (2 infra failures); H1-H4 need its results file. 0006: per-case causes need the file** |
 | Feedback: Yes/No + comment under every result, human-approved corrections, metric, export to eval candidates | C10, C11 | yes: `common/feedback.py`, `app/main.py`, `scripts/export_feedback.py`, Experiments dashboard | real user feedback comes with the C3 user study | |
 | Failing-trace export to evals | C10 | done in Phase 3 (`scripts/export_failures.py`) | | |
 

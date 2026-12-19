@@ -4,7 +4,7 @@
 | --- | --- |
 | Seen in | Overnight 40-case dev run, `ollama/llama3.2:3b`, team laptop (CPU only), Dec 18-19 2026, code before PR #19 |
 | Severity | Failed cases: the run is the recorded baseline for that configuration |
-| Status | **Root cause not established.** Contributing design causes fixed in PR #19; diagnosis waits for the 40-case run now in progress |
+| Status | **Root cause not established.** Contributing design causes fixed in PR #19. The 40-case run at `2c6bccd` finished (Dec 19) with 2 infrastructure failures; their kind and the H1-H4 tests need its results file |
 
 ## Symptom
 The full Llama 3.2 3B dev evaluation passed 7 of 40 cases (17.5%). The failures were not only wrong answers:
@@ -74,6 +74,25 @@ Ranked hypotheses and the test that confirms or rejects each:
      `python -m evaluation.drift_runs <overnight.json> <new.json> --allow-different-cases` (outcome PSI, latency KS,
      cases that changed outcome).
   Commands: `docs/phase4_runbook_windows.md`, section RCA.
+
+## Update, Dec 19: the full run on the hardened code
+Reported by the team (results file `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json`, not committed yet):
+the same model on the team laptop, at commit `2c6bccd` (PR #19 and PR #20), finished all 40 dev cases with
+**70% pass (28/40): 10 wrong answers, 2 infrastructure failures, 0 agent errors**; latency p50 139.6 s, p95
+646.4 s. Analysis: `docs/experiments/llama_before_after.md`.
+
+What this changes here:
+- The run no longer collapses: 2 infrastructure failures in 40 cases, instead of a run that ended in timeouts and
+  refused connections. That is consistent with the PR #19 bounds (generation cap, fixed context, one request
+  and one model at a time) removing the conditions in which the server failed.
+- It does **not** establish the root cause. No memory log was taken, and the code also changed what the agent
+  does (PR #20), so H1-H4 are neither confirmed nor rejected. The 17.5% stays the recorded baseline for the old
+  configuration.
+- Next evidence, from the new file: `infra_failures_by_kind` and each failed row's `infra_error.source` (model
+  call in which node, or which tool), and whether the two failures sit in the slow tail (p95 646 s). If a long
+  run is repeated, take the memory log from `docs/phase4_runbook_windows.md` section 3 so H1 can be tested.
+- The 10 wrong answers are not this RCA's subject (the server served those cases); they are triaged in
+  [RCA 0006](0006-llama-dev-failures-2c6bccd.md).
 
 ## Open
 - Confirm or reject H1-H4 from the new run; update this file with the result. Until then the write-up says

@@ -133,6 +133,19 @@ The two rows use different models and code, so they are not a model comparison. 
 Llama 3.2 3B run (17.5%, with timeouts and refused connections) remains the recorded baseline for that
 configuration.
 
+### Full 40-case dev runs on a real model (Dec 19)
+
+| Run | Code | Pass rate | Outcomes | Other metrics |
+| --- | --- | --- | --- | --- |
+| llama3.2:3b, overnight | before PR #19 | 17.5% (7/40) | not classified (ended in timeouts and refused connections) | not reported |
+| llama3.2:3b | `2c6bccd` (PR #19 + #20) | 70% (28/40) | 28 pass, 10 wrong answers, 2 infrastructure failures, 0 agent errors | routing 90%, escalation 95%, tool recall 80.63%, tool precision 83.25%, parameter accuracy 71.91%, requirement coverage 100%, latency p50 139.6 s, p95 646.4 s |
+| qwen2.5:3b | `2c6bccd` | running | | |
+
+As reported from the local runs; `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json` is not committed yet.
+The two Llama rows differ in harness **and** agent code, so they compare configurations, not the effect of the
+hardening: `docs/experiments/llama_before_after.md`. Failed-case triage: `make triage RUN=<results file>`
+(RCA 0006).
+
 ### Fixes from the qwen2.5:1.5b smoke test (Dec 19)
 
 The 4-case smoke test (1 pass, 2 wrong answers, 1 infrastructure failure) pointed at three generic weaknesses.
