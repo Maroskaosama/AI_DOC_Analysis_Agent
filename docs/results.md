@@ -10,6 +10,12 @@ Runs on a local Ollama model. These are the numbers to report.
 
 None yet.
 
+## Human measurements
+
+Real people (C1 timing baseline, C3 user study, judge labels), measured by hand and recomputed from the committed sheets. Nothing simulated or imputed.
+
+None yet.
+
 ## Fake-model and simulated results (infrastructure checks only)
 
 The fake model is a deterministic stand-in used by tests and CI. These files prove the pipeline runs and is scored the same way; they say nothing about model quality and are never reported as model performance.

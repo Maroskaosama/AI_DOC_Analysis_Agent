@@ -58,13 +58,13 @@ append-only (a script refuses to overwrite an existing file).
 | What | Where |
 |---|---|
 | Rubric C1-C13, must-haves and live checks mapped to evidence | [`docs/submission/rubric_evidence.md`](docs/submission/rubric_evidence.md) |
-| Every remaining local experiment, as Windows PowerShell, with runtimes and resume steps | [`docs/submission/runbook_windows.md`](docs/submission/runbook_windows.md) |
+| Every remaining local experiment (one runbook, PR #23) and the Phase 5 checks around the merge | [`docs/experiments/runbook_windows.md`](docs/experiments/runbook_windows.md), [`docs/submission/runbook_windows.md`](docs/submission/runbook_windows.md) |
 | 15-minute demo with the five live checks | [`docs/submission/demo_checklist.md`](docs/submission/demo_checklist.md) |
 | Security verification (secret scans, control tests, sandbox) | [`docs/submission/security_verification.md`](docs/submission/security_verification.md) |
 
 ```bash
 make verify                     # must-haves, score caps and C1-C13 evidence (python -m scripts.verify_submission)
-make final-eval FINAL_MODEL=ollama/llama3.2:3b    # C9 final held-out run, 5 runs per case, resumable
+make final-eval FINAL_MODEL=ollama/qwen2.5:3b     # C9 held-out, 5 runs per case, resumable (after the freeze)
 scripts/clean_machine_check.sh --fake             # fresh clone -> docker compose up -> cited answer (PowerShell: .ps1 -Fake)
 ```
 

@@ -236,7 +236,7 @@ def check_simulator(r: Report) -> None:
     r.add(g, "dashboards and alert rules provisioned from the repo",
           PASS if any_path("monitoring/grafana/dashboards/*.json") else PENDING, "", "PR #18")
     r.add(g, "sessions visible in Grafana, alerts firing", LIVE,
-          "make simulate; make grafana-check (PowerShell: docs/submission/runbook_windows.md, 4.1)")
+          "make simulate; make grafana-check (experiments runbook M9)")
 
 
 def superseded() -> set[str]:
@@ -263,14 +263,17 @@ def check_reproducibility(r: Report) -> None:
             continue
         # A run without its command cannot be reproduced (FAIL). A file derived from other results files that
         # names them (e.g. a drift report) can be, but should still store its command (PENDING).
-        (derived if any(k.endswith(("_run", "_runs", "_file", "_files")) for k in d) else no_cmd).append(rel(p))
+        # Human measurements (kind "human") are recomputed from their sheets, not rerun with a seed: same rule.
+        is_derived = d.get("kind") == "human" or any(k.endswith(("_run", "_runs", "_file", "_files", "source", "sources"))
+                                                     for k in d)
+        (derived if is_derived else no_cmd).append(rel(p))
     r.add(g, "every results file stores the command that made it", FAIL if no_cmd else (PENDING if derived else PASS),
           ", ".join(no_cmd[:8]) if no_cmd else
           (f"derived files without their command: {', '.join(derived[:8])}" if derived else f"{len(files)} files"))
     unseeded = []
     for p in files:
         d = load_json(p) or {}
-        is_run = isinstance(d.get("summary"), dict) or "runs" in d     # eval, simulator, ablation, learning runs
+        is_run = (isinstance(d.get("summary"), dict) or "runs" in d) and d.get("kind") != "human"   # model runs only
         if is_run and d.get("seed") is None and "--seed" not in str(d.get("command", "")):
             unseeded.append(rel(p))
     r.add(g, "seeded runs (seed recorded or passed on the command)", PASS if not unseeded else FAIL,
@@ -291,26 +294,26 @@ def check_reproducibility(r: Report) -> None:
 # human = filled in by people (template present is not enough: looks for a filled-in marker file).
 EVIDENCE: list[tuple[str, str, str, tuple[str, ...], str]] = [
     ("C1", "use case, scenarios with numeric targets", "file", ("docs/use_case.md",), "main"),
-    ("C1", "measured human baseline (3-5 people timed)", "no-todo", ("docs/use_case.md",),
-     "team: docs/timing_sheet.md -> docs/use_case.md section 2 (no 'TODO (measure)' left)"),
+    ("C1", "measured human baseline (3-5 people timed)", "file", ("results/c1_baseline_*.json",), "PR #23"),
+    ("C1", "baseline written into the use case (no 'TODO (measure)' left)", "no-todo", ("docs/use_case.md",), "PR #23"),
     ("C2", "architecture + ADRs", "file", ("docs/adr/0001-*.md",), "main"),
     ("C2", "2 models compared on the dev set (quality, latency, cost)", "real", ("results/model_comparison_*.json",),
-     "local run: runbook 1.2-1.3"),
+     "PR #23 + experiments runbook M1-M2"),
     ("C3", "autonomy toggle, confidence badges, failure cards", "file", ("app/main.py",), "main"),
     ("C3", "5+ user tests (protocol)", "file", ("docs/user_study.md",), "PR #18"),
-    ("C3", "5+ user tests (results)", "testers", ("docs/user_study.md",),
-     "team: 5 filled tester rows in docs/user_study.md"),
+    ("C3", "5+ user tests (results)", "user-study", ("results/user_study_*.json",),
+     "people: experiments runbook M8 (5 testers)"),
     ("C4", "typed MCP tools, structured errors, timeout, retries", "file", ("mcp_server/tools.py", "agent/mcp_client.py"), "main"),
     ("C5", "planner-executor, step limit, loop guard, token budget", "file", ("agent/graph.py", "agent/planning.py"), "main"),
     ("C6", "recall@k on 30+ queries (offline retrievers)", "file", ("results/recall_at_k.json",), "main"),
-    ("C6", "recall@k with a real embedding model", "real-embed", ("results/recall_at_k_*.json",), "local run: runbook 1.4"),
-    ("C7", "held-out before/after, real model", "real", ("results/learning_*.json",), "local run: runbook 3.3"),
+    ("C6", "recall@k with a real embedding model", "real-embed", ("results/recall_at_k_*.json",), "PR #23"),
+    ("C7", "held-out before/after, real model", "real", ("results/learning_*.json",), "experiments runbook M10 (after the freeze)"),
     ("C8", "multi-agent code + ADR", "file", ("agent/multi_agent.py", "docs/adr/0003-*.md"), "PR #18"),
-    ("C8", "single vs multi-agent ablation, real model", "real", ("results/ablation_*.json",), "local run: runbook 3.7"),
+    ("C8", "single vs multi-agent ablation, real model", "real", ("results/ablation_*.json",), "experiments runbook M5"),
     ("C9", "fake-model CI gate baseline", "file", ("results/baseline.json",), "main"),
     ("C9", "5 runs per case on the real model (final held-out)", "real-runs5", ("results/final_heldout_*.json", "results/*heldout*.json"),
-     "local run: runbook 3.4"),
-    ("C9", "LLM judge vs human labels, kappa", "real", ("results/judge_kappa_*.json",), "local run + team labels: runbook 3.5-3.6"),
+     "experiments runbook M10 (after the freeze)"),
+    ("C9", "LLM judge vs human labels, kappa", "real", ("results/judge_kappa_*.json",), "experiments runbook M7 (+ both students' labels)"),
     ("C10", "OTel instrumentation, dashboards, alerts as code", "file",
      ("monitoring/grafana/provisioning/alerts.yaml",), "PR #18"),
     ("C10", "PSI/KS drift report", "file", ("results/drift*.json", "results/simulated/drift_*.json"), "PR #18 / Phase 4"),
@@ -343,6 +346,10 @@ def check_evidence(r: Report) -> None:
             hits = any_path(*globs)
             todo = sum(p.read_text(encoding="utf-8").count("TODO") for p in hits)
             r.add(g, item, PASS if hits and not todo else PENDING, f"{todo} TODO markers left" if todo else "", source)
+        elif kind == "user-study":
+            n = max([int((load_json(p) or {}).get("n_testers") or (load_json(p) or {}).get("n") or 0)
+                     for p in any_path(*globs)] or [0])
+            r.add(g, item, PASS if n >= 5 else PENDING, f"{n} testers" if n else "", source)
         elif kind == "testers":
             rows = 0
             for p in any_path(*globs):

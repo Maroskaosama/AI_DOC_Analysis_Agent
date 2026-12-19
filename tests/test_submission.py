@@ -130,3 +130,20 @@ def test_files_marked_superseded_in_a_readme_are_skipped(tmp_path, monkeypatch):
     sim.mkdir(parents=True)
     (sim / "README.md").write_text("| `old.json` | first run; superseded by `new.json` with identical numbers | |\n")
     assert vs.superseded() == {"results/simulated/old.json"}
+
+
+def test_human_measurements_get_their_own_section_and_are_not_model_runs(tmp_path, monkeypatch):
+    r = _results_dir(tmp_path)
+    (r / "c1_baseline_x.json").write_text(json.dumps({"kind": "human", "n_testers": 4, "recall": 1.0, "precision": 0.9091,
+                                                       "f1": 0.9524, "median_minutes_per_task": 3, "source": "sheet.csv"}))
+    monkeypatch.setattr(results_report, "RESULTS", r)
+    monkeypatch.setattr(results_report, "ROOT", tmp_path)
+    text = results_report.render()
+    human = text.split("## Human measurements")[1].split("## Fake-model")[0]
+    assert "c1_baseline_x.json" in human and "90.9%" in human
+    assert "c1_baseline_x.json" not in text.split("## Human measurements")[0]
+    monkeypatch.setattr(vs, "ROOT", tmp_path)
+    monkeypatch.setattr(vs, "RESULTS", r)
+    rep = vs.Report()
+    vs.check_reproducibility(rep)
+    assert not [c for c in rep.checks if c.status == vs.FAIL], [(c.name, c.detail) for c in rep.checks]

@@ -3,7 +3,7 @@
 | Document | What it is for |
 |---|---|
 | [`rubric_evidence.md`](rubric_evidence.md) | Every rubric line, must-have, cap and live check mapped to its evidence and status |
-| [`runbook_windows.md`](runbook_windows.md) | Every remaining local experiment in order, as PowerShell, with runtimes and resume steps |
+| [`runbook_windows.md`](runbook_windows.md) | Rubric line to experiment step (the one experiments runbook is `docs/experiments/runbook_windows.md`, PR #23), and the Phase 5 checks around the merge |
 | [`demo_checklist.md`](demo_checklist.md) | The 15-minute demo with the five live checks, preparation and fallbacks |
 | [`security_verification.md`](security_verification.md) | Final security pass: secret scans, control tests, sandbox checks, red-team evidence |
 | [`../results.md`](../results.md) | All numbers, generated from `results/` (real-model and fake/simulated kept apart) |
@@ -21,7 +21,7 @@
 CI runs `verify_submission` (job `submission`) and the fake-model clean-machine check (job `clean-machine`) on
 every pull request.
 
-## Status on December 19
+## Status (updated December 19, afternoon)
 
 **Done and verifiable now (on `main` plus this PR):** one-command compose with healthchecks, the committed
 60-case eval set (33% edge/adversarial, held-out split), leakage check, fake-model CI gate, tool, guard,
@@ -32,12 +32,12 @@ security verification steps.
 LLM judge, multi-agent ablation (PR #18); threat model, guards, red-team suite, RCAs, drift and shadow reports,
 feedback collection (Phase 4 PR #22).
 
-**Needs a local real-model run (code ready):** recall@k with a real embedding (runbook 1.4), C7 held-out
-before/after (3.3), C9 final held-out 5 runs (3.4), judge sampling and grading (3.5), C8 ablation (3.7),
-real-model drift and shadow (3.8), red team and DeepTeam (3.9-3.10), alert screenshots (4.1).
+**Needs a local real-model run (code ready):** steps M3-M7 and M9-M10 of the one experiments runbook,
+`docs/experiments/runbook_windows.md` (PR #23): retrieval regression check, prompt choice on dev, ablation, red
+team, judge, alert screenshots, then the final held-out run after the freeze. DeepTeam (O4 there) should be
+treated as mandatory for C12. `runbook_windows.md` here maps each rubric line to its step.
 
-**Depends on the remaining Phase 2 results:** the C2 model comparison and the model choice (1.2-1.3); every
-stage 3 step uses that model; the C7 exemplars come from its dev failures; the RCAs use its failing runs.
+**Done since (Dec 19 afternoon, PR #23):** C1 human baseline measured (4 testers), Qwen 2.5 3B dev run finished and chosen for C2 (its results file and the comparison file still have to be committed unchanged, step M1), C6 recall@k with real embeddings.
 
-**Needs people:** C1 timing study (3-5 people), C3 user study (5+ testers), blind judge labels by both students
+**Needs people:** C3 user study (5+ testers), blind judge labels by both students
 (kappa), two timed demo rehearsals.
