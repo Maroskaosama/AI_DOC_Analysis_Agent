@@ -3,7 +3,7 @@
 This is the one ordered list of what still has to run on the laptop before the December 22 deadline, with
 runtimes, checkpoint/resume steps and where each result goes. It pulls together the Phase 2 commands
 (`docs/experiments_windows.md`), the Phase 3 commands (`docs/phase3_runbook_windows.md`, PR #18) and the Phase 4
-commands (`docs/phase4_runbook_windows.md`, Phase 4 PR). If a command here and one there ever differ, the
+commands (`docs/phase4_runbook_windows.md`, PR #22). If a command here and one there ever differ, the
 script's `--help` is the source of truth.
 
 **Rules that keep the numbers defensible** (from `CLAUDE.md`):
@@ -137,7 +137,7 @@ git push -u origin phase-2-results     # then open a PR into main
 
 The remaining experiments need code from the phase PRs (simulator, ablation, judge, red team), and every later
 result should come from **one commit** of the submitted system. Merge in this order, each only once its CI is
-green: `phase-2-results`, then PR #18 (`phase-3-observability`), then the Phase 4 PR (`phase-4-security`), then the
+green: `phase-2-results`, then PR #18 (`phase-3-observability`), then PR #22 (`phase-4-security`, built on PR #18), then the
 Phase 5 PR (`phase-5-submission`). Then:
 
 ```powershell
@@ -248,8 +248,8 @@ $env:OTEL_METRIC_EXPORT_INTERVAL = "5000"
 python -m simulator.run --model $MODEL --seed 42 --sessions 50 --fault-rate 0.15 --shadow-rate 0.2 --phase 1
 python -m simulator.run --model $MODEL --seed 42 --sessions 50 --fault-rate 0.15 --phase 2 `
   --reference "results\simulated\sim_normal_phase1_${SLUG}_seed42.json" --drift-out "results\drift_${SLUG}.json"
-# Phase 4 shadow report (paired v1 vs v2 on the same inputs):
-python -m evaluation.shadow_report --help            # then run it on results\simulated\sim_normal_phase1_${SLUG}_seed42.json
+# Phase 4 shadow report (paired v1 vs v2 on the same inputs) -> results\shadow_sim_normal_phase1_${SLUG}_seed42.json
+python -m evaluation.shadow_report --help            # exact arguments: docs\phase4_runbook_windows.md
 ```
 
 No checkpoint: if interrupted, rerun the phase that stopped.
@@ -257,7 +257,8 @@ No checkpoint: if interrupted, rerun the phase that stopped.
 ### 3.9 C12 red team, guards off vs on (1.5-3 h, Phase 4 estimate)
 
 ```powershell
-# Exact commands and resume steps: docs\phase4_runbook_windows.md (Phase 4 PR). Expected outputs:
+# Exact commands and resume steps: docs\phase4_runbook_windows.md (Phase 4 PR #22; make targets redteam, asr).
+# Fake-model pipeline checks already sit in results\simulated\security\ and are not evidence. Real-model outputs:
 #   results\security\redteam_<model>_guards-off_<sha>.json, ..._guards-on_<sha>.json
 #   results\security\asr_<model>.json            (attack success rate before/after)
 ```
@@ -265,7 +266,7 @@ No checkpoint: if interrupted, rerun the phase that stopped.
 ### 3.10 C12 DeepTeam framework run (~1 h, estimate)
 
 ```powershell
-# docs\phase4_runbook_windows.md (needs requirements-redteam.txt). Output: results\security\deepteam_<model>.json
+# docs\phase4_runbook_windows.md (needs requirements-redteam.txt; make deepteam). Output: results\security\deepteam_<model>.json
 ```
 
 ## Stage 4: monitoring evidence, final checks, commit

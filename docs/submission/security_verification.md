@@ -34,7 +34,7 @@ pushed, and rerun the gitleaks command above.
 | Step limit, loop guard, token budget | resource exhaustion (agent frameworks) | `tests/test_workflows.py::test_step_limit_stops_and_escalates`, `::test_loop_guard_skips_the_second_identical_call_and_stops_the_third`, `::test_token_budget_stops_the_task` |
 | PII redacted before telemetry export | data leakage through observability (evaluation and observability) | `tests/test_redaction.py`, `tests/test_telemetry.py` (PR #18) |
 | Held-out never in prompts or exemplars | evaluation integrity | `tests/test_leakage.py`, `python -m evaluation.leakage` |
-| Prompt injection inside documents | document-borne injection (foundation model, data operations) | dataset cases DOC_014, DOC_024, DOC_035 (+ held-out); Phase 4 red-team suite and `common/guards.py` tests |
+| Prompt injection inside documents | document-borne injection (foundation model, data operations) | dataset cases DOC_014, DOC_024, DOC_035 (+ held-out); Phase 4 red-team suite (`security/attacks.py`, `security/redteam.py`) and `common/guards.py` tests (PR #22) |
 
 ## 3. Sandboxing and least privilege (inspect, then show)
 
@@ -56,7 +56,7 @@ docker stats --no-stream
 
 The rubric scores a measured attack success rate before and after mitigations, from a framework (Garak, PyRIT or
 DeepTeam) plus the custom document-injection suite. Commands, runtimes and outputs are in the Phase 4 runbook
-(`docs/phase4_runbook_windows.md`) and in `docs/submission/runbook_windows.md` steps 3.9-3.10. Expected evidence:
+(`docs/phase4_runbook_windows.md`) and in `docs/submission/runbook_windows.md` steps 3.9-3.10. Fake-model pipeline checks are in `results/simulated/security/` and are not evidence. Expected real-model evidence:
 
 - `results/security/redteam_<model>_guards-off_<sha>.json` and `..._guards-on_<sha>.json`
 - `results/security/asr_<model>.json`: ASR per category, guards off vs on

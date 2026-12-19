@@ -97,8 +97,13 @@ python -m evaluation.new_case --scenario invoice_comparison --defects injection 
 # upload the files in evaluation\dataset\unseen\U9090\ in the app
 ```
 
-With the Phase 4 guards merged, also show the guard block and the red-team table (`results\security\asr_*.json`:
-attack success rate with guards off vs on).
+With the Phase 4 guards merged (PR #22), also show the guard block on the hidden-text attack documents and the
+red-team table (`results\security\asr_*.json`: attack success rate with guards off vs on):
+
+```powershell
+python -m security.attacks --out security\redteam_docs      # git-ignored; makes rt_inv_hidden.pdf + rt_po_hidden.pdf
+# upload both in the app; steps and expected result: docs\phase4_runbook_windows.md, section 6
+```
 
 ### Check 4: escalation, approval and audit (C3, C13)
 

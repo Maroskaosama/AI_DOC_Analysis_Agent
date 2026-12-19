@@ -30,7 +30,7 @@ security verification steps.
 
 **Built in other PRs, waiting for Maro's merge:** observability, dashboards, alerts, simulator, PII redaction,
 LLM judge, multi-agent ablation (PR #18); threat model, guards, red-team suite, RCAs, drift and shadow reports,
-feedback collection (Phase 4 PR).
+feedback collection (Phase 4 PR #22).
 
 **Needs a local real-model run (code ready):** recall@k with a real embedding (runbook 1.4), C7 held-out
 before/after (3.3), C9 final held-out 5 runs (3.4), judge sampling and grading (3.5), C8 ablation (3.7),
