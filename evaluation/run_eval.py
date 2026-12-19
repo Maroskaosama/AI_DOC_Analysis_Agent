@@ -158,6 +158,17 @@ def check_gate(summary: dict, baseline_path: Path, max_drop: float = GATE_MAX_DR
             and summary[m] < base[m] - max_drop]
 
 
+def refuse_overwrite(path: Path, overwrite: bool = False, hint: str = "") -> None:
+    """Experiment results are evidence: a new run never replaces an earlier file unless asked to."""
+    if path.exists() and not overwrite:
+        raise SystemExit(f"{path} already exists; earlier results are never overwritten. "
+                         f"{hint or 'Use another --run-id / --out, or pass --overwrite on purpose.'}")
+
+
+def short_commit() -> str:
+    return (git_info().get("commit") or "nogit")[:7]
+
+
 def checkpoint_path(out: Path, run_id: str) -> Path:
     return out / "checkpoints" / f"{run_id}.jsonl"
 
@@ -280,6 +291,7 @@ async def run(args: argparse.Namespace) -> dict:
     model_slug = args.model.replace("/", "-").replace(":", "-")
     run_id = args.resume or args.run_id or f"{args.split}_{model_slug}_{stamp:%Y%m%dT%H%M%SZ}"
     ckpt = checkpoint_path(args.out, run_id)
+    refuse_overwrite(args.out / f"{run_id}.json", args.overwrite)
     header = {"type": "header", "run_id": run_id, "created_at": stamp.isoformat(timespec="seconds"),
               "split": args.split, "model": args.model, "seed": args.seed, "runs": args.runs,
               "prompt_version": s.prompt_version, "mcp": args.mcp, "case_ids": [c["case_id"] for c in cases],
@@ -421,6 +433,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--gate", type=Path, default=None, help="fail if task success or tool recall drops >5 points below this file")
     p.add_argument("--quiet", action="store_true")
     g = p.add_argument_group("long runs on local hardware")
+    g.add_argument("--overwrite", action="store_true", help="allow replacing an existing results/<run_id>.json")
     g.add_argument("--check", action="store_true", help="only check that the model is ready, then exit (0 ready, 2 not)")
     g.add_argument("--resume", default="", metavar="RUN_ID",
                    help="continue an interrupted run from results/checkpoints/<RUN_ID>.jsonl (config is read from it)")

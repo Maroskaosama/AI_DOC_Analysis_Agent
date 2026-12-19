@@ -26,8 +26,13 @@ METRICS = ("pass_rate", "task_success", "routing_accuracy", "tool_recall", "tool
            "infra_failure_rate")
 
 
-def run_version(model: str, version: str, runs: int, seed: int, out: Path) -> Path:
-    run_id = f"learning_heldout_{slug(model)}_{version}"
+def run_version(model: str, version: str, runs: int, seed: int, out: Path, tag: str = "") -> Path:
+    from evaluation.run_eval import short_commit
+
+    run_id = f"learning_heldout_{slug(model)}_{version}_{short_commit()}" + (f"_{slug(tag)}" if tag else "")
+    if (out / f"{run_id}.json").exists():
+        print(f"{run_id}.json already finished at this commit: reusing it (use --tag to run again)", file=sys.stderr)
+        return out / f"{run_id}.json"
     cmd = eval_cmd(run_id, out, ["--split", "heldout", "--model", model, "--seed", str(seed), "--runs", str(runs),
                                  "--prompt-version", version])
     run_eval_or_exit(cmd, stdout=subprocess.DEVNULL)   # per-case held-out rows stay in the file
@@ -75,16 +80,22 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--runs", type=int, default=1)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--from", dest="from_files", nargs=2, type=Path, help="before and after results files")
-    p.add_argument("--out", type=Path, default=None, help="default: results/learning.json (results/learning_fake.json for fake)")
+    p.add_argument("--tag", default="", help="label for a deliberate second run at the same commit")
+    p.add_argument("--out", type=Path, default=None, help="default: results/learning_<model>_<before>-<after>_<commit>.json")
+    p.add_argument("--overwrite", action="store_true", help="allow replacing an existing before/after file")
     a = p.parse_args(argv)
+    from evaluation.run_eval import refuse_overwrite, short_commit
+
+    out = a.out or RESULTS / (f"learning_{slug(a.model)}_{a.before}-{a.after}_{short_commit()}"
+                              + (f"_{slug(a.tag)}" if a.tag else "") + ".json")
+    refuse_overwrite(out, a.overwrite)
     if a.from_files:
         bp, ap = a.from_files
     else:
-        bp = run_version(a.model, a.before, a.runs, a.seed, RESULTS)
-        ap = run_version(a.model, a.after, a.runs, a.seed, RESULTS)
+        bp = run_version(a.model, a.before, a.runs, a.seed, RESULTS, a.tag)
+        ap = run_version(a.model, a.after, a.runs, a.seed, RESULTS, a.tag)
     r = before_after(json.loads(bp.read_text()), json.loads(ap.read_text()))
     r["command"] = "python -m evaluation.learning " + " ".join(argv if argv is not None else sys.argv[1:])
-    out = a.out or RESULTS / ("learning_fake.json" if r["model"] == "fake" else "learning.json")
     out.write_text(json.dumps(r, indent=2) + "\n")
     print(markdown(r))
     print(f"\nresults -> {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}")

@@ -176,15 +176,26 @@ def write_v2(exs: list[dict], version: str = "v2", source: str = "") -> Path:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Build prompt v2 exemplars from dev failures")
     p.add_argument("--from", dest="src", type=Path, default=ROOT / "results" / "baseline.json")
-    p.add_argument("--version", default="v2")
+    p.add_argument("--version", default="", help="prompt folder to create (default: the next free one, e.g. v3)")
+    p.add_argument("--overwrite", action="store_true", help="allow rebuilding an existing prompt version")
     a = p.parse_args(argv)
+    # Results depend on every committed prompt version, so a rebuild goes to a new folder (CLAUDE.md: version prompts).
+    if not a.version:
+        n = 2
+        while (PROMPTS / f"v{n}").exists():
+            n += 1
+        a.version = f"v{n}"
+    if (PROMPTS / a.version).exists() and not a.overwrite:
+        raise SystemExit(f"agent/prompts/{a.version} already exists and results depend on it; "
+                         f"omit --version to create the next free one, or pass --overwrite on purpose")
     results = json.loads(a.src.read_text())
     exs = build(results)
     src = str(a.src.relative_to(ROOT) if a.src.resolve().is_relative_to(ROOT) else a.src)
     dst = write_v2(exs, a.version, f"{src} (model {results.get('model')}, commit {results.get('git', {}).get('commit')})")
     for e in exs:
         print(f"{e['prompt']:18} {e['source_case']}  {e['lesson']}")
-    print(f"{len(exs)} exemplars -> {dst.relative_to(ROOT)}, {(OUT / (a.version + '.json')).relative_to(ROOT)}")
+    rel = lambda x: x.relative_to(ROOT) if x.resolve().is_relative_to(ROOT) else x  # noqa: E731
+    print(f"{len(exs)} exemplars -> {rel(dst)}, {rel(OUT / (a.version + '.json'))}")
     return 0
 
 

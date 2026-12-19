@@ -85,8 +85,9 @@ recall:        ## C6 recall@1/3/5, BM25 vs dense vs hybrid on 30 queries: make r
 compare-models: ## C2 model A vs B on the dev set: make compare-models MODELS="ollama/qwen2.5:3b ollama/llama3.2:3b" [CASES=...]
 	$(PYTHON) -m evaluation.compare_models --models "$(MODELS)" --seed $(SEED) --runs $(RUNS) $(if $(CASES),--cases $(CASES),)
 
-exemplars:     ## C7 rebuild prompt v2 from the failures in a DEV results file: make exemplars FROM=results/<dev run>.json
+exemplars:     ## C7 build the NEXT prompt version (v3, ...) from the failures in a DEV results file: make exemplars FROM=results/<dev run>.json
 	$(PYTHON) -m evaluation.exemplars --from $(FROM)
 
-learning:      ## C7 held-out before/after, prompt v1 vs v2: make learning MODEL=ollama/qwen2.5:3b
-	$(PYTHON) -m evaluation.learning --model $(MODEL) --runs $(RUNS) --seed $(SEED)
+AFTER ?= v2
+learning:      ## C7 held-out before/after, prompt v1 vs AFTER: make learning MODEL=ollama/qwen2.5:3b AFTER=v3
+	$(PYTHON) -m evaluation.learning --model $(MODEL) --after $(AFTER) --runs $(RUNS) --seed $(SEED)

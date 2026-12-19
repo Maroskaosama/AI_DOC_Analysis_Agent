@@ -117,6 +117,22 @@ Suggested split: the small model for the development loop, `MODEL=fake` for test
 the final validation on a stable machine with `make llm-check` passing first, and checkpointing (on by default)
 for the Phase 5 repeated runs.
 
+### Development smoke tests on a real model (Dec 19)
+
+These are **development smoke tests on 4 dev cases**, run on the team laptop to check the pipeline. They are
+not benchmark results, and they are not the C2 comparison or the final numbers. Those need the full 40-case
+dev runs and the held-out run (`docs/experiments_windows.md`). Numbers are as reported from the local runs. The
+results files are not committed yet, so commit them before quoting these numbers anywhere else.
+
+| Smoke test | Code | Cases | Task success | Outcomes | Other metrics |
+| --- | --- | --- | --- | --- | --- |
+| qwen2.5:1.5b | PR #19 | 4 dev cases, incl. DOC_001, DOC_016, DOC_020 | 25% (1/4) | 1 pass, 2 wrong answers, 1 infrastructure failure (DOC_016, as classified then; it was a repetition loop, which is now a model error, see below), 0 agent errors | routing 100%, escalation 25%, tool recall 87.5%, tool precision 82.5%, latency p50 47.8 s |
+| llama3.2:3b | PR #20 | DOC_001, DOC_016, DOC_020, DOC_025 | 100% (4/4) | 4 pass, 0 infrastructure failures, 0 agent errors | routing 100%, escalation 100%, tool recall 93.75%, tool precision 81.25%, parameter accuracy 92.85%, requirement coverage 100%, latency p50 100.9 s, p95 203.7 s |
+
+The two rows use different models and code, so they are not a model comparison. The overnight 40-case
+Llama 3.2 3B run (17.5%, with timeouts and refused connections) remains the recorded baseline for that
+configuration.
+
 ### Fixes from the qwen2.5:1.5b smoke test (Dec 19)
 
 The 4-case smoke test (1 pass, 2 wrong answers, 1 infrastructure failure) pointed at three generic weaknesses.

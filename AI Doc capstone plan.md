@@ -170,6 +170,8 @@ Generate the documents with code so every case has exact ground truth; this is t
 
 **Smoke-test fixes (decided Dec 19):** extracted amounts are grounded in the document's labelled text (table rows and "Label: value" lines win over the model; amounts printed nowhere are dropped), a repetition loop is a model error with one penalised retry and a deterministic fallback for labelled documents (never an infrastructure failure, and infrastructure failures are never masked by the fallback), and requirement checks cover every requirement the user listed. Requirement coverage is reported as its own metric. Code-only change; prompts stay v1/v2.
 
+**Results are append-only (decided Dec 19):** no experiment script overwrites an existing results file or prompt version: `run_eval`, `recall_at_k`, `compare_models` and `learning` refuse an existing output (`--overwrite` only on purpose), comparison and learning run ids carry the commit, `exemplars` writes the next free prompt version (v3, ...), and a model comparison refuses runs from different commits or with uncommitted code changes.
+
 ## Security design
 
 The score comes from a measured attack success rate (ASR) before and after mitigations, so build the attack suite first, run it against the unguarded agent, then add guards and rerun.
@@ -276,9 +278,9 @@ We work through these in order; each step ends with something committed to the r
 - [ ] Step 6: Synthetic data generator, 60 cases, eval runner, CI gate (C9). Done Dec 18: generator, 40 dev + 20 held-out cases, `make eval`, unseen case, leakage/fuzz/hallucination tests, CI `eval-gate`. Left: 5 runs per case on the real model, LLM judge vs human labels (kappa, Phase 3).
 - [ ] Step 7: Retrieval and recall@k, memory policy (C6). recall@k done Dec 18 (`make recall`): BM25 r@5 0.83; every miss is a chunk without the document's identifier, and title-prefixed chunks reach r@3 1.00 (to confirm on fresh queries). Left: real-embedding hybrid run, memory write/expiry policy.
 - [ ] Step 8: UI with autonomy toggle and confidence; user testing (C3)
-- [ ] Step 9: Model comparison and ADRs (C2). Script done Dec 18 (`make compare-models`); left: the qwen2.5:3b vs llama3.2:3b dev run on Ollama, ADRs.
+- [ ] Step 9: Model comparison and ADRs (C2). Script done Dec 18 (`make compare-models`). Dec 19: eval hardening merged (PR #19: bounded calls, checkpoint/resume, infrastructure failures reported separately) and smoke-test fixes (PR #20). Development smoke tests only, not benchmark results: qwen2.5:1.5b 1/4 on PR #19, llama3.2:3b 4/4 on PR #20 (DOC_001, DOC_016, DOC_020, DOC_025). The overnight 40-case llama3.2:3b baseline stays at 17.5%. Left: full 40-case dev runs of llama3.2:3b and qwen2.5:3b at one commit, the comparison table, ADRs (commands: `docs/experiments_windows.md`).
 - [ ] Step 10: OTel, dashboards, alerts, simulator, drift, shadow (C10)
-- [ ] Step 11: Learning before/after (C7) and multi-agent ablation (C8). C7 pipeline done Dec 18 (prompt v2 = exemplars + Reflexion lessons from dev failures, `make learning` on held-out); left: rebuild v2 from qwen's dev failures and run held-out before/after on Ollama.
+- [ ] Step 11: Learning before/after (C7) and multi-agent ablation (C8). C7 pipeline done Dec 18 (prompt v2 = exemplars + Reflexion lessons from dev failures, `make learning` on held-out); left: build the next prompt version (v3; v1 and v2 stay as they are) from the chosen model's dev failures and run held-out v1 vs v3 on Ollama.
 - [ ] Step 12: Threat model and red-team before/after (C12)
 - [ ] Step 13: RCAs and prompt versions (C11)
 - [ ] Step 14: Final held-out run, README, demo rehearsal
