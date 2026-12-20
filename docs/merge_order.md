@@ -17,6 +17,9 @@ Trial merge on a scratch clone (Dec 19, PR heads `f4c233c`, `20dc919`, `47fd6c2`
 `python -m scripts.verify_submission` 40 pass, 0 fail, 10 pending (real-model and people items); `python -m
 scripts.results_report --check` reports `docs/results.md` stale (expected: regenerate it in step 4).
 
+Readiness on Dec 20 (frozen commit `059f78d`, CI and mergeability of all four PRs, open rubric items):
+`docs/experiments/readiness_dec20.md`.
+
 ## Order
 
 0. **Before any merge:** done Dec 19: M1-M4 on #23's code, v3 frozen (`docs/frozen_config.md`); the DOC_009

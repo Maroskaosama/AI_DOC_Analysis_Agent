@@ -3,10 +3,12 @@
 Rubric C3 asks for: the user controls autonomy, confidence is shown, failures are graceful, and the app is
 **tested with 5+ users**. The first three are built (Phase 1: Manual / Assist / Agent toggle, confidence badges,
 failure cards). This protocol covers the last one. It needs real people, so the team runs it; nothing here
-can be simulated. Run it with the **chosen Phase 2 model** (`docker compose up`, `LLM_MODEL` set to the winner).
+can be simulated. Run it with the **frozen configuration** (`docs/frozen_config.md`: `ollama/qwen2.5:3b`,
+prompt v3, guards on), which is the compose default; exact PowerShell commands: `docs/experiments/runbook_windows.md`, M8.
 
-The same session can also time the C1 manual baseline first (`docs/timing_sheet.md`), so a tester does the check
-by hand and then with the app. Do the manual task **first**, so the app does not teach them the answers.
+The C1 manual baseline is already measured (4 testers, `evaluation/user_study/c1_baseline.csv`), so the C3
+sessions are app-only: nobody repeats the manual tasks A and B. Printable kit (participant sheet with consent,
+task card, facilitator script, recording sheet, SUS): the project's `study_materials/C3_final/` folder.
 
 ## Before the session
 - `docker compose up -d` and open http://localhost:8501; run one question so the model is loaded (first answer
@@ -14,7 +16,8 @@ by hand and then with the app. Do the manual task **first**, so the app does not
 - Grafana open in another window (http://localhost:3000): every tester session shows up with `source=user`.
 - Give each tester a code (T1…T5). No names in any file.
 - Files: the same set as the timing study (`1_invoice_INV-2041.pdf`, `2_purchase_order_PO-0815.pdf`,
-  `5_delivery_receipt_GRN-5531.xlsx`) plus one contract from `evaluation/dataset/dev/docs/` for task 4.
+  `5_delivery_receipt_GRN-5531.xlsx`) plus `4_contract_SA-325.pdf` for task 4 (clause 4 requires the supplier to
+  insure the goods during transport, so the expected verdict is "satisfied" with a citation).
 
 ## Tasks (read each one aloud; do not demonstrate)
 | # | Task | Success when | Tests |
@@ -23,7 +26,7 @@ by hand and then with the app. Do the manual task **first**, so the app does not
 | 2 | "Check the invoice against the purchase order. Decide whether it can be paid." | tester finds the price mismatch and uses the escalation / approval card | comparison, escalation, approval gate |
 | 3 | "Switch the app so it only proposes a plan, then run the same check." | tester switches to Manual and reads the plan | autonomy control |
 | 4 | "Check whether the contract requires insurance." | correct verdict with evidence | requirement check |
-| 5 | Facilitator runs `make break-search` (or `docker compose exec mcp ...`, see Makefile), then: "Ask the payment date again." | tester understands the failure card without help; `make fix-tools` afterwards | graceful failure |
+| 5 | Facilitator breaks the search tool (`docker compose exec mcp python -c "import json; open('/srv/data/faults.json','w').write(json.dumps({'search_document':'error'}))"`, or `make break-search`), then: "Ask the payment date again." | tester understands the failure card without help; fix with `docker compose exec mcp rm -f /srv/data/faults.json` (`make fix-tools`) afterwards | graceful failure |
 
 Record per task: success (yes / partly / no), time to complete, whether the tester asked for help, and one quote.
 
@@ -49,7 +52,7 @@ Record straight into the facilitator sheets instead of (or as well as) the table
 
 ```powershell
 python -m evaluation.user_study template      # evaluation/user_study/sessions.csv and sus.csv (never overwrites)
-python -m evaluation.user_study report --model ollama/llama3.2:3b   # validate + score -> results/user_study_<stamp>.json
+python -m evaluation.user_study report --model ollama/qwen2.5:3b --prompt-version v3   # validate + score -> results/user_study_<stamp>.json
 ```
 
 `sessions.csv` has one row per tester and task: `mode` = `app` (tasks 1-5 above, `success` yes / partly / no) or
@@ -69,7 +72,7 @@ bar is met, and never fills in missing testers. It prints the table below ready 
 | T5 | | | | | | | | |
 | **Mean** | | | | | | | | |
 
-Model: ____  Prompt version: ____  Date: ____
+Model: ollama/qwen2.5:3b  Prompt version: v3  Date: ____
 
 Turn the three most common problems into issues (and, where they come from real traces, into C11 root-cause
 analyses).

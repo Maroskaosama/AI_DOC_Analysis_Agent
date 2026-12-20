@@ -194,38 +194,87 @@ python -m evaluation.llm_judge kappa --verdicts "evaluation\judge\verdicts_${SLU
 
 Below 0.6: `evaluation\judge\README.md` (judge prompt v2, fresh samples with `--seed 43`).
 
-## M8. User study, 5 testers (C3), 30-40 min each
+## M8. User study, 5 testers (C3), 30-40 min each — laptop, Docker, no GPU
 
-The C1 manual tasks are already measured (`evaluation\user_study\c1_baseline.csv`); testers T1-T4 should not
-repeat them. Run the app with the frozen configuration:
+Materials (participant sheet, task card, facilitator script, recording sheet, SUS): `docs/user_study.md` and the
+project's `study_materials/C3_final/` folder. The C1 manual tasks are already measured
+(`evaluation\user_study\c1_baseline.csv`); nobody repeats them. Codes T1-T5 only, no names in any file.
+
+**Once, before the first tester** (in the `aidoc-pr23` checkout from S0; the compose default is the frozen
+configuration: Qwen 2.5 3B, prompt v3, BM25 + title, guards on, sandboxed parsing):
 
 ```powershell
-$env:LLM_MODEL = $MODEL; docker compose up -d --build
-python -m evaluation.user_study template          # never overwrites
-# fill sessions.csv (mode app, tasks 1-5) and sus.csv (q1..q10), codes T1..T5, no names
-python -m evaluation.user_study report --model $MODEL --prompt-version $PV
+# Quit the native Windows Ollama app and its tray icon first (port 11434).
+cd ..\aidoc-pr23; .\.venv\Scripts\Activate.ps1
+git fetch origin; git checkout -q claude/project-thread-zrt1fx; git pull -q
+git status --porcelain                                   # must print nothing
+$env:LLM_MODEL = "ollama/qwen2.5:3b"; Remove-Item Env:PROMPT_VERSION -ErrorAction SilentlyContinue
+docker compose up -d --build                             # first start pulls the model (~2 GB)
+docker compose ps                                        # app, mcp, ollama running (shown "healthy" once #21 is merged); ollama-pull exited 0
+docker compose exec -T app python -c "from common.config import get_settings as g; s=g(); print(s.llm_model, s.prompt_version)"
+#   -> ollama/qwen2.5:3b v3
+docker compose exec -T app python -m scripts.smoke_qa    # warms the model (30-60 s on CPU); prints a cited answer
+docker compose exec mcp rm -f /srv/data/faults.json      # no tool left broken
+python -m evaluation.user_study template                 # sessions.csv / sus.csv; never overwrites (already there: fine)
 ```
 
-## M9. 300 simulated sessions and 4 alerts firing (must-have, C10), ~20 min, fake model
-
-Fake model on purpose: the must-have is the traffic and the live stack, and the alerts react to the same metrics
-whatever the model. Run it just before the demo so Grafana holds fresh data, then screenshot the dashboards and
-Alerting > Alert rules.
+**Per tester** (facilitator script in `study_materials/C3_final/3_facilitator_script.pdf`): open
+http://localhost:8501 in a fresh browser window, hand over the four files from
+`study_materials/C3_final/files_for_the_app/`, read tasks 1-4 aloud. Before task 5 break the search tool, and fix
+it right after:
 
 ```powershell
-docker compose up -d otel-lgtm
+docker compose exec mcp python -c "import json; open('/srv/data/faults.json','w').write(json.dumps({'search_document':'error'}))"
+# ... task 5: "Ask the payment date again." ...
+docker compose exec mcp rm -f /srv/data/faults.json
+```
+
+Then the SUS sheet. Copy the recording sheet into `evaluation\user_study\sessions.csv` (one row per task,
+`mode` = `app`, `task` = 1-5, `success` = yes / partly / no, `seconds`, `asked_help` = yes / no, a short `quote`,
+`found` and `false_alarms` left empty) and the SUS answers into `sus.csv` (q1..q10, 1-5).
+
+**After the fifth tester:**
+
+```powershell
+python -m evaluation.user_study report --model ollama/qwen2.5:3b --prompt-version v3
+#   validates (codes only, no e-mails/phones), scores SUS and task success, says whether the 5-tester bar is met,
+#   writes results\user_study_<stamp>.json ("kind": "human"); never fills in a missing tester
+```
+
+Upload the two CSVs and the results file to the thread; Claude commits them and fills `docs/user_study.md`.
+
+## M9. 300 simulated sessions, drift, and 4 alerts firing (must-have, C10), ~25 min, fake model — laptop
+
+Fake model on purpose: the must-have is the traffic and the live stack; the alerts react to the same metrics
+whatever the model. Run it just before the demo (and once now, for the screenshots). Every run gets its own
+`--run-id` with today's date, because the Phase 3 files of the same scenarios already exist and scripts refuse to
+overwrite them.
+
+```powershell
+cd ..\aidoc-pr23; .\.venv\Scripts\Activate.ps1
+docker compose up -d otel-lgtm                           # or the full stack from M8
 $env:OTEL_EXPORTER_OTLP_ENDPOINT = "http://localhost:4318"; $env:OTEL_METRIC_EXPORT_INTERVAL = "5000"
-python -m simulator.run --seed 42 --quiet --sessions 300 --fault-rate 0.15 --concurrency 4 --phase 1 --run-id sim_demo_phase1_fake_seed42
-python -m simulator.run --seed 42 --quiet --scenario tool-errors --sessions 120 --concurrency 4
+$D = Get-Date -Format yyyyMMdd
+# 1. 300 sessions with injected faults (must-have), then phase 2 with PSI/KS drift against it
+python -m simulator.run --seed 42 --quiet --sessions 300 --fault-rate 0.15 --concurrency 4 --phase 1 --run-id "sim_m9_phase1_fake_seed42_$D"
+python -m simulator.run --seed 42 --quiet --sessions 300 --fault-rate 0.15 --concurrency 4 --phase 2 --run-id "sim_m9_phase2_fake_seed42_$D" `
+  --reference "results\simulated\sim_m9_phase1_fake_seed42_$D.json"
+python -m scripts.grafana_check                          # every dashboard panel has data
+# 2. The four alerts, one at a time (each waits until Grafana shows it firing)
+python -m simulator.run --seed 42 --quiet --scenario tool-errors --sessions 120 --concurrency 4 --run-id "sim_m9_tool-errors_$D"
 python -m scripts.grafana_check --skip-dashboards --wait-firing aidoc-tool-error-rate --timeout 300
-python -m simulator.run --seed 42 --quiet --scenario escalation-spike --sessions 500 --concurrency 2
+python -m simulator.run --seed 42 --quiet --scenario escalation-spike --sessions 500 --concurrency 2 --run-id "sim_m9_escalation-spike_$D"
 python -m scripts.grafana_check --skip-dashboards --wait-firing aidoc-escalation-spike --timeout 300
-python -m simulator.run --seed 42 --quiet --scenario latency --sessions 40 --concurrency 20
+python -m simulator.run --seed 42 --quiet --scenario latency --sessions 40 --concurrency 20 --run-id "sim_m9_latency_$D"
 python -m scripts.grafana_check --skip-dashboards --wait-firing aidoc-task-latency-p95 --timeout 300
-python -m simulator.run --seed 42 --quiet --scenario injection --sessions 30
+python -m simulator.run --seed 42 --quiet --scenario injection --sessions 30 --run-id "sim_m9_injection_$D"
 python -m scripts.grafana_check --skip-dashboards --wait-firing aidoc-injection-attempts --timeout 300
-python -m scripts.grafana_check
 ```
+
+Screenshots (http://localhost:3000, admin / admin, time range "Last 30 minutes"), saved as
+`docs\screenshots\m9\<name>.png`: `overview`, `tools`, `llm`, `security`, `experiments` (drift panel) and
+`alerts` (Alerting > Alert rules with all four firing). Upload the PNGs and the `results\simulated\sim_m9_*` files
+to the thread. If an alert does not fire within 5 minutes, rerun only its scenario with a new `--run-id`.
 
 ## M10. Final held-out run, v1 and the chosen prompt, 5 runs each (C7, C9), overnight
 

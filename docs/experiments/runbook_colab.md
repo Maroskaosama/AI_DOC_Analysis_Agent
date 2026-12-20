@@ -1,5 +1,7 @@
 # Remaining experiments on Google Colab (M4-M10), with Drive checkpoints
 
+> No Colab GPU left? The same runs on any NVIDIA machine or the laptop CPU: [`runbook_portable.md`](runbook_portable.md).
+
 Replaces the PowerShell commands of `runbook_windows.md` for every **model run** from M4 on. M8 (user study, the
 app in `docker compose`) and M9 (simulator into Grafana, fake model) need Docker, which Colab does not have: they
 stay on the laptop, commands in `runbook_windows.md`.
