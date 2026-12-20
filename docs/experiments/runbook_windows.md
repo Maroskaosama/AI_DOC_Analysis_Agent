@@ -248,6 +248,10 @@ Upload the two CSVs and the results file to the thread; Claude commits them and 
 
 ## M9. 300 simulated sessions, drift, and 4 alerts firing (must-have, C10), ~25 min, fake model — laptop
 
+> Dec 20: phase 1 and phase 2 done and verified (`docs/experiments/m9_simulation.md`, run id suffix
+> `20261220_085944`); do not rerun them. Left: `grafana_check`, the four alerts, the screenshots. For the alert
+> runs keep `$D` as any new date stamp; their run ids are new files.
+
 Fake model on purpose: the must-have is the traffic and the live stack; the alerts react to the same metrics
 whatever the model. Run it just before the demo (and once now, for the screenshots). Every run gets its own
 `--run-id` with today's date, because the Phase 3 files of the same scenarios already exist and scripts refuse to
@@ -257,6 +261,9 @@ overwrite them.
 cd ..\aidoc-pr23; .\.venv\Scripts\Activate.ps1
 docker compose up -d otel-lgtm                           # or the full stack from M8
 $env:OTEL_EXPORTER_OTLP_ENDPOINT = "http://localhost:4318"; $env:OTEL_METRIC_EXPORT_INTERVAL = "5000"
+# Short fake-model timeouts: a value left in the shell replaces them (phase 1/2 on Dec 20 ran with 600 s, see
+# docs/experiments/m9_simulation.md). The simulator now warns if one is set.
+Remove-Item Env:LLM_TOOL_TIMEOUT_S, Env:TOOL_TIMEOUT_S, Env:FAULT_TIMEOUT_EXTRA_S -ErrorAction SilentlyContinue
 $D = Get-Date -Format yyyyMMdd
 # 1. 300 sessions with injected faults (must-have), then phase 2 with PSI/KS drift against it
 python -m simulator.run --seed 42 --quiet --sessions 300 --fault-rate 0.15 --concurrency 4 --phase 1 --run-id "sim_m9_phase1_fake_seed42_$D"

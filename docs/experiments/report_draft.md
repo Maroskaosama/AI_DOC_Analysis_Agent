@@ -264,6 +264,17 @@ show the 3B judge below target. There is no valid human label set yet, C9 is not
 a fresh, independent attempt with an acceptance check (at least 18 of 20 known-wrong answers failed) is required. Details:
 `docs/experiments/m7_judge_kappa.md`; numbers: `python -m scripts.m7_kappa_analysis`.
 
+### 3.9e Monitoring under simulated traffic (M9, C10)
+Two runs of 300 simulated sessions each on the fake model (commit `843a321`, seed 42, 15% injected faults), a
+reference mix and a deliberately drifted mix. The drift detector flagged the change: PSI 0.439 (workflow mix),
+0.537 (documents per request) and 0.398 (document length), page count stable (0.091); KS on latency (0.187,
+p = 0.00005), confidence (0.260) and tokens (0.267). All summaries and the drift report recompute from the session
+records. These runs test the monitoring pipeline, not model quality: every number comes from the deterministic
+stand-in model. The injected tool timeouts ran with a 600 s deadline inherited from the shell instead of the
+simulator's 2 s, so 17 sessions took 30-60 minutes. Their outcomes are the same either way, and without them the
+latency drift is unchanged (KS 0.188). Alerts firing and the dashboard screenshots are pending. Details:
+`docs/experiments/m9_simulation.md`; figure `c10_m9_drift_psi.svg`.
+
 ### 3.9c Learning (Q5)
 Unchanged from `evaluation/README.md` (Phase 2); the held-out before/after is M10. Remaining experiments, prioritized: `docs/experiments/runbook_windows.md`. C1/C2/C6 together:
 `docs/experiments/results_consolidated.md`.
@@ -306,6 +317,6 @@ touched.
    on the final code.
 3. Done: M3 (92.5%), ADR 0004 and ADR 0005 accepted, RCA 0008.
 4. ~~Prompt v3 against v1 on dev (M4), then freeze~~: done Dec 19, v3 frozen. DOC_009 diagnostics (D1-D2) optional. Commands: `docs/experiments/runbook_colab.md`.
-5. ~~Ablation (M5)~~: done Dec 20, single agent kept. ~~Red team (M6)~~ done. Judge kappa (M7): round 1 κ 0.00, not met; round 2 (rubric v2, seed 43) to run. User study, simulator screenshots (M8-M9).
+5. ~~Ablation (M5)~~: done Dec 20, single agent kept. ~~Red team (M6)~~ done. Judge kappa (M7): round 1 κ 0.00, not met; round 2 (rubric v2, seed 43) to run. User study (M8). M9: 2 × 300 sessions done Dec 20; alerts and screenshots pending.
 6. After the merge: held-out v1 vs the chosen prompt, 5 runs per case; reported, never used to change a choice
    (M10).

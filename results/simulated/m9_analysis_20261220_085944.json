@@ -1,0 +1,424 @@
+{
+  "command": "python -m scripts.m9_sim_analysis",
+  "kind": "simulated",
+  "note": "Fake model: checks the monitoring pipeline (traffic, faults, drift detection), never Qwen accuracy.",
+  "files": {
+    "phase1": {
+      "run_id": "sim_m9_phase1_fake_seed42_20261220_085944",
+      "kind": "simulated",
+      "model": "fake",
+      "seed": 42,
+      "phase": 1,
+      "git": {
+        "commit": "843a3210ca63e9513cac544e5f29c032ed8dc35d",
+        "dirty": false
+      },
+      "wall_time_s": 7448.8,
+      "command": "python -m simulator.run --model fake --seed 42 --quiet --sessions 300 --fault-rate 0.15 --concurrency 4 --phase 1 --run-id sim_m9_phase1_fake_seed42_20261220_085944",
+      "sessions": 300,
+      "unique_sessions": 300,
+      "unique_traces": 300,
+      "summary_recomputed_equals_file": true,
+      "summary": {
+        "sessions": 300,
+        "faulty_sessions": 61,
+        "fault_counts": {
+          "tool_timeout": 6,
+          "tool_error": 8,
+          "malformed_file": 12,
+          "injected_prompt": 20,
+          "llm_slow": 15
+        },
+        "workflows": {
+          "compare": 75,
+          "extract": 44,
+          "qa": 117,
+          "verify": 64
+        },
+        "statuses": {
+          "answered": 189,
+          "escalated": 37,
+          "failed": 36,
+          "guard_stop": 20,
+          "not_found": 18
+        },
+        "outcomes": {
+          "pass": 186,
+          "wrong_answer": 108,
+          "infra_failure": 6
+        },
+        "escalation_rate": 0.263,
+        "online_pass_rate": 0.62,
+        "online_pass_rate_clean": 0.736,
+        "online_pass_rate_faulty": 0.164,
+        "latency_p50_s": 1.421,
+        "latency_p95_s": 9.498,
+        "mean_tokens": 992.1,
+        "shadow": {
+          "runs": 64,
+          "prompt_version": "v2",
+          "primary_pass_rate": 0.625,
+          "shadow_pass_rate": 0.656,
+          "agreement": 0.969,
+          "primary_only_pass": 0,
+          "shadow_only_pass": 2
+        }
+      },
+      "plan": {
+        "sessions": 300,
+        "mismatches": [],
+        "matches_plan": true
+      },
+      "tool_timeouts": {
+        "sessions_with_tool_timeout": 6,
+        "recorded_timeout_s_by_tool": {
+          "extract_fields": [
+            600.0
+          ],
+          "check_requirements": [
+            600.0
+          ]
+        },
+        "intended_simulator_timeouts": {
+          "TOOL_TIMEOUT_S": 1.0,
+          "LLM_TOOL_TIMEOUT_S": 2.0,
+          "FAULT_TIMEOUT_EXTRA_S": 0.5
+        },
+        "sessions": [
+          {
+            "session": 55,
+            "scenario": "extraction",
+            "status": "failed",
+            "outcome": "infra_failure",
+            "latency_s": 1804.227,
+            "timed_out_calls": 1,
+            "recorded_timeout_s": [
+              600.0
+            ]
+          },
+          {
+            "session": 154,
+            "scenario": "invoice_comparison",
+            "status": "failed",
+            "outcome": "infra_failure",
+            "latency_s": 3607.524,
+            "timed_out_calls": 2,
+            "recorded_timeout_s": [
+              600.0
+            ]
+          },
+          {
+            "session": 158,
+            "scenario": "invoice_comparison",
+            "status": "failed",
+            "outcome": "infra_failure",
+            "latency_s": 3613.703,
+            "timed_out_calls": 2,
+            "recorded_timeout_s": [
+              600.0
+            ]
+          },
+          {
+            "session": 176,
+            "scenario": "extraction",
+            "status": "failed",
+            "outcome": "infra_failure",
+            "latency_s": 1803.428,
+            "timed_out_calls": 1,
+            "recorded_timeout_s": [
+              600.0
+            ]
+          },
+          {
+            "session": 215,
+            "scenario": "invoice_comparison",
+            "status": "failed",
+            "outcome": "infra_failure",
+            "latency_s": 3613.129,
+            "timed_out_calls": 2,
+            "recorded_timeout_s": [
+              600.0
+            ]
+          },
+          {
+            "session": 255,
+            "scenario": "requirement_check",
+            "status": "failed",
+            "outcome": "infra_failure",
+            "latency_s": 1806.114,
+            "timed_out_calls": 1,
+            "recorded_timeout_s": [
+              600.0
+            ]
+          }
+        ],
+        "session_seconds_total": 16955.6,
+        "session_seconds_in_tool_timeout_sessions": 16248.1,
+        "share_of_session_seconds": 0.9583,
+        "max_latency_other_sessions_s": 16.893,
+        "outcomes_of_tool_timeout_sessions": {
+          "infra_failure": 6
+        }
+      }
+    },
+    "phase2": {
+      "run_id": "sim_m9_phase2_fake_seed42_20261220_085944",
+      "kind": "simulated",
+      "model": "fake",
+      "seed": 42,
+      "phase": 2,
+      "git": {
+        "commit": "843a3210ca63e9513cac544e5f29c032ed8dc35d",
+        "dirty": false
+      },
+      "wall_time_s": 11153.0,
+      "command": "python -m simulator.run --model fake --seed 42 --sessions 300 --fault-rate 0.15 --concurrency 4 --phase 2 --run-id sim_m9_phase2_fake_seed42_20261220_085944 --reference results\\simulated\\sim_m9_phase1_fake_seed42_20261220_085944.json",
+      "sessions": 300,
+      "unique_sessions": 300,
+      "unique_traces": 300,
+      "summary_recomputed_equals_file": true,
+      "summary": {
+        "sessions": 300,
+        "faulty_sessions": 42,
+        "fault_counts": {
+          "tool_timeout": 11,
+          "tool_error": 7,
+          "malformed_file": 9,
+          "injected_prompt": 8,
+          "llm_slow": 7
+        },
+        "workflows": {
+          "compare": 156,
+          "extract": 42,
+          "qa": 57,
+          "verify": 45
+        },
+        "statuses": {
+          "answered": 137,
+          "escalated": 112,
+          "failed": 24,
+          "guard_stop": 8,
+          "not_found": 19
+        },
+        "outcomes": {
+          "pass": 207,
+          "wrong_answer": 82,
+          "infra_failure": 11
+        },
+        "escalation_rate": 0.47,
+        "online_pass_rate": 0.69,
+        "online_pass_rate_clean": 0.787,
+        "online_pass_rate_faulty": 0.095,
+        "latency_p50_s": 2.776,
+        "latency_p95_s": 13.676,
+        "mean_tokens": 1283.1,
+        "shadow": {
+          "runs": 64,
+          "prompt_version": "v2",
+          "primary_pass_rate": 0.766,
+          "shadow_pass_rate": 0.812,
+          "agreement": 0.953,
+          "primary_only_pass": 0,
+          "shadow_only_pass": 3
+        }
+      },
+      "plan": {
+        "sessions": 300,
+        "mismatches": [
+          26,
+          109
+        ],
+        "matches_plan": false
+      },
+      "tool_timeouts": {
+        "sessions_with_tool_timeout": 11,
+        "recorded_timeout_s_by_tool": {
+          "extract_fields": [
+            600.0
+          ],
+          "check_requirements": [
+            600.0
+          ]
+        },
+        "intended_simulator_timeouts": {
+          "TOOL_TIMEOUT_S": 1.0,
+          "LLM_TOOL_TIMEOUT_S": 2.0,
+          "FAULT_TIMEOUT_EXTRA_S": 0.5
+        },
+        "sessions": [
+          {
+            "session": 128,
+            "scenario": "invoice_comparison",
+            "status": "failed",
+            "outcome": "infra_failure",
+            "latency_s": 3616.853,
+            "timed_out_calls": 2,
+            "recorded_timeout_s": [
+              600.0
+            ]
+          },
+          {
+            "session": 181,
+            "scenario": "invoice_comparison",
+            "status": "failed",
+            "outcome": "infra_failure",
+            "latency_s": 3618.334,
+            "timed_out_calls": 2,
+            "recorded_timeout_s": [
+              600.0
+            ]
+          },
+          {
+            "session": 200,
+            "scenario": "requirement_check",
+            "status": "failed",
+            "outcome": "infra_failure",
+            "latency_s": 1804.744,
+            "timed_out_calls": 1,
+            "recorded_timeout_s": [
+              600.0
+            ]
+          },
+          {
+            "session": 203,
+            "scenario": "invoice_comparison",
+            "status": "failed",
+            "outcome": "infra_failure",
+            "latency_s": 3610.235,
+            "timed_out_calls": 2,
+            "recorded_timeout_s": [
+              600.0
+            ]
+          },
+          {
+            "session": 205,
+            "scenario": "extraction",
+            "status": "failed",
+            "outcome": "infra_failure",
+            "latency_s": 1804.705,
+            "timed_out_calls": 1,
+            "recorded_timeout_s": [
+              600.0
+            ]
+          },
+          {
+            "session": 233,
+            "scenario": "invoice_comparison",
+            "status": "answered",
+            "outcome": "wrong_answer",
+            "latency_s": 3.339,
+            "timed_out_calls": 0,
+            "recorded_timeout_s": []
+          },
+          {
+            "session": 238,
+            "scenario": "invoice_comparison",
+            "status": "failed",
+            "outcome": "infra_failure",
+            "latency_s": 3609.39,
+            "timed_out_calls": 2,
+            "recorded_timeout_s": [
+              600.0
+            ]
+          },
+          {
+            "session": 240,
+            "scenario": "invoice_comparison",
+            "status": "failed",
+            "outcome": "infra_failure",
+            "latency_s": 3607.733,
+            "timed_out_calls": 2,
+            "recorded_timeout_s": [
+              600.0
+            ]
+          },
+          {
+            "session": 241,
+            "scenario": "invoice_comparison",
+            "status": "failed",
+            "outcome": "infra_failure",
+            "latency_s": 3607.416,
+            "timed_out_calls": 2,
+            "recorded_timeout_s": [
+              600.0
+            ]
+          },
+          {
+            "session": 257,
+            "scenario": "requirement_check",
+            "status": "failed",
+            "outcome": "infra_failure",
+            "latency_s": 1804.168,
+            "timed_out_calls": 1,
+            "recorded_timeout_s": [
+              600.0
+            ]
+          },
+          {
+            "session": 283,
+            "scenario": "invoice_comparison",
+            "status": "failed",
+            "outcome": "infra_failure",
+            "latency_s": 3609.138,
+            "timed_out_calls": 2,
+            "recorded_timeout_s": [
+              600.0
+            ]
+          }
+        ],
+        "session_seconds_total": 31692.0,
+        "session_seconds_in_tool_timeout_sessions": 30696.1,
+        "share_of_session_seconds": 0.9686,
+        "max_latency_other_sessions_s": 18.832,
+        "outcomes_of_tool_timeout_sessions": {
+          "infra_failure": 10,
+          "wrong_answer": 1
+        }
+      }
+    }
+  },
+  "drift_recomputed_equals_file": true,
+  "drift": {
+    "psi": {
+      "workflow": 0.439,
+      "n_docs": 0.5366,
+      "pages_bucket": 0.0912,
+      "chars_bucket": 0.3982
+    },
+    "ks": {
+      "latency_s": {
+        "ks_stat": 0.1867,
+        "p_value": 4.6e-05
+      },
+      "confidence": {
+        "ks_stat": 0.26,
+        "p_value": 0.0
+      },
+      "tokens": {
+        "ks_stat": 0.2667,
+        "p_value": 0.0
+      }
+    },
+    "drift_detected": true
+  },
+  "latency_without_tool_timeout_sessions": {
+    "note": "sensitivity check only: the tool_timeout sessions removed from both phases",
+    "n": [
+      294,
+      289
+    ],
+    "phase1": {
+      "latency_p50_s": 1.234,
+      "latency_p95_s": 7.046
+    },
+    "phase2": {
+      "latency_p50_s": 2.376,
+      "latency_p95_s": 11.001
+    },
+    "latency_ks": {
+      "ks_stat": 0.1875,
+      "p_value": 5.7e-05,
+      "drift": true
+    }
+  }
+}

@@ -19,7 +19,7 @@ nobody changes the production configuration. Experiments that are already done a
 | M6 red team | C12 | done (custom suite 0/30 off and on; DeepTeam reviewed, RCA 0009) | `results/security/`, `docs/phase4_security.md` |
 | M7 LLM judge vs humans | C9 | **not satisfied.** Judge runs done. No valid human label set yet: round 1 sheets all pass (κ 0.00, degenerate); round 2 attempt 1 rejected (all pass on 20 known-wrong answers). Next: attempt `r2c` | `docs/experiments/m7_judge_kappa.md` |
 | M8 user study, 5 testers | C3 | **not started** (`evaluation/user_study/sessions.csv` and `sus.csv` hold only their header) | kit: `docs/user_study_kit/`, `docs/user_study.md` |
-| M9 300 sessions + 4 alerts + screenshots | must-have, C10 | **in progress, not complete.** Phase 1 done; phase 2 running on Maro's laptop (245/300 at 10:28 UTC); alerts and screenshots not done yet; no M9 file received yet | section 4 |
+| M9 300 sessions + 4 alerts + screenshots | must-have, C10 | **in progress, not complete.** Phase 1 and phase 2 done, verified and committed (drift detected as designed; injected timeouts ran with an inherited 600 s deadline, outcomes unaffected). Grafana check, the four alerts and the screenshots are pending | section 6, `docs/experiments/m9_simulation.md` |
 | M10 held-out, v1 vs v3, 5 runs | C7, C9 | not started; only after the merges | section 5 |
 | CI-blocks-regression demo PR | C9 | team opens it after the merges (team decision) | `scripts/demo/ci_regression.patch` |
 
@@ -115,9 +115,11 @@ python -m evaluation.user_study report --model ollama/qwen2.5:3b --prompt-versio
 
 ## 6. M9: Maro's laptop (in progress)
 
-Remaining, in the `aidoc-pr23` folder with the same `$D` date as phase 1 (commands in
-`docs/experiments/runbook_windows.md`, section M9):
-1. Let phase 2 finish (300/300). Do not restart phase 1.
+Phase 1 and phase 2 are done and verified (`docs/experiments/m9_simulation.md`); do not rerun them. Remaining, in
+the `aidoc-pr23` folder (commands in `docs/experiments/runbook_windows.md`, section M9), in a **new PowerShell
+window** or after `Remove-Item Env:LLM_TOOL_TIMEOUT_S, Env:TOOL_TIMEOUT_S, Env:FAULT_TIMEOUT_EXTRA_S -ErrorAction SilentlyContinue`,
+so the alert runs use the short fake-model timeouts:
+1. `git pull` (the simulator now warns about inherited timeouts and records them).
 2. `python -m scripts.grafana_check` (every dashboard panel has data).
 3. The four alert scenarios, one at a time, each followed by its `--wait-firing` check.
 4. Screenshots in `docs\screenshots\m9\`: `overview`, `tools`, `llm`, `security`, `experiments`, `alerts`.
@@ -139,7 +141,7 @@ Upload every file unchanged to the project thread, or push only these new files 
 | --- | --- |
 | M7 r2c | `evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_r2c_A.csv`, `_r2c_B.csv`, both `_procedure.txt` notes, `results/judge_kappa_analysis_ollama-qwen2.5-3b_seed43_mixed_v2_r2c.json`, and `results/judge_kappa_ollama-qwen2.5-3b_<timestamp>.json` if both sheets were accepted |
 | M8 | `evaluation/user_study/sessions.csv`, `sus.csv`, `results/user_study_<stamp>.json` |
-| M9 | `results/simulated/sim_m9_phase1_fake_seed42_<D>.json`, `sim_m9_phase2_fake_seed42_<D>.json`, `sim_m9_tool-errors_<D>.json`, `sim_m9_escalation-spike_<D>.json`, `sim_m9_latency_<D>.json`, `sim_m9_injection_<D>.json`, the six PNGs in `docs/screenshots/m9/` |
+| M9 | received: phase 1 and phase 2 (`..._20261220_085944`). Still needed: `sim_m9_tool-errors_<D>.json`, `sim_m9_escalation-spike_<D>.json`, `sim_m9_latency_<D>.json`, `sim_m9_injection_<D>.json`, the six PNGs in `docs/screenshots/m9/` |
 | M10 | the `results/learning_*` file and both arms' run files it names |
 
 ## 9. Rules that apply to everyone

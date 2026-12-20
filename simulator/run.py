@@ -276,9 +276,14 @@ def configure(model: str, mcp: str, data_dir: Path | None, sim_timeouts: bool) -
     if sim_timeouts and model == "fake":
         # An injected timeout costs ~1.5 s per attempt instead of 20 s (2 min for model tools). Only for the
         # fake model: real parsing and real model calls need the configured timeouts, or healthy calls time out.
-        os.environ.setdefault("TOOL_TIMEOUT_S", "1")
-        os.environ.setdefault("FAULT_TIMEOUT_EXTRA_S", "0.5")
-        os.environ.setdefault("LLM_TOOL_TIMEOUT_S", "2")
+        # A value already set in the shell wins (setdefault), so warn: an inherited LLM_TOOL_TIMEOUT_S=600 made
+        # each injected timeout cost 30 min in M9 phase 1/2 (docs/experiments/m9_simulation.md).
+        for key, short in (("TOOL_TIMEOUT_S", "1"), ("FAULT_TIMEOUT_EXTRA_S", "0.5"), ("LLM_TOOL_TIMEOUT_S", "2")):
+            if os.environ.get(key, short) != short:
+                print(f"WARNING: {key}={os.environ[key]} is set in this shell and replaces the simulator's {short}; "
+                      f"injected timeouts will take that long. Remove it for the intended short runs "
+                      f"(PowerShell: Remove-Item Env:{key})", file=sys.stderr, flush=True)
+            os.environ.setdefault(key, short)
     if mcp == "inprocess":
         data_dir = data_dir or Path(tempfile.mkdtemp(prefix="aidoc_sim_"))
         os.environ["DATA_DIR"] = str(data_dir)
@@ -446,6 +451,8 @@ def run(args: argparse.Namespace) -> dict:
         "created_at": stamp.isoformat(timespec="seconds"), "wall_time_s": round(time.perf_counter() - started, 1),
         "command": "python -m simulator.run " + " ".join(a for a in sys.argv[1:] if a != "--resume"),
         "git": git_info(), "resumed": ckpt.resumed,
+        "timeouts": {"tool_timeout_s": s.tool_timeout_s, "llm_tool_timeout_s": s.llm_tool_timeout_s,
+                     "fault_timeout_extra_s": s.fault_timeout_extra_s},  # effective values (env can override)
         "summary": summary, "sessions": results,
     }
     if args.reference:
