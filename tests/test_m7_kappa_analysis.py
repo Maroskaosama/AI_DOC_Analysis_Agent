@@ -27,3 +27,47 @@ def test_varied_raters_match_textbook_kappa():
     b = ["pass"] * 20 + ["pass"] * 5 + ["fail"] * 10 + ["fail"] * 15
     s = pair_stats(a, b)  # po = 0.7, pe = 0.6*0.5 + 0.4*0.5 = 0.5
     assert s["agreement"] == 0.7 and s["kappa"] == 0.4 and s["kappa_tool_value"] == 0.4
+
+
+def _samples():
+    base = {"evidence": ["INVOICE INV-1\nBuyer: Pharos University\nTotal: 100.00 EGP"], "citations": ["x p.1"]}
+    rows = [{**base, "sample_id": f"J{i:03d}", "doc": "inv_01.pdf", "field": "buyer", "question": "Who is the buyer?",
+             "reference": "Pharos University", "forms": ["Pharos University"], "answer": "Pharos University",
+             "status": "answered"} for i in range(1, 9)]
+    rows.append({**base, "sample_id": "J009", "doc": "inv_01.pdf", "field": None, "question": "Who signed inv_01.pdf?",
+                 "reference": "NOT IN DOCUMENT", "forms": [], "answer": None, "status": "not_found"})
+    return rows
+
+
+def test_perturb_is_seeded_wrong_and_blind(tmp_path):
+    from evaluation import llm_judge as J
+
+    s = _samples()
+    a, b = J.perturb_samples(s, 4, 43), J.perturb_samples(s, 4, 43)
+    assert a == b and sum(x["perturbed"] for x in a) == 4
+    for x in a:
+        if x["perturbed"]:
+            assert J.rule_judge(x)["verdict"] == "fail" and x["answer"] != x["original_answer"]
+            assert x["evidence"] == s[0]["evidence"]
+        else:
+            assert x["answer"] == next(o for o in s if o["sample_id"] == x["sample_id"])["answer"]
+    sheet = tmp_path / "x.csv"
+    J.write_label_sheet(sheet, a)
+    head = sheet.read_text().splitlines()[0]
+    assert "perturbed" not in head and "original" not in head
+
+
+def test_perturb_command_never_replaces(tmp_path):
+    import json
+
+    import pytest
+
+    from evaluation import llm_judge as J
+
+    src = tmp_path / "samples_m_seed43.jsonl"
+    src.write_text("".join(json.dumps(r) + "\n" for r in _samples()))
+    J.main(["perturb", "--samples", str(src), "--n", "3"])
+    assert (tmp_path / "samples_m_seed43_mixed.jsonl").exists()
+    assert (tmp_path / "labels" / "m_seed43_mixed_A.csv").exists() and (tmp_path / "labels" / "m_seed43_mixed_B.csv").exists()
+    with pytest.raises(SystemExit):
+        J.main(["perturb", "--samples", str(src), "--n", "3"])

@@ -45,28 +45,36 @@ make judge-sample MODEL=ollama/qwen2.5:3b          # 60 answers to questions ove
 3. If the lowest judge-vs-human kappa is below 0.6: write `prompt_v2.md` (tighter rubric), sample **fresh**
    outputs with another seed (`SEED=43`), relabel, rerun. Never tune the rubric on the items used to report kappa.
 
-## Round 2 (seed 43, rubric v2) — the exact commands
+## Round 2 (seed 43, rubric v2, with known-wrong answers) — the exact commands
+
+Team decision (Dec 20): round 1 had no human "fail", so kappa could not measure the judge. Round 2 replaces 20 of
+the 60 fresh answers, chosen with seed 43, by a wrong value (`perturb`): an answerable item gets the same field's
+value from another DEV document, in the original answer's format; an unanswerable item gets a fabricated value.
+Evidence stays as cited. The sheets and the judge cannot tell which answers were replaced; the samples file
+records it (`perturbed`, `original_answer`) for the analysis. The 20 replaced answers are wrong by construction,
+so every rater should fail them; the kappa is over all 60.
 
 Same commands in bash and PowerShell, from the repo root with Ollama serving `qwen2.5:3b` (append-only: each
 refuses to replace an existing file):
 
 ```bash
-python -m evaluation.llm_judge sample --model ollama/qwen2.5:3b --seed 43
-#  -> evaluation/judge/samples_ollama-qwen2.5-3b_seed43.jsonl and labels/ollama-qwen2.5-3b_seed43_A.csv, _B.csv
-#  two people label one sheet each, separately, by hand:
-python -m evaluation.llm_judge label --sheet evaluation/judge/labels/ollama-qwen2.5-3b_seed43_A.csv
-python -m evaluation.llm_judge label --sheet evaluation/judge/labels/ollama-qwen2.5-3b_seed43_B.csv
-python -m evaluation.llm_judge judge --samples evaluation/judge/samples_ollama-qwen2.5-3b_seed43.jsonl --judge-model ollama/qwen2.5:3b --prompt-version v2
-#  -> evaluation/judge/verdicts_ollama-qwen2.5-3b_seed43_v2.json
-python -m evaluation.llm_judge kappa --verdicts evaluation/judge/verdicts_ollama-qwen2.5-3b_seed43_v2.json --labels evaluation/judge/labels/ollama-qwen2.5-3b_seed43_A.csv evaluation/judge/labels/ollama-qwen2.5-3b_seed43_B.csv
-python -m scripts.m7_kappa_analysis --samples evaluation/judge/samples_ollama-qwen2.5-3b_seed43.jsonl --verdicts evaluation/judge/verdicts_ollama-qwen2.5-3b_seed43_v2.json --labels evaluation/judge/labels/ollama-qwen2.5-3b_seed43_A.csv evaluation/judge/labels/ollama-qwen2.5-3b_seed43_B.csv --out results/judge_kappa_analysis_ollama-qwen2.5-3b_seed43_v2.json
+python -m evaluation.llm_judge sample --model ollama/qwen2.5:3b --seed 43 --no-sheets
+#  -> evaluation/judge/samples_ollama-qwen2.5-3b_seed43.jsonl (the agent's own answers, kept unchanged)
+python -m evaluation.llm_judge perturb --samples evaluation/judge/samples_ollama-qwen2.5-3b_seed43.jsonl --n 20 --seed 43
+#  -> evaluation/judge/samples_ollama-qwen2.5-3b_seed43_mixed.jsonl and labels/ollama-qwen2.5-3b_seed43_mixed_A.csv, _B.csv
+#  two people label one sheet each, separately, by hand (do not open the samples files):
+python -m evaluation.llm_judge label --sheet evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_A.csv
+python -m evaluation.llm_judge label --sheet evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_B.csv
+python -m evaluation.llm_judge judge --samples evaluation/judge/samples_ollama-qwen2.5-3b_seed43_mixed.jsonl --judge-model ollama/qwen2.5:3b --prompt-version v2
+#  -> evaluation/judge/verdicts_ollama-qwen2.5-3b_seed43_mixed_v2.json
+python -m evaluation.llm_judge kappa --verdicts evaluation/judge/verdicts_ollama-qwen2.5-3b_seed43_mixed_v2.json --labels evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_A.csv evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_B.csv
+python -m scripts.m7_kappa_analysis --samples evaluation/judge/samples_ollama-qwen2.5-3b_seed43_mixed.jsonl --verdicts evaluation/judge/verdicts_ollama-qwen2.5-3b_seed43_mixed_v2.json --labels evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_A.csv evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_B.csv --out results/judge_kappa_analysis_ollama-qwen2.5-3b_seed43_mixed_v2.json
 ```
 
-Never run `prompt_v2` on the seed 42 samples: v2 was written after seeing round 1, so it is reported only on
-fresh items. If the frozen agent is again right on every fresh item, both sheets will again be all pass and κ
-will again be 0 or undefined (`docs/experiments/m7_judge_kappa.md`, section 5).
-
-Commit the samples, both label sheets, the verdicts and the kappa report: the number must regenerate from them.
+Send the two seed 43 samples files, both filled sheets, the verdicts and a short note on the labelling (who, when,
+tool, separately or not, any AI use, any rule questions). Never run `prompt_v2` on the seed 42 samples: v2 was
+written after seeing round 1, so it is reported only on fresh items. The analysis file adds how many of the 20
+known-wrong answers each rater failed.
 
 ## Offline pipeline check
 

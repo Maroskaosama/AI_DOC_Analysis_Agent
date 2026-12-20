@@ -99,14 +99,17 @@ Lowest judge-vs-human κ = 0.00 < 0.6, so:
    not-found rule comes first and treats "(no answer: the assistant said it was not found)" as a pass with no
    evidence needed; date and number format equivalence is spelled out; "supported" covers an excerpt from the
    right document that is cut off before the value, as long as no excerpt shows a different value.
-2. **Fresh samples, seed 43.** The seed 42 items are never used to report v2 and never scored with v2.
+2. **Fresh samples, seed 43, with 20 known-wrong answers.** The seed 42 items are never used to report v2 and
+   never scored with v2.
 3. **Two people label the new sheets separately, by hand**, with the clarified rule (README), and record the
    procedure (section 4).
 4. Judge the new samples with v2 and compute κ. Report whatever comes out.
 
-**Risk for round 2:** if the frozen agent is again correct on all 60 fresh items, both humans will again give
-only "pass" and κ will again be 0 or undefined, whatever the judge does. A sample where some answers are wrong
-is needed for kappa to measure the judge. How to get one is a method decision for the team (see the thread).
+**Known-wrong answers (team decision, Dec 20):** round 1 showed that the frozen agent's answers alone can leave
+the humans with one class. Round 2 therefore replaces 20 of the 60 fresh answers, chosen with seed 43, by a wrong
+value (`python -m evaluation.llm_judge perturb`, tests in `tests/test_m7_kappa_analysis.py`), labelled blind. This
+measures the judge, not the agent: the mixed sample is never reported as agent accuracy, and the agent's own
+seed 43 answers stay in their own file. Commands: `evaluation/judge/README.md`, round 2.
 
 ## 6. Limitations
 

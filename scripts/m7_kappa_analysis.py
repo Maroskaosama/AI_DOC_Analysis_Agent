@@ -103,7 +103,15 @@ def analyse(samples_path: Path, verdicts_path: Path, sheets: list[Path]) -> dict
     judge_kappas = [v["kappa"] for k, v in pairs.items() if k.startswith("judge_vs_")]
     disagreements = sorted(k for k in ids if len({r[k] for r in raters.values()}) > 1)
     not_found = {s["sample_id"] for s in samples if s["reference"] == "NOT IN DOCUMENT"}
+    perturbed = {s["sample_id"] for s in samples if s.get("perturbed")}
+    known_wrong = None
+    if perturbed:  # round 2: answers replaced by a wrong value must be failed by every rater
+        known_wrong = {"n": len(perturbed), "failed_by": {r: sum(raters[r].get(k) == "fail" for k in perturbed)
+                                                          for r in raters},
+                       "unchanged_answers_failed_by": {r: sum(raters[r].get(k) == "fail" for k in set(ids) - perturbed)
+                                                       for r in raters}}
     return {
+        "known_wrong_answers": known_wrong,
         "kind": "experiment", "tag": samples_path.stem.removeprefix("samples_"), "samples": str(samples_path.relative_to(ROOT)),
         "verdicts": str(verdicts_path.relative_to(ROOT)), "judge_prompt": verdicts.get("judge_prompt"),
         "target": KAPPA_TARGET, "sheets": sheet_info, "sheets_byte_identical": len(sheets) > 1 and len(shas) == 1,

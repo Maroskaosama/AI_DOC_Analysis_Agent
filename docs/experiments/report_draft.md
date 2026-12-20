@@ -255,7 +255,9 @@ labels have one class only, κ is 0 for any judge that fails even one item, so t
 either way. The 9 disagreements are the judge failing 6 correct "not found" answers against its own rubric and 3
 answers whose value lies past the 300-character evidence excerpt. The two sheets are byte-identical; how they were
 produced (separately or not, any AI help) is not documented yet, so they are not reported as independent human
-validation. By the rule fixed beforehand, round 2 uses judge rubric v2 on fresh samples (seed 43). Details:
+validation. By the rule fixed beforehand, round 2 uses judge rubric v2 on fresh samples (seed 43); by team decision, 20 of
+those 60 answers are replaced by known-wrong values so the human labels have both classes (judge validation only,
+not agent accuracy). Details:
 `docs/experiments/m7_judge_kappa.md`; numbers: `python -m scripts.m7_kappa_analysis`.
 
 ### 3.9c Learning (Q5)

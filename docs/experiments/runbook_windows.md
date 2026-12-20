@@ -182,7 +182,7 @@ A 3B judge is noisy: report DeepTeam as breadth, and our suite's ASR as the head
 ## M7. LLM judge vs human labels (C9, κ ≥ 0.6), ~2 h + 30-45 min labelling per student
 
 > Round 1 (seed 42) done Dec 20: κ 0.00, not met (`docs/experiments/m7_judge_kappa.md`). Run round 2 from
-> `evaluation/judge/README.md` (seed 43, `--prompt-version v2`), not the seed 42 commands below.
+> `evaluation/judge/README.md` (seed 43 with `perturb`, `--prompt-version v2`), not the seed 42 commands below.
 
 Samples are agent answers on **dev** documents.
 
