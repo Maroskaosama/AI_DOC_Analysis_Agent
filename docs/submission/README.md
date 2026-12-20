@@ -7,6 +7,7 @@
 | [`demo_checklist.md`](demo_checklist.md) | The 15-minute demo with the five live checks, preparation and fallbacks |
 | [`security_verification.md`](security_verification.md) | Final security pass: secret scans, control tests, sandbox checks, red-team evidence |
 | [`../experiments/readiness_dec20.md`](../experiments/readiness_dec20.md) (PR #23) | Frozen commit, PR readiness, open rubric items, failed-PR and unseen-case rehearsals |
+| [`../experiments/team_handoff_dec20.md`](../experiments/team_handoff_dec20.md) (PR #23) | Team handoff: status, frozen config, remaining commands (M7 r2c, M8, M9, M10) and the files each must produce |
 | [`../user_study_kit/`](../user_study_kit/) (PR #23) | C3 five-user study: consent, task card, facilitator script, recording sheet, SUS |
 | [`../results.md`](../results.md) | All numbers, generated from `results/` (real-model and fake/simulated kept apart) |
 
@@ -37,10 +38,10 @@ feedback collection (Phase 4 PR #22).
 **Configuration frozen on dev (Dec 19, `docs/frozen_config.md`, PR #23):** Qwen 2.5 3B, BM25 + title, prompt v3.
 
 **Needs a real-model run (code ready):** M7 and M10 on any GPU or the laptop CPU (`docs/experiments/runbook_portable.md`, PR #23):
-M7 judge round 2b (no valid human label set yet: round 1 kappa 0.00, not met; round 2 attempt 1 rejected; C9 row of `rubric_evidence.md`), then the final held-out run (the C8 ablation, M5, is done); M9 alert screenshots
+M7 judge round 2c (no valid human label set yet: round 1 kappa 0.00, not met; round 2 attempt 1 rejected; C9 row of `rubric_evidence.md`), then the final held-out run (the C8 ablation, M5, is done); M9 alert screenshots
 on the laptop. M6 (red team, DeepTeam) is done: C12 row of `rubric_evidence.md`. `runbook_windows.md` here maps each rubric line to its step.
 
 **Done since (Dec 19 afternoon, PR #23):** C1 human baseline measured (4 testers), Qwen 2.5 3B chosen for C2 (80% vs 70% on 40 dev cases; paired McNemar p = 0.424, so not significant; RCA 0007; ADR 0005 accepted); M3 dev check with title-aware retrieval 92.5%, ADR 0004 accepted, C6 recall@k with real embeddings.
 
-**Needs people / a repository admin:** branch protection on `main` after the merges and the failed-PR demonstration (demo checklist check 6); C3 user study (5+ testers), blind judge labels by both students for round 2b (each sheet must fail at least 18 of the 20 known-wrong answers)
+**Needs people / a repository admin:** branch protection on `main` after the merges and the failed-PR demonstration (demo checklist check 6); C3 user study (5+ testers), blind judge labels by both students for round 2c (each sheet must fail at least 18 of the 20 known-wrong answers)
 (and a note on how the round 1 sheets were produced), two timed demo rehearsals.
