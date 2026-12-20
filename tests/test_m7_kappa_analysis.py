@@ -97,3 +97,19 @@ def test_kappa_and_analysis_store_their_command(tmp_path):
     out2 = tmp_path / "a.json"
     M.main(["--samples", str(src), "--verdicts", str(v), "--labels", *sheets, "--out", str(out2)])
     assert json.loads(out2.read_text())["command"].startswith("python -m scripts.m7_kappa_analysis --samples ")
+
+
+def test_sheets_writes_new_blank_attempt_and_never_replaces(tmp_path):
+    import json
+
+    import pytest
+
+    from evaluation import llm_judge as J
+
+    src = tmp_path / "samples_m_seed43_mixed.jsonl"
+    src.write_text("".join(json.dumps(r) + "\n" for r in J.perturb_samples(_samples(), 3, 43)))
+    J.main(["sheets", "--samples", str(src), "--attempt", "r2b"])
+    a = tmp_path / "labels" / "m_seed43_mixed_r2b_A.csv"
+    assert a.exists() and all(not r["label"] for r in J.read_sheet(a))
+    with pytest.raises(SystemExit):
+        J.main(["sheets", "--samples", str(src), "--attempt", "r2b"])

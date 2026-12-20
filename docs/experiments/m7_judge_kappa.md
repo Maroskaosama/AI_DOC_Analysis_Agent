@@ -1,4 +1,4 @@
-# M7 (C9): human labels vs the LLM judge — kappa target not met, round 2 needed
+# M7 (C9): human labels vs the LLM judge — target not met; no valid human label set yet
 
 Status (Dec 20): both label sheets received and committed unchanged; kappa computed. **The C9 target (judge κ ≥ 0.6
 against each human) is not met: κ = 0.00 against both sheets.** That number is degenerate (both sheets are a
@@ -110,6 +110,40 @@ the humans with one class. Round 2 therefore replaces 20 of the 60 fresh answers
 value (`python -m evaluation.llm_judge perturb`, tests in `tests/test_m7_kappa_analysis.py`), labelled blind. This
 measures the judge, not the agent: the mixed sample is never reported as agent accuracy, and the agent's own
 seed 43 answers stay in their own file. Commands: `evaluation/judge/README.md`, round 2.
+
+## 5b. Round 2 labelling attempt (Dec 20) — rejected as evidence; a fresh attempt is required
+
+Reported by the team on Dec 20 at 10:08 UTC. **The files have not reached the repository yet, so nothing in this section is
+verified, and no round 2 number is reported.** Reported: both round 2 sheets (`ollama-qwen2.5-3b_seed43_mixed_A.csv`,
+`_B.csv`) have 60/60 labels, every label is pass, and the two files are byte-identical.
+
+What this means, independent of any kappa:
+
+- The mixed sample contains 20 answers replaced by a wrong value by construction (`perturb`, seed 43). Under the
+  written rule every one of them is a fail. A sheet that passes all 20 did not apply the rubric. Those 20 items
+  act as a built-in attention check, and both sheets fail it 0/20.
+- Identical bytes again, after a round where the answers differ in correctness, means the two sheets were not
+  produced by two people labelling separately.
+- This also weakens round 1 retroactively: there, all pass happened to match the deterministic page check, but
+  round 2 shows that all pass is what these sheets give whatever the answers are. Round 1 stays committed and
+  reported as it is (κ 0.00, not met), with this limitation attached.
+- **C9 (judge κ ≥ 0.6 against human labels) is not satisfied, and there is no valid human label set yet.** The
+  sheets will be committed unchanged when they arrive, and kept as a record of the attempt, never used for a
+  reported kappa.
+
+**A fresh, independent labelling attempt is required**, on the same seed 43 mixed samples (the labellers have not
+seen which answers were replaced, so the items stay usable):
+
+1. Two people, labelling separately and by hand. If possible, not the same people as before. No AI tool may suggest
+   or fill a label.
+2. A short calibration first, on 5 round 1 items (seed 42, never reported again), so both apply the same rule.
+3. New blank sheets, so the rejected ones stay as they are:
+   `python -m evaluation.llm_judge sheets --samples evaluation/judge/samples_ollama-qwen2.5-3b_seed43_mixed.jsonl --attempt r2b`
+4. **Acceptance check, fixed now, before any labelling:** a sheet is accepted only if it fails at least 18 of the
+   20 known-wrong answers. A sheet below that is reported as rejected and is not used for kappa.
+   `scripts.m7_kappa_analysis` prints the count per rater (`known_wrong_answers.failed_by`).
+5. Each labeller writes a short note: name, date, time spent, tool, worked alone yes/no, AI used yes/no, questions
+   about the rule.
 
 ## 6. Limitations
 

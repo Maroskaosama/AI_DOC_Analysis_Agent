@@ -257,7 +257,9 @@ answers whose value lies past the 300-character evidence excerpt. The two sheets
 produced (separately or not, any AI help) is not documented yet, so they are not reported as independent human
 validation. By the rule fixed beforehand, round 2 uses judge rubric v2 on fresh samples (seed 43); by team decision, 20 of
 those 60 answers are replaced by known-wrong values so the human labels have both classes (judge validation only,
-not agent accuracy). Details:
+not agent accuracy). The first round 2 attempt was reported all pass and byte-identical again, so it failed all 20
+known-wrong answers and is rejected as evidence. There is no valid human label set yet, C9 is not satisfied, and
+a fresh, independent attempt with an acceptance check (at least 18 of 20 known-wrong answers failed) is required. Details:
 `docs/experiments/m7_judge_kappa.md`; numbers: `python -m scripts.m7_kappa_analysis`.
 
 ### 3.9c Learning (Q5)

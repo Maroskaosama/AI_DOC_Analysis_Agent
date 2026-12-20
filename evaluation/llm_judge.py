@@ -265,6 +265,22 @@ def perturb_samples(samples: list[dict], n: int, seed: int) -> list[dict]:
     return out
 
 
+def cmd_sheets(a: argparse.Namespace) -> list[Path]:
+    """Fresh blank sheets for an existing samples file (a new labelling attempt on the same items). Earlier
+    sheets, filled or not, are never replaced: the new ones carry `--attempt` in their name."""
+    from evaluation.checkpoint import refuse_overwrite
+
+    samples = [json.loads(line) for line in a.samples.read_text().splitlines() if line.strip()]
+    tag = a.samples.stem.removeprefix("samples_")
+    sheets = [a.samples.parent / "labels" / f"{tag}_{a.attempt}_{who}.csv" for who in ("A", "B")]
+    for p_ in sheets:
+        refuse_overwrite(p_, False, "Pick another --attempt name: earlier sheets are never replaced.")
+    for sheet in sheets:
+        write_label_sheet(sheet, samples)
+    print(f"blank sheets -> {sheets[0]}, {sheets[1].name}")
+    return sheets
+
+
 def cmd_perturb(a: argparse.Namespace) -> Path:
     from evaluation.checkpoint import refuse_overwrite
 
@@ -456,6 +472,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--out", type=Path, default=JUDGE_DIR)
     s.add_argument("--resume", action="store_true", help="continue an interrupted sample run (same arguments)")
     s.add_argument("--no-sheets", action="store_true", help="no label sheets (round 2: `perturb` writes them)")
+    sh = sub.add_parser("sheets", help="fresh blank label sheets for an existing samples file (new attempt)")
+    sh.add_argument("--samples", type=Path, required=True)
+    sh.add_argument("--attempt", required=True, help="name for this attempt, e.g. r2b")
     pt = sub.add_parser("perturb", help="replace some answers by known-wrong values; writes <tag>_mixed samples + blind sheets")
     pt.add_argument("--samples", type=Path, required=True)
     pt.add_argument("--n", type=int, default=20)
@@ -479,7 +498,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "label":
         label_sheet(a.sheet)
         return 0
-    {"sample": cmd_sample, "perturb": cmd_perturb, "judge": cmd_judge, "kappa": cmd_kappa}[a.cmd](a)
+    {"sample": cmd_sample, "sheets": cmd_sheets, "perturb": cmd_perturb, "judge": cmd_judge, "kappa": cmd_kappa}[a.cmd](a)
     return 0
 
 
