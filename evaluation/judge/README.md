@@ -1,5 +1,9 @@
 # LLM judge vs human labels (C9: kappa >= 0.6)
 
+**Status Dec 20:** samples and verdicts for `ollama-qwen2.5-3b_seed42` committed and verified; the two label
+sheets are being filled; no kappa yet. Labellers: do not open the verdicts file or
+`docs/experiments/m7_judge_automated.md` before both sheets are done.
+
 The judge grades **free-text QA answers only** (findings and extractions are scored exactly by
 `evaluation/scoring.py`). Rubric: [`prompt_v1.md`](prompt_v1.md). Code: `evaluation/llm_judge.py`.
 

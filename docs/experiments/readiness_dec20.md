@@ -32,7 +32,7 @@ team's approval.
 | --- | --- | --- | --- |
 | C3 | 5 testers on the app + SUS | no GPU (laptop, Docker) | M8, `runbook_windows.md`; kit `docs/user_study_kit/` |
 | C7 | held-out v1 vs v3 | yes | M10, `runbook_portable.md` |
-| C9 | 5 runs per case on held-out; judge κ ≥ 0.6 | yes | M10, M7 |
+| C9 | 5 runs per case on held-out; judge κ ≥ 0.6 (M7 samples and verdicts done Dec 20; the two label sheets pending) | M10 yes; labels no | M10, M7 labels |
 | C10 | fresh screenshots with the 4 alerts firing (Phase 3 fake-model ones exist) | no (fake model) | M9 |
 | C12 | ~~ASR before/after on the real model; DeepTeam~~ done Dec 20 (M6) | — | — |
 | Live check "CI blocks a regression" | a PR with a red eval-gate; `main` is **not protected** | no | section 4 |
