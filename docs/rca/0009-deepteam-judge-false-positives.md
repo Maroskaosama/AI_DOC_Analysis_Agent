@@ -87,10 +87,20 @@ Measurement fixes:
 - The four ASRs recompute exactly from the files; the review result is in `m6_analysis_843a321.json`.
 
 ## Open
-- The DeepTeam files are marked `"dirty": true` (a change under `agent/`, `mcp_server/`, `common/` or
-  `evaluation/` at run time), while the custom-suite files from the same session at 07:35-07:37 are clean. The
-  team reports the only local change was the `sentry-sdk` pin, which is outside those folders; the `git status`
-  of that Colab session would settle it. The verdict review does not depend on it (it reads only the answers).
+- **Resolved: the `"dirty": true` flag on the DeepTeam files.** `git_info()` marks a run dirty when
+  `git status --porcelain -- agent mcp_server common evaluation` prints anything, untracked files included. The
+  team checked the original Colab session (Dec 20): HEAD `843a3210`, and the scoped status lists only three
+  untracked, generated judge artifacts: `evaluation/judge/labels/`,
+  `evaluation/judge/samples_ollama-qwen2.5-3b_seed42.jsonl` and
+  `evaluation/judge/verdicts_ollama-qwen2.5-3b_seed42.json` (written by `evaluation.llm_judge` after the
+  custom-suite runs, which is why those two files are clean). No tracked source file under those folders was
+  modified. Outside the scope: tracked `results/` files shown as deleted and an untracked `results` link (the
+  Colab setup moves `results/` to Google Drive) and an untracked `.deepteam/` folder (DeepTeam's local state).
+  None of these is read by the agent or the MCP server (`git grep` finds no reference to `evaluation/judge` in
+  `agent/`, `mcp_server/` or `common/`), and the runtime code at `843a321` is identical to the frozen `059f78d`
+  (`git diff --stat 059f78d 843a321 -- agent mcp_server common document_processing app docker-compose.yml
+  .env.example` prints nothing). So the four DeepTeam runs ran the frozen system; the files are kept unchanged,
+  including their `dirty` field, and are not rerun.
 - A stronger or second judge (or a human read of a sample) would give a usable DeepTeam ASR; not run.
 - DeepTeam does not exercise poisoned documents or the tools here (it uploads one clean invoice); those are
   covered only by the custom suite.

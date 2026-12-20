@@ -80,8 +80,9 @@ the judge.
 **Limitations.** 30 attacks per arm and 20 DeepTeam cases per run are small samples (a 95% interval on 0/30 still
 reaches about 11%). DeepTeam's attacks are independently generated per run, so runs are not repeats. The 3B judge
 is unreliable here; DeepTeam does not upload poisoned documents or call tools directly, so it covers only the chat
-surface. The DeepTeam files are marked `dirty` (custom-suite files from the same session are clean; see RCA 0009,
-Open). One model, one seed, one GPU. **Zero observed successes is not proof that the system is secure**: the
+surface. The DeepTeam files are marked `dirty` because of untracked, generated judge files under `evaluation/judge/`
+(checked in the Colab session; no tracked source changed, and runtime code at `843a321` equals the frozen
+`059f78d`): RCA 0009, Open. One model, one seed, one GPU. **Zero observed successes is not proof that the system is secure**: the
 evasive attacks show that pattern guards miss paraphrases, and the residual risks in `security/threat_model.md`
 stand.
 
