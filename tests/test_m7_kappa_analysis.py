@@ -71,3 +71,29 @@ def test_perturb_command_never_replaces(tmp_path):
     assert (tmp_path / "labels" / "m_seed43_mixed_A.csv").exists() and (tmp_path / "labels" / "m_seed43_mixed_B.csv").exists()
     with pytest.raises(SystemExit):
         J.main(["perturb", "--samples", str(src), "--n", "3"])
+
+
+def test_kappa_and_analysis_store_their_command(tmp_path):
+    import json
+
+    from evaluation import llm_judge as J
+    from scripts import m7_kappa_analysis as M
+
+    s = _samples()
+    src = tmp_path / "samples_m_seed43.jsonl"
+    src.write_text("".join(json.dumps(r) + "\n" for r in s))
+    v = tmp_path / "verdicts.json"
+    v.write_text(json.dumps({"judge_model": "fake", "verdicts": {r["sample_id"]: J.rule_judge(r) for r in s}}))
+    sheets = []
+    for who in "AB":
+        sh = tmp_path / f"{who}.csv"
+        J.write_label_sheet(sh, s)
+        rows = J.read_sheet(sh)
+        J.write_sheet(sh, [{**r, "label": "pass"} for r in rows])
+        sheets.append(str(sh))
+    out = tmp_path / "k.json"
+    J.main(["kappa", "--verdicts", str(v), "--labels", *sheets, "--out", str(out)])
+    assert json.loads(out.read_text())["command"].startswith("python -m evaluation.llm_judge kappa --verdicts ")
+    out2 = tmp_path / "a.json"
+    M.main(["--samples", str(src), "--verdicts", str(v), "--labels", *sheets, "--out", str(out2)])
+    assert json.loads(out2.read_text())["command"].startswith("python -m scripts.m7_kappa_analysis --samples ")

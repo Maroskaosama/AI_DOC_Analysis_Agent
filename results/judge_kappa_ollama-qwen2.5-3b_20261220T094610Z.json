@@ -1,4 +1,5 @@
 {
+  "command": "python -m evaluation.llm_judge kappa --verdicts evaluation/judge/verdicts_ollama-qwen2.5-3b_seed42.json --labels evaluation/judge/labels/ollama-qwen2.5-3b_seed42_A.csv evaluation/judge/labels/ollama-qwen2.5-3b_seed42_B.csv",
   "kind": "experiment",
   "judge_model": "ollama/qwen2.5:3b",
   "answer_model": "ollama/qwen2.5:3b",

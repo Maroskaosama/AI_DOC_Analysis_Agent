@@ -435,7 +435,9 @@ def cmd_kappa(a: argparse.Namespace) -> Path:
     path = a.out or RESULTS / f"judge_kappa_{slug}_{stamp}.json"
     refuse_overwrite(path, a.overwrite)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({**rep, "verdicts": str(a.verdicts), "labels": [str(p) for p in a.labels],
+    cmd = (f"python -m evaluation.llm_judge kappa --verdicts {a.verdicts} --labels {' '.join(map(str, a.labels))}"
+           + (f" --out {a.out}" if a.out else "") + (" --allow-incomplete" if a.allow_incomplete else ""))
+    path.write_text(json.dumps({"command": cmd, **rep, "verdicts": str(a.verdicts), "labels": [str(p) for p in a.labels],
                                 "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}, indent=2) + "\n")
     for k, v in rep["pairs"].items():
         print(f"{k:24} n={v['n']:3} kappa={v['kappa']} agreement={v['agreement']}")

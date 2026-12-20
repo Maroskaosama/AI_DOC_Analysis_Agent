@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 import tempfile
 from pathlib import Path
 
@@ -22,6 +23,10 @@ from evaluation.llm_judge import KAPPA_TARGET, _norm, cohen_kappa, read_labels, 
 ROOT = Path(__file__).resolve().parents[1]
 TAG = "ollama-qwen2.5-3b_seed42"
 CATS = ("pass", "fail")
+
+
+def _rel(p: Path) -> str:
+    return str(p.relative_to(ROOT) if p.is_relative_to(ROOT) else p)
 
 
 def confusion(a: list[str], b: list[str]) -> dict:
@@ -87,7 +92,7 @@ def analyse(samples_path: Path, verdicts_path: Path, sheets: list[Path]) -> dict
     for i, p in enumerate(sheets):
         name = f"human_{chr(65 + i)}"
         raters[name] = read_labels(p)
-        sheet_info[name] = {"file": str(p.relative_to(ROOT) if p.is_relative_to(ROOT) else p),
+        sheet_info[name] = {"file": _rel(p),
                             "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
                             "labelled": len(raters[name]), "notes": sum(bool((r.get("notes") or "").strip())
                                                                        for r in read_sheet(p)),
@@ -112,8 +117,8 @@ def analyse(samples_path: Path, verdicts_path: Path, sheets: list[Path]) -> dict
                                                        for r in raters}}
     return {
         "known_wrong_answers": known_wrong,
-        "kind": "experiment", "tag": samples_path.stem.removeprefix("samples_"), "samples": str(samples_path.relative_to(ROOT)),
-        "verdicts": str(verdicts_path.relative_to(ROOT)), "judge_prompt": verdicts.get("judge_prompt"),
+        "kind": "experiment", "tag": samples_path.stem.removeprefix("samples_"), "samples": _rel(samples_path),
+        "verdicts": _rel(verdicts_path), "judge_prompt": verdicts.get("judge_prompt"),
         "target": KAPPA_TARGET, "sheets": sheet_info, "sheets_byte_identical": len(sheets) > 1 and len(shas) == 1,
         "pairs": pairs,
         "min_judge_kappa": min((k for k in judge_kappas if k is not None), default=None),
@@ -136,7 +141,9 @@ def main(argv: list[str] | None = None) -> int:
     a = p.parse_args(argv)
     if a.out.exists():
         raise SystemExit(f"{a.out} exists: results are append-only, pass --out <new file>")
-    rep = analyse(a.samples.resolve(), a.verdicts.resolve(), [x.resolve() for x in a.labels])
+    rep = {"command": "python -m scripts.m7_kappa_analysis " + " ".join(sys.argv[1:] if argv is None else argv),
+           **analyse(a.samples.resolve(), a.verdicts.resolve(), [x.resolve() for x in a.labels])}
+    rep["command"] = rep["command"].strip()
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(rep, indent=2) + "\n")
     for k, v in rep["pairs"].items():

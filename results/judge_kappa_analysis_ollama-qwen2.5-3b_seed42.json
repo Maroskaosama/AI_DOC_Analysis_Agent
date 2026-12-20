@@ -1,4 +1,5 @@
 {
+  "command": "python -m scripts.m7_kappa_analysis",
   "kind": "experiment",
   "tag": "ollama-qwen2.5-3b_seed42",
   "samples": "evaluation/judge/samples_ollama-qwen2.5-3b_seed42.jsonl",
