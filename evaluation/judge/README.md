@@ -71,7 +71,7 @@ python -m evaluation.llm_judge kappa --verdicts evaluation/judge/verdicts_ollama
 python -m scripts.m7_kappa_analysis --samples evaluation/judge/samples_ollama-qwen2.5-3b_seed43_mixed.jsonl --verdicts evaluation/judge/verdicts_ollama-qwen2.5-3b_seed43_mixed_v2.json --labels evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_A.csv evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_B.csv --out results/judge_kappa_analysis_ollama-qwen2.5-3b_seed43_mixed_v2.json
 ```
 
-**Round 2 attempt 1 (Dec 20) was rejected:** both sheets were reported all pass and byte-identical, so they fail all
+**Round 2 attempt 1 (Dec 20) was rejected** (files verified and committed): both sheets are all pass and byte-identical, so they fail all
 20 known-wrong answers (`docs/experiments/m7_judge_kappa.md`, section 5b). For the fresh attempt on the same mixed
 samples, make new blank sheets and label those (the rejected ones are kept unchanged):
 

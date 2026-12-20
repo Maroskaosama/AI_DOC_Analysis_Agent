@@ -111,11 +111,41 @@ value (`python -m evaluation.llm_judge perturb`, tests in `tests/test_m7_kappa_a
 measures the judge, not the agent: the mixed sample is never reported as agent accuracy, and the agent's own
 seed 43 answers stay in their own file. Commands: `evaluation/judge/README.md`, round 2.
 
-## 5b. Round 2 labelling attempt (Dec 20) — rejected as evidence; a fresh attempt is required
+## 5b. Round 2 labelling attempt 1 (Dec 20) — verified, rejected as evidence; a fresh attempt is required
 
-Reported by the team on Dec 20 at 10:08 UTC. **The files have not reached the repository yet, so nothing in this section is
-verified, and no round 2 number is reported.** Reported: both round 2 sheets (`ollama-qwen2.5-3b_seed43_mixed_A.csv`,
-`_B.csv`) have 60/60 labels, every label is pass, and the two files are byte-identical.
+Files received Dec 20 at 10:13 UTC and committed byte-for-byte:
+
+| File | sha256 (first 12) |
+| --- | --- |
+| `evaluation/judge/samples_ollama-qwen2.5-3b_seed43.jsonl` (the agent's own answers) | `925857b02cbc` |
+| `evaluation/judge/samples_ollama-qwen2.5-3b_seed43_mixed.jsonl` (20 answers replaced) | `ee6383d8699b` |
+| `evaluation/judge/verdicts_ollama-qwen2.5-3b_seed43_mixed_v2.json` (judge, rubric v2) | `230da6cef437` |
+| `evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_A.csv` and `_B.csv` (rejected attempt) | `02930b7d0e09` (both) |
+
+Check: `python -m scripts.m7_kappa_analysis --samples evaluation/judge/samples_ollama-qwen2.5-3b_seed43_mixed.jsonl
+--verdicts evaluation/judge/verdicts_ollama-qwen2.5-3b_seed43_mixed_v2.json --labels
+evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_A.csv evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_B.csv
+--page-reference --out results/m7_round2_attempt1_check_ollama-qwen2.5-3b_seed43_mixed_v2.json` (status "rejected").
+
+Verified:
+
+- **Provenance:** the 60 questions equal `build_questions(60, seed=43)`; 52 answered, 8 not found, 0 infrastructure
+  failures, answer model `ollama/qwen2.5:3b`. The mixed file equals `perturb_samples(own answers, 20, seed=43)`
+  exactly, so nothing was edited by hand.
+- **Sheets:** byte-identical, 60/60 labels, all pass, 0 notes. Questions and evidence equal what the tool wrote;
+  9 rows differ only by spreadsheet date reformatting, as in round 1.
+- **Acceptance check (at least 18 of 20 known-wrong answers failed):** sheet A 0/20, sheet B 0/20. Both rejected.
+  Both sheets also pass J009, where the agent gave no answer to an answerable question.
+- **Judge (rubric v2), for the record only:** pass rate 36.7%; it fails all 20 known-wrong answers, but also 17 of
+  the 39 answers that are right by the deterministic page check: all 5 correct "not found" answers (its own reasons
+  call them consistent with the rule, yet it fails them), 9 values beyond the 300-character excerpt, and 3 more
+  where the value is visibly in the excerpt (for example an invoice number in the first line). Against the
+  deterministic reference (known-wrong = fail, else page check) its agreement is 0.72 and κ 0.48. **This is not
+  the C9 number** (C9 is judge vs human labels), but it shows the 3B judge itself is unlikely to reach 0.6 with
+  any valid labels.
+- **The agent's own seed 43 answers:** 58/60 by the page check (J009 and J055 have no answer to an answerable
+  question). Reported for context; the mixed file is never agent accuracy.
+- κ judge vs each sheet is 0.00 (constant sheets again) and is not reported as a result.
 
 What this means, independent of any kappa:
 
@@ -128,8 +158,7 @@ What this means, independent of any kappa:
   round 2 shows that all pass is what these sheets give whatever the answers are. Round 1 stays committed and
   reported as it is (κ 0.00, not met), with this limitation attached.
 - **C9 (judge κ ≥ 0.6 against human labels) is not satisfied, and there is no valid human label set yet.** The
-  sheets will be committed unchanged when they arrive, and kept as a record of the attempt, never used for a
-  reported kappa.
+  sheets are committed unchanged as a record of the attempt and are never used for a reported kappa.
 
 **A fresh, independent labelling attempt is required**, on the same seed 43 mixed samples (the labellers have not
 seen which answers were replaced, so the items stay usable):

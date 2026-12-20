@@ -82,7 +82,19 @@ def unsupported_passes(sheet: Path, samples: dict[str, dict], labels: dict[str, 
     return out
 
 
-def analyse(samples_path: Path, verdicts_path: Path, sheets: list[Path]) -> dict:
+MIN_KNOWN_WRONG_FAILED = 18  # acceptance check fixed before the fresh round 2 attempt (m7_judge_kappa.md, 5b)
+
+
+def page_reference(samples: list[dict]) -> dict[str, str]:
+    """Deterministic pass/fail per item: a replaced (known-wrong) answer fails; any other answer is graded by the
+    full cited-page check (reference value in the answer and on a cited page; "not found" for NOT IN DOCUMENT)."""
+    from scripts.m7_judge_analysis import cited_page_check
+
+    page = cited_page_check(samples)["verdicts"]
+    return {s["sample_id"]: "fail" if s.get("perturbed") else page[s["sample_id"]] for s in samples}
+
+
+def analyse(samples_path: Path, verdicts_path: Path, sheets: list[Path], reference: bool = False) -> dict:
     samples = [json.loads(line) for line in samples_path.read_text().splitlines() if line.strip()]
     by_id = {s["sample_id"]: s for s in samples}
     verdicts = json.loads(verdicts_path.read_text())
@@ -115,14 +127,32 @@ def analyse(samples_path: Path, verdicts_path: Path, sheets: list[Path]) -> dict
                                                           for r in raters},
                        "unchanged_answers_failed_by": {r: sum(raters[r].get(k) == "fail" for k in set(ids) - perturbed)
                                                        for r in raters}}
+    acceptance = None
+    if perturbed:
+        need = min(MIN_KNOWN_WRONG_FAILED, len(perturbed))
+        acceptance = {"rule": f"a human sheet counts only if it fails at least {need} of the {len(perturbed)} "
+                              "known-wrong answers", **{h: {"known_wrong_failed": known_wrong["failed_by"][h],
+                                                           "accepted": known_wrong["failed_by"][h] >= need}
+                                                       for h in raters if h != "judge"}}
+    ref = None
+    if reference:  # automated diagnostic of the judge, never the C9 number (C9 is judge vs human labels)
+        truth = page_reference(samples)
+        ref = {"note": "deterministic reference (known-wrong = fail, else full cited-page check); not the C9 metric",
+               "fail_items": sorted(k for k, v in truth.items() if v == "fail"),
+               "pairs": {f"{r}_vs_reference": pair_stats([raters[r][k] for k in ids], [truth[k] for k in ids])
+                         for r in raters}}
+    rejected = acceptance is not None and not all(v["accepted"] for k, v in acceptance.items() if k != "rule")
     return {
+        "status": "rejected: human sheets fail the acceptance check; not a reportable kappa" if rejected else "ok",
+        "acceptance_check": acceptance,
+        "reference_check": ref,
         "known_wrong_answers": known_wrong,
         "kind": "experiment", "tag": samples_path.stem.removeprefix("samples_"), "samples": _rel(samples_path),
         "verdicts": _rel(verdicts_path), "judge_prompt": verdicts.get("judge_prompt"),
         "target": KAPPA_TARGET, "sheets": sheet_info, "sheets_byte_identical": len(sheets) > 1 and len(shas) == 1,
         "pairs": pairs,
         "min_judge_kappa": min((k for k in judge_kappas if k is not None), default=None),
-        "meets_target": all(k is not None and k >= KAPPA_TARGET for k in judge_kappas),
+        "meets_target": not rejected and all(k is not None and k >= KAPPA_TARGET for k in judge_kappas),
         "judge_human_disagreements": {
             "items": disagreements,
             "not_found_items": sorted(set(disagreements) & not_found),
@@ -138,11 +168,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--labels", type=Path, nargs="+",
                    default=[ROOT / f"evaluation/judge/labels/{TAG}_{w}.csv" for w in "AB"])
     p.add_argument("--out", type=Path, default=ROOT / f"results/judge_kappa_analysis_{TAG}.json")
+    p.add_argument("--page-reference", action="store_true",
+                   help="also compare every rater with the deterministic reference (parses the DEV documents)")
     a = p.parse_args(argv)
     if a.out.exists():
         raise SystemExit(f"{a.out} exists: results are append-only, pass --out <new file>")
     rep = {"command": "python -m scripts.m7_kappa_analysis " + " ".join(sys.argv[1:] if argv is None else argv),
-           **analyse(a.samples.resolve(), a.verdicts.resolve(), [x.resolve() for x in a.labels])}
+           **analyse(a.samples.resolve(), a.verdicts.resolve(), [x.resolve() for x in a.labels], a.page_reference)}
     rep["command"] = rep["command"].strip()
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(rep, indent=2) + "\n")

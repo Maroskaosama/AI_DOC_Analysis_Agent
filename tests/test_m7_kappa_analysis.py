@@ -113,3 +113,26 @@ def test_sheets_writes_new_blank_attempt_and_never_replaces(tmp_path):
     assert a.exists() and all(not r["label"] for r in J.read_sheet(a))
     with pytest.raises(SystemExit):
         J.main(["sheets", "--samples", str(src), "--attempt", "r2b"])
+
+
+def test_all_pass_sheets_on_a_mixed_sample_are_rejected(tmp_path):
+    import json
+
+    from evaluation import llm_judge as J
+    from scripts.m7_kappa_analysis import analyse
+
+    mixed = J.perturb_samples(_samples(), 4, 43)
+    src = tmp_path / "samples_m_mixed.jsonl"
+    src.write_text("".join(json.dumps(r) + "\n" for r in mixed))
+    v = tmp_path / "verdicts.json"
+    v.write_text(json.dumps({"verdicts": {r["sample_id"]: J.rule_judge(r) for r in mixed}}))
+    sheets = []
+    for who in "AB":
+        sh = tmp_path / f"{who}.csv"
+        J.write_label_sheet(sh, mixed)
+        J.write_sheet(sh, [{**r, "label": "pass"} for r in J.read_sheet(sh)])
+        sheets.append(sh)
+    r = analyse(src, v, sheets)
+    assert r["status"].startswith("rejected") and not r["meets_target"]
+    assert r["acceptance_check"]["human_A"] == {"known_wrong_failed": 0, "accepted": False}
+    assert r["known_wrong_answers"]["failed_by"]["judge"] == 4
