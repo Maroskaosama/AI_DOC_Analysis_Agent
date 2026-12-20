@@ -24,7 +24,7 @@ only the Phase 5 checks that run before and after the merge, and maps each rubri
 | C2 model comparison and choice (ADR 0005, accepted) | M1, M2, M3 (done) | yes |
 | C6 retrieval decision confirmed on a real model (ADR 0004, accepted) | M3 (done) | yes |
 | C7 prompt chosen on dev (v3) | M4 and the freeze (done) | yes |
-| C8 single vs multi-agent ablation | M5 (1 run) | yes; 3 runs is O2 |
+| C8 single vs multi-agent ablation | M5 (done, 3 runs) | yes |
 | C12 red team ASR, guards off and on (custom suite) | M6 | yes |
 | C12 a rubric-named framework (DeepTeam), guards off and on | M6 (separate venv) | yes: the C12 full-marks text names Garak, PyRIT or DeepTeam |
 | C9 LLM judge vs two students, kappa | M7 | yes |

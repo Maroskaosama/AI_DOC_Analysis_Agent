@@ -34,8 +34,8 @@ feedback collection (Phase 4 PR #22).
 
 **Configuration frozen on dev (Dec 19, `docs/frozen_config.md`, PR #23):** Qwen 2.5 3B, BM25 + title, prompt v3.
 
-**Needs a real-model run (code ready):** M5-M7 and M10 on Colab (`docs/experiments/runbook_colab.md`, PR #23):
-ablation, red team, judge, then the final held-out run; M9 alert screenshots
+**Needs a real-model run (code ready):** M6, M7 and M10 on Colab (`docs/experiments/runbook_colab.md`, PR #23):
+red team, judge, then the final held-out run (the C8 ablation, M5, is done); M9 alert screenshots
 on the laptop. DeepTeam is part of M6. `runbook_windows.md` here maps each rubric line to its step.
 
 **Done since (Dec 19 afternoon, PR #23):** C1 human baseline measured (4 testers), Qwen 2.5 3B chosen for C2 (80% vs 70% on 40 dev cases; paired McNemar p = 0.424, so not significant; RCA 0007; ADR 0005 accepted); M3 dev check with title-aware retrieval 92.5%, ADR 0004 accepted, C6 recall@k with real embeddings.
