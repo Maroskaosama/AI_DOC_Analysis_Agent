@@ -155,7 +155,7 @@ python -m evaluation.ablation --model $MODEL --runs 1 --seed 42 --prompt-version
 Decision rule fixed in ADR 0003 before the run: keep the single agent unless the multi-agent arm gains at least 5
 points of task success or escalation accuracy at no more than 2× the p50 latency.
 
-## M6. Red team, ASR before and after the guards (C12), ~1-1.5 h
+## M6. Red team, ASR before and after the guards (C12) — done Dec 20 on Colab (`docs/phase4_security.md`, M6)
 
 ```powershell
 python -m security.redteam --model $MODEL --guards off --ready-wait 120 --run-id "redteam_${SLUG}_off_$SHA"

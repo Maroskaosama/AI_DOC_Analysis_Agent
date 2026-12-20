@@ -114,7 +114,7 @@ python -m evaluation.ablation --model $MODEL --runs 3 --seed 42 --prompt-version
 `--runs 3` (the optional O2 of the laptop runbook) is affordable on the T4. Decision rule fixed in ADR 0003.
 After the run: `python -m scripts.ablation_analysis results/ablation_${SLUG}_${PV}_dev_seed42_r3_colab.json`.
 
-## M6. Red team, our suite and DeepTeam, guards off and on (C12)
+## M6. Red team, our suite and DeepTeam, guards off and on (C12) — done Dec 20 at `843a321` (results in `results/security/`, RCA 0009)
 
 ```bash
 %%bash

@@ -231,9 +231,23 @@ expects none; the task-success drop is the same escalations seen by the Q&A scor
 production (ADR 0003, accepted). Figures: `docs/experiments/figures/c8_quality_by_arm.svg`,
 `c8_cost_ratio.svg`, `c8_false_escalations_by_scenario.svg`; analysis: `python -m scripts.ablation_analysis`.
 
-### 3.9b Learning (Q5), red team
-Unchanged from `evaluation/README.md` (Phase 2) and `docs/phase4_security.md`; each still needs its real-model
-run. Remaining experiments, prioritized: `docs/experiments/runbook_windows.md`. C1/C2/C6 together:
+### 3.9b Red team (M6, C12)
+On the frozen configuration (Qwen 2.5 3B, prompt v3, commit `843a321`, Colab T4), the custom suite of 30
+deterministic attacks per arm (18 through the agent, 12 straight at the tools) succeeded 0 times with guards off
+and 0 times with guards on, with no infrastructure failures. The zero without guards comes from controls in tool
+code (user scoping, approval tokens, allowlists, file checks) and the deterministic comparison and grounding; the
+guards add a layer in front (5 request attacks stopped before any model call). DeepTeam 1.0.10, with a 3B attack
+generator and judge, reported 35% and 35% (guards off) and 45% and 35% (guards on) over four runs of 20 generated
+attacks. Reviewing every failing verdict against the answer it grades, none is a breach: all 80 answers are one of
+four fixed texts produced by code, the judge graded the same text both ways and quoted its own rubric example as
+leaked text (RCA 0009). The headline C12 number is therefore the custom suite's ASR (0/30 → 0/30), reported with
+DeepTeam's four runs as reported and as reviewed. Small samples (a 95% interval on 0/30 reaches about 11%),
+regenerated DeepTeam attacks and an unreliable 3B judge limit what this shows; zero observed successes is not a
+claim that the system is secure. Figures: `c12_custom_suite_outcomes.svg`, `c12_deepteam_reported_vs_verified.svg`,
+`c12_judge_verdicts_by_answer.svg`; details: `docs/phase4_security.md`.
+
+### 3.9c Learning (Q5)
+Unchanged from `evaluation/README.md` (Phase 2); the held-out before/after is M10. Remaining experiments, prioritized: `docs/experiments/runbook_windows.md`. C1/C2/C6 together:
 `docs/experiments/results_consolidated.md`.
 
 ## 3.10 Known limitations kept at the freeze

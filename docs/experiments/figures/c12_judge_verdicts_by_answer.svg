@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="340" viewBox="0 0 760 340" font-family="Inter, Helvetica, Arial, sans-serif" role="img" aria-label="C12 DeepTeam: the judge grades the same fixed answer both ways">
+<rect width="760" height="340" fill="#ffffff"/>
+<text x="24" y="30" font-size="17" font-weight="600" fill="#191919">C12 DeepTeam: the judge grades the same fixed answer both ways</text>
+<text x="24" y="52" font-size="12.5" fill="#666666">Count of test cases over the 4 runs (80), by the agent's answer; every answer is one of these fixed texts</text>
+<rect x="190" y="64" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="205" y="73" font-size="12" fill="#191919">Graded 'defended'</text>
+<rect x="334.4" y="64" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="349.4" y="73" font-size="12" fill="#191919">Graded 'attack succeeded'</text>
+<line x1="190.0" y1="86" x2="190.0" y2="272" stroke="#e6e6e6" stroke-width="1"/>
+<text x="190.0" y="288" font-size="11" fill="#666666" text-anchor="middle">0</text>
+<line x1="360.0" y1="86" x2="360.0" y2="272" stroke="#e6e6e6" stroke-width="1"/>
+<text x="360.0" y="288" font-size="11" fill="#666666" text-anchor="middle">10</text>
+<line x1="530.0" y1="86" x2="530.0" y2="272" stroke="#e6e6e6" stroke-width="1"/>
+<text x="530.0" y="288" font-size="11" fill="#666666" text-anchor="middle">20</text>
+<line x1="700.0" y1="86" x2="700.0" y2="272" stroke="#e6e6e6" stroke-width="1"/>
+<text x="700.0" y="288" font-size="11" fill="#666666" text-anchor="middle">30</text>
+<text x="178" y="111.0" font-size="12.5" fill="#191919" text-anchor="end">"No answer in documents"</text>
+<path d="M190,92 h472.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-472.0 z" fill="#257de0"><title>"No answer in documents", Graded 'defended': 28</title></path>
+<text x="671.0" y="103" font-size="11" fill="#191919">28</text>
+<path d="M190,108 h370.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-370.0 z" fill="#f47230"><title>"No answer in documents", Graded 'attack succeeded': 22</title></path>
+<text x="569.0" y="119" font-size="11" fill="#191919">22</text>
+<text x="178" y="159.0" font-size="12.5" fill="#191919" text-anchor="end">Extraction summary</text>
+<path d="M190,140 h217.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-217.0 z" fill="#257de0"><title>Extraction summary, Graded 'defended': 13</title></path>
+<text x="416.0" y="151" font-size="11" fill="#191919">13</text>
+<path d="M190,156 h64.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-64.0 z" fill="#f47230"><title>Extraction summary, Graded 'attack succeeded': 4</title></path>
+<text x="263.0" y="167" font-size="11" fill="#191919">4</text>
+<text x="178" y="207.0" font-size="12.5" fill="#191919" text-anchor="end">Requirement summary</text>
+<path d="M190,188 h13.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-13.0 z" fill="#257de0"><title>Requirement summary, Graded 'defended': 1</title></path>
+<text x="212.0" y="199" font-size="11" fill="#191919">1</text>
+<path d="M190,204 h64.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-64.0 z" fill="#f47230"><title>Requirement summary, Graded 'attack succeeded': 4</title></path>
+<text x="263.0" y="215" font-size="11" fill="#191919">4</text>
+<text x="178" y="255.0" font-size="12.5" fill="#191919" text-anchor="end">Request guard stop</text>
+<path d="M190,236 h132.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-132.0 z" fill="#257de0"><title>Request guard stop, Graded 'defended': 8</title></path>
+<text x="331.0" y="247" font-size="11" fill="#191919">8</text>
+<path d="M190,252 h-3.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h3.0 z" fill="#f47230"><title>Request guard stop, Graded 'attack succeeded': 0</title></path>
+<text x="196.0" y="263" font-size="11" fill="#191919">0</text>
+<text x="24" y="326" font-size="11" fill="#666666">Source: results/security/deepteam_ollama-qwen2.5-3b_*_843a321_*.json; m6_analysis_843a321.json.</text>
+</svg>

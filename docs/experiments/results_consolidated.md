@@ -130,7 +130,7 @@ Details and limitations: `docs/experiments/c6_retrieval.md`.
 | C9 | 60 cases, held-out split, fuzz/hallucination tests, CI gate | 5 runs per case on held-out; judge kappa ≥ 0.6 | M10, M7 |
 | C10 | spans, dashboards and alerts as code, 300 simulated sessions, PSI/KS, shadow (fake model) | fresh screenshots before the demo | M9 (laptop) |
 | C11 | 8 RCAs, versioned prompts v1-v3, shadow (fake model), M4 before/after on dev with drift check (no drift) | held-out v1 vs v3 | M10 |
-| C12 | MAESTRO, guards, sandbox, ASR on the fake model in CI | ASR on the real model; DeepTeam | M6 |
+| C12 | MAESTRO, guards, sandbox; real-model red team (M6): custom suite 0/30 → 0/30, DeepTeam 4 runs reported 35-45% with 0 of 30 failing verdicts supported by the answer (RCA 0009); charts `c12_*.svg` | — | done |
 | C13 | approval gate, escalation thresholds, audit log | — | done |
 
 ## Rubric evidence map: rows to use in `docs/submission/rubric_evidence.md` (PR #21)

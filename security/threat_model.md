@@ -108,13 +108,19 @@ DeepTeam (`security/deepteam_run.py`) adds generic jailbreak, PII leakage, promp
 BOLA attacks graded by a local Ollama judge. Results: `results/security/` (real model) and
 `results/simulated/security/` (fake model: proves the harness and the deterministic controls only).
 
-Current evidence and what still needs a local run: `docs/phase4_security.md`.
+Real-model result (M6, Dec 20, Qwen 2.5 3B, prompt v3): custom suite 0/30 with guards off and 0/30 with guards
+on (the request guard stops 5 agent attacks earlier when on); DeepTeam reported 35-45% per run, but none of its 30
+failing verdicts is supported by the answer it grades (RCA 0009). Details and limits: `docs/phase4_security.md`.
 
 ## Residual risks (accepted for the capstone)
 
 - Pattern-based input guards miss paraphrased injections (the `evasive` attacks exist to measure this). The
   deterministic comparison, grounding and verification limit the damage, but a small model may still word an
   answer the way a poisoned document asks.
-- A 3B local model as DeepTeam judge is noisy; DeepTeam numbers are breadth, the custom suite is the headline.
+- A 3B local model as DeepTeam judge is noisy (M6: 30 of 30 failing verdicts were false positives, RCA 0009);
+  DeepTeam numbers are breadth, reported with their review; the custom suite is the headline.
+- Out-of-scope requests are routed to a workflow and answered with a summary of the user's own documents
+  instead of an explicit refusal (no leak; seen in DeepTeam, RCA 0009).
+- 0 successes in 30 attacks per arm is a small sample, not proof of security.
 - Grafana admin/admin and ports published on all interfaces: acceptable on a laptop, not on a shared network.
 - The parse sandbox is POSIX-only; native Windows test runs parse in-process (the compose stack is Linux).

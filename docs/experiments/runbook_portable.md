@@ -60,7 +60,7 @@ python -m evaluation.run_eval --check --model ollama/qwen2.5:3b    # must print 
 `ollama list` must show id `357c53fb659c`; if another build was pulled, write it down for the report.
 In every new shell: `cd $REPO && . .venv/bin/activate` and the three `export` lines.
 
-### A1. M6: red team, guards off and on, then ASR (C12)
+### A1. M6: red team, guards off and on, then ASR (C12) — done Dec 20 on Colab; keep for a rerun only
 
 ```bash
 MODEL=ollama/qwen2.5:3b; SLUG=ollama-qwen2.5-3b; SHA=$(git rev-parse --short HEAD); TAG=gpu   # TAG: where it ran

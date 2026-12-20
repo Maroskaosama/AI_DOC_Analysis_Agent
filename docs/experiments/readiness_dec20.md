@@ -34,7 +34,7 @@ team's approval.
 | C7 | held-out v1 vs v3 | yes | M10, `runbook_portable.md` |
 | C9 | 5 runs per case on held-out; judge κ ≥ 0.6 | yes | M10, M7 |
 | C10 | fresh screenshots with the 4 alerts firing (Phase 3 fake-model ones exist) | no (fake model) | M9 |
-| C12 | ASR before/after on the real model; DeepTeam | yes | M6 |
+| C12 | ~~ASR before/after on the real model; DeepTeam~~ done Dec 20 (M6) | — | — |
 | Live check "CI blocks a regression" | a PR with a red eval-gate; `main` is **not protected** | no | section 4 |
 | Live check "unseen case" | rehearsal with the real model | laptop CPU is enough | section 5 |
 
