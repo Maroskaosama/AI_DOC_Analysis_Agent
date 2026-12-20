@@ -21,6 +21,13 @@ All commands are Windows PowerShell from the repository root. `$MODEL` is the mo
       Overview, Tools, Security and Experiments dashboards and Alerting > Alert rules open.
 - [ ] A copy of `docs/results.md` and the screenshots in `docs/screenshots/` open as the fallback if anything
       live is slow.
+- [ ] Branch protection is on for `main` (after the four merges): GitHub > Settings > Branches > rule for `main` >
+      "Require status checks to pass before merging" with `tests`, `eval-gate`, `secrets`, `compose`, `redteam`,
+      `submission`, `clean-machine`. Without it a red eval-gate does not block the merge button.
+- [ ] The failed-PR demonstration is on record (check 6): a closed PR with a red `eval-gate`, and its screenshot.
+- [ ] Unseen cases rehearsed once with the real model on the laptop CPU (~2 min each), including the two risky ones
+      from `docs/experiments/readiness_dec20.md` section 5 (requirement contradiction seed 5103, Q&A not_found
+      seed 5104), so you know beforehand which kinds can fail.
 
 ## 30 minutes before
 
@@ -48,7 +55,7 @@ python -m scripts.grafana_check                   # every panel shows data
 | 6-8 | Poisoned document blocked | check 3 below | C12 |
 | 8-10 | Grader's unseen case | check 1 below | C9 |
 | 10-13 | Reproduce a number | check 5 below | C9 cap |
-| 13-15 | Drift panel, shadow result, ablation and model comparison tables, red-team ASR before/after | Grafana Experiments dashboard; `docs/results.md` | C2, C8, C10, C11, C12 |
+| 13-15 | Drift panel, shadow result, ablation and model comparison tables, red-team ASR before/after; the closed PR with the red eval-gate | Grafana Experiments dashboard; `docs/results.md`; check 6 | C2, C8, C9, C10, C11, C12 |
 
 Show two different plans for two different requests at some point (Q&A vs comparison): it is the clearest proof
 that the agent is not a fixed pipeline.
@@ -128,13 +135,27 @@ python -m evaluation.run_eval --split dev --model fake --seed 42 --quiet --out "
 python -m evaluation.recall_at_k --out "$env:TEMP\recall.json"       # equals results\recall_at_k.json
 
 # A real-model number: show its file and command, then rerun two of its cases (~4 min) and compare per case
-$FILE = "results\learning_heldout_ollama-qwen2.5-3b_v3_<sha>.json"   # <- the file named in docs\results.md
+$FILE = "results\<the M10 file named in docs\results.md>.json"   # wherever M10 ran (GPU, Colab or laptop CPU), the file stores its command and commit
 python -c "import json,sys; d=json.load(open(sys.argv[1])); print(d['command']); print(d['git']); print(d['summary']['pass_rate'])" $FILE
 python -m evaluation.run_eval --split heldout --model $MODEL --seed 42 --cases HO_001,HO_002 --out "$env:TEMP\repro"
 ```
 
 Say plainly that real-model reruns on CPU can differ slightly from run to run even at temperature 0, which is why
 the headline numbers report 5 runs per case with the mean, the spread and pass^5.
+
+### Check 6: CI blocks a regression (C9, prepared before the demo)
+
+`scripts/demo/ci_regression.patch` (PR #23) switches off the quantity and unit-price checks; locally the gate then
+fails at 28/40 (70.0% < 80.0% - 5). Do this once after the merges and branch protection, and keep the screenshot:
+
+```powershell
+git checkout main; git pull; git checkout -b demo/ci-blocks-regression
+git apply scripts\demo\ci_regression.patch
+git commit -am "DEMO: deliberate regression (must be blocked by the eval gate; never merge)"
+git push -u origin demo/ci-blocks-regression
+# open a PR to main titled "DEMO: CI blocks a deliberate regression (do not merge)"; wait for eval-gate to fail;
+# screenshot the red check and the blocked merge button; close the PR without merging; delete the branch
+```
 
 ## If something goes wrong
 

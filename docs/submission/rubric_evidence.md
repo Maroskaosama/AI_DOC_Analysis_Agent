@@ -53,3 +53,4 @@ PENDING / FAIL for each line.
 | Plant a poisoned document | check 3 (dev S14 or a fresh `--defects injection` case) | C12 |
 | Trigger an escalation | check 4 (S02 unit-price mismatch, approval, audit row) | C13 |
 | Reproduce a reported number | check 5 (stored command, exact fake/recall reproduction, real-model subset rerun) | C9 cap |
+| (C9) Evals in CI block regressions | check 6 (closed demo PR with a red `eval-gate`; branch protection on `main`) | C9 |

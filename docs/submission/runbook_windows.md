@@ -2,9 +2,11 @@
 
 **The experiments runbook is [`docs/experiments/runbook_windows.md`](../experiments/runbook_windows.md)** (PR #23):
 mandatory steps M1-M10 and optional O1-O4 in order, with the freeze on dev data before held-out. The remaining
-model runs (M4-M7, M10) run on Google Colab with results and checkpoints on Drive:
-[`docs/experiments/runbook_colab.md`](../experiments/runbook_colab.md). M8 (user study) and M9 (simulator and
-alerts) stay on the laptop. This page does not repeat those commands. It adds
+model runs M6, M7 and M10 can run on any GPU or the laptop CPU:
+[`docs/experiments/runbook_portable.md`](../experiments/runbook_portable.md) (Colab variant:
+[`runbook_colab.md`](../experiments/runbook_colab.md)). M8 (user study, kit in `docs/user_study_kit/`) and M9
+(simulator and alerts) run on the laptop with Docker. Open items and live-check rehearsals:
+[`docs/experiments/readiness_dec20.md`](../experiments/readiness_dec20.md). This page does not repeat those commands. It adds
 only the Phase 5 checks that run before and after the merge, and maps each rubric line to its step.
 
 ## What is already done (do not rerun)
@@ -28,14 +30,15 @@ only the Phase 5 checks that run before and after the merge, and maps each rubri
 | C12 red team ASR, guards off and on (custom suite) | M6 | yes |
 | C12 a rubric-named framework (DeepTeam), guards off and on | M6 (separate venv) | yes: the C12 full-marks text names Garak, PyRIT or DeepTeam |
 | C9 LLM judge vs two students, kappa | M7 | yes |
-| C3 user study, 5 testers | M8 | yes (people) |
+| C9 "evals in CI block regressions", shown live | `docs/submission/demo_checklist.md` check 6 (after the merges and branch protection) | yes |
+| C3 user study, 5 testers | M8 (kit: `docs/user_study_kit/`) | yes (people) |
 | Must-have: 300 sessions live in Grafana, C10 alerts firing | M9 (fake model, just before the demo) | yes |
 | C7 before/after and C9 final numbers on held-out, 5 runs per case | M10 (after the merge and the freeze) | yes |
 | C10/C11 real-model shadow and failing traces | O3, O4 | no (met on the fake model) |
 
 ## Decisions made on dev data only (before anything touches held-out)
 
-Frozen Dec 19 in `docs/frozen_config.md` (PR #23) before M10, so nothing is selected on held-out numbers:
+Frozen Dec 19 in `docs/frozen_config.md` (PR #23, runtime commit `059f78d`; later commits change only docs, scripts, tests and results) before M10, so nothing is selected on held-out numbers:
 
 - model: `qwen2.5:3b` (C2, dev; ADR 0005)
 - retrieval: BM25 + title (`RETRIEVAL_TITLE_CONTEXT=true`), accepted after the M3 dev run (ADR 0004)
@@ -75,7 +78,7 @@ and `python -m scripts.verify_submission`.
 
 ```powershell
 python -m scripts.record_environment --label laptop-final      # Ollama version, model and image digests
-# On Colab, run the same command once in the notebook before M10 with --label colab-final (model digests there)
+# On whichever machine runs M10 (teammate GPU, Colab or laptop), run the same command first with its own --label
 python -m scripts.results_report                                # docs\results.md from every results file
 python -m scripts.verify_submission --final                     # exit 0 = nothing pending
 docker run --rm -v "${PWD}:/repo" zricethezav/gitleaks:v8.21.2 detect --source /repo --log-opts=--all
