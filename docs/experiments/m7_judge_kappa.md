@@ -167,7 +167,7 @@ seen which answers were replaced, so the items stay usable):
    or fill a label.
 2. A short calibration first, on 5 round 1 items (seed 42, never reported again), so both apply the same rule.
 3. New blank sheets, so the rejected ones stay as they are:
-   `python -m evaluation.llm_judge sheets --samples evaluation/judge/samples_ollama-qwen2.5-3b_seed43_mixed.jsonl --attempt r2b`
+   `python -m evaluation.llm_judge sheets --samples evaluation/judge/samples_ollama-qwen2.5-3b_seed43_mixed.jsonl --attempt r2c`
 4. **Acceptance check, fixed now, before any labelling:** a sheet is accepted only if it fails at least 18 of the
    20 known-wrong answers. A sheet below that is reported as rejected and is not used for kappa.
    `scripts.m7_kappa_analysis` prints the count per rater (`known_wrong_answers.failed_by`).

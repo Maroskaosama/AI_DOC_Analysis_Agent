@@ -76,14 +76,16 @@ python -m scripts.m7_kappa_analysis --samples evaluation/judge/samples_ollama-qw
 samples, make new blank sheets and label those (the rejected ones are kept unchanged):
 
 ```bash
-python -m evaluation.llm_judge sheets --samples evaluation/judge/samples_ollama-qwen2.5-3b_seed43_mixed.jsonl --attempt r2b
-python -m evaluation.llm_judge label --sheet evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_r2b_A.csv
-python -m evaluation.llm_judge label --sheet evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_r2b_B.csv
-python -m evaluation.llm_judge kappa --verdicts evaluation/judge/verdicts_ollama-qwen2.5-3b_seed43_mixed_v2.json --labels evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_r2b_A.csv evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_r2b_B.csv
-python -m scripts.m7_kappa_analysis --samples evaluation/judge/samples_ollama-qwen2.5-3b_seed43_mixed.jsonl --verdicts evaluation/judge/verdicts_ollama-qwen2.5-3b_seed43_mixed_v2.json --labels evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_r2b_A.csv evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_r2b_B.csv --out results/judge_kappa_analysis_ollama-qwen2.5-3b_seed43_mixed_v2_r2b.json
+python -m evaluation.llm_judge sheets --samples evaluation/judge/samples_ollama-qwen2.5-3b_seed43_mixed.jsonl --attempt r2c
+python -m evaluation.llm_judge label --sheet evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_r2c_A.csv
+python -m evaluation.llm_judge label --sheet evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_r2c_B.csv
+python -m evaluation.llm_judge kappa --verdicts evaluation/judge/verdicts_ollama-qwen2.5-3b_seed43_mixed_v2.json --labels evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_r2c_A.csv evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_r2c_B.csv
+python -m scripts.m7_kappa_analysis --samples evaluation/judge/samples_ollama-qwen2.5-3b_seed43_mixed.jsonl --verdicts evaluation/judge/verdicts_ollama-qwen2.5-3b_seed43_mixed_v2.json --labels evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_r2c_A.csv evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_r2c_B.csv --page-reference --out results/judge_kappa_analysis_ollama-qwen2.5-3b_seed43_mixed_v2_r2c.json
 ```
 
-Acceptance check, fixed before labelling: a sheet counts only if it fails at least 18 of the 20 known-wrong answers.
+Acceptance check, fixed before labelling: a sheet counts only if it fails at least 18 of the 20 known-wrong answers. Run the analysis
+(last line above) first and read `status` and `acceptance_check`; run `kappa` only if both sheets are accepted,
+because `kappa` itself does not apply the check.
 
 Send the two seed 43 samples files, both filled sheets, the verdicts and a short note on the labelling (who, when,
 tool, separately or not, any AI use, any rule questions). Never run `prompt_v2` on the seed 42 samples: v2 was

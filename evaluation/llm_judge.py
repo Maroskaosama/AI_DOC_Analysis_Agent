@@ -474,7 +474,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--no-sheets", action="store_true", help="no label sheets (round 2: `perturb` writes them)")
     sh = sub.add_parser("sheets", help="fresh blank label sheets for an existing samples file (new attempt)")
     sh.add_argument("--samples", type=Path, required=True)
-    sh.add_argument("--attempt", required=True, help="name for this attempt, e.g. r2b")
+    sh.add_argument("--attempt", required=True, help="name for this attempt, e.g. r2c")
     pt = sub.add_parser("perturb", help="replace some answers by known-wrong values; writes <tag>_mixed samples + blind sheets")
     pt.add_argument("--samples", type=Path, required=True)
     pt.add_argument("--n", type=int, default=20)

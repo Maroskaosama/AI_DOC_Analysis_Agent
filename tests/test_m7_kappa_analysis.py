@@ -108,11 +108,11 @@ def test_sheets_writes_new_blank_attempt_and_never_replaces(tmp_path):
 
     src = tmp_path / "samples_m_seed43_mixed.jsonl"
     src.write_text("".join(json.dumps(r) + "\n" for r in J.perturb_samples(_samples(), 3, 43)))
-    J.main(["sheets", "--samples", str(src), "--attempt", "r2b"])
-    a = tmp_path / "labels" / "m_seed43_mixed_r2b_A.csv"
+    J.main(["sheets", "--samples", str(src), "--attempt", "r2c"])
+    a = tmp_path / "labels" / "m_seed43_mixed_r2c_A.csv"
     assert a.exists() and all(not r["label"] for r in J.read_sheet(a))
     with pytest.raises(SystemExit):
-        J.main(["sheets", "--samples", str(src), "--attempt", "r2b"])
+        J.main(["sheets", "--samples", str(src), "--attempt", "r2c"])
 
 
 def test_all_pass_sheets_on_a_mixed_sample_are_rejected(tmp_path):
