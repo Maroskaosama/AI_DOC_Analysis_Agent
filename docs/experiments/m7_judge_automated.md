@@ -1,8 +1,8 @@
-# M7 (C9): LLM judge, automated part — human labelling pending
+# M7 (C9): LLM judge, automated part
 
-> **Labellers: do not read this page, the verdicts file or `results/judge_automated_*.json` until both label
-> sheets are finished.** Labelling is blind: the sheets have no judge verdict in them, and knowing how the judge
-> graded would bias the labels and so the kappa.
+> **Update Dec 20:** both round 1 label sheets are in and kappa is computed (target not met):
+> `docs/experiments/m7_judge_kappa.md`. Round 2 labellers (seed 43) must not read this page before their sheets
+> are finished.
 
 Status (Dec 20): samples and judge verdicts verified and committed unchanged; **no kappa is reported yet**. The C9
 number is the judge's Cohen's kappa against each of the two students' independent labels (target ≥ 0.6), computed
@@ -14,7 +14,7 @@ by `python -m evaluation.llm_judge kappa` once both sheets are complete.
 | --- | --- | --- |
 | `evaluation/judge/samples_ollama-qwen2.5-3b_seed42.jsonl` | `b6c2b9160150` | 60 Q&A answers by the frozen agent (Qwen 2.5 3B, prompt v3) on DEV documents |
 | `evaluation/judge/verdicts_ollama-qwen2.5-3b_seed42.json` | `92fac9a65eab` | the LLM judge's verdict per answer (judge `ollama/qwen2.5:3b`, rubric `prompt_v1.md`) |
-| `evaluation/judge/labels/ollama-qwen2.5-3b_seed42_A.csv`, `_B.csv` | — | blank sheets, on the team's Drive; to be committed when labelled |
+| `evaluation/judge/labels/ollama-qwen2.5-3b_seed42_A.csv`, `_B.csv` | `e93c20e680aa` (both) | filled sheets, committed unchanged Dec 20 (`m7_judge_kappa.md`) |
 
 Made on Colab T4 at `843a321` (runtime identical to the frozen `059f78d`) at 07:38-07:39 UTC, Dec 20.
 

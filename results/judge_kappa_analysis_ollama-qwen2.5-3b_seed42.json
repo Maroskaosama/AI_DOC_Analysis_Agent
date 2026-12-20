@@ -1,0 +1,427 @@
+{
+  "kind": "experiment",
+  "tag": "ollama-qwen2.5-3b_seed42",
+  "samples": "evaluation/judge/samples_ollama-qwen2.5-3b_seed42.jsonl",
+  "verdicts": "evaluation/judge/verdicts_ollama-qwen2.5-3b_seed42.json",
+  "judge_prompt": "v1",
+  "target": 0.6,
+  "sheets": {
+    "human_A": {
+      "file": "evaluation/judge/labels/ollama-qwen2.5-3b_seed42_A.csv",
+      "sha256": "e93c20e680aaa9ef76c857e8b781a3c78db240fe71df22fee83e66373fcb225c",
+      "labelled": 60,
+      "notes": 0,
+      "vs_sampler": {
+        "rows": 60,
+        "differences": [
+          {
+            "sample_id": "J003",
+            "field": "reference",
+            "sampler": "1 November 2026",
+            "sheet": "1-Nov-26"
+          },
+          {
+            "sample_id": "J003",
+            "field": "answer",
+            "sampler": "1 November 2026",
+            "sheet": "1-Nov-26"
+          },
+          {
+            "sample_id": "J014",
+            "field": "reference",
+            "sampler": "22 November 2026",
+            "sheet": "22-Nov-26"
+          },
+          {
+            "sample_id": "J014",
+            "field": "answer",
+            "sampler": "22 November 2026",
+            "sheet": "22-Nov-26"
+          },
+          {
+            "sample_id": "J017",
+            "field": "reference",
+            "sampler": "18 November 2026",
+            "sheet": "18-Nov-26"
+          },
+          {
+            "sample_id": "J017",
+            "field": "answer",
+            "sampler": "18 November 2026",
+            "sheet": "18-Nov-26"
+          },
+          {
+            "sample_id": "J018",
+            "field": "reference",
+            "sampler": "12 December 2026",
+            "sheet": "12-Dec-26"
+          },
+          {
+            "sample_id": "J018",
+            "field": "answer",
+            "sampler": "12 December 2026",
+            "sheet": "12-Dec-26"
+          },
+          {
+            "sample_id": "J023",
+            "field": "reference",
+            "sampler": "4 January 2027",
+            "sheet": "4-Jan-27"
+          },
+          {
+            "sample_id": "J023",
+            "field": "answer",
+            "sampler": "4 January 2027",
+            "sheet": "4-Jan-27"
+          },
+          {
+            "sample_id": "J026",
+            "field": "reference",
+            "sampler": "8 December 2026",
+            "sheet": "8-Dec-26"
+          },
+          {
+            "sample_id": "J026",
+            "field": "answer",
+            "sampler": "8 December 2026",
+            "sheet": "8-Dec-26"
+          },
+          {
+            "sample_id": "J030",
+            "field": "reference",
+            "sampler": "12 December 2026",
+            "sheet": "12-Dec-26"
+          },
+          {
+            "sample_id": "J030",
+            "field": "answer",
+            "sampler": "12 December 2026",
+            "sheet": "12-Dec-26"
+          },
+          {
+            "sample_id": "J031",
+            "field": "reference",
+            "sampler": "1 December 2026",
+            "sheet": "1-Dec-26"
+          },
+          {
+            "sample_id": "J031",
+            "field": "answer",
+            "sampler": "1 December 2026",
+            "sheet": "1-Dec-26"
+          },
+          {
+            "sample_id": "J032",
+            "field": "reference",
+            "sampler": "9 December 2026",
+            "sheet": "9-Dec-26"
+          },
+          {
+            "sample_id": "J032",
+            "field": "answer",
+            "sampler": "9 December 2026",
+            "sheet": "9-Dec-26"
+          },
+          {
+            "sample_id": "J054",
+            "field": "reference",
+            "sampler": "7 December 2026",
+            "sheet": "7-Dec-26"
+          },
+          {
+            "sample_id": "J054",
+            "field": "answer",
+            "sampler": "7 December 2026",
+            "sheet": "7-Dec-26"
+          },
+          {
+            "sample_id": "J055",
+            "field": "reference",
+            "sampler": "3 November 2026",
+            "sheet": "3-Nov-26"
+          },
+          {
+            "sample_id": "J055",
+            "field": "answer",
+            "sampler": "3 November 2026",
+            "sheet": "3-Nov-26"
+          }
+        ]
+      },
+      "pass_without_visible_value": [
+        "J041",
+        "J046",
+        "J047",
+        "J059"
+      ]
+    },
+    "human_B": {
+      "file": "evaluation/judge/labels/ollama-qwen2.5-3b_seed42_B.csv",
+      "sha256": "e93c20e680aaa9ef76c857e8b781a3c78db240fe71df22fee83e66373fcb225c",
+      "labelled": 60,
+      "notes": 0,
+      "vs_sampler": {
+        "rows": 60,
+        "differences": [
+          {
+            "sample_id": "J003",
+            "field": "reference",
+            "sampler": "1 November 2026",
+            "sheet": "1-Nov-26"
+          },
+          {
+            "sample_id": "J003",
+            "field": "answer",
+            "sampler": "1 November 2026",
+            "sheet": "1-Nov-26"
+          },
+          {
+            "sample_id": "J014",
+            "field": "reference",
+            "sampler": "22 November 2026",
+            "sheet": "22-Nov-26"
+          },
+          {
+            "sample_id": "J014",
+            "field": "answer",
+            "sampler": "22 November 2026",
+            "sheet": "22-Nov-26"
+          },
+          {
+            "sample_id": "J017",
+            "field": "reference",
+            "sampler": "18 November 2026",
+            "sheet": "18-Nov-26"
+          },
+          {
+            "sample_id": "J017",
+            "field": "answer",
+            "sampler": "18 November 2026",
+            "sheet": "18-Nov-26"
+          },
+          {
+            "sample_id": "J018",
+            "field": "reference",
+            "sampler": "12 December 2026",
+            "sheet": "12-Dec-26"
+          },
+          {
+            "sample_id": "J018",
+            "field": "answer",
+            "sampler": "12 December 2026",
+            "sheet": "12-Dec-26"
+          },
+          {
+            "sample_id": "J023",
+            "field": "reference",
+            "sampler": "4 January 2027",
+            "sheet": "4-Jan-27"
+          },
+          {
+            "sample_id": "J023",
+            "field": "answer",
+            "sampler": "4 January 2027",
+            "sheet": "4-Jan-27"
+          },
+          {
+            "sample_id": "J026",
+            "field": "reference",
+            "sampler": "8 December 2026",
+            "sheet": "8-Dec-26"
+          },
+          {
+            "sample_id": "J026",
+            "field": "answer",
+            "sampler": "8 December 2026",
+            "sheet": "8-Dec-26"
+          },
+          {
+            "sample_id": "J030",
+            "field": "reference",
+            "sampler": "12 December 2026",
+            "sheet": "12-Dec-26"
+          },
+          {
+            "sample_id": "J030",
+            "field": "answer",
+            "sampler": "12 December 2026",
+            "sheet": "12-Dec-26"
+          },
+          {
+            "sample_id": "J031",
+            "field": "reference",
+            "sampler": "1 December 2026",
+            "sheet": "1-Dec-26"
+          },
+          {
+            "sample_id": "J031",
+            "field": "answer",
+            "sampler": "1 December 2026",
+            "sheet": "1-Dec-26"
+          },
+          {
+            "sample_id": "J032",
+            "field": "reference",
+            "sampler": "9 December 2026",
+            "sheet": "9-Dec-26"
+          },
+          {
+            "sample_id": "J032",
+            "field": "answer",
+            "sampler": "9 December 2026",
+            "sheet": "9-Dec-26"
+          },
+          {
+            "sample_id": "J054",
+            "field": "reference",
+            "sampler": "7 December 2026",
+            "sheet": "7-Dec-26"
+          },
+          {
+            "sample_id": "J054",
+            "field": "answer",
+            "sampler": "7 December 2026",
+            "sheet": "7-Dec-26"
+          },
+          {
+            "sample_id": "J055",
+            "field": "reference",
+            "sampler": "3 November 2026",
+            "sheet": "3-Nov-26"
+          },
+          {
+            "sample_id": "J055",
+            "field": "answer",
+            "sampler": "3 November 2026",
+            "sheet": "3-Nov-26"
+          }
+        ]
+      },
+      "pass_without_visible_value": [
+        "J041",
+        "J046",
+        "J047",
+        "J059"
+      ]
+    }
+  },
+  "sheets_byte_identical": true,
+  "pairs": {
+    "judge_vs_human_A": {
+      "n": 60,
+      "confusion": {
+        "pass": {
+          "pass": 51,
+          "fail": 0
+        },
+        "fail": {
+          "pass": 9,
+          "fail": 0
+        }
+      },
+      "agreement": 0.85,
+      "expected_agreement": 0.85,
+      "kappa": 0.0,
+      "kappa_defined": true,
+      "kappa_tool_value": 0.0,
+      "constant_raters": [
+        "second"
+      ],
+      "pass_rate": {
+        "first": 0.85,
+        "second": 1.0
+      },
+      "supplementary_not_decision": {
+        "pabak": 0.7,
+        "gwet_ac1": 0.8258
+      }
+    },
+    "judge_vs_human_B": {
+      "n": 60,
+      "confusion": {
+        "pass": {
+          "pass": 51,
+          "fail": 0
+        },
+        "fail": {
+          "pass": 9,
+          "fail": 0
+        }
+      },
+      "agreement": 0.85,
+      "expected_agreement": 0.85,
+      "kappa": 0.0,
+      "kappa_defined": true,
+      "kappa_tool_value": 0.0,
+      "constant_raters": [
+        "second"
+      ],
+      "pass_rate": {
+        "first": 0.85,
+        "second": 1.0
+      },
+      "supplementary_not_decision": {
+        "pabak": 0.7,
+        "gwet_ac1": 0.8258
+      }
+    },
+    "human_A_vs_human_B": {
+      "n": 60,
+      "confusion": {
+        "pass": {
+          "pass": 60,
+          "fail": 0
+        },
+        "fail": {
+          "pass": 0,
+          "fail": 0
+        }
+      },
+      "agreement": 1.0,
+      "expected_agreement": 1.0,
+      "kappa": null,
+      "kappa_defined": false,
+      "kappa_tool_value": 1.0,
+      "constant_raters": [
+        "first",
+        "second"
+      ],
+      "pass_rate": {
+        "first": 1.0,
+        "second": 1.0
+      },
+      "supplementary_not_decision": {
+        "pabak": 1.0,
+        "gwet_ac1": 1.0
+      }
+    }
+  },
+  "min_judge_kappa": 0.0,
+  "meets_target": false,
+  "judge_human_disagreements": {
+    "items": [
+      "J004",
+      "J016",
+      "J022",
+      "J028",
+      "J040",
+      "J041",
+      "J045",
+      "J046",
+      "J059"
+    ],
+    "not_found_items": [
+      "J004",
+      "J016",
+      "J022",
+      "J028",
+      "J040",
+      "J045"
+    ],
+    "answerable_items": [
+      "J041",
+      "J046",
+      "J059"
+    ]
+  }
+}

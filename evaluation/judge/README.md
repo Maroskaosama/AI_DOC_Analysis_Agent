@@ -1,8 +1,10 @@
 # LLM judge vs human labels (C9: kappa >= 0.6)
 
-**Status Dec 20:** samples and verdicts for `ollama-qwen2.5-3b_seed42` committed and verified; the two label
-sheets are being filled; no kappa yet. Labellers: do not open the verdicts file or
-`docs/experiments/m7_judge_automated.md` before both sheets are done.
+**Status Dec 20:** round 1 (`ollama-qwen2.5-3b_seed42`, rubric v1) done: samples, verdicts and both label sheets
+committed unchanged; judge κ = 0.00 against both sheets, **target not met**, and degenerate because both sheets
+label all 60 items pass (`docs/experiments/m7_judge_kappa.md`). Round 2 (rubric `prompt_v2.md`, fresh samples
+with seed 43) is next; commands below. Labellers of round 2: do not open any verdicts file or the M7 pages in
+`docs/experiments/` before both sheets are done.
 
 The judge grades **free-text QA answers only** (findings and extractions are scored exactly by
 `evaluation/scoring.py`). Rubric: [`prompt_v1.md`](prompt_v1.md). Code: `evaluation/llm_judge.py`.
@@ -24,6 +26,12 @@ make judge-sample MODEL=ollama/qwen2.5:3b          # 60 answers to questions ove
      shown; or, when the reference is `NOT IN DOCUMENT`, the answer says it was not found.
    - `fail`: anything else (wrong value, value not in the evidence, empty answer to an answerable question,
      invented value for an unanswerable one).
+   - **Clarified for round 2 (same rule as `prompt_v2.md`):** each evidence excerpt is cut at 300 characters. If the
+     excerpt is from the document the question names and is cut off before the value, count the answer as
+     supported unless some excerpt shows a different value. "(no answer)" for a `NOT IN DOCUMENT` reference is a
+     pass with no evidence needed.
+   - Label by hand. Do not use an AI tool to suggest or fill labels, do not look at the other sheet, and write down
+     who labelled, when, with which tool, and any question about the rule (the report needs it).
 2. Run the judge and compute kappa:
    ```bash
    make judge MODEL=ollama/qwen2.5:3b JUDGE_MODEL=ollama/qwen2.5:3b
@@ -36,6 +44,27 @@ make judge-sample MODEL=ollama/qwen2.5:3b          # 60 answers to questions ove
    with `--resume`.
 3. If the lowest judge-vs-human kappa is below 0.6: write `prompt_v2.md` (tighter rubric), sample **fresh**
    outputs with another seed (`SEED=43`), relabel, rerun. Never tune the rubric on the items used to report kappa.
+
+## Round 2 (seed 43, rubric v2) — the exact commands
+
+Same commands in bash and PowerShell, from the repo root with Ollama serving `qwen2.5:3b` (append-only: each
+refuses to replace an existing file):
+
+```bash
+python -m evaluation.llm_judge sample --model ollama/qwen2.5:3b --seed 43
+#  -> evaluation/judge/samples_ollama-qwen2.5-3b_seed43.jsonl and labels/ollama-qwen2.5-3b_seed43_A.csv, _B.csv
+#  two people label one sheet each, separately, by hand:
+python -m evaluation.llm_judge label --sheet evaluation/judge/labels/ollama-qwen2.5-3b_seed43_A.csv
+python -m evaluation.llm_judge label --sheet evaluation/judge/labels/ollama-qwen2.5-3b_seed43_B.csv
+python -m evaluation.llm_judge judge --samples evaluation/judge/samples_ollama-qwen2.5-3b_seed43.jsonl --judge-model ollama/qwen2.5:3b --prompt-version v2
+#  -> evaluation/judge/verdicts_ollama-qwen2.5-3b_seed43_v2.json
+python -m evaluation.llm_judge kappa --verdicts evaluation/judge/verdicts_ollama-qwen2.5-3b_seed43_v2.json --labels evaluation/judge/labels/ollama-qwen2.5-3b_seed43_A.csv evaluation/judge/labels/ollama-qwen2.5-3b_seed43_B.csv
+python -m scripts.m7_kappa_analysis --samples evaluation/judge/samples_ollama-qwen2.5-3b_seed43.jsonl --verdicts evaluation/judge/verdicts_ollama-qwen2.5-3b_seed43_v2.json --labels evaluation/judge/labels/ollama-qwen2.5-3b_seed43_A.csv evaluation/judge/labels/ollama-qwen2.5-3b_seed43_B.csv --out results/judge_kappa_analysis_ollama-qwen2.5-3b_seed43_v2.json
+```
+
+Never run `prompt_v2` on the seed 42 samples: v2 was written after seeing round 1, so it is reported only on
+fresh items. If the frozen agent is again right on every fresh item, both sheets will again be all pass and κ
+will again be 0 or undefined (`docs/experiments/m7_judge_kappa.md`, section 5).
 
 Commit the samples, both label sheets, the verdicts and the kappa report: the number must regenerate from them.
 

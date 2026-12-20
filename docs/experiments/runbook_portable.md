@@ -101,7 +101,8 @@ cp -n evaluation/judge/verdicts_${SLUG}_seed42.json $J/
 ```
 
 Below 0.6: `evaluation/judge/README.md` (judge prompt v2, fresh samples with `--seed 43`); the agent's
-configuration does not change.
+configuration does not change. Round 1 (seed 42) is done and did not meet 0.6 (`docs/experiments/m7_judge_kappa.md`):
+run the round 2 commands in `evaluation/judge/README.md`, not the seed 42 ones above.
 
 ### A3. M10: final held-out, v1 vs v3, 5 runs each (C7, C9) — only after the merge
 

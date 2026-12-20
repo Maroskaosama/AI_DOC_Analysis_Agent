@@ -246,6 +246,18 @@ regenerated DeepTeam attacks and an unreliable 3B judge limit what this shows; z
 claim that the system is secure. Figures: `c12_custom_suite_outcomes.svg`, `c12_deepteam_reported_vs_verified.svg`,
 `c12_judge_verdicts_by_answer.svg`; details: `docs/phase4_security.md`.
 
+### 3.9d LLM judge vs human labels (M7, C9)
+The judge (Qwen 2.5 3B, rubric v1) graded 60 answers of the frozen agent on DEV documents and passed 51 (85%).
+Both human label sheets mark all 60 answers pass, which matches the deterministic check (each answer gives the
+reference value and the value is on the cited page). Raw agreement judge vs each human is 0.85 and Cohen's κ is
+0.00; human A vs human B agree on all 60 but κ is undefined (0/0). The 0.6 target is not met. Because the human
+labels have one class only, κ is 0 for any judge that fails even one item, so this round cannot measure the judge
+either way. The 9 disagreements are the judge failing 6 correct "not found" answers against its own rubric and 3
+answers whose value lies past the 300-character evidence excerpt. The two sheets are byte-identical; how they were
+produced (separately or not, any AI help) is not documented yet, so they are not reported as independent human
+validation. By the rule fixed beforehand, round 2 uses judge rubric v2 on fresh samples (seed 43). Details:
+`docs/experiments/m7_judge_kappa.md`; numbers: `python -m scripts.m7_kappa_analysis`.
+
 ### 3.9c Learning (Q5)
 Unchanged from `evaluation/README.md` (Phase 2); the held-out before/after is M10. Remaining experiments, prioritized: `docs/experiments/runbook_windows.md`. C1/C2/C6 together:
 `docs/experiments/results_consolidated.md`.
@@ -288,6 +300,6 @@ touched.
    on the final code.
 3. Done: M3 (92.5%), ADR 0004 and ADR 0005 accepted, RCA 0008.
 4. ~~Prompt v3 against v1 on dev (M4), then freeze~~: done Dec 19, v3 frozen. DOC_009 diagnostics (D1-D2) optional. Commands: `docs/experiments/runbook_colab.md`.
-5. ~~Ablation (M5)~~: done Dec 20, single agent kept. Red team, judge kappa, user study, simulator screenshots (M6-M9).
+5. ~~Ablation (M5)~~: done Dec 20, single agent kept. ~~Red team (M6)~~ done. Judge kappa (M7): round 1 κ 0.00, not met; round 2 (rubric v2, seed 43) to run. User study, simulator screenshots (M8-M9).
 6. After the merge: held-out v1 vs the chosen prompt, 5 runs per case; reported, never used to change a choice
    (M10).

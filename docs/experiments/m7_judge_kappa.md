@@ -1,0 +1,115 @@
+# M7 (C9): human labels vs the LLM judge — kappa target not met, round 2 needed
+
+Status (Dec 20): both label sheets received and committed unchanged; kappa computed. **The C9 target (judge κ ≥ 0.6
+against each human) is not met: κ = 0.00 against both sheets.** That number is degenerate (both sheets are a
+single constant label, see below), so it says nothing either way about the judge's quality. Following the rule
+fixed in `evaluation/judge/README.md`, round 2 uses a new judge rubric (`prompt_v2.md`) on fresh samples
+(seed 43). **Human evaluation is not complete**, and the labels are not claimed as independent human validation
+until the team documents how they were produced (section 4).
+
+Automated part (samples, verdicts, provenance): `docs/experiments/m7_judge_automated.md`.
+
+## 1. Files
+
+| File | sha256 (first 12) | What |
+| --- | --- | --- |
+| `evaluation/judge/labels/ollama-qwen2.5-3b_seed42_A.csv` | `e93c20e680aa` | sheet A, as received |
+| `evaluation/judge/labels/ollama-qwen2.5-3b_seed42_B.csv` | `e93c20e680aa` | sheet B, as received (byte-identical to A) |
+| `results/judge_kappa_ollama-qwen2.5-3b_20261220T094610Z.json` | — | `make kappa MODEL=ollama/qwen2.5:3b JUDGE_MODEL=ollama/qwen2.5:3b` |
+| `results/judge_kappa_analysis_ollama-qwen2.5-3b_seed42.json` | — | `python -m scripts.m7_kappa_analysis` (confusion matrices, constant-label check, sheet checks) |
+| `evaluation/judge/prompt_v2.md` | `935648127ad4` | round 2 judge rubric (not run yet) |
+
+Both regenerate from the committed samples, verdicts and sheets; no model call.
+
+## 2. Sheet verification (against `samples_ollama-qwen2.5-3b_seed42.jsonl`)
+
+- 60 rows each, same sample ids in the same order, 60 valid labels each (`pass` 60, `fail` 0), 0 notes.
+- `question` and `evidence` equal, character for character, what `llm_judge sample` wrote.
+- `reference` and `answer` differ in 11 rows (J003, J014, J017, J018, J023, J026, J030, J031, J032, J054,
+  J055): every one is a date the spreadsheet rewrote on save, in both columns the same way (for example
+  "1 November 2026" became "1-Nov-26"). Meaning is unchanged, and the labeller saw the same format in both
+  columns, so the labels are not affected. The files were saved with Windows line endings (CRLF) and no BOM,
+  which is consistent with Excel.
+- The two files are **byte-identical** (same sha256). With constant labels, no notes and the same spreadsheet
+  program, two independent labellers would also produce identical files, so this alone does not show copying;
+  it also cannot show independence.
+
+## 3. Agreement
+
+Rows are the first rater, columns the second.
+
+| Pair | n | pass/pass | pass/fail | fail/pass | fail/fail | Raw agreement | Expected (p_e) | Cohen's κ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| judge vs human A | 60 | 51 | 0 | 9 | 0 | 0.85 | 0.85 | **0.00** |
+| judge vs human B | 60 | 51 | 0 | 9 | 0 | 0.85 | 0.85 | **0.00** |
+| human A vs human B | 60 | 60 | 0 | 0 | 0 | 1.00 | 1.00 | **undefined** (0/0) |
+| judge vs consensus (A = B on all 60) | 60 | 51 | 0 | 9 | 0 | 0.85 | 0.85 | 0.00 |
+
+`llm_judge kappa` prints 1.0 for A vs B: its `cohen_kappa` returns 1.0 by convention when p_e = 1 and the raters
+agree fully. Mathematically kappa is undefined there; the analysis file reports `kappa: null` and keeps the tool's
+value beside it. The scoring code is unchanged.
+
+The 9 disagreements are the 9 judge fails: 6 unanswerable items the agent answered "not found" (J004, J016, J022,
+J028, J040, J045) and 3 answerable items whose value lies beyond the 300-character evidence excerpt (J041, J046,
+J059). The humans passed all 9, and both deterministic references in the automated analysis agree with the
+humans on all 9 (the full cited-page check passes all 60).
+
+### Why κ = 0 here, and why it is not informative
+
+Cohen's κ = (p_o − p_e) / (1 − p_e), where p_e is the agreement expected from each rater's own label rates.
+When one rater gives the same label to every item, p_e equals that rater's agreement with anyone:
+
+- **One constant rater (judge vs a human):** the human's pass rate is 1, so p_e = judge pass rate = p_o and
+  κ = 0, whatever the judge does, as long as it fails at least one item. A judge that failed 1 item of 60 would
+  also get κ = 0 (`tests/test_m7_kappa_analysis.py` checks 1, 9 and 30 fails).
+- **Two constant raters (A vs B):** p_e = p_o = 1, so κ = 0/0, undefined.
+
+Kappa measures agreement beyond chance on a two-class task. With no human "fail", there is no second class to
+agree on, so the C9 question "does the judge reproduce human pass/fail decisions?" cannot be answered from this
+sample. This is the kappa paradox at its extreme (high raw agreement, κ near 0 under skewed prevalence). It is also
+consistent with the agent: on this sample the frozen agent is 60/60 by the deterministic page check, so a careful
+labeller should mark every item pass.
+
+Prevalence-robust statistics are listed in the analysis file only as context, **not as the C9 metric** (the
+target was fixed on Cohen's κ before labelling and is not swapped afterwards): PABAK 0.70 and Gwet's AC1 0.83 for
+judge vs each human.
+
+## 4. Labelling procedure and AI assistance — to be confirmed by the team
+
+What the files show: both sheets were filled in a spreadsheet program, all 60 rows pass, no notes, identical
+bytes. What they cannot show: who labelled each sheet, whether the two labellers worked separately, whether
+either saw the other's sheet or any judge output, and whether any AI tool suggested or produced labels.
+
+Until the team writes this down (who, when, tool used, separately or not, any AI use, any rubric questions and
+how they were answered), the report states only "two label sheets, both all pass" and **does not claim
+independent human validation**. If any label came from an AI tool, those sheets do not count as human labels for
+C9 and round 2 needs new human labellers.
+
+Rubric clarification already visible in the labels: the written rule (`evaluation/judge/README.md`) says pass
+needs the value "in the evidence shown"; the terminal tool says "the evidence supports it". In 4 rows (J041, J046, J047, J059) both sheets
+say pass although the reference value is not in the evidence text the sheet shows (it is cut at 300 characters).
+The agent's value is correct and is on the cited page, so the labellers either checked the documents or read
+"supports" as "does not contradict". Round 2 states this rule explicitly for humans and judge alike.
+
+## 5. Acceptance rule applied (fixed before labelling, `evaluation/judge/README.md` step 3)
+
+Lowest judge-vs-human κ = 0.00 < 0.6, so:
+
+1. **New rubric:** `evaluation/judge/prompt_v2.md`. Changes, each a failure class rather than an item: the
+   not-found rule comes first and treats "(no answer: the assistant said it was not found)" as a pass with no
+   evidence needed; date and number format equivalence is spelled out; "supported" covers an excerpt from the
+   right document that is cut off before the value, as long as no excerpt shows a different value.
+2. **Fresh samples, seed 43.** The seed 42 items are never used to report v2 and never scored with v2.
+3. **Two people label the new sheets separately, by hand**, with the clarified rule (README), and record the
+   procedure (section 4).
+4. Judge the new samples with v2 and compute κ. Report whatever comes out.
+
+**Risk for round 2:** if the frozen agent is again correct on all 60 fresh items, both humans will again give
+only "pass" and κ will again be 0 or undefined, whatever the judge does. A sample where some answers are wrong
+is needed for kappa to measure the judge. How to get one is a method decision for the team (see the thread).
+
+## 6. Limitations
+
+- One judge model, the same 3B model as the answerer; 60 items; DEV documents; Q&A only.
+- The 300-character evidence clip (`graph.report`, frozen) limits what both judge and humans see.
+- No adjudication round; consensus = items where A and B agree (all 60 here).

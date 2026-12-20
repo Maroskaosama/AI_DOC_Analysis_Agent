@@ -139,7 +139,7 @@ ollama pull llama3.2:3b
 /content/dtvenv/bin/python -m security.deepteam_run --target $MODEL --judge llama3.2:3b --guards on
 ```
 
-## M7. LLM judge vs the two students (C9, κ ≥ 0.6) — sample and judge done Dec 20 (`docs/experiments/m7_judge_automated.md`); labels and kappa pending
+## M7. LLM judge vs the two students (C9, κ ≥ 0.6) — round 1 done Dec 20, κ 0.00, not met (`docs/experiments/m7_judge_kappa.md`); round 2 (rubric v2, seed 43): commands in `evaluation/judge/README.md`
 
 Run it after M5 and M6: `sample` writes into `evaluation/judge/`, which counts as a code change for later runs.
 
