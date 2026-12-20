@@ -218,7 +218,20 @@ requirement case (median 2,601 → 3,005). Every criterion was met, so v3 was fr
 configuration (`docs/frozen_config.md`). The dev gain is small and partly built in; the held-out run (M10) is the
 measure of the learning step.
 
-### 3.9 Learning (Q5), ablation, red team
+### 3.9 Ablation: single agent vs multi-agent (M5, C8)
+Qwen 2.5 3B, prompt v3, 3 runs x 40 dev cases per arm (`results/ablation_ollama-qwen2.5-3b_v3_dev_seed42_r3_colab.json`).
+The multi-agent arm (Supervisor / Extractor / Verifier sharing state in SQLite) makes the same tool calls (recall
+0.93 vs 0.93, precision 0.97 vs 0.97) but passes 55.0% of runs against 96.7%: escalation accuracy 0.575 vs 0.992,
+task success 0.85 vs 0.97, at 1.67x the agent-side LLM calls, 1.25x the tokens and 1.09x the p50 latency. Paired
+by case, 17 cases are lost and none gained (exact McNemar p = 1.5e-5). Every loss is an escalation of a case that
+expects none; the task-success drop is the same escalations seen by the Q&A scorer, which requires the status
+"answered". In 11 of the 17 lost cases the call counts show the Verifier's review did not run, so the Supervisor's
+`supervise` call added the escalation; in the other 6 the file cannot tell the two agents apart. ADR 0003's rule
+(+5 points on task success or escalation accuracy at <= 2x p50) is not met, so the single agent stays in
+production (ADR 0003, accepted). Figures: `docs/experiments/figures/c8_quality_by_arm.svg`,
+`c8_cost_ratio.svg`, `c8_false_escalations_by_scenario.svg`; analysis: `python -m scripts.ablation_analysis`.
+
+### 3.9b Learning (Q5), red team
 Unchanged from `evaluation/README.md` (Phase 2) and `docs/phase4_security.md`; each still needs its real-model
 run. Remaining experiments, prioritized: `docs/experiments/runbook_windows.md`. C1/C2/C6 together:
 `docs/experiments/results_consolidated.md`.
@@ -261,6 +274,6 @@ touched.
    on the final code.
 3. Done: M3 (92.5%), ADR 0004 and ADR 0005 accepted, RCA 0008.
 4. ~~Prompt v3 against v1 on dev (M4), then freeze~~: done Dec 19, v3 frozen. DOC_009 diagnostics (D1-D2) optional. Commands: `docs/experiments/runbook_colab.md`.
-5. Ablation, red team, judge kappa, user study, simulator screenshots (M5-M9).
+5. ~~Ablation (M5)~~: done Dec 20, single agent kept. Red team, judge kappa, user study, simulator screenshots (M6-M9).
 6. After the merge: held-out v1 vs the chosen prompt, 5 runs per case; reported, never used to change a choice
    (M10).

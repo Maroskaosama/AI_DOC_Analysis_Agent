@@ -126,7 +126,7 @@ Details and limitations: `docs/experiments/c6_retrieval.md`.
 | C3 | autonomy toggle, confidence badges, failure cards | 5 testers on the app + SUS | M8 (laptop) |
 | C6 | recall@k with real embeddings, fresh check, ADR 0004 accepted | — | done |
 | C7 | exemplars pipeline, v3 from M3 dev failures, v3 vs v1 on dev verified (39/40 vs 37/40; 38/39 vs 37/39 without DOC_023, p = 1.0) | held-out v1 vs v3 | M10 |
-| C8 | ablation harness, ADR 0003 decision rule | real-model ablation | M5 |
+| C8 | real-model ablation (M5): single 96.7% vs multi 55.0% pass, escalation 0.99 vs 0.58, 1.67x LLM calls; ADR 0003 accepted, single agent kept; shared SQLite state; charts `c8_*.svg` | — | done |
 | C9 | 60 cases, held-out split, fuzz/hallucination tests, CI gate | 5 runs per case on held-out; judge kappa ≥ 0.6 | M10, M7 |
 | C10 | spans, dashboards and alerts as code, 300 simulated sessions, PSI/KS, shadow (fake model) | fresh screenshots before the demo | M9 (laptop) |
 | C11 | 8 RCAs, versioned prompts v1-v3, shadow (fake model), M4 before/after on dev with drift check (no drift) | held-out v1 vs v3 | M10 |

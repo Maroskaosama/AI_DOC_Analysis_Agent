@@ -25,14 +25,15 @@ NAMES = {"bm25": "BM25 (plain)", "dense": "Dense (nomic-embed-text)", "hybrid": 
 
 
 def grouped_bars(title: str, subtitle: str, groups: list[str], series: list[tuple[str, list[float]]],
-                 note: str) -> str:
-    """Horizontal grouped bars, values 0-1, value labels at bar ends, legend on top."""
+                 note: str, vmax: float = 1.0, ticks: tuple[float, ...] = (0, 0.25, 0.5, 0.75, 1.0),
+                 fmt: str = "{:.2f}") -> str:
+    """Horizontal grouped bars on a 0-vmax axis, value labels at bar ends, legend on top."""
     left, right, top, bar, gap, group_gap = 190, 60, 92, 14, 2, 18
     width = 760
     plot_w = width - left - right
     gh = len(series) * (bar + gap) - gap
     height = top + len(groups) * (gh + group_gap) + 56
-    x = lambda v: left + v * plot_w  # noqa: E731
+    x = lambda v: left + v / vmax * plot_w  # noqa: E731
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
            f'font-family="Inter, Helvetica, Arial, sans-serif" role="img" aria-label="{escape(title)}">',
            f'<rect width="{width}" height="{height}" fill="{SURFACE}"/>',
@@ -44,21 +45,21 @@ def grouped_bars(title: str, subtitle: str, groups: list[str], series: list[tupl
         out.append(f'<text x="{lx + 15}" y="73" font-size="12" fill="{TEXT}">{escape(name)}</text>')
         lx += 22 + 7.2 * len(name)
     plot_bottom = height - 56
-    for t in (0, 0.25, 0.5, 0.75, 1.0):                  # recessive grid
+    for t in ticks:                                       # recessive grid
         out.append(f'<line x1="{x(t):.1f}" y1="{top - 6}" x2="{x(t):.1f}" y2="{plot_bottom - group_gap + 6}" '
                    f'stroke="{GRID}" stroke-width="1"/>')
         out.append(f'<text x="{x(t):.1f}" y="{plot_bottom - group_gap + 22}" font-size="11" fill="{MUTED}" '
-                   f'text-anchor="middle">{t:.2f}</text>')
+                   f'text-anchor="middle">{fmt.format(t)}</text>')
     y = top
     for gi, g in enumerate(groups):
         out.append(f'<text x="{left - 12}" y="{y + gh / 2 + 4:.1f}" font-size="12.5" fill="{TEXT}" '
                    f'text-anchor="end">{escape(g)}</text>')
         for (name, vals), color in zip(series, SERIES):
             v = vals[gi]
-            w = max(v * plot_w, 1)
+            w = max(v / vmax * plot_w, 1)
             out.append(f'<path d="M{left},{y} h{w - 4:.1f} a4,4 0 0 1 4,4 v{bar - 8} a4,4 0 0 1 -4,4 h{-(w - 4):.1f} z" '
-                       f'fill="{color}"><title>{escape(g)}, {escape(name)}: {v:.2f}</title></path>')
-            out.append(f'<text x="{left + w + 5:.1f}" y="{y + bar - 3}" font-size="11" fill="{TEXT}">{v:.2f}</text>')
+                       f'fill="{color}"><title>{escape(g)}, {escape(name)}: {fmt.format(v)}</title></path>')
+            out.append(f'<text x="{left + w + 5:.1f}" y="{y + bar - 3}" font-size="11" fill="{TEXT}">{fmt.format(v)}</text>')
             y += bar + gap
         y += group_gap - gap
     out.append(f'<text x="24" y="{height - 14}" font-size="11" fill="{MUTED}">{escape(note)}</text>')

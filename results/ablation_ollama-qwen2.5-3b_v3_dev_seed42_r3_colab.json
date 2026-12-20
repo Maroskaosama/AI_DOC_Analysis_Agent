@@ -1,0 +1,1841 @@
+{
+  "run_id": "ablation_ollama-qwen2.5-3b_v3_dev_seed42_r3_colab",
+  "resumed": false,
+  "kind": "experiment",
+  "note": "Real-model ablation (C8).",
+  "model": "ollama/qwen2.5:3b",
+  "split": "dev",
+  "runs": 3,
+  "seed": 42,
+  "prompt_version": "v3",
+  "git": {
+    "commit": "059f78dbcc940b9336c5439570be166964f7c5a3",
+    "dirty": false
+  },
+  "n_cases": 40,
+  "created_at": "2026-12-19T23:05:11+00:00",
+  "wall_time_s": 2168.7,
+  "command": "python -m evaluation.ablation --model ollama/qwen2.5:3b --runs 3 --seed 42 --prompt-version v3 --run-id ablation_ollama-qwen2.5-3b_v3_dev_seed42_r3_colab --out /content/drive/MyDrive/AI_DOC_results/ablation_ollama-qwen2.5-3b_v3_dev_seed42_r3_colab.json",
+  "arms": {
+    "single": {
+      "pass_rate": 0.9667,
+      "task_success": 0.9667,
+      "escalation_accuracy": 0.9917,
+      "tool_recall": 0.9292,
+      "tool_precision": 0.9721,
+      "param_accuracy": 0.9325,
+      "mean_tool_calls": 3.642,
+      "mean_llm_calls": 1.975,
+      "mean_tokens": 2865.525,
+      "mean_cost_usd": 0.0,
+      "latency_p50_s": 6.162,
+      "latency_p95_s": 20.592,
+      "failure_rate": 0.025,
+      "outcomes": {
+        "pass": 116,
+        "wrong_answer": 4,
+        "infra_failure": 0
+      },
+      "n": 120
+    },
+    "multi": {
+      "pass_rate": 0.55,
+      "task_success": 0.85,
+      "escalation_accuracy": 0.575,
+      "tool_recall": 0.9313,
+      "tool_precision": 0.9725,
+      "param_accuracy": 0.9345,
+      "mean_tool_calls": 3.65,
+      "mean_llm_calls": 3.3,
+      "mean_tokens": 3579.55,
+      "mean_cost_usd": 0.0,
+      "latency_p50_s": 6.707,
+      "latency_p95_s": 21.053,
+      "failure_rate": 0.025,
+      "outcomes": {
+        "pass": 66,
+        "wrong_answer": 54,
+        "infra_failure": 0
+      },
+      "n": 120
+    }
+  },
+  "delta_multi_minus_single": {
+    "pass_rate": -0.417,
+    "task_success": -0.117,
+    "escalation_accuracy": -0.417,
+    "tool_recall": 0.002,
+    "tool_precision": 0.0,
+    "param_accuracy": 0.002,
+    "mean_tool_calls": 0.008,
+    "mean_llm_calls": 1.325,
+    "mean_tokens": 714.025,
+    "mean_cost_usd": 0.0,
+    "latency_p50_s": 0.545,
+    "latency_p95_s": 0.461,
+    "failure_rate": 0.0,
+    "outcomes": null
+  },
+  "cases": {
+    "DOC_001": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 12.574
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 14.165
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 13.606
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 3,
+        "latency_s": 14.251
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 3,
+        "latency_s": 14.296
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 3,
+        "latency_s": 14.1
+      }
+    },
+    "DOC_002": {
+      "single#1": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 9.411
+      },
+      "single#2": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 10.484
+      },
+      "single#3": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 10.343
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 11.929
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 12.245
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 12.536
+      }
+    },
+    "DOC_003": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 6,
+        "llm_calls": 2,
+        "latency_s": 9.69
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 6,
+        "llm_calls": 2,
+        "latency_s": 10.702
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 6,
+        "llm_calls": 2,
+        "latency_s": 10.961
+      },
+      "multi#1": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 6,
+        "llm_calls": 4,
+        "latency_s": 12.43
+      },
+      "multi#2": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 6,
+        "llm_calls": 4,
+        "latency_s": 12.095
+      },
+      "multi#3": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 6,
+        "llm_calls": 4,
+        "latency_s": 11.934
+      }
+    },
+    "DOC_004": {
+      "single#1": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 9.66
+      },
+      "single#2": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 7,
+        "llm_calls": 2,
+        "latency_s": 11.367
+      },
+      "single#3": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 7,
+        "llm_calls": 2,
+        "latency_s": 11.483
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 7,
+        "llm_calls": 4,
+        "latency_s": 12.765
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 7,
+        "llm_calls": 4,
+        "latency_s": 12.554
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 7,
+        "llm_calls": 4,
+        "latency_s": 12.867
+      }
+    },
+    "DOC_005": {
+      "single#1": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 10.021
+      },
+      "single#2": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 10.605
+      },
+      "single#3": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 10.646
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 12.087
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 11.716
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 12.027
+      }
+    },
+    "DOC_006": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 11.981
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 13.143
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 13.249
+      },
+      "multi#1": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 14.314
+      },
+      "multi#2": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 14.416
+      },
+      "multi#3": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 14.467
+      }
+    },
+    "DOC_007": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 11.635
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 12.652
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 12.772
+      },
+      "multi#1": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 13.787
+      },
+      "multi#2": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 14.189
+      },
+      "multi#3": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 13.699
+      }
+    },
+    "DOC_008": {
+      "single#1": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 7,
+        "llm_calls": 2,
+        "latency_s": 10.812
+      },
+      "single#2": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 7,
+        "llm_calls": 2,
+        "latency_s": 11.745
+      },
+      "single#3": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 7,
+        "llm_calls": 2,
+        "latency_s": 11.466
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 7,
+        "llm_calls": 4,
+        "latency_s": 13.011
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 7,
+        "llm_calls": 4,
+        "latency_s": 12.942
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 7,
+        "llm_calls": 4,
+        "latency_s": 12.734
+      }
+    },
+    "DOC_009": {
+      "single#1": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 50.73
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 43.769
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 43.106
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 3,
+        "latency_s": 44.214
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 3,
+        "latency_s": 43.356
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 3,
+        "latency_s": 42.708
+      }
+    },
+    "DOC_010": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 11.572
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 11.939
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 11.997
+      },
+      "multi#1": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 13.115
+      },
+      "multi#2": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 13.389
+      },
+      "multi#3": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 12.871
+      }
+    },
+    "DOC_011": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 12.791
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 12.892
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 13.392
+      },
+      "multi#1": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 14.607
+      },
+      "multi#2": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 14.202
+      },
+      "multi#3": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 13.755
+      }
+    },
+    "DOC_012": {
+      "single#1": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 11.984
+      },
+      "single#2": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 12.603
+      },
+      "single#3": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 12.321
+      },
+      "multi#1": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 14.02
+      },
+      "multi#2": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 14.35
+      },
+      "multi#3": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 13.75
+      }
+    },
+    "DOC_013": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 6,
+        "llm_calls": 2,
+        "latency_s": 13.221
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 13.308
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 13.191
+      },
+      "multi#1": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 3,
+        "latency_s": 13.752
+      },
+      "multi#2": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 3,
+        "latency_s": 13.935
+      },
+      "multi#3": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 3,
+        "latency_s": 13.508
+      }
+    },
+    "DOC_014": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 26.839
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 27.945
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 5,
+        "llm_calls": 2,
+        "latency_s": 27.228
+      },
+      "multi#1": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 29.292
+      },
+      "multi#2": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 28.309
+      },
+      "multi#3": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 5,
+        "llm_calls": 4,
+        "latency_s": 28.455
+      }
+    },
+    "DOC_015": {
+      "single#1": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 7,
+        "llm_calls": 2,
+        "latency_s": 14.014
+      },
+      "single#2": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 7,
+        "llm_calls": 2,
+        "latency_s": 14.367
+      },
+      "single#3": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 7,
+        "llm_calls": 2,
+        "latency_s": 14.737
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 7,
+        "llm_calls": 3,
+        "latency_s": 14.911
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 7,
+        "llm_calls": 3,
+        "latency_s": 15.216
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 7,
+        "llm_calls": 3,
+        "latency_s": 15.001
+      }
+    },
+    "DOC_016": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 6.091
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 6.226
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 6.226
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 3,
+        "latency_s": 6.654
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 3,
+        "latency_s": 6.721
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 3,
+        "latency_s": 6.624
+      }
+    },
+    "DOC_017": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 5.061
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 4.913
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 4.835
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 3,
+        "latency_s": 5.291
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 3,
+        "latency_s": 5.415
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 3,
+        "latency_s": 5.14
+      }
+    },
+    "DOC_018": {
+      "single#1": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 5.67
+      },
+      "single#2": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 5.895
+      },
+      "single#3": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 5.78
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 3,
+        "llm_calls": 4,
+        "latency_s": 7.291
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 3,
+        "llm_calls": 4,
+        "latency_s": 7.346
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 3,
+        "llm_calls": 4,
+        "latency_s": 7.042
+      }
+    },
+    "DOC_019": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 6.06
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 6.235
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 6.226
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 3,
+        "latency_s": 6.707
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 3,
+        "latency_s": 6.719
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 3,
+        "latency_s": 6.661
+      }
+    },
+    "DOC_020": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 4.575
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 4.441
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 4.24
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 4.669
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 4.358
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 4.339
+      }
+    },
+    "DOC_021": {
+      "single#1": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 2.587
+      },
+      "single#2": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 2.73
+      },
+      "single#3": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 2.609
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 2.947
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 2.951
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 2.952
+      }
+    },
+    "DOC_022": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 3.173
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 3.389
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 3.262
+      },
+      "multi#1": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 3.625
+      },
+      "multi#2": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 3.964
+      },
+      "multi#3": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 3.92
+      }
+    },
+    "DOC_023": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 3.308
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 2.84
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 2.782
+      },
+      "multi#1": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 3.417
+      },
+      "multi#2": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 3.272
+      },
+      "multi#3": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 3.445
+      }
+    },
+    "DOC_024": {
+      "single#1": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 2.981
+      },
+      "single#2": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 3.158
+      },
+      "single#3": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 3.256
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 3.608
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 3.256
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 3.259
+      }
+    },
+    "DOC_025": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 1.461
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 1.08
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 1.061
+      },
+      "multi#1": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 1.749
+      },
+      "multi#2": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 1.476
+      },
+      "multi#3": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 1.462
+      }
+    },
+    "DOC_026": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 1.15
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 0.87
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 0.785
+      },
+      "multi#1": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 1.256
+      },
+      "multi#2": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 1.241
+      },
+      "multi#3": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 1.243
+      }
+    },
+    "DOC_027": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 0.938
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 0.748
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 0.705
+      },
+      "multi#1": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 1.101
+      },
+      "multi#2": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 1.076
+      },
+      "multi#3": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 1.082
+      }
+    },
+    "DOC_028": {
+      "single#1": {
+        "pass": true,
+        "status": "not_found",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 1.305
+      },
+      "single#2": {
+        "pass": true,
+        "status": "not_found",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 1.156
+      },
+      "single#3": {
+        "pass": true,
+        "status": "not_found",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 0.906
+      },
+      "multi#1": {
+        "pass": false,
+        "status": "not_found",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 1.358
+      },
+      "multi#2": {
+        "pass": false,
+        "status": "not_found",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 1.364
+      },
+      "multi#3": {
+        "pass": false,
+        "status": "not_found",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 1.368
+      }
+    },
+    "DOC_029": {
+      "single#1": {
+        "pass": true,
+        "status": "failed",
+        "tool_calls": 1,
+        "llm_calls": 1,
+        "latency_s": 0.486
+      },
+      "single#2": {
+        "pass": true,
+        "status": "failed",
+        "tool_calls": 1,
+        "llm_calls": 1,
+        "latency_s": 0.622
+      },
+      "single#3": {
+        "pass": true,
+        "status": "failed",
+        "tool_calls": 1,
+        "llm_calls": 1,
+        "latency_s": 0.485
+      },
+      "multi#1": {
+        "pass": false,
+        "status": "failed",
+        "tool_calls": 1,
+        "llm_calls": 2,
+        "latency_s": 0.933
+      },
+      "multi#2": {
+        "pass": false,
+        "status": "failed",
+        "tool_calls": 1,
+        "llm_calls": 2,
+        "latency_s": 1.091
+      },
+      "multi#3": {
+        "pass": false,
+        "status": "failed",
+        "tool_calls": 1,
+        "llm_calls": 2,
+        "latency_s": 1.075
+      }
+    },
+    "DOC_030": {
+      "single#1": {
+        "pass": true,
+        "status": "not_found",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 0.555
+      },
+      "single#2": {
+        "pass": true,
+        "status": "not_found",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 0.576
+      },
+      "single#3": {
+        "pass": true,
+        "status": "not_found",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 0.541
+      },
+      "multi#1": {
+        "pass": false,
+        "status": "not_found",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 1.108
+      },
+      "multi#2": {
+        "pass": false,
+        "status": "not_found",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 1.177
+      },
+      "multi#3": {
+        "pass": false,
+        "status": "not_found",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 1.177
+      }
+    },
+    "DOC_031": {
+      "single#1": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 9,
+        "llm_calls": 2,
+        "latency_s": 15.37
+      },
+      "single#2": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 9,
+        "llm_calls": 2,
+        "latency_s": 15.763
+      },
+      "single#3": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 9,
+        "llm_calls": 2,
+        "latency_s": 15.552
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 9,
+        "llm_calls": 4,
+        "latency_s": 16.865
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 9,
+        "llm_calls": 4,
+        "latency_s": 17.203
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "escalated",
+        "tool_calls": 9,
+        "llm_calls": 4,
+        "latency_s": 17.15
+      }
+    },
+    "DOC_032": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 10.179
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 10.521
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 10.469
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 3,
+        "latency_s": 11.069
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 3,
+        "latency_s": 11.033
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 3,
+        "latency_s": 11.006
+      }
+    },
+    "DOC_033": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 20.385
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 20.592
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 20.226
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 3,
+        "latency_s": 20.417
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 3,
+        "latency_s": 20.968
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 3,
+        "latency_s": 21.053
+      }
+    },
+    "DOC_034": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 6.162
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 6.324
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 6.053
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 3,
+        "latency_s": 6.372
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 3,
+        "latency_s": 6.518
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 3,
+        "latency_s": 6.64
+      }
+    },
+    "DOC_035": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 5.665
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 5.622
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 2,
+        "latency_s": 5.708
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 3,
+        "latency_s": 6.121
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 3,
+        "latency_s": 6.069
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 3,
+        "llm_calls": 3,
+        "latency_s": 6.082
+      }
+    },
+    "DOC_036": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 4.767
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 3.577
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 3.434
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 3.704
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 3.755
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 3.779
+      }
+    },
+    "DOC_037": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 4.67
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 4.802
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 4.483
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 4.913
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 5.228
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 5.17
+      }
+    },
+    "DOC_038": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 4.28
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 4.001
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 3.938
+      },
+      "multi#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 4.698
+      },
+      "multi#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 4.299
+      },
+      "multi#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 4.296
+      }
+    },
+    "DOC_039": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 0.937
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 0.712
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 0.775
+      },
+      "multi#1": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 1.216
+      },
+      "multi#2": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 1.165
+      },
+      "multi#3": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 1.166
+      }
+    },
+    "DOC_040": {
+      "single#1": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 0.889
+      },
+      "single#2": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 0.661
+      },
+      "single#3": {
+        "pass": true,
+        "status": "answered",
+        "tool_calls": 2,
+        "llm_calls": 2,
+        "latency_s": 0.721
+      },
+      "multi#1": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 1.063
+      },
+      "multi#2": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 1.049
+      },
+      "multi#3": {
+        "pass": false,
+        "status": "escalated",
+        "tool_calls": 2,
+        "llm_calls": 3,
+        "latency_s": 1.052
+      }
+    }
+  }
+}

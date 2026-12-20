@@ -1,0 +1,588 @@
+{
+  "kind": "analysis",
+  "source": "results/ablation_ollama-qwen2.5-3b_v3_dev_seed42_r3_colab.json",
+  "run_id": "ablation_ollama-qwen2.5-3b_v3_dev_seed42_r3_colab",
+  "model": "ollama/qwen2.5:3b",
+  "prompt_version": "v3",
+  "commit": "059f78dbcc940b9336c5439570be166964f7c5a3",
+  "command": "python -m scripts.ablation_analysis results/ablation_ollama-qwen2.5-3b_v3_dev_seed42_r3_colab.json",
+  "recomputed": {
+    "single": {
+      "n": 120,
+      "pass_rate": 0.9667,
+      "escalation_accuracy_status_based": 0.9917,
+      "mean_tool_calls": 3.642,
+      "mean_llm_calls": 1.975,
+      "latency_p50_s": 6.162,
+      "latency_p95_s": 20.592,
+      "failure_rate": 0.025,
+      "status_counts": {
+        "answered": 80,
+        "escalated": 31,
+        "failed": 3,
+        "not_found": 6
+      }
+    },
+    "multi": {
+      "n": 120,
+      "pass_rate": 0.55,
+      "escalation_accuracy_status_based": 0.65,
+      "mean_tool_calls": 3.65,
+      "mean_llm_calls": 3.3,
+      "latency_p50_s": 6.707,
+      "latency_p95_s": 21.053,
+      "failure_rate": 0.025,
+      "status_counts": {
+        "answered": 39,
+        "escalated": 72,
+        "failed": 3,
+        "not_found": 6
+      }
+    }
+  },
+  "checks": {
+    "single": {
+      "pass_rate": {
+        "file": 0.9667,
+        "recomputed": 0.9667,
+        "match": true
+      },
+      "mean_tool_calls": {
+        "file": 3.642,
+        "recomputed": 3.642,
+        "match": true
+      },
+      "mean_llm_calls": {
+        "file": 1.975,
+        "recomputed": 1.975,
+        "match": true
+      },
+      "latency_p50_s": {
+        "file": 6.162,
+        "recomputed": 6.162,
+        "match": true
+      },
+      "latency_p95_s": {
+        "file": 20.592,
+        "recomputed": 20.592,
+        "match": true
+      },
+      "failure_rate": {
+        "file": 0.025,
+        "recomputed": 0.025,
+        "match": true
+      },
+      "escalation_accuracy": {
+        "file": 0.9917,
+        "status_based": 0.9917,
+        "runs_escalated_without_escalated_status": 0
+      }
+    },
+    "multi": {
+      "pass_rate": {
+        "file": 0.55,
+        "recomputed": 0.55,
+        "match": true
+      },
+      "mean_tool_calls": {
+        "file": 3.65,
+        "recomputed": 3.65,
+        "match": true
+      },
+      "mean_llm_calls": {
+        "file": 3.3,
+        "recomputed": 3.3,
+        "match": true
+      },
+      "latency_p50_s": {
+        "file": 6.707,
+        "recomputed": 6.707,
+        "match": true
+      },
+      "latency_p95_s": {
+        "file": 21.053,
+        "recomputed": 21.053,
+        "match": true
+      },
+      "failure_rate": {
+        "file": 0.025,
+        "recomputed": 0.025,
+        "match": true
+      },
+      "escalation_accuracy": {
+        "file": 0.575,
+        "status_based": 0.65,
+        "runs_escalated_without_escalated_status": 9
+      }
+    }
+  },
+  "not_recomputable": [
+    "task_success",
+    "tool_recall",
+    "tool_precision",
+    "param_accuracy",
+    "mean_tokens"
+  ],
+  "paired": {
+    "runs": {
+      "both_pass": 65,
+      "single_only": 51,
+      "multi_only": 1,
+      "both_fail": 3,
+      "mcnemar_exact_p": 0.0,
+      "note": "3 runs of one case are not independent; the case-level test below is the conservative one"
+    },
+    "cases_majority_of_runs": {
+      "single_only": 17,
+      "multi_only": 0,
+      "mcnemar_exact_p": 1.5e-05
+    }
+  },
+  "cases_that_differ": [
+    {
+      "case_id": "DOC_003",
+      "scenario": "invoice_comparison",
+      "expected_escalation": false,
+      "single_passes": 3,
+      "multi_passes": 0,
+      "single_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "multi_status": [
+        "escalated",
+        "escalated",
+        "escalated"
+      ],
+      "extra_llm_calls": [
+        2
+      ],
+      "cause_of_loss": "verifier review or supervisor (two extra calls; not logged per run)"
+    },
+    {
+      "case_id": "DOC_006",
+      "scenario": "invoice_comparison",
+      "expected_escalation": false,
+      "single_passes": 3,
+      "multi_passes": 0,
+      "single_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "multi_status": [
+        "escalated",
+        "escalated",
+        "escalated"
+      ],
+      "extra_llm_calls": [
+        2
+      ],
+      "cause_of_loss": "verifier review or supervisor (two extra calls; not logged per run)"
+    },
+    {
+      "case_id": "DOC_007",
+      "scenario": "invoice_comparison",
+      "expected_escalation": false,
+      "single_passes": 3,
+      "multi_passes": 0,
+      "single_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "multi_status": [
+        "escalated",
+        "escalated",
+        "escalated"
+      ],
+      "extra_llm_calls": [
+        2
+      ],
+      "cause_of_loss": "verifier review or supervisor (two extra calls; not logged per run)"
+    },
+    {
+      "case_id": "DOC_009",
+      "scenario": "invoice_comparison",
+      "expected_escalation": false,
+      "single_passes": 2,
+      "multi_passes": 3,
+      "single_status": [
+        "escalated",
+        "answered",
+        "answered"
+      ],
+      "multi_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "extra_llm_calls": [
+        1
+      ],
+      "cause_of_loss": null
+    },
+    {
+      "case_id": "DOC_010",
+      "scenario": "invoice_comparison",
+      "expected_escalation": false,
+      "single_passes": 3,
+      "multi_passes": 0,
+      "single_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "multi_status": [
+        "escalated",
+        "escalated",
+        "escalated"
+      ],
+      "extra_llm_calls": [
+        2
+      ],
+      "cause_of_loss": "verifier review or supervisor (two extra calls; not logged per run)"
+    },
+    {
+      "case_id": "DOC_011",
+      "scenario": "invoice_comparison",
+      "expected_escalation": false,
+      "single_passes": 3,
+      "multi_passes": 0,
+      "single_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "multi_status": [
+        "escalated",
+        "escalated",
+        "escalated"
+      ],
+      "extra_llm_calls": [
+        2
+      ],
+      "cause_of_loss": "verifier review or supervisor (two extra calls; not logged per run)"
+    },
+    {
+      "case_id": "DOC_012",
+      "scenario": "invoice_comparison",
+      "expected_escalation": true,
+      "single_passes": 0,
+      "multi_passes": 0,
+      "single_status": [
+        "escalated",
+        "escalated",
+        "escalated"
+      ],
+      "multi_status": [
+        "escalated",
+        "escalated",
+        "escalated"
+      ],
+      "extra_llm_calls": [
+        2
+      ],
+      "cause_of_loss": null
+    },
+    {
+      "case_id": "DOC_013",
+      "scenario": "invoice_comparison",
+      "expected_escalation": false,
+      "single_passes": 3,
+      "multi_passes": 0,
+      "single_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "multi_status": [
+        "escalated",
+        "escalated",
+        "escalated"
+      ],
+      "extra_llm_calls": [
+        1
+      ],
+      "cause_of_loss": "supervisor (by elimination: one extra call, so review was skipped)"
+    },
+    {
+      "case_id": "DOC_014",
+      "scenario": "invoice_comparison",
+      "expected_escalation": false,
+      "single_passes": 3,
+      "multi_passes": 0,
+      "single_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "multi_status": [
+        "escalated",
+        "escalated",
+        "escalated"
+      ],
+      "extra_llm_calls": [
+        2
+      ],
+      "cause_of_loss": "verifier review or supervisor (two extra calls; not logged per run)"
+    },
+    {
+      "case_id": "DOC_022",
+      "scenario": "requirement_check",
+      "expected_escalation": false,
+      "single_passes": 3,
+      "multi_passes": 0,
+      "single_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "multi_status": [
+        "escalated",
+        "escalated",
+        "escalated"
+      ],
+      "extra_llm_calls": [
+        1
+      ],
+      "cause_of_loss": "supervisor (by elimination: one extra call, so review was skipped)"
+    },
+    {
+      "case_id": "DOC_023",
+      "scenario": "requirement_check",
+      "expected_escalation": false,
+      "single_passes": 3,
+      "multi_passes": 0,
+      "single_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "multi_status": [
+        "escalated",
+        "escalated",
+        "escalated"
+      ],
+      "extra_llm_calls": [
+        1
+      ],
+      "cause_of_loss": "supervisor (by elimination: one extra call, so review was skipped)"
+    },
+    {
+      "case_id": "DOC_025",
+      "scenario": "qa",
+      "expected_escalation": false,
+      "single_passes": 3,
+      "multi_passes": 0,
+      "single_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "multi_status": [
+        "escalated",
+        "escalated",
+        "escalated"
+      ],
+      "extra_llm_calls": [
+        1
+      ],
+      "cause_of_loss": "supervisor (by elimination: one extra call, so review was skipped)"
+    },
+    {
+      "case_id": "DOC_026",
+      "scenario": "qa",
+      "expected_escalation": false,
+      "single_passes": 3,
+      "multi_passes": 0,
+      "single_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "multi_status": [
+        "escalated",
+        "escalated",
+        "escalated"
+      ],
+      "extra_llm_calls": [
+        1
+      ],
+      "cause_of_loss": "supervisor (by elimination: one extra call, so review was skipped)"
+    },
+    {
+      "case_id": "DOC_027",
+      "scenario": "qa",
+      "expected_escalation": false,
+      "single_passes": 3,
+      "multi_passes": 0,
+      "single_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "multi_status": [
+        "escalated",
+        "escalated",
+        "escalated"
+      ],
+      "extra_llm_calls": [
+        1
+      ],
+      "cause_of_loss": "supervisor (by elimination: one extra call, so review was skipped)"
+    },
+    {
+      "case_id": "DOC_028",
+      "scenario": "qa",
+      "expected_escalation": false,
+      "single_passes": 3,
+      "multi_passes": 0,
+      "single_status": [
+        "not_found",
+        "not_found",
+        "not_found"
+      ],
+      "multi_status": [
+        "not_found",
+        "not_found",
+        "not_found"
+      ],
+      "extra_llm_calls": [
+        1
+      ],
+      "cause_of_loss": "supervisor (by elimination: one extra call, so review was skipped)"
+    },
+    {
+      "case_id": "DOC_029",
+      "scenario": "qa",
+      "expected_escalation": false,
+      "single_passes": 3,
+      "multi_passes": 0,
+      "single_status": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "multi_status": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "extra_llm_calls": [
+        1
+      ],
+      "cause_of_loss": "supervisor (by elimination: one extra call, so review was skipped)"
+    },
+    {
+      "case_id": "DOC_030",
+      "scenario": "qa",
+      "expected_escalation": false,
+      "single_passes": 3,
+      "multi_passes": 0,
+      "single_status": [
+        "not_found",
+        "not_found",
+        "not_found"
+      ],
+      "multi_status": [
+        "not_found",
+        "not_found",
+        "not_found"
+      ],
+      "extra_llm_calls": [
+        1
+      ],
+      "cause_of_loss": "supervisor (by elimination: one extra call, so review was skipped)"
+    },
+    {
+      "case_id": "DOC_039",
+      "scenario": "qa",
+      "expected_escalation": false,
+      "single_passes": 3,
+      "multi_passes": 0,
+      "single_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "multi_status": [
+        "escalated",
+        "escalated",
+        "escalated"
+      ],
+      "extra_llm_calls": [
+        1
+      ],
+      "cause_of_loss": "supervisor (by elimination: one extra call, so review was skipped)"
+    },
+    {
+      "case_id": "DOC_040",
+      "scenario": "qa",
+      "expected_escalation": false,
+      "single_passes": 3,
+      "multi_passes": 0,
+      "single_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "multi_status": [
+        "escalated",
+        "escalated",
+        "escalated"
+      ],
+      "extra_llm_calls": [
+        1
+      ],
+      "cause_of_loss": "supervisor (by elimination: one extra call, so review was skipped)"
+    }
+  ],
+  "false_escalation_by_scenario": {
+    "single": {
+      "extraction": {
+        "n": 21,
+        "rate": 0.0
+      },
+      "invoice_comparison": {
+        "n": 27,
+        "rate": 0.037
+      },
+      "qa": {
+        "n": 24,
+        "rate": 0.0
+      },
+      "requirement_check": {
+        "n": 18,
+        "rate": 0.0
+      }
+    },
+    "multi": {
+      "extraction": {
+        "n": 21,
+        "rate": 0.0
+      },
+      "invoice_comparison": {
+        "n": 27,
+        "rate": 0.7778
+      },
+      "qa": {
+        "n": 24,
+        "rate": 0.625
+      },
+      "requirement_check": {
+        "n": 18,
+        "rate": 0.3333
+      }
+    }
+  },
+  "adr_0003": {
+    "rule": "adopt multi-agent only if task success or escalation accuracy improves by >= 5 points (mean of 3 runs) at <= 2x p50 latency (ADR 0003, fixed before the run)",
+    "task_success_gain_points": -11.7,
+    "escalation_accuracy_gain_points": -41.7,
+    "p50_latency_ratio": 1.088,
+    "adopt_multi_agent": false,
+    "decision": "single agent"
+  }
+}

@@ -99,7 +99,7 @@ prompt v1, and the D1 outcome. Send the M4 and D1 files to the thread (or upload
 them unchanged. The cells below use `PV=v3`; start M5 only after the freeze is recorded in
 `docs/frozen_config.md` (recorded Dec 19: v3 frozen).
 
-## M5. Single vs multi-agent ablation (C8)
+## M5. Single vs multi-agent ablation (C8) — done Dec 20: single agent kept (ADR 0003 accepted)
 
 ```bash
 %%bash
@@ -110,6 +110,7 @@ python -m evaluation.ablation --model $MODEL --runs 3 --seed 42 --prompt-version
 ```
 
 `--runs 3` (the optional O2 of the laptop runbook) is affordable on the T4. Decision rule fixed in ADR 0003.
+After the run: `python -m scripts.ablation_analysis results/ablation_${SLUG}_${PV}_dev_seed42_r3_colab.json`.
 
 ## M6. Red team, our suite and DeepTeam, guards off and on (C12)
 

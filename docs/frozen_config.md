@@ -7,6 +7,7 @@ before any held-out number is reported.
 
 | Setting | Frozen value | Decided by | Evidence |
 | --- | --- | --- | --- |
+| Architecture | single planner-executor agent (`agent/graph.py`); the multi-agent arm is an ablation only | ADR 0003, accepted Dec 20 (M5) | `results/ablation_ollama-qwen2.5-3b_v3_dev_seed42_r3_colab.json` |
 | Model | `ollama/qwen2.5:3b` (Ollama model id `357c53fb659c` in M3) | ADR 0005, accepted Dec 19 (option A + M3 gate) | `results/dev_qwen2.5-3b_2c6bccd_20261219_122710.json`, `results/model_comparison_dev_2c6bccd.json`, `results/dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab.json` |
 | Retrieval | BM25 with the document title line on every chunk, no vector index (`RETRIEVAL_TITLE_CONTEXT=true`); `search_top_k=5` for Q&A, 3 per requirement | ADR 0004, accepted Dec 19 (M3 check) | `results/recall_at_k_ollama-nomic-embed-text.json`, `results/retrieval_fresh_check.json`, M3 |
 | Prompt | **v3** (v1 + one `check_requirement` exemplar from DOC_023); `PROMPT_VERSION=v3` in `.env.example`, compose and `common/config.py` | M4 rule in `docs/experiments/runbook_colab.md`, every criterion met (below) | `results/dev_ollama-qwen2.5-3b_v3_title-on_fc7a9f3_colab.json`, `results/drift_runs_dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab_vs_dev_ollama-qwen2.5-3b_v3_title-on_fc7a9f3_colab.json` |

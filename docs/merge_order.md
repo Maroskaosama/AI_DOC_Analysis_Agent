@@ -49,7 +49,7 @@ scripts.results_report --check` reports `docs/results.md` stale (expected: regen
 | 4 | Rubric evidence map on #21 still has the old C1/C2/C6 rows; `docs/results.md` stale on the merged tree | #21 | Phase 5 branch (step 4) |
 | 5 | Final approval to merge | all | team |
 
-Not blocking the merge, but blocking full marks: ablation (C8), red team on the real model (C12), judge kappa (C9),
+Not blocking the merge, but blocking full marks: red team on the real model (C12), judge kappa (C9),
 5 app testers (C3; the C1 baseline has 4 manual testers, which C1 accepts), held-out 5 runs (C7, C9).
 
 ## Rules for every merge
