@@ -163,3 +163,26 @@ def test_only_unseedable_frameworks_may_skip_the_seed(tmp_path, monkeypatch):
     assert seed_check().status == vs.PASS and "not seedable" in seed_check().detail
     (r / "eval_x.json").write_text(json.dumps({**run, "command": "python -m evaluation.run_eval"}))
     assert seed_check().status == vs.FAIL and "eval_x.json" in seed_check().detail
+
+
+def test_judge_kappa_below_target_is_reported_as_not_met(tmp_path, monkeypatch):
+    r = _results_dir(tmp_path)
+    monkeypatch.setattr(vs, "ROOT", tmp_path)
+    monkeypatch.setattr(vs, "RESULTS", r)
+
+    def kappa_check():
+        rep = vs.Report()
+        vs.check_evidence(rep)
+        return next(c for c in rep.checks if c.name.startswith("LLM judge"))
+    assert kappa_check().status == vs.PENDING
+    base = {"kind": "experiment", "judge_model": "ollama/qwen2.5:3b", "target": 0.6, "complete": True}
+    (r / "judge_kappa_a.json").write_text(json.dumps({**base, "min_judge_kappa": 0.0, "meets_target": False,
+                                                       "created_at": "2026-12-20T09:00:00"}))
+    c = kappa_check()
+    assert c.status == vs.NOT_MET and "0.0" in c.detail
+    rep = vs.Report()
+    rep.checks.append(c)
+    assert "1 measured below target" in vs.render(rep)
+    (r / "judge_kappa_b.json").write_text(json.dumps({**base, "min_judge_kappa": 0.71, "meets_target": True,
+                                                       "created_at": "2026-12-20T12:00:00"}))
+    assert kappa_check().status == vs.PASS and "2 complete round(s)" in kappa_check().detail

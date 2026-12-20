@@ -9,6 +9,7 @@ Statuses:
   FAIL      a must-have or score cap is broken (exit 1)
   PENDING   evidence not in this checkout yet: it comes from another PR, a local real-model run or the team
   LIVE      can only be shown on the running stack (the command to show it is printed)
+  NOT MET   measured on the real model but below the rubric target (reported as is; not a pipeline failure)
 
 A results file counts as real-model evidence only when its model is not the fake model. Fake-model and
 simulated-traffic files prove the pipeline works; they are never reported as model performance.
@@ -29,6 +30,8 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 
 PASS, FAIL, PENDING, LIVE = "PASS", "FAIL", "PENDING", "LIVE"
+# Measured, honestly reported, but below the rubric target: shown and counted, never hidden, never a pipeline failure.
+NOT_MET = "NOT MET"
 
 
 @dataclass
@@ -320,7 +323,7 @@ EVIDENCE: list[tuple[str, str, str, tuple[str, ...], str]] = [
     ("C9", "fake-model CI gate baseline", "file", ("results/baseline.json",), "main"),
     ("C9", "5 runs per case on the real model (final held-out)", "real-runs5", ("results/final_heldout_*.json", "results/*heldout*.json"),
      "experiments runbook M10 (after the freeze)"),
-    ("C9", "LLM judge vs human labels, kappa", "real", ("results/judge_kappa_*.json",), "experiments runbook M7 (+ both students' labels)"),
+    ("C9", "LLM judge vs human labels, kappa >= 0.6", "kappa", ("results/judge_kappa_*.json",), "experiments runbook M7 (+ both students' labels)"),
     ("C10", "OTel instrumentation, dashboards, alerts as code", "file",
      ("monitoring/grafana/provisioning/alerts.yaml",), "PR #18"),
     ("C10", "PSI/KS drift report", "file", ("results/drift*.json", "results/simulated/drift_*.json"), "PR #18 / Phase 4"),
@@ -371,6 +374,18 @@ def check_evidence(r: Report) -> None:
         elif kind == "real-runs5":
             hits = [p for p in real_results(*globs) if int((load_json(p) or {}).get("runs") or 1) >= 5]
             r.add(g, item, PASS if hits else PENDING, ", ".join(rel(p) for p in hits[:3]), source)
+        elif kind == "kappa":
+            runs = sorted((d.get("created_at", ""), rel(p), d) for p in real_results(*globs)
+                          if (d := load_json(p) or {}).get("complete"))
+            if not runs:
+                r.add(g, item, PENDING, "", source)
+                continue
+            _, path, d = runs[-1]   # latest complete round
+            k = d.get("min_judge_kappa")
+            target = d.get("target", 0.6)
+            met = bool(d.get("meets_target")) and k is not None and k >= target
+            r.add(g, item, PASS if met else NOT_MET,
+                  f"{path}: min judge kappa {k} vs target {target} ({len(runs)} complete round(s))", source)
         else:  # real
             hits = real_results(*globs)
             r.add(g, item, PASS if hits else PENDING, ", ".join(rel(p) for p in hits[:3]), source)
@@ -389,8 +404,9 @@ def render(r: Report) -> str:
         if c.status == PENDING and c.source:
             extra = (extra + "  " if extra else "") + f"[from: {c.source}]"
         out.append(f"  {c.status:<8} {c.name:<{width}}  {extra}".rstrip())
-    n = {s: sum(c.status == s for c in r.checks) for s in (PASS, FAIL, PENDING, LIVE)}
-    out.append(f"\n{n[PASS]} pass, {n[FAIL]} fail, {n[PENDING]} pending, {n[LIVE]} to show live")
+    n = {s: sum(c.status == s for c in r.checks) for s in (PASS, FAIL, PENDING, LIVE, NOT_MET)}
+    out.append(f"\n{n[PASS]} pass, {n[FAIL]} fail, {n[PENDING]} pending, {n[NOT_MET]} measured below target, "
+               f"{n[LIVE]} to show live")
     return "\n".join(out).lstrip("\n")
 
 
