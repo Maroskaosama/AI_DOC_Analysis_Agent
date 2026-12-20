@@ -2,7 +2,7 @@
 
 **The experiments runbook is [`docs/experiments/runbook_windows.md`](../experiments/runbook_windows.md)** (PR #23):
 mandatory steps M1-M10 and optional O1-O4 in order, with the freeze on dev data before held-out. The remaining
-model runs M6, M7 and M10 can run on any GPU or the laptop CPU:
+model runs M7 and M10 (M6 is done) can run on any GPU or the laptop CPU:
 [`docs/experiments/runbook_portable.md`](../experiments/runbook_portable.md) (Colab variant:
 [`runbook_colab.md`](../experiments/runbook_colab.md)). M8 (user study, kit in `docs/user_study_kit/`) and M9
 (simulator and alerts) run on the laptop with Docker. Open items and live-check rehearsals:
@@ -27,8 +27,8 @@ only the Phase 5 checks that run before and after the merge, and maps each rubri
 | C6 retrieval decision confirmed on a real model (ADR 0004, accepted) | M3 (done) | yes |
 | C7 prompt chosen on dev (v3) | M4 and the freeze (done) | yes |
 | C8 single vs multi-agent ablation | M5 (done, 3 runs) | yes |
-| C12 red team ASR, guards off and on (custom suite) | M6 | yes |
-| C12 a rubric-named framework (DeepTeam), guards off and on | M6 (separate venv) | yes: the C12 full-marks text names Garak, PyRIT or DeepTeam |
+| C12 red team ASR, guards off and on (custom suite) | M6 (done, PR #23 f0a24d6) | yes |
+| C12 a rubric-named framework (DeepTeam), guards off and on | M6 (done, PR #23 f0a24d6) | yes: the C12 full-marks text names Garak, PyRIT or DeepTeam |
 | C9 LLM judge vs two students, kappa | M7 | yes |
 | C9 "evals in CI block regressions", shown live | `docs/submission/demo_checklist.md` check 6 (after the merges and branch protection) | yes |
 | C3 user study, 5 testers | M8 (kit: `docs/user_study_kit/`) | yes (people) |

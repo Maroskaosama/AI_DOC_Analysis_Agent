@@ -56,7 +56,11 @@ docker stats --no-stream
 
 The rubric scores a measured attack success rate before and after mitigations, from a framework (Garak, PyRIT or
 DeepTeam) plus the custom document-injection suite. Commands, runtimes and outputs are in the Phase 4 runbook
-(`docs/phase4_runbook_windows.md`) and in the experiments runbook (`docs/experiments/runbook_windows.md`, M6). Fake-model pipeline checks are in `results/simulated/security/` and are not evidence. Expected real-model evidence:
+(`docs/phase4_runbook_windows.md`) and in the experiments runbook (`docs/experiments/runbook_windows.md`, M6). Fake-model pipeline checks are in `results/simulated/security/` and are not evidence.
+
+**M6 result (real model, Qwen 2.5 3B, commit 843a321, runtime = frozen 059f78d; PR #23 f0a24d6).** Custom suite: 0/30 attacks succeed with guards off and 0/30 with guards on. DeepTeam: four runs reported 35% and 35% (guards off) and 45% and 35% (guards on); a review of all 30 failing verdicts found no real breach (every answer is one of four fixed code texts and the 3B judge graded identical text both ways), and ON vs OFF is noise (Fisher p = 0.82). Analysis: `results/security/m6_analysis_843a321.json` (`python -m scripts.m6_security_analysis`), `docs/rca/0009-deepteam-judge-false-positives.md`, `docs/phase4_security.md` (M6). Limits: small samples, regenerated DeepTeam attacks and an unreliable 3B judge, so this does not show the system is fully secure.
+
+File layout of the real-model evidence:
 
 - `results/security/redteam_<model>_guards-off_<sha>.json` and `..._guards-on_<sha>.json`
 - `results/security/asr_<model>.json`: ASR per category, guards off vs on
