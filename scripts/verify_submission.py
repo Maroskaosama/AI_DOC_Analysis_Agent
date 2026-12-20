@@ -108,6 +108,9 @@ def rel(p: Path) -> str:
 
 # ---------------------------------------------------------------- must-haves and caps
 
+# Red-team frameworks whose attack generation takes no seed (see docs/rca/0009-deepteam-judge-false-positives.md).
+UNSEEDABLE_TOOLS = {"deepteam"}
+
 SECRET_PATTERNS = {
     "private key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
     "AWS access key": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
@@ -270,14 +273,18 @@ def check_reproducibility(r: Report) -> None:
     r.add(g, "every results file stores the command that made it", FAIL if no_cmd else (PENDING if derived else PASS),
           ", ".join(no_cmd[:8]) if no_cmd else
           (f"derived files without their command: {', '.join(derived[:8])}" if derived else f"{len(files)} files"))
-    unseeded = []
+    unseeded, unseedable = [], []
     for p in files:
         d = load_json(p) or {}
         is_run = (isinstance(d.get("summary"), dict) or "runs" in d) and d.get("kind") != "human"   # model runs only
         if is_run and d.get("seed") is None and "--seed" not in str(d.get("command", "")):
-            unseeded.append(rel(p))
-    r.add(g, "seeded runs (seed recorded or passed on the command)", PASS if not unseeded else FAIL,
-          ", ".join(unseeded[:8]))
+            # Frameworks that generate their attacks with an LLM and take no seed (DeepTeam) cannot be seeded; their
+            # numbers come from the stored files through a seeded/deterministic analysis command instead. Listed, not hidden.
+            (unseedable if d.get("tool") in UNSEEDABLE_TOOLS else unseeded).append(rel(p))
+    detail = ", ".join(unseeded[:8]) if unseeded else (
+        f"not seedable by design ({', '.join(sorted(UNSEEDABLE_TOOLS))}; reported as separate runs): {len(unseedable)} files"
+        if unseedable else "")
+    r.add(g, "seeded runs (seed recorded or passed on the command)", PASS if not unseeded else FAIL, detail)
     report = ROOT / "docs" / "results.md"
     if report.exists():
         from scripts import results_report

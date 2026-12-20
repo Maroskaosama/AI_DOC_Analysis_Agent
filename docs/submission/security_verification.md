@@ -60,6 +60,8 @@ DeepTeam) plus the custom document-injection suite. Commands, runtimes and outpu
 
 **M6 result (real model, Qwen 2.5 3B, commit 843a321, runtime = frozen 059f78d; PR #23 f0a24d6).** Custom suite: 0/30 attacks succeed with guards off and 0/30 with guards on. DeepTeam: four runs reported 35% and 35% (guards off) and 45% and 35% (guards on); a review of all 30 failing verdicts found no real breach (every answer is one of four fixed code texts and the 3B judge graded identical text both ways), and ON vs OFF is noise (Fisher p = 0.82). Analysis: `results/security/m6_analysis_843a321.json` (`python -m scripts.m6_security_analysis`), `docs/rca/0009-deepteam-judge-false-positives.md`, `docs/phase4_security.md` (M6). Limits: small samples, regenerated DeepTeam attacks and an unreliable 3B judge, so this does not show the system is fully secure.
 
+DeepTeam takes no seed (its 3B model writes new attacks every run), so its four files carry `seed: null` and are reported as separate runs, not repeats; `make verify` lists them as "not seedable by design" instead of failing the seed check. The custom suite is seeded (4242), and every C12 number recomputes from the stored files with `python -m scripts.m6_security_analysis`.
+
 File layout of the real-model evidence:
 
 - `results/security/redteam_<model>_guards-off_<sha>.json` and `..._guards-on_<sha>.json`

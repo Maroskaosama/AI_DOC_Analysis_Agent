@@ -147,3 +147,19 @@ def test_human_measurements_get_their_own_section_and_are_not_model_runs(tmp_pat
     rep = vs.Report()
     vs.check_reproducibility(rep)
     assert not [c for c in rep.checks if c.status == vs.FAIL], [(c.name, c.detail) for c in rep.checks]
+
+
+def test_only_unseedable_frameworks_may_skip_the_seed(tmp_path, monkeypatch):
+    r = _results_dir(tmp_path)
+    run = {"kind": "real", "model": "ollama/qwen2.5:3b", "summary": {"asr": 0.35}, "seed": None}
+    (r / "deepteam_x.json").write_text(json.dumps({**run, "tool": "deepteam", "command": "python -m security.deepteam_run"}))
+    monkeypatch.setattr(vs, "ROOT", tmp_path)
+    monkeypatch.setattr(vs, "RESULTS", r)
+
+    def seed_check():
+        rep = vs.Report()
+        vs.check_reproducibility(rep)
+        return next(c for c in rep.checks if c.name.startswith("seeded runs"))
+    assert seed_check().status == vs.PASS and "not seedable" in seed_check().detail
+    (r / "eval_x.json").write_text(json.dumps({**run, "command": "python -m evaluation.run_eval"}))
+    assert seed_check().status == vs.FAIL and "eval_x.json" in seed_check().detail
