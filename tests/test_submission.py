@@ -186,3 +186,18 @@ def test_judge_kappa_below_target_is_reported_as_not_met(tmp_path, monkeypatch):
     (r / "judge_kappa_b.json").write_text(json.dumps({**base, "min_judge_kappa": 0.71, "meets_target": True,
                                                        "created_at": "2026-12-20T12:00:00"}))
     assert kappa_check().status == vs.PASS and "2 complete round(s)" in kappa_check().detail
+
+
+def test_report_shows_rejected_attempts_and_unmet_targets_not_scores(tmp_path, monkeypatch):
+    r = _results_dir(tmp_path)
+    (r / "m7_round2_attempt1_check_x.json").write_text(json.dumps(
+        {"kind": "experiment", "command": "python -m scripts.m7_kappa_analysis", "meets_target": False,
+         "status": "rejected: 0 of 20 known-wrong answers failed"}))
+    (r / "judge_kappa_x.json").write_text(json.dumps(
+        {"kind": "experiment", "judge_model": "ollama/qwen2.5:3b", "command": "python -m evaluation.llm_judge kappa",
+         "min_judge_kappa": 0.0, "target": 0.6, "meets_target": False}))
+    monkeypatch.setattr(results_report, "RESULTS", r)
+    monkeypatch.setattr(results_report, "ROOT", tmp_path)
+    text = results_report.render()
+    assert "rejected: 0 of 20 known-wrong answers failed" in text
+    assert "kappa 0.0, target 0.6 not met" in text

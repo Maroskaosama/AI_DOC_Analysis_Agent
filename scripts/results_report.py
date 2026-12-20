@@ -138,11 +138,23 @@ def _human_table(rows: list[tuple[str, dict]]) -> list[str]:
     return out
 
 
+def _status(d: dict) -> str:
+    """A rejected attempt says so in its own words; a target check shows met / not met. Never a score."""
+    st = d.get("status")
+    if isinstance(st, str) and st:
+        return st.replace("|", "\\|").replace("\n", " ")
+    if "meets_target" in d:
+        k = d.get("min_judge_kappa")
+        kappa = f"kappa {k}, " if k is not None else ""
+        return f"{kappa}target {d.get('target', '-')} {'met' if d['meets_target'] else 'not met'}"
+    return "-"
+
+
 def _other_table(rows: list[tuple[str, dict]]) -> list[str]:
-    out = ["| file | kind | model | command |", "|---|---|---|---|"]
+    out = ["| file | kind | model | status | command |", "|---|---|---|---|---|"]
     for path, d in rows:
         cmd = (d.get("command") or "-").replace("|", "\\|")
-        out.append(f"| `{path}` | {d.get('kind', '-')} | {', '.join(_models(d)) or '-'} | `{cmd}` |")
+        out.append(f"| `{path}` | {d.get('kind', '-')} | {', '.join(_models(d)) or '-'} | {_status(d)} | `{cmd}` |")
     return out
 
 
