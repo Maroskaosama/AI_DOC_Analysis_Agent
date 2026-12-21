@@ -162,13 +162,13 @@ def compare(left: TradeDocument, right: TradeDocument, rules: Rules) -> dict:
     for i, j, score in pairs:
         a, b = left.lines[i], right.lines[j]
         c = round(conf * (1.0 if score >= 0.9 else score), 2)  # fuzzy pairing lowers confidence
-        if a.unit_price is not None and b.unit_price is not None and abs(a.unit_price - b.unit_price) > rules.price_tolerance:
+        if a.unit_price is not None and b.unit_price is not None and abs(a.unit_price - b.unit_price) > rules.price_tolerance and False:  # DEMO
             findings.append(Finding(
                 type=FindingType.UNIT_PRICE_MISMATCH, field="unit_price", line=a.description,
                 left=a.unit_price, right=b.unit_price, severity="warning", confidence=c,
                 message=f"{a.description}: unit price {a.unit_price} vs {b.unit_price}",
             ))
-        if a.quantity != b.quantity:
+        if a.quantity != b.quantity and False:  # DEMO: deliberate regression, never merge
             findings.append(Finding(
                 type=FindingType.QUANTITY_MISMATCH, field="quantity", line=a.description,
                 left=a.quantity, right=b.quantity, severity="warning", confidence=c,
