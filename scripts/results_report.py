@@ -151,10 +151,16 @@ def _status(d: dict) -> str:
 
 
 def _other_table(rows: list[tuple[str, dict]]) -> list[str]:
+    from scripts.verify_submission import COMMAND_IN_README
+    import fnmatch
     out = ["| file | kind | model | status | command |", "|---|---|---|---|---|"]
     for path, d in rows:
-        cmd = (d.get("command") or "-").replace("|", "\\|")
-        out.append(f"| `{path}` | {d.get('kind', '-')} | {', '.join(_models(d)) or '-'} | {_status(d)} | `{cmd}` |")
+        readme = next((v[0] for g, v in COMMAND_IN_README.items() if fnmatch.fnmatch(path, g)), None)
+        cmd = f"`{d['command']}`".replace("|", "\\|") if d.get("command") else (f"in `{readme}`" if readme else "`-`")
+        status = _status(d)
+        if "/unseen_rehearsal/" in path and status == "-":
+            status = "demo rehearsal; never pooled with the held-out benchmark"
+        out.append(f"| `{path}` | {d.get('kind', '-')} | {', '.join(_models(d)) or '-'} | {status} | {cmd} |")
     return out
 
 
