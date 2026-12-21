@@ -1,5 +1,8 @@
 # Readiness check, Dec 20: frozen commit, PRs, open rubric items, live-check rehearsal
 
+> **Superseded for planning by `docs/experiments/final_plan_dec22_24.md` (Dec 21).** Updated rows below: C9, C10
+> and the unseen-case rehearsal. PR state re-checked Dec 21: all four open, mergeable, CI green on their heads.
+
 Checked without any new model run. Nothing merged.
 
 ## 1. Frozen commit
@@ -32,11 +35,11 @@ team's approval.
 | --- | --- | --- | --- |
 | C3 | 5 testers on the app + SUS | no GPU (laptop, Docker) | M8, `runbook_windows.md`; kit `docs/user_study_kit/` |
 | C7 | held-out v1 vs v3 | yes | M10, `runbook_portable.md` |
-| C9 | 5 runs per case on held-out; judge κ ≥ 0.6 (M7 round 1 done Dec 20: κ 0.00, not met, degenerate because both sheets are all pass; round 2 attempt 1 rejected (all pass on 20 known-wrong answers), fresh attempt needed, `docs/experiments/m7_judge_kappa.md`) | M10 yes; M7 round 2 yes, plus labelling | M10, M7 round 2 |
-| C10 | M9 phase 1 + 2 done and verified Dec 20 (`m9_simulation.md`); fresh screenshots with the 4 alerts firing still pending | no (fake model) | M9 |
+| C9 | 5 runs per case on held-out (M10); M7 **executed Dec 21, κ target not met** (r2c accepted: judge κ 0.4753 / 0.4490, `m7_judge_kappa.md` 5c); CI regression demo | M10 yes | M10, demo PR |
+| C10 | ~~alerts and screenshots~~ done Dec 21: all four alerts seen firing, Grafana 34/40 (`m9_simulation.md`) | — | — |
 | C12 | ~~ASR before/after on the real model; DeepTeam~~ done Dec 20 (M6) | — | — |
 | Live check "CI blocks a regression" | a PR with a red eval-gate; `main` is **not protected** | no | section 4 |
-| Live check "unseen case" | rehearsal with the real model | laptop CPU is enough | section 5 |
+| Live check "unseen case" | ~~rehearsal with the real model~~ done Dec 21 on Colab: 2/4 pass (RCA 0010, `results/unseen_rehearsal/`) | — | — |
 
 Done and evidenced: C1, C2, C4, C5, C6, C8, C11, C13; must-haves (compose, eval set, simulator, secrets scan).
 

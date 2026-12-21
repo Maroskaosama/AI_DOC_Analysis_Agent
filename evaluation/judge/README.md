@@ -1,10 +1,12 @@
 # LLM judge vs human labels (C9: kappa >= 0.6)
 
-**Status Dec 20:** round 1 (`ollama-qwen2.5-3b_seed42`, rubric v1) done: samples, verdicts and both label sheets
-committed unchanged; judge κ = 0.00 against both sheets, **target not met**, and degenerate because both sheets
-label all 60 items pass (`docs/experiments/m7_judge_kappa.md`). Round 2 (rubric `prompt_v2.md`, fresh samples
-with seed 43) is next; commands below. Labellers of round 2: do not open any verdicts file or the M7 pages in
-`docs/experiments/` before both sheets are done.
+**Status Dec 21:** executed, **target not met.** Round 1 (seed 42, rubric v1): κ 0.00, degenerate (both sheets all
+pass). Round 2 attempt 1 (seed 43 mixed, rubric v2): rejected by the acceptance check (0/20 known-wrong failed).
+Round 2 attempt r2c: both sheets accepted (20/20 and 19/20), judge κ **0.4753** vs A, **0.4490** vs B, 0.4673 vs
+consensus; A vs B 0.963. All files committed unchanged; details and the provenance limitation in
+`docs/experiments/m7_judge_kappa.md`, section 5c. The analysis was saved as
+`results/judge_kappa_analysis_ollama-qwen2.5-3b_seed43_mixed_v2_r2c_final.json` (the command below names the file
+without `_final`; the content is the same command's output).
 
 The judge grades **free-text QA answers only** (findings and extractions are scored exactly by
 `evaluation/scoring.py`). Rubric: [`prompt_v1.md`](prompt_v1.md). Code: `evaluation/llm_judge.py`.

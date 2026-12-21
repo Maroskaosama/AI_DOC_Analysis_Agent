@@ -1,5 +1,8 @@
 # Team handoff (Dec 20)
 
+> **Dec 21 update:** M7 r2c and M9 are executed and committed (M7 κ target not met; all four M9 alerts fired);
+> the unseen rehearsal is done. What is left, with exact commands: `docs/experiments/final_plan_dec22_24.md`.
+
 Who takes over what: the **teammate** runs M7 (a fresh, independent human labelling attempt named `r2c`) and,
 if there is time, helps with M8. **Maro** finishes M9 on the laptop and uploads its files. Nobody merges a PR, and
 nobody changes the production configuration. Experiments that are already done are not run again.

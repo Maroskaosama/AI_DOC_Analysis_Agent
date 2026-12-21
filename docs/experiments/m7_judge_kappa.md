@@ -1,11 +1,12 @@
-# M7 (C9): human labels vs the LLM judge — target not met; no valid human label set yet
+# M7 (C9): human labels vs the LLM judge — executed; κ target not met
 
-Status (Dec 20): both label sheets received and committed unchanged; kappa computed. **The C9 target (judge κ ≥ 0.6
-against each human) is not met: κ = 0.00 against both sheets.** That number is degenerate (both sheets are a
-single constant label, see below), so it says nothing either way about the judge's quality. Following the rule
-fixed in `evaluation/judge/README.md`, round 2 uses a new judge rubric (`prompt_v2.md`) on fresh samples
-(seed 43). **Human evaluation is not complete**, and the labels are not claimed as independent human validation
-until the team documents how they were produced (section 4).
+Status (Dec 21): **executed, target not met.** The fresh round 2 attempt (r2c) passed the acceptance check (sheet A
+fails 20 of 20 known-wrong answers, sheet B 19 of 20), so it is the first valid label set. The judge (rubric v2)
+reaches **κ 0.4753 against A and 0.4490 against B** (consensus 0.4673), below the 0.6 target. The two sheets agree
+with each other at κ 0.963. The gap comes from the judge: it fails 17-18 answers the labellers passed and passes
+none they failed (section 5c). Round 1 (κ 0.00, degenerate) and round 2 attempt 1 (rejected) stay committed as
+they were. **Labeller provenance is not confirmed**, so the report calls these "two label sheets that pass the
+acceptance check", not independent human validation (section 5c).
 
 Automated part (samples, verdicts, provenance): `docs/experiments/m7_judge_automated.md`.
 
@@ -173,6 +174,75 @@ seen which answers were replaced, so the items stay usable):
    `scripts.m7_kappa_analysis` prints the count per rater (`known_wrong_answers.failed_by`).
 5. Each labeller writes a short note: name, date, time spent, tool, worked alone yes/no, AI used yes/no, questions
    about the rule.
+
+## 5c. Round 2, attempt r2c (Dec 21) — accepted sheets; judge κ 0.449 / 0.475, target not met
+
+Files received Dec 21 and committed byte-for-byte:
+
+| File | sha256 (first 12) |
+| --- | --- |
+| `evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_r2c_A.csv` | `9c806a71cbbb` |
+| `evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_r2c_B.csv` | `486a2abf37a7` |
+| `results/judge_kappa_analysis_ollama-qwen2.5-3b_seed43_mixed_v2_r2c_final.json` (`scripts.m7_kappa_analysis`, run by the team on Windows) | `0e35b86da906` |
+| `results/judge_kappa_ollama-qwen2.5-3b_20261221T170329Z.json` (standard `llm_judge kappa` report) | `44a1e648b49e` |
+
+Samples and judge verdicts are the attempt 1 files above (unchanged); only the label sheets are new.
+
+**Verified here.** Recomputing `scripts.m7_kappa_analysis` from the committed samples, verdicts and r2c sheets gives
+the same numbers as the uploaded analysis file; the only differences are the Windows path separators (`\`) in its
+file-name fields. The standard kappa report matches as well.
+
+**Sheets.** 60 rows each, same ids in the same order, 60 valid labels each, 0 notes. Not byte-identical. Questions
+and evidence equal what the tool wrote; 9 rows per sheet differ only by spreadsheet date reformatting ("8 December
+2026" → "8-Dec-26", in reference and answer alike, 18 fields), as in earlier rounds.
+
+| | Sheet A | Sheet B |
+| --- | ---: | ---: |
+| pass / fail | 39 / 21 | 40 / 20 |
+| Known-wrong answers failed (acceptance: ≥ 18 of 20) | 20 / 20, accepted | 19 / 20, accepted |
+| Unchanged answers failed | 1 (J009) | 1 (J009) |
+| κ vs the deterministic reference (known-wrong = fail, else page check) | 1.000 | 0.963 |
+
+J009 is an answerable question that the agent left unanswered; failing it is correct. The only A/B disagreement is
+J045, a known-wrong due date (22 instead of 28 December 2026) that B passed.
+
+**Agreement** (rows = first rater, columns = second):
+
+| Pair | n | pass/pass | pass/fail | fail/pass | fail/fail | Raw agreement | Cohen's κ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| judge vs A | 60 | 22 | 0 | 17 | 21 | 71.67% | **0.4753** |
+| judge vs B | 60 | 22 | 0 | 18 | 20 | 70.00% | **0.4490** |
+| A vs B | 60 | 39 | 0 | 1 | 20 | 98.33% | 0.9630 |
+| judge vs consensus (A = B, 59 items) | 59 | 22 | 0 | 17 | 20 | 71.19% | 0.4673 |
+
+Lowest judge κ = 0.449 < 0.6: **C9 target not met.** PABAK and Gwet's AC1 (0.40-0.43 for judge vs each sheet) are
+in the analysis file as context only and are not the C9 metric.
+
+**Where the judge disagrees.** All judge/human disagreements go one way: the judge never passes an answer a sheet
+failed (0 in the pass/fail cell), and it fails 17 answers both sheets passed (18 for B, adding J045). These are
+the same 17 correct answers found in attempt 1: 5 correct "not found" answers, 9 values beyond the 300-character
+evidence excerpt and 3 values visible in the excerpt. The judge caught all 20 known-wrong answers, so it is strict
+rather than random: it rejects correct answers it cannot confirm from the excerpt. Its pass rate is 36.7% against
+65-67% for the sheets.
+
+**What the labels can and cannot support.**
+
+- Supported: two sheets that pass a fixed, pre-registered attention check (18/20) and agree with each other and
+  with the deterministic reference at κ ≥ 0.96. They are the valid label set for this round, and the κ above is
+  reported as the C9 result.
+- Not confirmed: who the labellers were, whether they worked separately, and whether any AI tool suggested labels.
+  The sheets have no notes and no per-labeller record was received. Until the team confirms the raters' identity
+  and procedure, independence and no AI assistance, the report does not call them independent human labels. That
+  confirmation would not change any number.
+- Both sheets pass the same 8 answers whose reference value is not in the 300-character excerpt the sheet shows
+  (J006, J011, J015, J031, J034, J040, J046, J057). The agent's values there are right by the page check, so the
+  labellers either looked at the documents or read "supported" as "not contradicted". It is the same reading as in
+  round 1.
+
+**Next.** The acceptance rule from round 1 (new rubric, fresh samples) has been used once already. Another judge
+round would mean a third rubric tuned on the same failure classes, so the result stays as reported: executed,
+κ 0.449-0.475, not met. The likely fix is outside the frozen configuration (a longer evidence excerpt or a larger
+judge model) and is named as future work only.
 
 ## 6. Limitations
 

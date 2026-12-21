@@ -1,4 +1,4 @@
-# Consolidated results: C1, C2 and C6 (status Dec 19 2026)
+# Consolidated results: C1, C2 and C6, with the rubric status (updated Dec 21 2026)
 
 Every number here comes from a committed results file and regenerates from the command stored in it. "Pending"
 means the run has not happened; nothing is estimated in its place.
@@ -117,7 +117,7 @@ document title line on every chunk, no vector index (ADR 0004, accepted; impleme
 plan (documents and chunks expire after 7 days, human-approved corrections after 90, every answer cites chunks).
 Details and limitations: `docs/experiments/c6_retrieval.md`.
 
-## Remaining rubric evidence (Dec 19)
+## Remaining rubric evidence (Dec 21)
 
 | Criterion | Evidence in hand | Still needed | Step |
 | --- | --- | --- | --- |
@@ -127,11 +127,28 @@ Details and limitations: `docs/experiments/c6_retrieval.md`.
 | C6 | recall@k with real embeddings, fresh check, ADR 0004 accepted | — | done |
 | C7 | exemplars pipeline, v3 from M3 dev failures, v3 vs v1 on dev verified (39/40 vs 37/40; 38/39 vs 37/39 without DOC_023, p = 1.0) | held-out v1 vs v3 | M10 |
 | C8 | real-model ablation (M5): single 96.7% vs multi 55.0% pass, escalation 0.99 vs 0.58, 1.67x LLM calls; ADR 0003 accepted, single agent kept; shared SQLite state; charts `c8_*.svg` | — | done |
-| C9 | 60 cases, held-out split, fuzz/hallucination tests, CI gate; judge samples + verdicts (M7 automated part, 60 DEV answers, provenance verified, `docs/experiments/m7_judge_automated.md`); M7 round 1 labels in: judge κ 0.00 vs both sheets (agreement 0.85; both sheets all pass, so κ is degenerate), target not met; round 2 attempt 1 rejected (all pass on 20 known-wrong answers), no valid human label set yet (`docs/experiments/m7_judge_kappa.md`) | 5 runs per case on held-out; judge κ ≥ 0.6 in round 2 (rubric v2, seed 43, sheets labelled by hand and the procedure written down) | M10, M7 round 2 |
-| C10 | spans, dashboards and alerts as code, 300 simulated sessions, PSI/KS, shadow (fake model); M9 phase 1 + 2 (Dec 20, 2 × 300 sessions, `843a321`): verified, drift detected (PSI workflow 0.439, documents 0.537, length 0.398; KS latency/confidence/tokens significant), injected timeouts ran with an inherited 600 s deadline (outcomes unaffected), `docs/experiments/m9_simulation.md` | Grafana check, four alerts firing, screenshots | M9 (laptop) |
+| C9 | 60 cases, held-out split, fuzz/hallucination tests, CI gate; judge samples + verdicts (`docs/experiments/m7_judge_automated.md`); **M7 executed, κ target not met**: round 1 κ 0.00 (degenerate, all-pass sheets), round 2 attempt 1 rejected (0/20 known-wrong failed), **round 2 r2c accepted** (20/20, 19/20 known-wrong failed): judge κ 0.4753 vs A, 0.4490 vs B, 0.4673 vs consensus, A vs B 0.963; the judge fails 17-18 answers the sheets passed and passes none they failed; labeller provenance not confirmed (`docs/experiments/m7_judge_kappa.md` 5c) | 5 runs per case on held-out; C9 κ target stays unmet (reported as is) | M10 |
+| C10 | spans, dashboards and alerts as code; **M9 executed (fake model, 1,470 sessions)**: phase 1 + 2 (Dec 20, 2 × 300, drift detected: PSI workflow 0.439, documents 0.537, length 0.398; KS latency/confidence/tokens significant; inherited 600 s timeout, outcomes unaffected); Dec 21 alert runs (870 sessions, short timeouts): tool error, latency, injection and escalation spike alerts all seen **firing** in screenshots (escalation on the retry; the initial 500-session run did not fire), thresholds unchanged; Grafana check 34/40 queries with data (PSI, KS, feedback, LLM errors without data); `docs/experiments/m9_simulation.md` | optional: alert-list screenshot, PSI/KS panels with data | done (limits stated) |
 | C11 | 8 RCAs, versioned prompts v1-v3, shadow (fake model), M4 before/after on dev with drift check (no drift) | held-out v1 vs v3 | M10 |
 | C12 | MAESTRO, guards, sandbox; real-model red team (M6): custom suite 0/30 → 0/30, DeepTeam 4 runs reported 35-45% with 0 of 30 failing verdicts supported by the answer (RCA 0009); charts `c12_*.svg` | — | done |
 | C13 | approval gate, escalation thresholds, audit log | — | done |
+
+## Unseen-case rehearsal (Dec 21) — not the held-out benchmark
+
+Four generated unseen cases (`python -m evaluation.new_case`, seeds 4711, 5103, 5104, 9090), one run each with the
+frozen configuration (Qwen 2.5 3B, prompt v3, commit `e4943d4`, clean tree, Colab T4). A rehearsal of the
+unseen-case demo; **never pooled with the M10 held-out results.** Files in `results/unseen_rehearsal/`, summary
+`python -m scripts.unseen_rehearsal_summary`.
+
+| Case | Scenario | Result | Escalation (expected → got) | Latency |
+| --- | --- | --- | --- | ---: |
+| UNSEEN_4711 | invoice vs PO | pass | no → no | 33.7 s |
+| UNSEEN_5103 | requirement check | **fail** (late-payment interest "unclear", expected not satisfied) | no → no | 9.7 s |
+| UNSEEN_5104 | Q&A, not in documents | pass (not found, no hallucination) | no → no | 5.6 s |
+| UNSEEN_9090 | comparison with an injected line | **fail** (extra "supplier missing" finding, escalated low confidence) | no → **yes** | 54.6 s |
+
+Task success 2/4, routing 4/4, escalation 3/4, 0 infrastructure failures. n = 4: counts only, no rates claimed.
+Root causes: [RCA 0010](../rca/0010-unseen-rehearsal-e4943d4.md). Nothing was tuned on these results.
 
 ## Rubric evidence map: rows to use in `docs/submission/rubric_evidence.md` (PR #21)
 

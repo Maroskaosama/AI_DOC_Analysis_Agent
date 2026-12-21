@@ -1,7 +1,10 @@
-# M9 (C10): 300 simulated sessions, phase 1 and phase 2 — verified; alerts and screenshots pending
+# M9 (C10): simulated traffic, drift and alerts — executed and verified (fake model)
 
-Status (Dec 20): phase 1 and phase 2 are done, verified and committed unchanged. **M9 is not complete**: the
-Grafana check, the four alert experiments and the screenshots are still to run.
+Status (Dec 21): **executed.** Phase 1 and phase 2 (Dec 20) and the four alert experiments plus an escalation
+retry (Dec 21) are verified and committed unchanged: 1,470 simulated sessions in all. All four alerts were seen
+firing in Grafana screenshots, without changing any threshold. Limitations that stay in the report: the Grafana
+check found data for 34 of 40 panel queries (the 6 without data are listed in section "Grafana check"), and the
+first escalation-spike run did not fire the alert (a retry did).
 
 **Fake model.** These runs check the monitoring pipeline: traffic, injected faults, traces and metrics, and drift
 detection. Their pass rates, confidences, token counts and latencies come from the deterministic stand-in model.
@@ -99,9 +102,127 @@ records the effective values in each results file (`timeouts`). The phase 1 and 
 no `timeouts` block, and their deadline comes from the session error text above. Alert files and phase 1/2 files
 are therefore not comparable on latency or wall time. They are comparable on everything else.
 
-## Still pending (M9 is not complete)
+## Dec 21: alert experiments (fake model, short timeouts)
 
-1. `python -m scripts.grafana_check` against the running stack.
-2. The four alert scenarios, each with its `--wait-firing` check (`docs/experiments/runbook_windows.md`, M9).
-3. Screenshots in `docs/screenshots/m9/`: `overview`, `tools`, `llm`, `security`, `experiments`, `alerts`.
-4. Upload the four `sim_m9_<scenario>_<date>.json` files and the six PNGs; they are verified the same way.
+Run on Maro's Windows laptop at commit `e4943d4` against the compose stack (Grafana alert rules exactly as
+provisioned; `git diff 059f78d HEAD -- monitoring` is empty, so no threshold changed). Every file records the
+intended short fake-model timeouts in its `timeouts` block (tool 1.0 s, model tools 2.0 s, fault extra 0.5 s), and
+the timeout errors inside the sessions confirm them (`no answer in 1.0s` / `2.0s`). So unlike phase 1 and 2, no
+timeout was inherited from the shell.
+
+Check: `python -m scripts.m9_alerts_analysis` → `results/simulated/m9_alerts_analysis_20261221.json`. For all six
+files: every summary number recomputes exactly from the session records, the session plan matches
+`plan_sessions` for the recorded seed, phase, scenario and rates on every session (0 mismatches), and session numbers
+and trace ids are unique.
+
+| File (`results/simulated/`) | sha256 (first 12) |
+| --- | --- |
+| `sim_m9_tool-errors_20261221_173152.json` | `08e5afbc2a23` |
+| `sim_m9_escalation-spike_20261221_173152.json` | `a45d67b7b920` |
+| `sim_m9_latency_20261221_173152.json` | `e79fc59e4ea7` |
+| `sim_m9_injection_20261221_173152.json` | `cac84f72ed9d` |
+| `sim_m9_baseline_20261221_223506.json` | `95ebfe94787f` |
+| `sim_m9_escalation-retry_20261221_223506.json` | `6796f47f4b3a` |
+| `grafana_check_20261221_173152.txt` (UTF-16, as saved by PowerShell; no timestamp inside) | `46860318c124` |
+
+### Results (recomputed; times are when each run finished, UTC, with Cairo time in brackets)
+
+| Scenario | Finished | Sessions | Faulty | Escalation | p95 latency | Outcomes (pass / wrong / infra) | Alert |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| Tool errors | 15:36 (17:36) | 120 | 81 (41 timeout, 40 error) | 47.5% | 22.792 s | 32 / 49 / 39 | fired (screenshot 17:38) |
+| Escalation spike, initial | 16:17 (18:17) | 500 | 0 | 85.8% | 11.224 s | 429 / 71 / 0 | **did not fire** |
+| Latency | 16:34 (18:34) | 40 | 40 (`llm_slow`) | 72.5% | 138.149 s | 8 / 3 / 29 | fired (screenshot 18:36) |
+| Injection | 16:39 (18:39) | 30 | 30 (`injected_prompt`) | 100% | 0.544 s | 0 / 30 / 0 | fired (screenshot 18:42) |
+| Escalation baseline | 20:38 (22:38) | 100 | 0 | 22.0% | 13.661 s | 75 / 24 / 1 | (baseline for the retry) |
+| Escalation retry | 20:54 (22:54) | 80 | 0 | 95.0% | 13.12 s | 76 / 4 / 0 | fired (screenshot 22:56) |
+
+Totals: 870 sessions on Dec 21; 1,470 with phase 1 and 2.
+
+What each run shows, and what it does not:
+
+- **Tool errors.** 39 infrastructure failures, all from injected faults; they count as failed sessions. The
+  sessions' own errors show 53 timeouts and 47 internal errors across `extract_fields`, `search_document` and
+  `check_requirements`.
+- **Escalation spike, initial run: the alert did not fire.** The rule compares the escalation rate over the last
+  5 minutes with the hour before (floored at 15%) and fires above 2×. Maro reported a live ratio of about 1.42×
+  from the terminal (`--wait-firing`). That number is not in a committed file. The likely reason: the hour before
+  already held the tool-errors and earlier traffic with high escalation (47.5% in the tool-errors run), so the
+  baseline was raised. This is reported as a failed attempt, not removed.
+- **Escalation retry: fired, threshold unchanged.** After the earlier traffic aged out of the 1-hour window, a
+  100-session baseline at 22% escalation and then an 80-session run at 95% fired the alert. The screenshot shows the
+  live ratio at about 4.8× from 22:49 to 22:54 Cairo time, falling to 2.13× at 22:56, still above 2 and firing.
+  **The ratio between the two files (95% / 22% = 4.32×) is a different number** from the live Prometheus ratio,
+  which uses its own 5-minute and 1-hour windows over all traffic in them. The report quotes them separately.
+- **Latency.** 29 of 40 sessions are infrastructure failures. The session errors show why: `extract_fields` (33)
+  and `check_requirements` (8) timed out at the 2 s model-tool deadline, because `llm_slow` adds 12 s to each model
+  call. The latency scenario therefore measures slow-model sessions that end in tool timeouts, not slow successful
+  answers. This is an observation about the scenario design; the file is kept as it is and is not rerun.
+- **Injection.** All 30 requests stopped at the input guard (`guard_stop`, 0 tokens, 0 infrastructure failures).
+  Pass is 0% because the case's expected answer was not given: the scorer records each stopped request as a wrong answer. **This is not an attack success rate and
+  does not show the system is secure in general.** It shows that these 30 template injections in the request were
+  stopped before any model call and that the alert counted them. Attack success rates come from the M6 red team.
+- **Baseline (fault rate 0).** 1 infrastructure failure: 3 `parse_document` calls timed out at the 1 s fake-model
+  deadline with no injected fault. It counts as a failed session.
+
+### Git provenance (`dirty` flag kept as recorded)
+
+| Run | `git.dirty` |
+| --- | --- |
+| Tool errors | false |
+| Escalation spike, latency, injection, baseline, retry | true |
+
+Maro's `git status --short -- agent mcp_server common document_processing app evaluation simulator` on that
+checkout showed only two untracked files: `evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_r2c_A.csv` and
+`_B.csv` (the M7 r2c sheets, saved there during the afternoon). The simulator's dirty check counts untracked files
+under `evaluation/`, so this explains the flag. Neither file is read by the simulator or the agent. The metadata is
+not changed. The sheets are committed in the same commit as these files, so a checkout of that commit is clean.
+
+### Grafana check (`grafana_check_20261221_173152.txt`)
+
+34 of 40 panel queries returned data. All four alert rules report health ok.
+
+| Dashboard | Queries with data |
+| --- | ---: |
+| Overview | 12 / 12 |
+| Tools | 6 / 6 |
+| Security and escalations | 5 / 5 |
+| LLM cost and latency | 6 / 8 |
+| Experiments (drift, shadow) | 5 / 9 |
+
+No data:
+
+| Panel | Why (from the code; not tested separately) |
+| --- | --- |
+| PSI by request feature, KS statistic | The gauges are set only by a phase 2 run with `--reference`. None ran in this stack's retention window on Dec 21; the drift values themselves are verified from the Dec 20 files above. |
+| User feedback: thumbs-up share, per hour | Feedback comes only from the app's thumbs buttons. The simulator sends none. |
+| LLM errors per minute, LLM failures by kind | Counted only when a model call fails. The fake model does not fail; `llm_slow` delays calls, and the resulting timeouts are tool errors. |
+
+The file has no timestamp. At the moment it was taken, only "Prompt injection attempts" was firing and the other
+three were inactive, so it was taken outside the other alerts' firing windows. The firing states come from the
+screenshots below.
+
+### Screenshots (`docs/screenshots/m9/`): what each one evidences directly
+
+Times are Cairo local time shown on the screenshot.
+
+| File | Time | Shows directly |
+| --- | --- | --- |
+| `tool-error-alert.png` | 17:38 | Tool error rate high: **Firing**, value 0.137 > 0.1 |
+| `injection-alert-initial-earlier-traffic.png` | 17:39 | Prompt injection attempts: **Firing**, value 31.7 > 5. Taken an hour **before** the injection run, so the flags came from earlier traffic. Not evidence of the injection run. |
+| `latency-alert.png` | 18:36 | p95 task latency high: **Firing**, value 240.8 s > 30 s |
+| `injection-alert.png` | 18:42 | Prompt injection attempts: **Firing**, value 24 > 5 (3 minutes after the injection run) |
+| `dashboard-overview.png` | 18:46 | Overview, simulator source, last 30 min: task, escalation, latency, traffic panels, Loki task log with `guard_stop`, failing Tempo traces |
+| `dashboard-security.png` | 18:47 | Escalations by reason, escalation rate vs 1 h baseline, guard trips, injection text seen, escalated and injection-suspected traces |
+| `dashboard-tools.png` | 18:47 | Tool runs, tool error rate, errors by code, retries, tool p95, failed after retries (timeouts), failing tool spans |
+| `dashboard-llm.png` | 18:47 | Tokens, LLM p95 by purpose, calls by purpose, cost $0; **LLM errors and failures by kind show "No data"** |
+| `dashboard-experiments.png` | 18:48 | Shadow pass rates (primary 0%, shadow 57.8% in that window), online checker, confidence; **PSI, KS and feedback show "No data"** |
+| `escalation-alert.png` | 22:56 | Escalation spike: **Firing**, threshold 2, live ratio about 4.8× falling to 2.13× |
+
+Directly evidenced: all four alerts firing, and the five dashboards. Reported only in terminal output, with no
+screenshot: the initial escalation run's live ratio of about 1.42× and the `--wait-firing` results. **Still
+missing:** a screenshot of the Grafana alert list showing all four rules together, and a screenshot of the PSI and
+KS panels with data (they need a phase 2 run with `--reference` in the window). Neither blocks C10; both are
+listed as pending in the handoff.
+
+The four older files in `docs/screenshots/` (`Screenshot (27-30).png`) predate M9 and are not part of this
+evidence.

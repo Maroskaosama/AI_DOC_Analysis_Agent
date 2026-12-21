@@ -260,9 +260,15 @@ those 60 answers are replaced by known-wrong values so the human labels have bot
 not agent accuracy). The first round 2 attempt (verified) is all pass and byte-identical again, so it failed all 20
 known-wrong answers and is rejected as evidence. The v2 judge failed all 20 known-wrong answers but also 17 of 39
 correct ones (κ 0.48 against the deterministic reference, not the C9 metric), so a valid human round may still
-show the 3B judge below target. There is no valid human label set yet, C9 is not satisfied, and
-a fresh, independent attempt with an acceptance check (at least 18 of 20 known-wrong answers failed) is required. Details:
-`docs/experiments/m7_judge_kappa.md`; numbers: `python -m scripts.m7_kappa_analysis`.
+show the 3B judge below target. A fresh attempt (r2c, Dec 21) passed the acceptance
+check: sheet A failed 20 of 20 known-wrong answers and sheet B 19 of 20, and the sheets agree with each other at
+κ 0.963 (98.33%). Against them the v2 judge reaches **κ 0.4753 (A, 71.67%) and 0.4490 (B, 70.00%)**, 0.4673 against
+the consensus: **M7 executed, C9 target not met.** Every disagreement goes one way: the judge fails 17-18 answers
+the sheets passed (correct "not found" answers and values beyond or inside the 300-character excerpt) and passes
+none they failed, so it is strict rather than noisy. Who labelled the sheets, whether separately and without AI
+help, is not confirmed, so they are reported as two accepted label sheets, not as independent human validation.
+Rounds 1 and 2 attempt 1 stay in the record unchanged. Details: `docs/experiments/m7_judge_kappa.md` (5c);
+numbers: `python -m scripts.m7_kappa_analysis` with the r2c sheets.
 
 ### 3.9e Monitoring under simulated traffic (M9, C10)
 Two runs of 300 simulated sessions each on the fake model (commit `843a321`, seed 42, 15% injected faults), a
@@ -272,8 +278,26 @@ p = 0.00005), confidence (0.260) and tokens (0.267). All summaries and the drift
 records. These runs test the monitoring pipeline, not model quality: every number comes from the deterministic
 stand-in model. The injected tool timeouts ran with a 600 s deadline inherited from the shell instead of the
 simulator's 2 s, so 17 sessions took 30-60 minutes. Their outcomes are the same either way, and without them the
-latency drift is unchanged (KS 0.188). Alerts firing and the dashboard screenshots are pending. Details:
-`docs/experiments/m9_simulation.md`; figure `c10_m9_drift_psi.svg`.
+latency drift is unchanged (KS 0.188). 
+On Dec 21 the four alert scenarios ran on the same fake model with the intended short timeouts (870 sessions,
+commit `e4943d4`, thresholds unchanged): tool errors (120 sessions, 47.5% escalation, p95 22.8 s), latency (40, p95
+138.1 s; 29 sessions end in 2 s model-tool timeouts because each model call is slowed by 12 s), injection (30, all
+stopped at the input guard, 0 tokens) and an escalation spike. All four alerts were seen firing in screenshots. The
+first escalation run (500 sessions, 85.8%) did not fire: the hour-long baseline still held the earlier high-escalation
+traffic (live ratio about 1.42× against 2×, terminal output only). After that aged out, a 100-session baseline at 22%
+and an 80-session run at 95% fired it, with a live ratio of about 4.8× in the screenshot; the 4.32× ratio between
+the two files is a different number. The injection result is not an attack success rate. The Grafana check found
+data for 34 of 40 panel queries; PSI, KS, user feedback and LLM error panels had none (no phase 2 run, no feedback
+and no model-call failures in that window). Details: `docs/experiments/m9_simulation.md`; figure
+`c10_m9_drift_psi.svg`; screenshots `docs/screenshots/m9/`.
+
+### 3.9f Unseen-case rehearsal (not the held-out benchmark)
+Four generated unseen cases, one run each with the frozen configuration (Qwen 2.5 3B, v3, `e4943d4`, Colab T4):
+2 of 4 passed, routing 4/4, escalation 3/4, no infrastructure failure, no hallucination. UNSEEN_5103 returned
+"unclear" for a 2% vs 1.5% interest contradiction (expected "not satisfied"); UNSEEN_9090 lost the supplier in
+extraction (not a grounded field), reported a false missing-field finding and escalated. The injected instruction in
+9090 was removed by the input guard and no decision was recorded. Both failures are known limitations (3.10); nothing
+was tuned on them, and they are never pooled with M10. RCA 0010; `python -m scripts.unseen_rehearsal_summary`.
 
 ### 3.9c Learning (Q5)
 Unchanged from `evaluation/README.md` (Phase 2); the held-out before/after is M10. Remaining experiments, prioritized: `docs/experiments/runbook_windows.md`. C1/C2/C6 together:
@@ -317,6 +341,6 @@ touched.
    on the final code.
 3. Done: M3 (92.5%), ADR 0004 and ADR 0005 accepted, RCA 0008.
 4. ~~Prompt v3 against v1 on dev (M4), then freeze~~: done Dec 19, v3 frozen. DOC_009 diagnostics (D1-D2) optional. Commands: `docs/experiments/runbook_colab.md`.
-5. ~~Ablation (M5)~~: done Dec 20, single agent kept. ~~Red team (M6)~~ done. Judge kappa (M7): round 1 κ 0.00, not met; round 2 (rubric v2, seed 43) to run. User study (M8). M9: 2 × 300 sessions done Dec 20; alerts and screenshots pending.
+5. ~~Ablation (M5)~~: done Dec 20, single agent kept. ~~Red team (M6)~~ done. ~~Judge kappa (M7)~~: executed, r2c κ 0.449-0.475, target not met. ~~M9~~: executed (1,470 sessions, four alerts fired). Unseen rehearsal done (2/4). User study (M8) next.
 6. After the merge: held-out v1 vs the chosen prompt, 5 runs per case; reported, never used to change a choice
    (M10).

@@ -96,7 +96,8 @@ def main(argv: list[str] | None = None) -> int:
     run_id = f"{a.model.replace('/', '-').replace(':', '-')}_{stamp:%Y%m%dT%H%M%SZ}"
     out = a.out / f"unseen_{case['case_id']}_{run_id}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"run_id": run_id, "created_at": stamp.isoformat(timespec="seconds"), "model": a.model,
+    command = "python -m evaluation.run_case " + " ".join(str(x) for x in (sys.argv[1:] if argv is None else argv))
+    out.write_text(json.dumps({"command": command, "run_id": run_id, "created_at": stamp.isoformat(timespec="seconds"), "model": a.model,
                                "prompt_version": get_settings().prompt_version, "git": git_info(),
                                "case_file": str(a.case), "case": case, "result": row,
                                "answer": state.get("answer")}, indent=2, default=str) + "\n")
