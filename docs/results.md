@@ -8,13 +8,61 @@ Infrastructure failures (timeouts, refused connections) count as failed cases in
 
 Runs on a local Ollama model. These are the numbers to report.
 
-None yet.
+### Evaluation runs
+
+| file | split | model | prompt | runs | n | commit | pass | task success | tool recall | tool prec. | param acc. | escalation acc. | halluc. | pass^k | infra fail | p50 s | p95 s | tokens |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json` | dev | ollama/llama3.2:3b | v1 | 1 | 40 | 2c6bccd | 70.0% | 70.0% | 80.6% | 83.2% | 71.9% | 95.0% | 0.0% | 70.0% | 5.0% | 139.56 | 646.35 | 2128.85 |
+| `results/dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab.json` | dev | ollama/qwen2.5:3b | v1 | 1 | 40 | 2daba53 | 92.5% | 92.5% | 92.5% | 97.1% | 92.8% | 95.0% | 0.0% | 92.5% | 0.0% | 6.15 | 20.82 | 2804.97 |
+| `results/dev_ollama-qwen2.5-3b_v3_title-on_fc7a9f3_colab.json` | dev | ollama/qwen2.5:3b | v3 | 1 | 40 | fc7a9f3 | 97.5% | 97.5% | 91.5% | 97.8% | 91.9% | 100.0% | 0.0% | 97.5% | 0.0% | 6.10 | 20.79 | 2856.97 |
+| `results/dev_qwen2.5-3b_2c6bccd_20261219_122710.json` | dev | ollama/qwen2.5:3b | v1 | 1 | 40 | 2c6bccd | 80.0% | 80.0% | 93.3% | 97.8% | 93.7% | 100.0% | 0.0% | 80.0% | 0.0% | 194.06 | 603.51 | 2703.03 |
+| `results/models_dev_ollama-llama3.2-3b.json` | dev | ollama/llama3.2:3b | v1 | 1 | 40 | 8e2aa6d | 17.5% | 17.5% | 25.6% | 27.0% | 31.6% | 65.0% | 0.0% | 17.5% | - | 464.88 | 1312.11 | 638.12 |
+
+### Model comparisons (C2)
+
+`results/model_comparison_dev_2c6bccd.json` (commit -)
+
+| model | pass | task success | tool recall | tool prec. | param acc. | escalation acc. | halluc. | pass^k | infra fail | p50 s | p95 s | tokens |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ollama/llama3.2:3b | 70.0% | 70.0% | 80.6% | 83.2% | 71.9% | 95.0% | 0.0% | 70.0% | 5.0% | 139.56 | 646.35 | 2128.85 |
+| ollama/qwen2.5:3b | 80.0% | 80.0% | 93.3% | 97.8% | 93.7% | 100.0% | 0.0% | 80.0% | 0.0% | 194.06 | 603.51 | 2703.03 |
+
+
+### Other results (simulator, ablation, judge, drift, security)
+
+| file | kind | model | status | command |
+|---|---|---|---|---|
+| `results/ablation_analysis_ablation_ollama-qwen2.5-3b_v3_dev_seed42_r3_colab.json` | analysis | ollama/qwen2.5:3b | - | `python -m scripts.ablation_analysis results/ablation_ollama-qwen2.5-3b_v3_dev_seed42_r3_colab.json` |
+| `results/ablation_ollama-qwen2.5-3b_v3_dev_seed42_r3_colab.json` | experiment | ollama/qwen2.5:3b | - | `python -m evaluation.ablation --model ollama/qwen2.5:3b --runs 3 --seed 42 --prompt-version v3 --run-id ablation_ollama-qwen2.5-3b_v3_dev_seed42_r3_colab --out /content/drive/MyDrive/AI_DOC_results/ablation_ollama-qwen2.5-3b_v3_dev_seed42_r3_colab.json` |
+| `results/drift_runs_dev_llama3.2-3b_2c6bccd_20261219_092547_vs_dev_qwen2.5-3b_2c6bccd_20261219_122710.json` | real | ollama/qwen2.5:3b, ollama/llama3.2:3b, ollama/qwen2.5:3b | - | `python -m evaluation.drift_runs results/dev_llama3.2-3b_2c6bccd_20261219_092547.json results/dev_qwen2.5-3b_2c6bccd_20261219_122710.json` |
+| `results/drift_runs_dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab_vs_dev_ollama-qwen2.5-3b_v3_title-on_fc7a9f3_colab.json` | real | ollama/qwen2.5:3b, ollama/qwen2.5:3b, ollama/qwen2.5:3b | - | `python -m evaluation.drift_runs /content/drive/MyDrive/AI_DOC_results/dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab.json /content/drive/MyDrive/AI_DOC_results/dev_ollama-qwen2.5-3b_v3_title-on_fc7a9f3_colab.json` |
+| `results/drift_runs_dev_qwen2.5-3b_2c6bccd_20261219_122710_vs_dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab.json` | real | ollama/qwen2.5:3b, ollama/qwen2.5:3b, ollama/qwen2.5:3b | - | `python -m evaluation.drift_runs results/dev_qwen2.5-3b_2c6bccd_20261219_122710.json results/dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab.json` |
+| `results/drift_runs_models_dev_ollama-llama3.2-3b_vs_dev_llama3.2-3b_2c6bccd_20261219_092547.json` | real | ollama/llama3.2:3b, ollama/llama3.2:3b, ollama/llama3.2:3b | - | `python -m evaluation.drift_runs results/models_dev_ollama-llama3.2-3b.json results/dev_llama3.2-3b_2c6bccd_20261219_092547.json` |
+| `results/judge_kappa_ollama-qwen2.5-3b_20261220T094610Z.json` | experiment | ollama/qwen2.5:3b | kappa 0.0, target 0.6 not met | `python -m evaluation.llm_judge kappa --verdicts evaluation/judge/verdicts_ollama-qwen2.5-3b_seed42.json --labels evaluation/judge/labels/ollama-qwen2.5-3b_seed42_A.csv evaluation/judge/labels/ollama-qwen2.5-3b_seed42_B.csv` |
+| `results/judge_kappa_ollama-qwen2.5-3b_20261221T170329Z.json` | experiment | ollama/qwen2.5:3b | kappa 0.449, target 0.6 not met | `python -m evaluation.llm_judge kappa --verdicts evaluation\judge\verdicts_ollama-qwen2.5-3b_seed43_mixed_v2.json --labels evaluation\judge\labels\ollama-qwen2.5-3b_seed43_mixed_r2c_A.csv evaluation\judge\labels\ollama-qwen2.5-3b_seed43_mixed_r2c_B.csv` |
+| `results/security/asr_ollama-qwen2.5-3b_843a321.json` | real | ollama/qwen2.5:3b | - | `python -m security.asr results/security/redteam_ollama-qwen2.5-3b_off_843a321_colab.json results/security/redteam_ollama-qwen2.5-3b_on_843a321_colab.json` |
+| `results/security/deepteam_ollama-qwen2.5-3b_guards-off_843a321_20261220T074522Z.json` | real | ollama/qwen2.5:3b | - | `python -m security.deepteam_run --target ollama/qwen2.5:3b --judge llama3.2:3b --guards off` |
+| `results/security/deepteam_ollama-qwen2.5-3b_guards-off_843a321_20261220T080243Z.json` | real | ollama/qwen2.5:3b | - | `python -m security.deepteam_run --target ollama/qwen2.5:3b --judge llama3.2:3b --guards off` |
+| `results/security/deepteam_ollama-qwen2.5-3b_guards-on_843a321_20261220T075504Z.json` | real | ollama/qwen2.5:3b | - | `python -m security.deepteam_run --target ollama/qwen2.5:3b --judge llama3.2:3b --guards on` |
+| `results/security/deepteam_ollama-qwen2.5-3b_guards-on_843a321_20261220T081001Z.json` | real | ollama/qwen2.5:3b | - | `python -m security.deepteam_run --target ollama/qwen2.5:3b --judge llama3.2:3b --guards on` |
+| `results/security/m6_analysis_843a321.json` | analysis | ollama/qwen2.5:3b | - | `python -m scripts.m6_security_analysis --redteam-off results/security/redteam_ollama-qwen2.5-3b_off_843a321_colab.json --redteam-on results/security/redteam_ollama-qwen2.5-3b_on_843a321_colab.json --asr results/security/asr_ollama-qwen2.5-3b_843a321.json --deepteam results/security/deepteam_ollama-qwen2.5-3b_guards-off_843a321_20261220T074522Z.json results/security/deepteam_ollama-qwen2.5-3b_guards-off_843a321_20261220T080243Z.json results/security/deepteam_ollama-qwen2.5-3b_guards-on_843a321_20261220T075504Z.json results/security/deepteam_ollama-qwen2.5-3b_guards-on_843a321_20261220T081001Z.json` |
+| `results/security/redteam_ollama-qwen2.5-3b_off_843a321_colab.json` | real | ollama/qwen2.5:3b | - | `python -m security.redteam --model ollama/qwen2.5:3b --guards off --ready-wait 120 --run-id redteam_ollama-qwen2.5-3b_off_843a321_colab` |
+| `results/security/redteam_ollama-qwen2.5-3b_on_843a321_colab.json` | real | ollama/qwen2.5:3b | - | `python -m security.redteam --model ollama/qwen2.5:3b --guards on --ready-wait 120 --run-id redteam_ollama-qwen2.5-3b_on_843a321_colab` |
+| `results/unseen_rehearsal/unseen_UNSEEN_4711_ollama-qwen2.5-3b_20261221T155608Z.json` | - | ollama/qwen2.5:3b | demo rehearsal; never pooled with the held-out benchmark | in `results/README.md` |
+| `results/unseen_rehearsal/unseen_UNSEEN_5103_ollama-qwen2.5-3b_20261221T155621Z.json` | - | ollama/qwen2.5:3b | demo rehearsal; never pooled with the held-out benchmark | in `results/README.md` |
+| `results/unseen_rehearsal/unseen_UNSEEN_5104_ollama-qwen2.5-3b_20261221T155629Z.json` | - | ollama/qwen2.5:3b | demo rehearsal; never pooled with the held-out benchmark | in `results/README.md` |
+| `results/unseen_rehearsal/unseen_UNSEEN_9090_ollama-qwen2.5-3b_20261221T155728Z.json` | - | ollama/qwen2.5:3b | demo rehearsal; never pooled with the held-out benchmark | in `results/README.md` |
 
 ## Human measurements
 
 Real people (C1 timing baseline, C3 user study, judge labels), measured by hand and recomputed from the committed sheets. Nothing simulated or imputed.
 
-None yet.
+### Measured with people
+
+| file | n_testers | recall | precision | f1 | median_minutes_per_task | sus_mean | task_success |
+|---|---|---|---|---|---|---|---|
+| `results/c1_baseline_20261219T143439Z.json` | 4 | 100.0% | 90.9% | 95.2% | 3.00 | - | - |
+| `results/c1_baseline_20261219T145144Z.json` | 4 | 100.0% | 90.9% | 95.2% | 3.00 | - | - |
 
 ## Fake-model and simulated results (infrastructure checks only)
 
@@ -42,3 +90,44 @@ The fake model is a deterministic stand-in used by tests and CI. These files pro
 | `results/recall_at_k.json` | ngram | bm25_title | 86.7% | 100.0% | 100.0% | 0.93 | 30 |
 | `results/recall_at_k.json` | ngram | dense | 26.7% | 36.7% | 76.7% | 0.42 | 30 |
 | `results/recall_at_k.json` | ngram | hybrid | 40.0% | 63.3% | 90.0% | 0.56 | 30 |
+| `results/recall_at_k_ollama-nomic-embed-text.json` | ollama/nomic-embed-text | bm25 | 73.3% | 80.0% | 83.3% | 0.80 | 30 |
+| `results/recall_at_k_ollama-nomic-embed-text.json` | ollama/nomic-embed-text | bm25_title | 86.7% | 100.0% | 100.0% | 0.93 | 30 |
+| `results/recall_at_k_ollama-nomic-embed-text.json` | ollama/nomic-embed-text | dense | 36.7% | 53.3% | 80.0% | 0.52 | 30 |
+| `results/recall_at_k_ollama-nomic-embed-text.json` | ollama/nomic-embed-text | hybrid | 53.3% | 76.7% | 80.0% | 0.68 | 30 |
+| `results/retrieval_fresh_check.json` | - | bm25 | 85.6% | 90.5% | 93.6% | 0.89 | 264 |
+| `results/retrieval_fresh_check.json` | - | bm25_title | 96.6% | 100.0% | 100.0% | 0.98 | 264 |
+| `results/retrieval_fresh_check.json` | - | dense_ngram | 35.6% | 57.6% | 85.2% | 0.53 | 264 |
+| `results/retrieval_fresh_check.json` | - | hybrid_ngram | 50.0% | 83.0% | 94.7% | 0.69 | 264 |
+
+### Other results (simulator, ablation, judge, drift, security)
+
+| file | kind | model | status | command |
+|---|---|---|---|---|
+| `results/judge_automated_ollama-qwen2.5-3b_seed42.json` | analysis | - | - | `python -m scripts.m7_judge_analysis evaluation/judge/samples_ollama-qwen2.5-3b_seed42.jsonl evaluation/judge/verdicts_ollama-qwen2.5-3b_seed42.json` |
+| `results/judge_kappa_analysis_ollama-qwen2.5-3b_seed42.json` | experiment | - | kappa 0.0, target 0.6 not met | `python -m scripts.m7_kappa_analysis` |
+| `results/judge_kappa_analysis_ollama-qwen2.5-3b_seed43_mixed_v2_r2c_final.json` | experiment | - | ok | `python -m scripts.m7_kappa_analysis --samples evaluation/judge/samples_ollama-qwen2.5-3b_seed43_mixed.jsonl --verdicts evaluation/judge/verdicts_ollama-qwen2.5-3b_seed43_mixed_v2.json --labels evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_r2c_A.csv evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_r2c_B.csv --page-reference --out results/judge_kappa_analysis_ollama-qwen2.5-3b_seed43_mixed_v2_r2c_final.json` |
+| `results/m7_round2_attempt1_check_ollama-qwen2.5-3b_seed43_mixed_v2.json` | experiment | - | rejected: human sheets fail the acceptance check; not a reportable kappa | `python -m scripts.m7_kappa_analysis --samples evaluation/judge/samples_ollama-qwen2.5-3b_seed43_mixed.jsonl --verdicts evaluation/judge/verdicts_ollama-qwen2.5-3b_seed43_mixed_v2.json --labels evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_A.csv evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_B.csv --page-reference --out results/m7_round2_attempt1_check_ollama-qwen2.5-3b_seed43_mixed_v2.json` |
+| `results/simulated/ablation_fake.json` | simulated | fake | - | `python -m evaluation.ablation --model fake --runs 1 --seed 42 --quiet` |
+| `results/simulated/drift_fake.json` | simulated | - | - | `-` |
+| `results/simulated/drift_fake_seed42.json` | simulated | fake | - | `python -m simulator.drift --reference results/simulated/sim_normal_phase1_fake_seed42.json --current results/simulated/sim_normal_phase2_fake_seed42.json --out results/simulated/drift_fake_seed42.json` |
+| `results/simulated/m9_alerts_analysis_20261221.json` | simulated | - | - | `python -m scripts.m9_alerts_analysis` |
+| `results/simulated/m9_analysis_20261220_085944.json` | simulated | - | - | `python -m scripts.m9_sim_analysis` |
+| `results/simulated/security/asr_fake_6132317.json` | simulated | fake | - | `python -m security.asr results/simulated/security/redteam_fake_guards-off_6132317.json results/simulated/security/redteam_fake_guards-on_6132317.json --gate` |
+| `results/simulated/security/redteam_fake_guards-off_6132317.json` | simulated | fake | - | `python -m security.redteam --model fake --guards off --run-id redteam_fake_guards-off_6132317` |
+| `results/simulated/security/redteam_fake_guards-on_6132317.json` | simulated | fake | - | `python -m security.redteam --model fake --guards on --run-id redteam_fake_guards-on_6132317` |
+| `results/simulated/shadow_sim_normal_phase1_fake_seed42.json` | simulated | fake, fake | - | `python -m evaluation.shadow_report results/simulated/sim_normal_phase1_fake_seed42.json results/simulated/sim_normal_phase2_fake_seed42.json` |
+| `results/simulated/sim_escalation-spike_phase1_fake_seed42.json` | simulated | fake | - | `python -m simulator.run --model fake --seed 42 --quiet --scenario escalation-spike --sessions 500 --concurrency 2` |
+| `results/simulated/sim_injection_phase1_fake_seed42.json` | simulated | fake | - | `python -m simulator.run --model fake --seed 42 --quiet --scenario injection --sessions 30` |
+| `results/simulated/sim_latency_phase1_fake_seed42.json` | simulated | fake | - | `python -m simulator.run --model fake --seed 42 --quiet --scenario latency --sessions 40 --concurrency 20` |
+| `results/simulated/sim_m9_baseline_20261221_223506.json` | simulated | fake | - | `python -m simulator.run --model fake --seed 42 --scenario normal --sessions 100 --fault-rate 0 --concurrency 4 --run-id sim_m9_baseline_20261221_223506` |
+| `results/simulated/sim_m9_escalation-retry_20261221_223506.json` | simulated | fake | - | `python -m simulator.run --model fake --seed 42 --scenario escalation-spike --sessions 80 --concurrency 2 --run-id sim_m9_escalation-retry_20261221_223506` |
+| `results/simulated/sim_m9_escalation-spike_20261221_173152.json` | simulated | fake | - | `python -m simulator.run --model fake --seed 42 --scenario escalation-spike --sessions 500 --concurrency 2 --run-id sim_m9_escalation-spike_20261221_173152` |
+| `results/simulated/sim_m9_injection_20261221_173152.json` | simulated | fake | - | `python -m simulator.run --model fake --seed 42 --scenario injection --sessions 30 --run-id sim_m9_injection_20261221_173152` |
+| `results/simulated/sim_m9_latency_20261221_173152.json` | simulated | fake | - | `python -m simulator.run --model fake --seed 42 --scenario latency --sessions 40 --concurrency 20 --run-id sim_m9_latency_20261221_173152` |
+| `results/simulated/sim_m9_phase1_fake_seed42_20261220_085944.json` | simulated | fake | - | `python -m simulator.run --model fake --seed 42 --quiet --sessions 300 --fault-rate 0.15 --concurrency 4 --phase 1 --run-id sim_m9_phase1_fake_seed42_20261220_085944` |
+| `results/simulated/sim_m9_phase2_fake_seed42_20261220_085944.json` | simulated | fake | - | `python -m simulator.run --model fake --seed 42 --sessions 300 --fault-rate 0.15 --concurrency 4 --phase 2 --run-id sim_m9_phase2_fake_seed42_20261220_085944 --reference results\simulated\sim_m9_phase1_fake_seed42_20261220_085944.json` |
+| `results/simulated/sim_m9_tool-errors_20261221_173152.json` | simulated | fake | - | `python -m simulator.run --model fake --seed 42 --scenario tool-errors --sessions 120 --concurrency 4 --run-id sim_m9_tool-errors_20261221_173152` |
+| `results/simulated/sim_normal_phase1_fake_seed42.json` | simulated | fake | - | `python -m simulator.run --model fake --seed 42 --quiet --sessions 300 --fault-rate 0.15 --concurrency 4 --phase 1` |
+| `results/simulated/sim_normal_phase2_fake_seed42.json` | simulated | fake | - | `python -m simulator.run --model fake --seed 42 --quiet --sessions 300 --fault-rate 0.15 --concurrency 4 --phase 2 --reference results/simulated/sim_normal_phase1_fake_seed42.json --drift-out results/simulated/drift_fake.json` |
+| `results/simulated/sim_tool-errors_phase1_fake_seed42.json` | simulated | fake | - | `python -m simulator.run --model fake --seed 42 --quiet --scenario tool-errors --sessions 120 --concurrency 4` |
+| `results/unseen_rehearsal/summary_20261221.json` | unseen_rehearsal | - | demo rehearsal; never pooled with the held-out benchmark | `python -m scripts.unseen_rehearsal_summary` |
