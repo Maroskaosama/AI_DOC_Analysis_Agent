@@ -1,0 +1,23 @@
+# Root cause analyses (C11)
+
+Phase 4. Each analysis starts from a real failure seen on this project (a real-model run, a smoke test or an
+audit), not from a constructed example, and follows the same structure: symptom, evidence, timeline, five whys,
+root cause (or the ranked hypotheses when it is not established), fix, verification and what is still open.
+Lecture terms: failure taxonomy (infrastructure vs model vs agent error), observability-driven debugging (the
+trace and the per-case outcome), regression test per root cause, and "do not confirm a hypothesis you have not
+tested".
+
+| # | Failure | Where it was seen | Root cause | Status |
+| --- | --- | --- | --- | --- |
+| [0001](0001-overnight-llama-baseline.md) | Overnight Llama 3.2 3B dev run: 17.5% pass, timeouts and refused connections | Overnight 40-case run, team laptop (CPU) | **Not established.** Contributing design causes fixed (unbounded calls, no readiness check, no checkpoint, failures not classified). Memory pressure is the leading hypothesis, untested | Mitigated (PR #19); diagnosis pending the current 40-case run |
+| [0002](0002-ungrounded-extracted-amounts.md) | False arithmetic errors on a matching invoice (DOC_001) | qwen2.5:1.5b smoke test, PR #19 code | Amounts the small model extracted were trusted without checking them against the printed text | Fixed (PR #20), regression tests, DOC_001 passed in the Llama 3.2 3B smoke test |
+| [0003](0003-repetition-loop-misclassified.md) | Extraction aborted: "token repeat limit reached" (DOC_016), counted as an infrastructure failure | qwen2.5:1.5b smoke test | A model repetition loop was classified like a server outage, and nothing recovered from it | Fixed (PR #20), regression tests, DOC_016 passed in the Llama 3.2 3B smoke test |
+| [0004](0004-incomplete-requirement-coverage.md) | Only 1 of 3 requested requirements checked (DOC_020) | qwen2.5:1.5b smoke test | The model's plan was validated for allowed tools and arguments, not for completeness | Fixed (PR #20), requirement coverage metric, DOC_020 passed in the Llama 3.2 3B smoke test |
+| [0005](0005-tool-timeouts-reported-as-internal-errors.md) | Tool timeouts shown as `internal_error` on dashboards and in failure reports | Phase 3 audit, live `otel-lgtm` stack | The MCP client's task group wraps the deadline in an `ExceptionGroup`, so the timeout branch never matched | Fixed (Phase 3 branch), regression test |
+
+The smoke tests are 4-case development checks, not benchmarks (`evaluation/README.md`). The RCAs use them as
+evidence of a failure mode, never as a performance number.
+
+**How a new RCA gets written:** export the failing trace or session (`make export-failures`, `make
+export-feedback`), compare runs (`make drift-runs REF=... CUR=...`), write `000N-<slug>.md` from
+[`TEMPLATE.md`](TEMPLATE.md), add a regression test named after the root cause, and link the commit.

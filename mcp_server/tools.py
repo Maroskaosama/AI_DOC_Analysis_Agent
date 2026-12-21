@@ -17,7 +17,7 @@ from typing import Any, Callable
 
 from pydantic import BaseModel, ValidationError
 
-from common import approval
+from common import approval, guards
 from common.config import Settings, get_settings
 from common.db import audit, connect, doc_expiry, init_db
 from common.schemas import (
@@ -42,9 +42,9 @@ from common.schemas import (
     field_outline,
 )
 from common.injection import suspicious
-from common.telemetry import injection_flags, mark_error, span, tool_calls, tool_latency
+from common.telemetry import guard_trips, injection_flags, mark_error, span, tool_calls, tool_latency
 from document_processing.chunking import chunk_pages
-from document_processing import structured
+from document_processing import sandbox, structured
 from document_processing.parsers import ParseError, ocr_available, parse_file
 from mcp_server import business
 from mcp_server.retrieval import search
@@ -143,7 +143,10 @@ def _parse_document(args: ParseDocumentInput, s: Settings) -> dict:
             ).model_dump()
 
     try:
-        parsed = parse_file(path, s.max_pages)
+        if s.parse_sandbox and sandbox.available():   # Phase 4: memory/CPU/time-capped child process
+            parsed = sandbox.parse_isolated(path, s.max_pages, timeout_s=s.parse_timeout_s, memory_mb=s.parse_memory_mb)
+        else:
+            parsed = parse_file(path, s.max_pages)
     except ParseError as e:
         raise ToolFailure(ErrorCode.PARSE_FAILED, str(e)) from e
     pages = parsed.pages
@@ -179,6 +182,17 @@ def _flag_injection(chunks: list[tuple[int, str]]) -> None:
         trace.get_current_span().set_attribute("security.injection_suspected", ",".join(hits))
         for h in hits:
             injection_flags.add(1, {"source": "document", "pattern": h})
+
+
+def _guard_doc(text: str) -> str:
+    """Input guard (Phase 4, common/guards.py) for document text placed in a model prompt. Off: unchanged."""
+    from opentelemetry import trace
+
+    g = guards.sanitize_document(text)
+    if g.violations:
+        trace.get_current_span().set_attribute("security.document_sanitized", ",".join(g.violations))
+        guard_trips.add(1, {"guard": "input_document"})
+    return g.text
 
 
 def _preview(text: str, chars: int = 200) -> str:
@@ -364,8 +378,9 @@ def _extract_fields(args: ExtractFieldsInput, s: Settings) -> dict:
     chunks = _doc_chunks(s, args.user_id, args.doc_id)
     text = _dedupe_text(chunks)[: s.extract_max_chars]
     cls = DOCUMENT_SCHEMAS[args.kind]
+    # Input guard: the model sees the document without instruction-like lines; grounding below uses `text`.
     messages = [_system(), {"role": "user", "content": prompts.render(
-        "extract", kind=args.kind.replace("_", " "), fields=field_outline(cls), document=text)}]
+        "extract", kind=args.kind.replace("_", " "), fields=field_outline(cls), document=_guard_doc(text))}]
 
     tokens, attempts, data, model = 0, 0, {}, None
     source, model_error = "model", None
@@ -560,7 +575,7 @@ def _check_requirements(args: CheckRequirementsInput, s: Settings) -> dict:
                                              confidence=0.0, reason="no relevant text found in the documents"))
             continue
         ids = {f"E{i + 1}": h for i, h in enumerate(hits)}
-        block = "\n\n".join(f"[{eid}] ({h.cite()})\n<<<\n{h.text}\n>>>" for eid, h in ids.items())
+        block = "\n\n".join(f"[{eid}] ({h.cite()})\n<<<\n{_guard_doc(h.text)}\n>>>" for eid, h in ids.items())
         r = _llm([_system(), {"role": "user", "content": prompts.render(
             "check_requirement", requirement=req.text, evidence=block)}], "check_requirement")
         tokens += r.input_tokens + r.output_tokens

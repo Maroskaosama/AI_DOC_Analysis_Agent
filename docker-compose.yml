@@ -11,10 +11,20 @@ x-app-env: &app-env
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
   APP_ENV: ${APP_ENV:-dev}
   PROMPT_VERSION: ${PROMPT_VERSION:-v1}
+  GUARDS: ${GUARDS:-true}          # input/output guards (common/guards.py); false only for the red-team "before" arm
+  PARSE_SANDBOX: "true"            # parse uploads in a memory/CPU/time-capped child process
+
+# Least privilege for our own containers (C12): no Linux capabilities, no privilege escalation; each service also
+# caps its process count (pids_limit, or deploy.resources.limits.pids where deploy limits are set).
+x-hardening: &hardening
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
 
 services:
   app:
     build: .
+    <<: *hardening
+    pids_limit: 256
     environment: *app-env
     ports: ["8501:8501"]
     volumes: [aidoc-data:/srv/data]
@@ -27,6 +37,7 @@ services:
   mcp:
     build: .
     command: ["python", "-m", "mcp_server.server"]
+    <<: *hardening
     environment:
       <<: *app-env
       OTEL_SERVICE_NAME: aidoc-mcp
@@ -35,7 +46,7 @@ services:
     tmpfs: [/tmp]
     deploy:
       resources:
-        limits: {cpus: "1.0", memory: 1g}
+        limits: {cpus: "1.0", memory: 1g, pids: 256}
     depends_on:
       otel-lgtm: {condition: service_started}
 
@@ -94,6 +105,8 @@ services:
   simulator:
     build: .
     profiles: [sim]
+    <<: *hardening
+    pids_limit: 256
     entrypoint: ["python", "-m", "simulator.run", "--mcp", "remote", "--out", "/srv/data/simulated"]
     command: ["--sessions", "300", "--fault-rate", "0.15", "--concurrency", "4"]
     environment:

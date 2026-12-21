@@ -209,7 +209,7 @@ def security() -> Board:
         "sum by (guard) (rate(aidoc_guard_trips_total[$__rate_interval])) * 60", "{{guard}}")], w=12)
     b.add("timeseries", "Prompt-injection text seen (5m increase)", [_target(
         "sum by (source, pattern) (increase(aidoc_injection_flags_total[5m]))", "{{source}} {{pattern}}")], w=12,
-          description="Detection only in Phase 3; blocking guards and attack success rate are Phase 4 (C12).")
+          description="Every match; with GUARDS=on (Phase 4) document lines are removed before the prompt and requests are stopped (see guard trips input_document / input_injection). ASR before/after: results/security/.")
     b.add("table", "Escalated tasks (Tempo)", [{
         "datasource": TEMPO, "refId": "A", "queryType": "traceql", "limit": 20, "tableType": "traces",
         "query": '{ name = "agent.task" && span.task.escalated = true }'}], w=12, h=9, datasource=TEMPO)
@@ -220,7 +220,7 @@ def security() -> Board:
 
 
 def experiments() -> Board:
-    b = Board("aidoc-experiments", "AI Doc / Experiments (drift, shadow)", "Drift PSI/KS and the shadow prompt rollout",
+    b = Board("aidoc-experiments", "AI Doc / Experiments (drift, shadow)", "Drift PSI/KS, the shadow prompt rollout and user feedback",
               ["experiments"], variables=False)
     b.text("Values here come from **simulated traffic** (`make simulate`, `make drift`). With the fake model, "
            "drift on request features checks the pipeline, and shadow v1 vs v2 checks the rollout mechanics; "
@@ -246,6 +246,13 @@ def experiments() -> Board:
     b.add("timeseries", "Online checker pass rate by fault (simulator)", [_target(
         'sum by (fault) (rate(aidoc_online_checks_total{result="pass"}[5m])) / sum by (fault) (rate(aidoc_online_checks_total[5m]))',
         "{{fault}}")], w=12, unit="percentunit")
+    b.add("timeseries", "User feedback: thumbs-up share by workflow", [_target(
+        'sum by (workflow) (increase(aidoc_feedback_total{rating="up"}[1h])) / sum by (workflow) (increase(aidoc_feedback_total[1h]))',
+        "{{workflow}}")], w=12, unit="percentunit",
+          description="From the Up/Down buttons under every result (common/feedback.py). Thumbs-down become eval candidates "
+                      "with make export-feedback.")
+    b.add("timeseries", "User feedback per hour", [_target(
+        "sum by (rating) (increase(aidoc_feedback_total[1h]))", "{{rating}}")], w=12)
     b.add("timeseries", "Task confidence p50 by source", [_target(
         "histogram_quantile(0.5, sum by (le, source) (rate(aidoc_task_confidence_bucket[10m])))", "{{source}}")], w=12)
     return b

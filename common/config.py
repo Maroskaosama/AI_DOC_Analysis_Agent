@@ -55,6 +55,12 @@ class Settings(BaseSettings):
     max_steps: int = 10
     token_budget: int = 30_000
     search_top_k: int = 5
+    # Input/output guards (common/guards.py, Phase 4). off only for the red-team "before" arm.
+    guards: bool = True
+    # Parse uploads in a child process with a memory and time limit (POSIX only; on in compose)
+    parse_sandbox: bool = False
+    parse_timeout_s: float = 60.0
+    parse_memory_mb: int = 2048        # address-space cap (virtual); native libraries reserve more than they use
 
     # Versions (attached to every span)
     app_version: str = "0.1.0"

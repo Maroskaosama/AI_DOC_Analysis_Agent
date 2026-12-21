@@ -214,7 +214,7 @@
       "id": 4,
       "type": "timeseries",
       "title": "Prompt-injection text seen (5m increase)",
-      "description": "Detection only in Phase 3; blocking guards and attack success rate are Phase 4 (C12).",
+      "description": "Every match; with GUARDS=on (Phase 4) document lines are removed before the prompt and requests are stopped (see guard trips input_document / input_injection). ASR before/after: results/security/.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
