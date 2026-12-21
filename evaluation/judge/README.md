@@ -3,7 +3,7 @@
 **Status Dec 21:** executed, **target not met.** Round 1 (seed 42, rubric v1): κ 0.00, degenerate (both sheets all
 pass). Round 2 attempt 1 (seed 43 mixed, rubric v2): rejected by the acceptance check (0/20 known-wrong failed).
 Round 2 attempt r2c: both sheets accepted (20/20 and 19/20), judge κ **0.4753** vs A, **0.4490** vs B, 0.4673 vs
-consensus; A vs B 0.963. All files committed unchanged; details and the provenance limitation in
+consensus; A vs B 0.963. All files committed unchanged; r2c labeller provenance (Maroska and Marcillino, separately, no AI; confirmed by Maro on Dec 21, no written procedure notes received) and details in
 `docs/experiments/m7_judge_kappa.md`, section 5c. The analysis was saved as
 `results/judge_kappa_analysis_ollama-qwen2.5-3b_seed43_mixed_v2_r2c_final.json` (the command below names the file
 without `_final`; the content is the same command's output).

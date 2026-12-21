@@ -15,6 +15,31 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # Phase 5: must-haves and score caps (no .env or key file anywhere in history, eval set complete, no held-out
+  # leakage, every results file reproducible, docs/results.md in sync). PENDING evidence is reported, not failed.
+  submission:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}   # the history checks need every commit
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements-dev.txt
+      - run: python -m scripts.verify_submission --no-gitleaks --json submission-check.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: submission-check, path: submission-check.json, if-no-files-found: ignore}
+
+  # Phase 5 gate "clean-machine docker compose up": a fresh clone with only .env.example starts the stack, answers
+  # a cited question, shows the provisioned dashboards and runs the simulator if present. Fake model (no 4 GB
+  # model download); the full real-model version is scripts/clean_machine_check.ps1 on the demo laptop.
+  clean-machine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - run: scripts/clean_machine_check.sh --fake --repo "$PWD" --ref HEAD --sessions 300
+
   tests:
     runs-on: ubuntu-latest
     steps:

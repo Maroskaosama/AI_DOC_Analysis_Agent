@@ -28,6 +28,37 @@ fix-tools:
 logs:
 	docker compose logs -f app mcp
 
+# ---- Phase 5: submission checks and final evaluation (docs/submission/)
+.PHONY: verify verify-final report report-check final-eval record-env clean-check clean-check-fake
+FINAL_MODEL ?=
+FINAL_PROMPT ?=
+LABEL ?= laptop
+
+verify:        ## must-haves, score caps and C1-C13 evidence (exit 1 only on a FAIL)
+	$(PYTHON) -m scripts.verify_submission
+
+verify-final:  ## freeze day: PENDING evidence fails too
+	$(PYTHON) -m scripts.verify_submission --final
+
+report:        ## regenerate docs/results.md from results/ (real-model and fake/simulated kept apart)
+	$(PYTHON) -m scripts.results_report
+
+report-check:  ## is docs/results.md up to date?
+	$(PYTHON) -m scripts.results_report --check
+
+final-eval:    ## C9 final held-out run, 5 runs per case, resumable: make final-eval FINAL_MODEL=... [FINAL_PROMPT=v3]
+	$(if $(FINAL_MODEL),,$(error set FINAL_MODEL to the model chosen in the C2 comparison, e.g. FINAL_MODEL=ollama/qwen2.5:3b))
+	$(PYTHON) -m scripts.final_eval --model $(FINAL_MODEL) $(if $(FINAL_PROMPT),--prompt-version $(FINAL_PROMPT),) --runs 5 --seed $(SEED)
+
+record-env:    ## model digests, image digests and package versions behind the real-model runs
+	$(PYTHON) -m scripts.record_environment --label $(LABEL)
+
+clean-check:   ## fresh clone -> docker compose up -> smoke -> dashboards -> simulator (real models)
+	scripts/clean_machine_check.sh
+
+clean-check-fake: ## same with the fake model and no Ollama (minutes, what CI does)
+	scripts/clean_machine_check.sh --fake
+
 # ---- evaluation (track B): docs/work_split.md tasks B1-B3, B8; evaluation/README.md
 SPLIT ?= dev
 MODEL ?= fake

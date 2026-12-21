@@ -10,6 +10,8 @@ __pycache__/
 # runtime data
 data/
 *.sqlite3
+# local logs of long runs (docs/submission/runbook_windows.md)
+logs/
 # editors / OS
 .idea/
 .vscode/
