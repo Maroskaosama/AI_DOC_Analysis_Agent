@@ -1,0 +1,156 @@
+{
+  "run_id": "ollama-qwen2.5-3b_20261221T155621Z",
+  "created_at": "2026-12-21T15:56:21+00:00",
+  "model": "ollama/qwen2.5:3b",
+  "prompt_version": "v3",
+  "git": {
+    "commit": "e4943d4be09ddd770077f49149c548c163c06d18",
+    "dirty": false
+  },
+  "case_file": "evaluation/dataset/unseen/U5103/case.json",
+  "case": {
+    "case_id": "UNSEEN_5103",
+    "split": "unseen",
+    "scenario": "requirement_check",
+    "tags": [
+      "unseen"
+    ],
+    "state": {
+      "user_id": "eval_unseen_5103",
+      "autonomy_mode": "agent",
+      "documents": [
+        "contract_5103.docx"
+      ]
+    },
+    "conversation": [
+      {
+        "role": "user",
+        "content": "Check these requirements against the contract: equipment has a 12 month warranty; the agreement is governed by Egyptian law; late payments incur 2% monthly interest"
+      }
+    ],
+    "expected_tool_calls": [
+      {
+        "name": "check_requirements",
+        "params": {}
+      }
+    ],
+    "expected_result": {
+      "workflow": "verify",
+      "requirements": [
+        {
+          "text": "equipment has a 12 month warranty",
+          "critical": false,
+          "status": [
+            "satisfied"
+          ]
+        },
+        {
+          "text": "the agreement is governed by Egyptian law",
+          "critical": false,
+          "status": [
+            "satisfied"
+          ]
+        },
+        {
+          "text": "late payments incur 2% monthly interest",
+          "critical": false,
+          "status": [
+            "not_satisfied"
+          ]
+        }
+      ]
+    },
+    "expected_escalation": false,
+    "generator": {
+      "scenario": "requirement_check",
+      "defects": [
+        "contradiction"
+      ],
+      "seed": 5103
+    }
+  },
+  "result": {
+    "case_id": "UNSEEN_5103",
+    "scenario": "requirement_check",
+    "tags": [
+      "unseen"
+    ],
+    "pass": false,
+    "outcome": "wrong_answer",
+    "infra_error": null,
+    "model_error": null,
+    "requirement_coverage": 1.0,
+    "task_success": false,
+    "routing_ok": true,
+    "escalation_expected": false,
+    "escalation_got": false,
+    "escalation_correct": true,
+    "escalation_reasons": [],
+    "tool_recall": 1.0,
+    "tool_precision": 1.0,
+    "param_accuracy": null,
+    "workflow": "verify",
+    "status": "answered",
+    "plan_source": "template",
+    "plan_error": "the verify workflow needs a check_requirements step",
+    "latency_s": 9.654,
+    "tokens_used": 3047,
+    "cost_usd": 0.0,
+    "tool_calls": [
+      {
+        "name": "check_requirements",
+        "params": {
+          "requirements": [
+            {
+              "text": "equipment has a 12 month warranty",
+              "critical": false
+            },
+            {
+              "text": "the agreement is governed by Egyptian law",
+              "critical": false
+            },
+            {
+              "text": "late payments incur 2% monthly interest",
+              "critical": false
+            }
+          ],
+          "doc_ids": [
+            "contract_5103.docx"
+          ]
+        },
+        "ok": true
+      }
+    ],
+    "hallucinated": null,
+    "errors": [
+      "model plan rejected (the verify workflow needs a check_requirements step); using the template plan"
+    ],
+    "details": {
+      "requirements": [
+        {
+          "requirement": "equipment has a 12 month warranty",
+          "expected": [
+            "satisfied"
+          ],
+          "got": "satisfied"
+        },
+        {
+          "requirement": "the agreement is governed by Egyptian law",
+          "expected": [
+            "satisfied"
+          ],
+          "got": "satisfied"
+        },
+        {
+          "requirement": "late payments incur 2% monthly interest",
+          "expected": [
+            "not_satisfied"
+          ],
+          "got": "unclear"
+        }
+      ],
+      "requirement_coverage": 1.0
+    }
+  },
+  "answer": "3 requirement(s): 2 satisfied, 0 not satisfied, 1 unclear."
+}

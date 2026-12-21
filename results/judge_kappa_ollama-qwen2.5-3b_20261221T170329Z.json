@@ -1,0 +1,43 @@
+{
+  "command": "python -m evaluation.llm_judge kappa --verdicts evaluation\\judge\\verdicts_ollama-qwen2.5-3b_seed43_mixed_v2.json --labels evaluation\\judge\\labels\\ollama-qwen2.5-3b_seed43_mixed_r2c_A.csv evaluation\\judge\\labels\\ollama-qwen2.5-3b_seed43_mixed_r2c_B.csv",
+  "kind": "experiment",
+  "judge_model": "ollama/qwen2.5:3b",
+  "answer_model": "ollama/qwen2.5:3b",
+  "judge_prompt": "v2",
+  "target": 0.6,
+  "pairs": {
+    "judge_vs_human_A": {
+      "n": 60,
+      "kappa": 0.4753,
+      "agreement": 0.7167
+    },
+    "judge_vs_human_B": {
+      "n": 60,
+      "kappa": 0.449,
+      "agreement": 0.7
+    },
+    "human_A_vs_human_B": {
+      "n": 60,
+      "kappa": 0.963,
+      "agreement": 0.9833
+    },
+    "judge_vs_consensus": {
+      "n": 59,
+      "kappa": 0.4673,
+      "agreement": 0.7119
+    }
+  },
+  "min_judge_kappa": 0.449,
+  "meets_target": false,
+  "complete": true,
+  "unlabelled": {
+    "human_A": 0,
+    "human_B": 0
+  },
+  "verdicts": "evaluation\\judge\\verdicts_ollama-qwen2.5-3b_seed43_mixed_v2.json",
+  "labels": [
+    "evaluation\\judge\\labels\\ollama-qwen2.5-3b_seed43_mixed_r2c_A.csv",
+    "evaluation\\judge\\labels\\ollama-qwen2.5-3b_seed43_mixed_r2c_B.csv"
+  ],
+  "created_at": "2026-12-21T17:03:29+00:00"
+}
