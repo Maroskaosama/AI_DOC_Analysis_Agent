@@ -265,8 +265,9 @@ check: sheet A failed 20 of 20 known-wrong answers and sheet B 19 of 20, and the
 κ 0.963 (98.33%). Against them the v2 judge reaches **κ 0.4753 (A, 71.67%) and 0.4490 (B, 70.00%)**, 0.4673 against
 the consensus: **M7 executed, C9 target not met.** Every disagreement goes one way: the judge fails 17-18 answers
 the sheets passed (correct "not found" answers and values beyond or inside the 300-character excerpt) and passes
-none they failed, so it is strict rather than noisy. Who labelled the sheets, whether separately and without AI
-help, is not confirmed, so they are reported as two accepted label sheets, not as independent human validation.
+none they failed, so it is strict rather than noisy. Maro confirmed on Dec 21 that the r2c sheets were labelled by
+team members Maroska and Marcillino, separately and with no AI assistance, so they are reported as independent human
+labels; no written procedure notes from the labellers were received.
 Rounds 1 and 2 attempt 1 stay in the record unchanged. Details: `docs/experiments/m7_judge_kappa.md` (5c);
 numbers: `python -m scripts.m7_kappa_analysis` with the r2c sheets.
 

@@ -15,7 +15,7 @@ records.
 | M4 prompt v3 + freeze | C7, C11 | done, runtime frozen at `059f78d` | `docs/frozen_config.md` |
 | M5 ablation | C8 | done, single agent kept (ADR 0003) | `results/ablation_*_colab.json` |
 | M6 red team | C12 | done (custom suite 0/30 off and on; DeepTeam reviewed, RCA 0009) | `results/security/` |
-| M7 judge vs humans | C9 | **executed, target not met**: r2c sheets accepted, judge κ 0.4753 (A) / 0.4490 (B), 0.4673 consensus; provenance not confirmed | `m7_judge_kappa.md` 5c |
+| M7 judge vs humans | C9 | **executed, target not met**: r2c sheets accepted, judge κ 0.4753 (A) / 0.4490 (B), 0.4673 consensus; labellers Maroska and Marcillino, separately, no AI (confirmed by Maro Dec 21; no written procedure notes) | `m7_judge_kappa.md` 5c |
 | M8 user study, 5 testers | C3 | **not started** | section 3 |
 | M9 simulation, drift, alerts | must-have, C10 | **executed**: 1,470 sessions, drift detected, all four alerts seen firing; Grafana 34/40 queries with data | `m9_simulation.md` |
 | Unseen rehearsal | live check | done: 2/4 pass, RCA 0010 (not part of any benchmark) | `results/unseen_rehearsal/` |
@@ -228,7 +228,7 @@ Reproducibility: every reported number names its command in its results file (`c
 - Keep apart: fake-model simulations (M9), development evaluations (dev split), the unseen rehearsal (n = 4) and the
   held-out benchmark (M10).
 - Limitations to state: DOC_012; numeric contradictions come back "unclear"; supplier not grounded (RCA 0008,
-  0010); judge κ below target and labeller provenance unconfirmed; Grafana 34/40 with drift, feedback and LLM-error
+  0010); judge κ below target (r2c labeller provenance confirmed by Maro on Dec 21, no written procedure notes); Grafana 34/40 with drift, feedback and LLM-error
   panels empty in the Dec 21 window; the first escalation-spike run did not fire.
 - Presentation: problem and baseline (C1), architecture (ADRs), results table, one RCA, monitoring screenshots,
   red team, limitations. Live demo rehearsal: `docker compose up`, one cited answer, break and fix a tool

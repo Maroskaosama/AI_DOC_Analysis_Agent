@@ -5,8 +5,9 @@ fails 20 of 20 known-wrong answers, sheet B 19 of 20), so it is the first valid 
 reaches **κ 0.4753 against A and 0.4490 against B** (consensus 0.4673), below the 0.6 target. The two sheets agree
 with each other at κ 0.963. The gap comes from the judge: it fails 17-18 answers the labellers passed and passes
 none they failed (section 5c). Round 1 (κ 0.00, degenerate) and round 2 attempt 1 (rejected) stay committed as
-they were. **Labeller provenance is not confirmed**, so the report calls these "two label sheets that pass the
-acceptance check", not independent human validation (section 5c).
+they were. **Labeller provenance (r2c), confirmed by Maro on Dec 21:** two team members, Maroska and Marcillino,
+labelled separately, with no AI assistance. No written procedure notes from the labellers were received. On that
+confirmation the r2c sheets are reported as independent human labels (section 5c). The kappa target is still not met.
 
 Automated part (samples, verdicts, provenance): `docs/experiments/m7_judge_automated.md`.
 
@@ -230,10 +231,10 @@ rather than random: it rejects correct answers it cannot confirm from the excerp
 - Supported: two sheets that pass a fixed, pre-registered attention check (18/20) and agree with each other and
   with the deterministic reference at κ ≥ 0.96. They are the valid label set for this round, and the κ above is
   reported as the C9 result.
-- Not confirmed: who the labellers were, whether they worked separately, and whether any AI tool suggested labels.
-  The sheets have no notes and no per-labeller record was received. Until the team confirms the raters' identity
-  and procedure, independence and no AI assistance, the report does not call them independent human labels. That
-  confirmation would not change any number.
+- Labeller provenance, confirmed by Maro on Dec 21 (after the analysis): the two sheets were labelled by team
+  members Maroska and Marcillino, separately, with no AI assistance. On that confirmation they are reported as
+  independent human labels. No written procedure notes from the labellers were received (the sheets have no notes),
+  so the confirmation is the team's statement, not a record in the files. It changes no number.
 - Both sheets pass the same 8 answers whose reference value is not in the 300-character excerpt the sheet shows
   (J006, J011, J015, J031, J034, J040, J046, J057). The agent's values there are right by the page check, so the
   labellers either looked at the documents or read "supported" as "not contradicted". It is the same reading as in
