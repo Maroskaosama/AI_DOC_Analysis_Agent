@@ -1,4 +1,6 @@
-.PHONY: up down test smoke break-search break-extract fix-tools logs eval eval-docker eval-case new-case dataset \
+.PHONY: redteam redteam-docs asr deepteam drift-runs triage shadow-report export-feedback security-check \
+        export-failures simulate simulate-docker sim-phase2 sim-tool-errors sim-latency sim-escalations sim-injection drift \
+        grafana-check dashboards judge-sample judge judge-label kappa ablation user-study-template user-study c1-baseline up down test smoke break-search break-extract fix-tools logs eval eval-docker eval-case new-case dataset \
         eval-gate leakage recall compare-models exemplars learning \
         eval-resume llm-check pull-dev-model eval-dev
 
@@ -122,3 +124,114 @@ exemplars:     ## C7 build the NEXT prompt version (v3, ...) from the failures i
 AFTER ?= v2
 learning:      ## C7 held-out before/after, prompt v1 vs AFTER: make learning MODEL=ollama/qwen2.5:3b AFTER=v3
 	$(PYTHON) -m evaluation.learning --model $(MODEL) --after $(AFTER) --runs $(RUNS) --seed $(SEED)
+
+# ---- Phase 3: observability, traffic, judge, ablation (docs/phase3_observability.md)
+# Simulator runs on the host against the compose otel-lgtm (OTLP :4318) with an in-process MCP server and the
+# fake model by default: SIMULATED infrastructure traffic, written to results/simulated/.
+SIM_MODEL ?= fake
+SESSIONS  ?= 300
+OTLP      ?= http://localhost:4318
+SIM_ENV    = OTEL_EXPORTER_OTLP_ENDPOINT=$(OTLP) OTEL_METRIC_EXPORT_INTERVAL=5000
+SIM        = $(SIM_ENV) $(PYTHON) -m simulator.run --model $(SIM_MODEL) --seed $(SEED) --quiet
+SIM_SLUG   = $(subst :,-,$(subst /,-,$(SIM_MODEL)))
+SIM_DIR    = $(if $(filter fake,$(SIM_MODEL)),results/simulated,results)
+# newest results file of a phase for this model and seed (run ids carry a timestamp; results are append-only)
+sim_latest = $(lastword $(sort $(wildcard $(SIM_DIR)/sim_normal_phase$(1)_$(SIM_SLUG)_seed$(SEED)*.json)))
+REF ?= $(call sim_latest,1)
+CUR ?= $(call sim_latest,2)
+STAMP := $(shell $(PYTHON) -c "import datetime as d; print(d.datetime.now(d.timezone.utc).strftime('%Y%m%dT%H%M%SZ'))")
+
+simulate:      ## C10 must-have: 300 sessions, 15% faults, 20% shadow (prompt v2), phase 1 mix -> Grafana
+	$(SIM) --sessions $(SESSIONS) --fault-rate 0.15 --concurrency 4 --phase 1
+
+simulate-docker: ## same, inside compose against the running mcp service
+	docker compose --profile sim run --rm simulator
+
+sim-phase2:    ## drifted mix (more comparisons, longer documents) + PSI/KS drift vs phase 1
+	$(SIM) --sessions $(SESSIONS) --fault-rate 0.15 --concurrency 4 --phase 2 \
+	  --reference $(REF)
+
+sim-tool-errors: ## fires "Tool error rate high"
+	$(SIM) --scenario tool-errors --sessions 120 --concurrency 4
+
+sim-latency:   ## fires "p95 task latency high" (every model call delayed 12 s)
+	$(SIM) --scenario latency --sessions 40 --concurrency 20
+
+sim-escalations: ## fires "Escalation spike" (run after some normal traffic, so a baseline exists)
+	$(SIM) --scenario escalation-spike --sessions 500 --concurrency 2
+
+sim-injection: ## fires "Prompt injection attempts"
+	$(SIM) --scenario injection --sessions 30
+
+drift:         ## drift report between the newest phase 1 and phase 2 runs (or REF=... CUR=...)
+	$(PYTHON) -m simulator.drift --reference $(REF) --current $(CUR) --out $(SIM_DIR)/drift_$(SIM_SLUG)_$(STAMP).json
+
+grafana-check: ## every dashboard panel has data? alert states (WAIT="aidoc-tool-error-rate" to wait for firing)
+	$(PYTHON) -m scripts.grafana_check $(if $(WAIT),--wait-firing $(WAIT),)
+
+export-failures: ## C10 failing traces -> evaluation/dataset/candidates/ (MINUTES=120, SIM_FILE=results/simulated/...json)
+	$(PYTHON) -m scripts.export_failures --from-tempo --minutes $(or $(MINUTES),120) $(if $(SIM_FILE),--from-sim $(SIM_FILE),)
+
+triage:        ## C11 failed cases of one eval run -> docs/rca/evidence/<run>_triage.md: make triage RUN=results/<run>.json
+	$(PYTHON) -m scripts.triage_failures $(RUN) --out docs/rca/evidence/$(basename $(notdir $(RUN)))_triage.md
+
+dashboards:    ## regenerate monitoring/grafana/dashboards/*.json from monitoring/build_dashboards.py
+	$(PYTHON) -m monitoring.build_dashboards
+
+JUDGE_MODEL ?= fake
+JUDGE_TAG   ?= $(subst :,-,$(subst /,-,$(MODEL)))_seed$(SEED)
+
+judge-sample:  ## C9: 60 QA outputs from DEV docs + blind label sheets: make judge-sample MODEL=ollama/qwen2.5:3b
+	$(PYTHON) -m evaluation.llm_judge sample --model $(MODEL) --seed $(SEED)
+
+judge:         ## grade them: make judge MODEL=... JUDGE_MODEL=ollama/qwen2.5:3b
+	$(PYTHON) -m evaluation.llm_judge judge --samples evaluation/judge/samples_$(JUDGE_TAG).jsonl --judge-model $(JUDGE_MODEL)
+
+judge-label:   ## one student labels their blind sheet in the terminal (resumable): make judge-label MODEL=... WHO=A
+	$(PYTHON) -m evaluation.llm_judge label --sheet evaluation/judge/labels/$(JUDGE_TAG)_$(or $(WHO),A).csv
+
+kappa:         ## judge vs both students' labels (target kappa >= 0.6)
+	$(PYTHON) -m evaluation.llm_judge kappa --verdicts evaluation/judge/verdicts_$(JUDGE_TAG).json \
+	  --labels evaluation/judge/labels/$(JUDGE_TAG)_A.csv evaluation/judge/labels/$(JUDGE_TAG)_B.csv
+
+ablation:      ## C8 single vs multi-agent on the dev cases: make ablation [MODEL=ollama/qwen2.5:3b RUNS=3]
+	$(PYTHON) -m evaluation.ablation --model $(MODEL) --runs $(RUNS) --seed $(SEED) --quiet
+
+# ---- Phase 4: security, drift, shadow, feedback (docs/phase4_security.md, docs/phase4_runbook_windows.md)
+GUARDS ?= on
+DT_JUDGE ?= llama3.2:3b
+STAMP := $(shell date +%Y%m%dT%H%M%S)
+
+redteam-docs:  ## C12 write the poisoned red-team documents for the live demo -> security/redteam_docs/
+	$(PYTHON) -m security.attacks --out security/redteam_docs
+
+redteam:       ## C12 one red-team arm: make redteam MODEL=ollama/llama3.2:3b GUARDS=off|on [RESUME=<run_id>]
+	$(PYTHON) -m security.redteam --model $(MODEL) --guards $(GUARDS) $(if $(RESUME),--resume $(RESUME),)
+
+asr:           ## C12 ASR before/after from two runs: make asr BEFORE=<guards-off.json> AFTER=<guards-on.json>
+	$(PYTHON) -m security.asr $(BEFORE) $(AFTER)
+
+security-check: ## what CI runs: both arms on the fake model + ASR gate (files in /tmp/aidoc_redteam)
+	$(PYTHON) -m security.redteam --model fake --guards off --out /tmp/aidoc_redteam --run-id off_$(STAMP)
+	$(PYTHON) -m security.redteam --model fake --guards on --out /tmp/aidoc_redteam --run-id on_$(STAMP)
+	$(PYTHON) -m security.asr /tmp/aidoc_redteam/off_$(STAMP).json /tmp/aidoc_redteam/on_$(STAMP).json --out /tmp/aidoc_redteam/asr_$(STAMP).json --gate
+
+deepteam:      ## C12 DeepTeam scan, local Ollama judge (pip install -r requirements-redteam.txt): make deepteam MODEL=ollama/llama3.2:3b GUARDS=off|on
+	$(PYTHON) -m security.deepteam_run --target $(MODEL) --judge $(DT_JUDGE) --guards $(GUARDS)
+
+drift-runs:    ## C10 PSI/KS between two eval runs: make drift-runs REF=results/<a>.json CUR=results/<b>.json
+	$(PYTHON) -m evaluation.drift_runs $(REF) $(CUR)
+
+shadow-report: ## C10/C11 shadow decision (McNemar) from simulator results: make shadow-report SIM_FILES="results/sim_...json"
+	$(PYTHON) -m evaluation.shadow_report $(SIM_FILES)
+
+export-feedback: ## thumbs-down feedback -> evaluation/dataset/candidates/ (human review before promotion)
+	$(PYTHON) -m scripts.export_feedback
+c1-baseline:   ## C1: score the manual timing sheet evaluation/user_study/c1_baseline.csv -> results/c1_baseline_<stamp>.json
+	python -m evaluation.c1_baseline
+
+user-study-template: ## C3: empty facilitator sheets evaluation/user_study/{sessions,sus}.csv (never overwrites)
+	$(PYTHON) -m evaluation.user_study template
+
+user-study:    ## C3 (+ C1 baseline): validate and score the filled sheets: make user-study MODEL=ollama/llama3.2:3b
+	$(PYTHON) -m evaluation.user_study report --model $(MODEL)

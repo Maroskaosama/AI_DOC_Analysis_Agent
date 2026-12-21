@@ -79,7 +79,8 @@ both..." (DOC_031) and "Pull out the header fields..." (DOC_032) to Q&A. A real 
 
 ## Running on a laptop: bounded calls, checkpoints, resume, failure causes
 
-The overnight Llama 3.2 3B run on a CPU laptop (17.5% pass rate) ended with timeouts **and refused connections**.
+The overnight Llama 3.2 3B run on a CPU laptop (17.5% pass rate) ended with timeouts **and connection failures** (its committed file shows connection resets, `WinError 10054`,
+and one model-runner crash; the team first described them as refused connections).
 Their cause is not established: memory pressure is a hypothesis for the Phase 4 root cause analysis, not a finding.
 A longer timeout fixes neither symptom, so a run is now bounded and restartable instead.
 
@@ -130,8 +131,27 @@ results files are not committed yet, so commit them before quoting these numbers
 | llama3.2:3b | PR #20 | DOC_001, DOC_016, DOC_020, DOC_025 | 100% (4/4) | 4 pass, 0 infrastructure failures, 0 agent errors | routing 100%, escalation 100%, tool recall 93.75%, tool precision 81.25%, parameter accuracy 92.85%, requirement coverage 100%, latency p50 100.9 s, p95 203.7 s |
 
 The two rows use different models and code, so they are not a model comparison. The overnight 40-case
-Llama 3.2 3B run (17.5%, with timeouts and refused connections) remains the recorded baseline for that
+Llama 3.2 3B run (17.5%, with timeouts, connection resets and a runner crash) remains the recorded baseline for that
 configuration.
+
+### Full 40-case dev runs on a real model (Dec 19)
+
+| Run | Code | Pass rate | Outcomes | Other metrics |
+| --- | --- | --- | --- | --- |
+| llama3.2:3b, overnight | `8e2aa6d` (before PR #19) | 17.5% (7/40) | 7 pass, 4 wrong answers, 29 infrastructure failures (retro-classified: 26 timeouts, 2 connection resets, 1 runner crash) | routing 35%, escalation 65%, tool recall 25.6%, tool precision 27.0%, parameter accuracy 31.6%; latency over the 17 cases that did not crash only |
+| llama3.2:3b | `2c6bccd` (PR #19 + #20) | 70% (28/40) | 28 pass, 10 wrong answers, 2 infrastructure failures, 0 agent errors | routing 90%, escalation 95%, tool recall 80.63%, tool precision 83.25%, parameter accuracy 71.91%, requirement coverage 100%, latency p50 139.6 s, p95 646.4 s |
+| qwen2.5:3b | `2c6bccd` (same as above) | 80% (32/40) | 32 pass, 8 wrong answers, 0 infrastructure failures, 0 agent errors | routing 100%, escalation 100%, tool recall 93.33%, tool precision 97.75%, parameter accuracy 93.67%, requirement coverage 100%, latency p50 194.1 s, p95 603.5 s |
+| qwen2.5:3b, M3 (Colab T4 GPU) | `2daba53` (option A checks + BM25 + title) | 92.5% (37/40) | 37 pass, 3 wrong answers, 0 infrastructure failures, 0 agent errors | routing 100%, escalation 95%, tool recall 92.5%, tool precision 97.13%, parameter accuracy 92.85%, requirement coverage 100%, latency p50 6.1 s, p95 20.8 s (GPU: not comparable with the CPU rows) |
+| qwen2.5:3b, M4, prompt v3 (Colab T4 GPU) | `fc7a9f3` (same code as M3 + v3 prompt) | 97.5% (39/40) | 39 pass, 1 wrong answer (DOC_012), 0 infrastructure failures, 0 agent errors | routing 100%, escalation 100%, tool recall 91.46%, tool precision 97.75%, parameter accuracy 91.88%, requirement coverage 100%, latency p50 6.1 s, p95 20.8 s; 38/39 without DOC_023 (the exemplar's case) |
+
+Both Llama rows are verified against their committed files (`results/models_dev_ollama-llama3.2-3b.json`,
+`results/dev_llama3.2-3b_2c6bccd_20261219_092547.json`). Case level: 21 cases gained, 0 lost, exact McNemar
+p ≈ 9.5e-7 (`python -m scripts.before_after_cases <before> <after>`). The two Llama rows differ in harness **and** agent code, so they compare configurations, not the effect of the
+hardening: `docs/experiments/llama_before_after.md`. The 12 failures and their root causes:
+`docs/rca/0006-llama-dev-failures-2c6bccd.md` (`make triage RUN=<results file>` for the mechanical table).
+The Qwen row is verified against `results/dev_qwen2.5-3b_2c6bccd_20261219_122710.json` and
+`results/model_comparison_dev_2c6bccd.json`. Llama vs Qwen paired: 9 cases pass only with Qwen, 5 only with Llama,
+exact McNemar p = 0.424. Qwen's 8 failures: `docs/rca/0007-qwen-dev-failures-2c6bccd.md`; model choice: ADR 0005.
 
 ### Fixes from the qwen2.5:1.5b smoke test (Dec 19)
 
@@ -164,6 +184,12 @@ Live cases land in `dataset/unseen/`, which is git-ignored, so they never leak i
 
 ## Phase 2: experiments (C2, C6, C7, C9)
 
+**Status, Dec 19:** C2 done (Llama 70%, Qwen 80% at `2c6bccd`; Qwen selected, ADR 0005 accepted after the M3
+gate at 92.5%). C6 done (BM25 + title, ADR 0004 accepted). C7: prompt v3 built from the M3 dev failures; v3 vs v1
+on dev (M4) verified Dec 19 (39/40 vs 37/40, rule met), v3 frozen; held-out before/after in M10. C9: 5 runs per case on held-out
+and judge kappa pending (`docs/experiments/runbook_colab.md`). Frozen configuration: `docs/frozen_config.md`.
+Known limitation kept on purpose: DOC_012 (compare plan without `calculate_totals`, RCA 0006 R2).
+
 | What | Command | Output | Needs |
 | --- | --- | --- | --- |
 | CI gate (what GitHub Actions runs) | `make eval-gate` | exit 1 on regression or leakage | nothing |
@@ -194,6 +220,12 @@ on these same queries, so confirm it on fresh queries before it goes into `mcp_s
 n-gram "dense" retriever is lexical; the real embedding run (`EMBED=ollama/nomic-embed-text`, after
 `docker compose exec ollama ollama pull nomic-embed-text`) decides whether a vector index is worth adding.
 
+**Real embeddings (Dec 19, `results/recall_at_k_ollama-nomic-embed-text.json`):** dense r@3 0.53, hybrid 0.77,
+both below BM25 (0.80) and BM25 + title (1.00). A fresh-query check on 264 queries not used to design the title
+variant (`python -m scripts.retrieval_fresh_check`) gives r@3 0.91 → 1.00. ADR 0004 (accepted after the M3 real-model check) puts
+the title line into production BM25 behind `RETRIEVAL_TITLE_CONTEXT`; the `bm25` row here stays plain BM25 as the baseline.
+Details: `docs/experiments/c6_retrieval.md`.
+
 ### Model comparison (`compare_models.py`, C2)
 
 Runs `run_eval` once per model on the same cases, seed and prompts, each in its own process, then writes
@@ -209,7 +241,10 @@ Every failed dev case in a results file becomes a worked example: the question o
 that holds the answer (read from the dev document), the right output (from the ground truth), and a one-line
 lesson naming the mistake the scorer saw. At most 3 per prompt, one per distinct lesson. They are appended to a
 copy of v1 as `agent/prompts/v2/answer.md` and `check_requirement.md` (v1 is never edited). The committed v2 is
-built from the fake-model baseline's failures (4 exemplars); rebuild it from the real model's dev failures first:
+built from the fake-model baseline's failures (4 exemplars). **v3** (Dec 19) is built from the M3 dev run of the
+selected model: `python -m evaluation.exemplars --from results/dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab.json`
+(1 exemplar, DOC_023; the other two M3 failures are comparisons, which have no exemplar prompt). The original
+commands for v2:
 
 ```bash
 make compare-models MODELS="ollama/qwen2.5:3b ollama/llama3.2:3b"     # dev runs for both models

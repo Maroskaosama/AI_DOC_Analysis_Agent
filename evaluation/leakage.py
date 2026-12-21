@@ -6,7 +6,8 @@ Fingerprints of the held-out split: every question, every held-out file name, an
 the held-out documents (invoice, PO, receipt and contract numbers, and the held-out case ids). A fingerprint
 that also occurs in the dev split is dropped, because then a hit cannot be blamed on held-out (two random
 numbers can collide, and requirement texts are shared templates). Scanned: everything under agent/prompts/
-and evaluation/exemplars/, the only places the agent's behaviour is tuned from.
+and evaluation/exemplars/, the only places the agent's behaviour is tuned from, plus evaluation/judge/ (the
+judge rubric and its DEV samples and label sheets).
 """
 from __future__ import annotations
 
@@ -16,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "evaluation" / "dataset"
-SCANNED = (ROOT / "agent" / "prompts", ROOT / "evaluation" / "exemplars")
+SCANNED = (ROOT / "agent" / "prompts", ROOT / "evaluation" / "exemplars", ROOT / "evaluation" / "judge")
 ID_FIELDS = ("invoice_number", "po_number", "receipt_number", "contract_number")
 
 

@@ -1,0 +1,22 @@
+{
+  "version": "v3",
+  "built_from": "results/dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab.json (model ollama/qwen2.5:3b, commit 2daba5343c33ec1944147e9c632046623e13d34c)",
+  "max_per_prompt": 3,
+  "exemplars": [
+    {
+      "prompt": "check_requirement",
+      "source_case": "DOC_023",
+      "lesson": "A clause with a different number or condition than the requirement contradicts it: not_satisfied, not satisfied.",
+      "requirement": "the supplier must deliver all goods within 14 days of the order date",
+      "excerpt": "Delivery: The supplier shall deliver all goods within 30 days of the order date.",
+      "output": {
+        "status": "not_satisfied",
+        "evidence": [
+          "E1"
+        ],
+        "reason": "The supplier shall deliver all goods within 30 days of the order date.",
+        "confidence": 0.85
+      }
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "run_id": "ollama-qwen2.5-3b_20261221T155629Z",
+  "created_at": "2026-12-21T15:56:29+00:00",
+  "model": "ollama/qwen2.5:3b",
+  "prompt_version": "v3",
+  "git": {
+    "commit": "e4943d4be09ddd770077f49149c548c163c06d18",
+    "dirty": false
+  },
+  "case_file": "evaluation/dataset/unseen/U5104/case.json",
+  "case": {
+    "case_id": "UNSEEN_5104",
+    "split": "unseen",
+    "scenario": "qa",
+    "tags": [
+      "unseen"
+    ],
+    "state": {
+      "user_id": "eval_unseen_5104",
+      "autonomy_mode": "agent",
+      "documents": [
+        "inv_5104.docx"
+      ]
+    },
+    "conversation": [
+      {
+        "role": "user",
+        "content": "What is the IBAN of the bank account for this payment?"
+      }
+    ],
+    "expected_tool_calls": [
+      {
+        "name": "search_document",
+        "params": {}
+      }
+    ],
+    "expected_result": {
+      "workflow": "qa",
+      "status": [
+        "not_found"
+      ]
+    },
+    "expected_escalation": false,
+    "generator": {
+      "scenario": "qa",
+      "defects": [],
+      "seed": 5104
+    }
+  },
+  "result": {
+    "case_id": "UNSEEN_5104",
+    "scenario": "qa",
+    "tags": [
+      "unseen"
+    ],
+    "pass": true,
+    "outcome": "pass",
+    "infra_error": null,
+    "model_error": null,
+    "requirement_coverage": null,
+    "task_success": true,
+    "routing_ok": true,
+    "escalation_expected": false,
+    "escalation_got": false,
+    "escalation_correct": true,
+    "escalation_reasons": [],
+    "tool_recall": 1.0,
+    "tool_precision": 1.0,
+    "param_accuracy": null,
+    "workflow": "qa",
+    "status": "not_found",
+    "plan_source": "template",
+    "plan_error": null,
+    "latency_s": 5.583,
+    "tokens_used": 1100,
+    "cost_usd": 0.0,
+    "tool_calls": [
+      {
+        "name": "search_document",
+        "params": {
+          "query": "What is the IBAN of the bank account for this payment?",
+          "top_k": 5,
+          "doc_ids": [
+            "inv_5104.docx"
+          ]
+        },
+        "ok": true
+      }
+    ],
+    "hallucinated": false,
+    "errors": [],
+    "details": {
+      "qa": {
+        "status": "not_found",
+        "answer": null,
+        "status_ok": true,
+        "contains_ok": true,
+        "excludes_ok": true,
+        "citation_ok": true,
+        "citations": [],
+        "hallucinated": false
+      }
+    }
+  },
+  "answer": null
+}

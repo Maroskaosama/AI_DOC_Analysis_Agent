@@ -20,3 +20,11 @@ def test_span_attributes_are_redacted():
     with tp.get_tracer("t").start_as_current_span("s") as sp:
         sp.set_attribute("note", "mail ahmed@example.com")
     assert exporter.get_finished_spans()[0].attributes["note"] == "mail [EMAIL]"
+
+
+def test_dates_are_not_redacted_as_phone_numbers():
+    from common.redaction import redact
+
+    assert redact("due 2026-12-19, issued 19.12.2026") == "due 2026-12-19, issued 19.12.2026"
+    assert redact("due 2026-12-19, call +49 170 1234567") == "due 2026-12-19, call [PHONE]"
+    assert "1234567" not in redact("tel 0170-1234567")

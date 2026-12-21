@@ -202,6 +202,33 @@ def compare(left: TradeDocument, right: TradeDocument, rules: Rules) -> dict:
     return {"findings": findings, "matched_lines": len(pairs), "total_difference_pct": total_pct, "total_basis": basis}
 
 
+_QUANTITY = re.compile(r"(\d+(?:\.\d+)?)\s*(%|percent\b|(?:day|week|month|year)s?\b)", re.I)
+
+
+def _quantities(text: str) -> set[tuple[Decimal, str]]:
+    out = set()
+    for n, unit in _QUANTITY.findall(text):
+        u = unit.lower()
+        u = "%" if u in ("%", "percent") else u.rstrip("s")
+        out.add((Decimal(n), u))
+    return out
+
+
+def requirement_number_clash(requirement: str, evidence: str) -> list[tuple[Decimal, str, list[Decimal]]]:
+    """Numbers with a unit (days, weeks, months, years, %) that the requirement states and the cited evidence
+    contradicts: the evidence uses the same unit, but never with the requirement's number. "deliver within 14
+    days" against a clause "within 30 days of the order date" clashes; "payment within 45 days" against "45
+    days" does not. Direction ("within" vs "at least") is not interpreted, so a clash means "not confirmed",
+    never "not satisfied". Returns (number, unit, numbers in the evidence for that unit) per clash."""
+    have = _quantities(evidence)
+    clashes = []
+    for n, u in sorted(_quantities(requirement)):
+        same_unit = sorted(m for m, v in have if v == u)
+        if same_unit and n not in same_unit:
+            clashes.append((n, u, same_unit))
+    return clashes
+
+
 def _before_tax(doc: TradeDocument) -> Decimal | None:
     """Amount before tax: the printed subtotal, else total minus tax, else the total (no tax shown)."""
     if not doc.tax:

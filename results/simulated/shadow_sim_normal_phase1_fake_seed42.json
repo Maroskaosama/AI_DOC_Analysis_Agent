@@ -1,0 +1,159 @@
+{
+  "command": "python -m evaluation.shadow_report results/simulated/sim_normal_phase1_fake_seed42.json results/simulated/sim_normal_phase2_fake_seed42.json",
+  "kind": "simulated",
+  "runs": [
+    "sim_normal_phase1_fake_seed42",
+    "sim_normal_phase2_fake_seed42"
+  ],
+  "model": "fake",
+  "models": [
+    "fake"
+  ],
+  "seed": [
+    42
+  ],
+  "bootstrap_seed": 42,
+  "live_prompt": [
+    "v1"
+  ],
+  "shadow_prompt": [
+    "v2"
+  ],
+  "decision_rule": {
+    "min_pairs": 30,
+    "alpha": 0.05,
+    "max_scenario_drop": 0.05,
+    "test": "exact McNemar on discordant pairs"
+  },
+  "overall": {
+    "pairs": 128,
+    "live_pass_rate": 0.719,
+    "shadow_pass_rate": 0.773,
+    "difference": 0.055,
+    "bootstrap_95ci": [
+      0.023,
+      0.094
+    ],
+    "table": {
+      "both_pass": 92,
+      "live_only": 0,
+      "shadow_only": 7,
+      "neither": 29
+    },
+    "mcnemar_p": 0.015625,
+    "latency_p50_s": {
+      "live": 0.269,
+      "shadow": 0.231
+    }
+  },
+  "fault_free": {
+    "pairs": 107,
+    "live_pass_rate": 0.785,
+    "shadow_pass_rate": 0.785,
+    "difference": 0.0,
+    "bootstrap_95ci": [
+      0.0,
+      0.0
+    ],
+    "table": {
+      "both_pass": 84,
+      "live_only": 0,
+      "shadow_only": 0,
+      "neither": 23
+    },
+    "mcnemar_p": 1.0,
+    "latency_p50_s": {
+      "live": 0.214,
+      "shadow": 0.214
+    }
+  },
+  "by_scenario": {
+    "extraction": {
+      "pairs": 22,
+      "live_pass_rate": 0.818,
+      "shadow_pass_rate": 0.909,
+      "difference": 0.091,
+      "bootstrap_95ci": [
+        0.0,
+        0.227
+      ],
+      "table": {
+        "both_pass": 18,
+        "live_only": 0,
+        "shadow_only": 2,
+        "neither": 2
+      },
+      "mcnemar_p": 0.5,
+      "latency_p50_s": {
+        "live": 0.2,
+        "shadow": 0.122
+      }
+    },
+    "invoice_comparison": {
+      "pairs": 54,
+      "live_pass_rate": 0.852,
+      "shadow_pass_rate": 0.907,
+      "difference": 0.056,
+      "bootstrap_95ci": [
+        0.0,
+        0.111
+      ],
+      "table": {
+        "both_pass": 46,
+        "live_only": 0,
+        "shadow_only": 3,
+        "neither": 5
+      },
+      "mcnemar_p": 0.25,
+      "latency_p50_s": {
+        "live": 0.436,
+        "shadow": 0.463
+      }
+    },
+    "qa": {
+      "pairs": 25,
+      "live_pass_rate": 0.44,
+      "shadow_pass_rate": 0.44,
+      "difference": 0.0,
+      "bootstrap_95ci": [
+        0.0,
+        0.0
+      ],
+      "table": {
+        "both_pass": 11,
+        "live_only": 0,
+        "shadow_only": 0,
+        "neither": 14
+      },
+      "mcnemar_p": 1.0,
+      "latency_p50_s": {
+        "live": 0.097,
+        "shadow": 0.076
+      }
+    },
+    "requirement_check": {
+      "pairs": 27,
+      "live_pass_rate": 0.63,
+      "shadow_pass_rate": 0.704,
+      "difference": 0.074,
+      "bootstrap_95ci": [
+        0.0,
+        0.185
+      ],
+      "table": {
+        "both_pass": 17,
+        "live_only": 0,
+        "shadow_only": 2,
+        "neither": 8
+      },
+      "mcnemar_p": 0.5,
+      "latency_p50_s": {
+        "live": 0.212,
+        "shadow": 0.226
+      }
+    }
+  },
+  "decision": "promote_shadow",
+  "reason": "shadow +5.5%, McNemar p=0.015625, no scenario regression",
+  "note": "fake model: checks the shadow mechanics only, not whether v2 is better"
+}

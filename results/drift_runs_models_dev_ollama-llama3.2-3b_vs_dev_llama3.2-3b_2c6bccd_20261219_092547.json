@@ -1,0 +1,321 @@
+{
+  "command": "python -m evaluation.drift_runs results/models_dev_ollama-llama3.2-3b.json results/dev_llama3.2-3b_2c6bccd_20261219_092547.json",
+  "kind": "real",
+  "reference_run": "models_dev_ollama-llama3.2-3b",
+  "current_run": "dev_llama3.2-3b_2c6bccd_20261219_092547",
+  "model": "ollama/llama3.2:3b",
+  "models": [
+    "ollama/llama3.2:3b",
+    "ollama/llama3.2:3b"
+  ],
+  "commits": [
+    "8e2aa6da79b546dd815bfe4b6f80a4aa48ab18fa",
+    "2c6bccd78183972154dc30e7f1dc282e2fc0786d"
+  ],
+  "n_cases": [
+    40,
+    40
+  ],
+  "pass_rate": [
+    0.175,
+    0.7
+  ],
+  "thresholds": {
+    "psi_drift": 0.2,
+    "psi_moderate": 0.1,
+    "ks_alpha": 0.05
+  },
+  "psi": {
+    "outcome": {
+      "psi": 1.7244,
+      "drift": true,
+      "level": "drift",
+      "bins": {
+        "infra_failure": {
+          "reference": 0.0001,
+          "current": 0.05,
+          "psi_term": 0.3101
+        },
+        "pass": {
+          "reference": 0.175,
+          "current": 0.7,
+          "psi_term": 0.7278
+        },
+        "wrong_answer": {
+          "reference": 0.825,
+          "current": 0.25,
+          "psi_term": 0.6865
+        }
+      }
+    },
+    "status": {
+      "psi": 6.1613,
+      "drift": true,
+      "level": "drift",
+      "bins": {
+        "answered": {
+          "reference": 0.1,
+          "current": 0.575,
+          "psi_term": 0.8309
+        },
+        "crashed": {
+          "reference": 0.575,
+          "current": 0.0001,
+          "psi_term": 4.9769
+        },
+        "escalated": {
+          "reference": 0.05,
+          "current": 0.225,
+          "psi_term": 0.2632
+        },
+        "failed": {
+          "reference": 0.175,
+          "current": 0.075,
+          "psi_term": 0.0847
+        },
+        "not_found": {
+          "reference": 0.1,
+          "current": 0.125,
+          "psi_term": 0.0056
+        }
+      }
+    },
+    "workflow": {
+      "psi": 6.7978,
+      "drift": true,
+      "level": "drift",
+      "bins": {
+        "None": {
+          "reference": 0.575,
+          "current": 0.0001,
+          "psi_term": 4.9769
+        },
+        "compare": {
+          "reference": 0.1,
+          "current": 0.3,
+          "psi_term": 0.2197
+        },
+        "extract": {
+          "reference": 0.15,
+          "current": 0.2,
+          "psi_term": 0.0144
+        },
+        "qa": {
+          "reference": 0.175,
+          "current": 0.3,
+          "psi_term": 0.0674
+        },
+        "verify": {
+          "reference": 0.0001,
+          "current": 0.2,
+          "psi_term": 1.5194
+        }
+      }
+    },
+    "plan_source": {
+      "psi": 1.8696,
+      "drift": true,
+      "level": "drift",
+      "bins": {
+        "None": {
+          "reference": 0.6,
+          "current": 0.05,
+          "psi_term": 1.3667
+        },
+        "model": {
+          "reference": 0.25,
+          "current": 0.5,
+          "psi_term": 0.1733
+        },
+        "template": {
+          "reference": 0.15,
+          "current": 0.45,
+          "psi_term": 0.3296
+        }
+      }
+    },
+    "infra_kind": {
+      "psi": 0.2775,
+      "drift": true,
+      "level": "drift",
+      "bins": {
+        "none": {
+          "reference": 1.0,
+          "current": 0.95,
+          "psi_term": 0.0026
+        },
+        "server_error": {
+          "reference": 0.0001,
+          "current": 0.025,
+          "psi_term": 0.1375
+        },
+        "timeout": {
+          "reference": 0.0001,
+          "current": 0.025,
+          "psi_term": 0.1375
+        }
+      }
+    }
+  },
+  "ks": {
+    "latency_s": {
+      "ks_stat": 0.5662,
+      "p_value": 0.00048,
+      "drift": true,
+      "median_reference": 464.884,
+      "median_current": 142.246,
+      "n": [
+        17,
+        40
+      ]
+    },
+    "tokens_used": {
+      "ks_stat": 0.675,
+      "p_value": 0.0,
+      "drift": true,
+      "median_reference": 0.0,
+      "median_current": 2034.0,
+      "n": [
+        40,
+        40
+      ]
+    },
+    "tool_calls": {
+      "ks_stat": 0.55,
+      "p_value": 5e-06,
+      "drift": true,
+      "median_reference": 0.0,
+      "median_current": 2.0,
+      "n": [
+        40,
+        40
+      ]
+    }
+  },
+  "changed_cases": [
+    {
+      "case_id": "DOC_008",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_009",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_010",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_011",
+      "reference": "wrong_answer",
+      "current": "infra_failure"
+    },
+    {
+      "case_id": "DOC_014",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_015",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_016",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_018",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_019",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_020",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_021",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_022",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_024",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_025",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_026",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_030",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_031",
+      "reference": "wrong_answer",
+      "current": "infra_failure"
+    },
+    {
+      "case_id": "DOC_032",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_033",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_034",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_035",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_036",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_039",
+      "reference": "wrong_answer",
+      "current": "pass"
+    }
+  ],
+  "paired_pass": {
+    "n_matched": 40,
+    "both_pass": 7,
+    "reference_only_pass": 0,
+    "current_only_pass": 21,
+    "both_fail": 12,
+    "mcnemar_exact_p": 1e-06
+  },
+  "drift_detected": true
+}

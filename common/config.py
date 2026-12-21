@@ -1,4 +1,6 @@
 """Central settings, read from environment variables (see .env.example)."""
+import contextvars
+from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path
 
@@ -53,14 +55,26 @@ class Settings(BaseSettings):
     max_steps: int = 10
     token_budget: int = 30_000
     search_top_k: int = 5
+    # BM25 indexes each chunk with its document's title line ("INVOICE INV-8792") prepended, so a page-2 chunk
+    # still matches the identifier the user asks about (C6: recall@3 0.80 -> 1.00, docs/adr/0004). The returned
+    # chunk text and citations are unchanged. false = plain BM25 (the C6 baseline).
+    retrieval_title_context: bool = True
+    # Input/output guards (common/guards.py, Phase 4). off only for the red-team "before" arm.
+    guards: bool = True
+    # Parse uploads in a child process with a memory and time limit (POSIX only; on in compose)
+    parse_sandbox: bool = False
+    parse_timeout_s: float = 60.0
+    parse_memory_mb: int = 2048        # address-space cap (virtual); native libraries reserve more than they use
 
     # Versions (attached to every span)
     app_version: str = "0.1.0"
-    prompt_version: str = "v1"
+    prompt_version: str = "v3"
 
     # Fault injection for demos and the traffic simulator ("", "timeout", "error")
     fault_search: str = ""
     fault_parse: str = ""
+    # Extra seconds an injected "timeout" fault sleeps past the tool timeout (the simulator shortens it)
+    fault_timeout_extra_s: float = 5.0
 
     @property
     def db_path(self) -> Path:
@@ -79,3 +93,21 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+# Shadow rollout (Phase 3): one task can run with another prompt version than PROMPT_VERSION without
+# touching the process-wide settings. agent.prompts and every span read the effective version.
+_prompt_override: contextvars.ContextVar[str | None] = contextvars.ContextVar("prompt_override", default=None)
+
+
+def effective_prompt_version() -> str:
+    return _prompt_override.get() or get_settings().prompt_version
+
+
+@contextmanager
+def prompt_version_override(version: str | None):
+    token = _prompt_override.set(version)
+    try:
+        yield
+    finally:
+        _prompt_override.reset(token)

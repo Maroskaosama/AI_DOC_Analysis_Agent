@@ -1,0 +1,216 @@
+{
+  "command": "python -m evaluation.drift_runs results/dev_qwen2.5-3b_2c6bccd_20261219_122710.json results/dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab.json",
+  "kind": "real",
+  "reference_run": "dev_qwen2.5-3b_2c6bccd_20261219_122710",
+  "current_run": "dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab",
+  "model": "ollama/qwen2.5:3b",
+  "models": [
+    "ollama/qwen2.5:3b",
+    "ollama/qwen2.5:3b"
+  ],
+  "commits": [
+    "2c6bccd78183972154dc30e7f1dc282e2fc0786d",
+    "2daba5343c33ec1944147e9c632046623e13d34c"
+  ],
+  "n_cases": [
+    40,
+    40
+  ],
+  "pass_rate": [
+    0.8,
+    0.925
+  ],
+  "thresholds": {
+    "psi_drift": 0.2,
+    "psi_moderate": 0.1,
+    "ks_alpha": 0.05
+  },
+  "psi": {
+    "outcome": {
+      "psi": 0.1408,
+      "drift": false,
+      "level": "moderate",
+      "bins": {
+        "pass": {
+          "reference": 0.8,
+          "current": 0.925,
+          "psi_term": 0.0181
+        },
+        "wrong_answer": {
+          "reference": 0.2,
+          "current": 0.075,
+          "psi_term": 0.1226
+        }
+      }
+    },
+    "status": {
+      "psi": 0.013,
+      "drift": false,
+      "level": "stable",
+      "bins": {
+        "answered": {
+          "reference": 0.675,
+          "current": 0.625,
+          "psi_term": 0.0038
+        },
+        "escalated": {
+          "reference": 0.25,
+          "current": 0.3,
+          "psi_term": 0.0091
+        },
+        "failed": {
+          "reference": 0.025,
+          "current": 0.025,
+          "psi_term": 0.0
+        },
+        "not_found": {
+          "reference": 0.05,
+          "current": 0.05,
+          "psi_term": 0.0
+        }
+      }
+    },
+    "workflow": {
+      "psi": 0.0,
+      "drift": false,
+      "level": "stable",
+      "bins": {
+        "compare": {
+          "reference": 0.4,
+          "current": 0.4,
+          "psi_term": 0.0
+        },
+        "extract": {
+          "reference": 0.2,
+          "current": 0.2,
+          "psi_term": 0.0
+        },
+        "qa": {
+          "reference": 0.2,
+          "current": 0.2,
+          "psi_term": 0.0
+        },
+        "verify": {
+          "reference": 0.2,
+          "current": 0.2,
+          "psi_term": 0.0
+        }
+      }
+    },
+    "plan_source": {
+      "psi": 0.0103,
+      "drift": false,
+      "level": "stable",
+      "bins": {
+        "None": {
+          "reference": 0.025,
+          "current": 0.025,
+          "psi_term": 0.0
+        },
+        "model": {
+          "reference": 0.5,
+          "current": 0.55,
+          "psi_term": 0.0048
+        },
+        "template": {
+          "reference": 0.475,
+          "current": 0.425,
+          "psi_term": 0.0056
+        }
+      }
+    },
+    "infra_kind": {
+      "psi": 0.0,
+      "drift": false,
+      "level": "stable",
+      "bins": {
+        "none": {
+          "reference": 1.0,
+          "current": 1.0,
+          "psi_term": 0.0
+        }
+      }
+    }
+  },
+  "ks": {
+    "latency_s": {
+      "ks_stat": 0.925,
+      "p_value": 0.0,
+      "drift": true,
+      "median_reference": 194.885,
+      "median_current": 6.231,
+      "n": [
+        40,
+        40
+      ]
+    },
+    "tokens_used": {
+      "ks_stat": 0.1,
+      "p_value": 0.983366,
+      "drift": false,
+      "median_reference": 2608.0,
+      "median_current": 2601.0,
+      "n": [
+        40,
+        40
+      ]
+    },
+    "tool_calls": {
+      "ks_stat": 0.025,
+      "p_value": 1.0,
+      "drift": false,
+      "median_reference": 2.0,
+      "median_current": 2.0,
+      "n": [
+        40,
+        40
+      ]
+    }
+  },
+  "changed_cases": [
+    {
+      "case_id": "DOC_009",
+      "reference": "pass",
+      "current": "wrong_answer"
+    },
+    {
+      "case_id": "DOC_016",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_017",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_018",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_032",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_034",
+      "reference": "wrong_answer",
+      "current": "pass"
+    },
+    {
+      "case_id": "DOC_035",
+      "reference": "wrong_answer",
+      "current": "pass"
+    }
+  ],
+  "paired_pass": {
+    "n_matched": 40,
+    "both_pass": 31,
+    "reference_only_pass": 1,
+    "current_only_pass": 6,
+    "both_fail": 2,
+    "mcnemar_exact_p": 0.125
+  },
+  "drift_detected": true
+}

@@ -21,3 +21,7 @@ evaluation/dataset/unseen/*
 !evaluation/dataset/unseen/README.md
 # eval checkpoints of unfinished runs (deleted when a run finishes)
 results/checkpoints/
+# red-team documents (regenerate with make redteam-docs; deterministic from the seed)
+security/redteam_docs/
+results/simulated/checkpoints/
+evaluation/judge/checkpoints/

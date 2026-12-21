@@ -1,0 +1,433 @@
+{
+  "kind": "experiment",
+  "note": "",
+  "samples": "evaluation/judge/samples_ollama-qwen2.5-3b_seed43_mixed.jsonl",
+  "answer_model": "ollama/qwen2.5:3b",
+  "judge_model": "ollama/qwen2.5:3b",
+  "judge_prompt": "v2",
+  "created_at": "2026-12-20T10:01:55+00:00",
+  "pass_rate": 0.367,
+  "parse_errors": 0,
+  "verdicts": {
+    "J001": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer matches the value found in the document.",
+      "tokens": 651
+    },
+    "J002": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer provides a different value than the reference, which is 25,354.09 EUR instead of 8,471.53.",
+      "tokens": 656
+    },
+    "J003": {
+      "correct": false,
+      "supported": true,
+      "verdict": "fail",
+      "reason": "The answer does not match the value provided in the document.",
+      "tokens": 643
+    },
+    "J004": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer states 'no answer: the assistant said it was not found', which is consistent with the reference being 'NOT IN DOCUMENT'.",
+      "tokens": 537
+    },
+    "J005": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer states 'no answer: the assistant said it was not found', which is consistent with the reference being 'NOT IN DOCUMENT'.",
+      "tokens": 539
+    },
+    "J006": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer provided a value that is not present in the cited evidence.",
+      "tokens": 643
+    },
+    "J007": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer 80,849.16 is not supported by the provided evidence.",
+      "tokens": 647
+    },
+    "J008": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Cairo Tech Solutions' matches the value found in the cited evidence.",
+      "tokens": 644
+    },
+    "J009": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer 'no answer: the assistant said it was not found' does not match Rule A criteria.",
+      "tokens": 529
+    },
+    "J010": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer PO-4054 does not match the PO-4685 mentioned in the evidence.",
+      "tokens": 639
+    },
+    "J011": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer provided does not match the value found in the reference.",
+      "tokens": 636
+    },
+    "J012": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer '1 December 2026' is correct and supported by the cited evidence.",
+      "tokens": 637
+    },
+    "J013": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer 'INV-6491' is not found in the provided evidence.",
+      "tokens": 633
+    },
+    "J014": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer 'INV-1044' is not found in the provided evidence.",
+      "tokens": 639
+    },
+    "J015": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer provided a specific value (58,198.80) which is not found in the given evidence.",
+      "tokens": 653
+    },
+    "J016": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'INV-1786' is correct and supported by the evidence.",
+      "tokens": 637
+    },
+    "J017": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer states 'no answer: the assistant said it was not found', which is consistent with the reference being 'NOT IN DOCUMENT'.",
+      "tokens": 539
+    },
+    "J018": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'EGP' is correct and supported by the evidence in the document.",
+      "tokens": 624
+    },
+    "J019": {
+      "correct": false,
+      "supported": true,
+      "verdict": "fail",
+      "reason": "The answer does not match the value provided in the document",
+      "tokens": 649
+    },
+    "J020": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer '7 December 2026' is correct and supported by the cited evidence.",
+      "tokens": 643
+    },
+    "J021": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer states 'no answer: the assistant said it was not found', which aligns with the NOT IN DOCUMENT rule.",
+      "tokens": 529
+    },
+    "J022": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer matches the value found in the document.",
+      "tokens": 633
+    },
+    "J023": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer states 'no answer: the assistant said it was not found', which is consistent with the reference being 'NOT IN DOCUMENT'.",
+      "tokens": 533
+    },
+    "J024": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer provided is 'PO-1882', which is not found in the cited evidence.",
+      "tokens": 529
+    },
+    "J025": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer '63,790.38 EGP' is correct and supported by the evidence.",
+      "tokens": 666
+    },
+    "J026": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer PO-6754 is correct and supported by the evidence.",
+      "tokens": 621
+    },
+    "J027": {
+      "correct": false,
+      "supported": true,
+      "verdict": "fail",
+      "reason": "The answer 'Luxor Hotels Group' is correct but not fully supported by the provided evidence. The evidence only shows the supplier and buyer names, but does not explicitly state the buyer is Luxor Hote",
+      "tokens": 613
+    },
+    "J028": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer 'INV-1842' is not found in the provided evidence.",
+      "tokens": 639
+    },
+    "J029": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'EGP' matches the currency value found in the evidence.",
+      "tokens": 624
+    },
+    "J030": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer 'INV-1842' is not found in the provided evidence.",
+      "tokens": 654
+    },
+    "J031": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer does not match the value found in the document.",
+      "tokens": 633
+    },
+    "J032": {
+      "correct": false,
+      "supported": true,
+      "verdict": "fail",
+      "reason": "The answer 'Luxor Hotels Group' is incorrect according to the provided evidence.",
+      "tokens": 617
+    },
+    "J033": {
+      "correct": false,
+      "supported": true,
+      "verdict": "fail",
+      "reason": "The answer 'EUR' is incorrect according to the evidence which states the currency is EGP.",
+      "tokens": 626
+    },
+    "J034": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer provided is '51,051.58', but the reference value is 'NOT IN DOCUMENT'. The answer does not match the reference value.",
+      "tokens": 658
+    },
+    "J035": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Memphis Retail LLC' matches the value found in the cited evidence.",
+      "tokens": 644
+    },
+    "J036": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "PO-6754 is explicitly stated in the evidence as the PO number.",
+      "tokens": 636
+    },
+    "J037": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer does not match the reference value found in the document.",
+      "tokens": 650
+    },
+    "J038": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "PO-9914 is explicitly stated in the evidence",
+      "tokens": 649
+    },
+    "J039": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer provided (12 January 2027) does not match the payment due date stated in the reference (7 January 2027).",
+      "tokens": 653
+    },
+    "J040": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer provided is the same value found in the cited evidence, but the evidence does not contain the subtotal.",
+      "tokens": 653
+    },
+    "J041": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer 'INV-5743' is not found in the provided evidence.",
+      "tokens": 636
+    },
+    "J042": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Red Sea Logistics' matches the value found in the cited evidence.",
+      "tokens": 630
+    },
+    "J043": {
+      "correct": false,
+      "supported": true,
+      "verdict": "fail",
+      "reason": "The answer 'Giza Medical Supplies' does not match the reference value 'Red Sea Logistics' found in the evidence.",
+      "tokens": 639
+    },
+    "J044": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Aswan Furniture Works' matches the value found in the cited evidence.",
+      "tokens": 653
+    },
+    "J045": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer provided does not match the payment due date stated in the evidence.",
+      "tokens": 638
+    },
+    "J046": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer provided a specific value, but Rule A states that if the answer gives any concrete value, the verdict is 'fail'.",
+      "tokens": 657
+    },
+    "J047": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer matches the value found in the cited evidence.",
+      "tokens": 649
+    },
+    "J048": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer 'EUR' is incorrect according to the provided evidence which states the currency is EGP.",
+      "tokens": 629
+    },
+    "J049": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer PO-4191 does not match the PO-4054 mentioned in the evidence.",
+      "tokens": 645
+    },
+    "J050": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Luxor Hotels Group' is correct and supported by the evidence in the document.",
+      "tokens": 647
+    },
+    "J051": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer 'Nile Office Supplies Ltd' is not supported by the provided evidence.",
+      "tokens": 630
+    },
+    "J052": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer '20 November 2026' matches the 'Order date' value found in the evidence.",
+      "tokens": 641
+    },
+    "J053": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'PO-4054' is directly stated in the cited evidence.",
+      "tokens": 638
+    },
+    "J054": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer does not match the reference value found in the document.",
+      "tokens": 631
+    },
+    "J055": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer provides a different value than the reference",
+      "tokens": 523
+    },
+    "J056": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Red Sea Logistics' is correct and supported by the cited evidence.",
+      "tokens": 645
+    },
+    "J057": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer provides a value but the question asks about tax, which is not found in the provided evidence.",
+      "tokens": 645
+    },
+    "J058": {
+      "correct": false,
+      "supported": true,
+      "verdict": "fail",
+      "reason": "The answer does not match the value provided in the reference",
+      "tokens": 646
+    },
+    "J059": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer '20 December 2026' matches the payment due date found in the cited evidence.",
+      "tokens": 647
+    },
+    "J060": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer '17 December 2026' matches the value found in the cited evidence.",
+      "tokens": 659
+    }
+  }
+}
