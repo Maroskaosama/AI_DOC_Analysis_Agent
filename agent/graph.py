@@ -36,7 +36,10 @@ from agent.verify import answer_supported, check_finding
 from common.config import get_settings
 from common.db import audit, init_db
 from common.schemas import AutonomyMode, Chunk, Escalation, EscalationReason
-from common.telemetry import span, task_latency, tasks
+from common.injection import suspicious
+from common.telemetry import (LOG, current_source, escalations, guard_trips, injection_flags, mark_error,
+                              set_task_attribute, span, task_confidence, task_context, task_latency, task_tokens,
+                              tasks, user_hash)
 
 Workflow = Literal["qa", "compare", "extract", "verify"]
 
@@ -68,6 +71,7 @@ class AgentState(TypedDict, total=False):
     failed_tools: list[str]
     step_count: int
     tokens_used: int
+    llm_calls: int                        # agent-side model calls (the C8 ablation compares them)
     cost_usd: float
     context_tokens: int                   # tokens of document text placed in the prompt (context budget)
     # Phase 1 workflows. Values are model_dump(mode="json") of the common.schemas models.
@@ -89,7 +93,11 @@ class AgentState(TypedDict, total=False):
 
 
 class GuardStop(Exception):
-    """A hard guard fired: the task stops and escalates."""
+    """A hard guard fired: the task stops and escalates. `kind` labels the aidoc_guard_trips metric."""
+
+    def __init__(self, message: str, kind: str = "other"):
+        super().__init__(message)
+        self.kind = kind
 
 
 class RepeatedCall(Exception):
@@ -106,7 +114,7 @@ def _args_hash(name: str, args: dict) -> str:
 def _check_budget(state: AgentState) -> None:
     budget = get_settings().token_budget
     if state.get("tokens_used", 0) >= budget:
-        raise GuardStop(f"token budget {budget} used up")
+        raise GuardStop(f"token budget {budget} used up", "token_budget")
 
 
 async def _tool(state: AgentState, name: str, args: dict) -> dict:
@@ -115,13 +123,13 @@ async def _tool(state: AgentState, name: str, args: dict) -> dict:
     s = get_settings()
     mode = state.get("autonomy_mode", "assist")
     if name in planning.HUMAN_ONLY_TOOLS:
-        raise GuardStop(f"{name} needs a human decision; the agent can never call it")
+        raise GuardStop(f"{name} needs a human decision; the agent can never call it", "human_only_tool")
     if not planning.MODE_POLICY[mode]["execute"]:
-        raise GuardStop(f"{mode} mode does not run tools")
+        raise GuardStop(f"{mode} mode does not run tools", "autonomy_mode")
     if name not in planning.allowed_tools(state.get("workflow", "qa")):
-        raise GuardStop(f"{name} is not allowed in the {state.get('workflow')} workflow")
+        raise GuardStop(f"{name} is not allowed in the {state.get('workflow')} workflow", "tool_allowlist")
     if state.get("step_count", 0) >= s.max_steps:
-        raise GuardStop(f"step limit {s.max_steps} reached")
+        raise GuardStop(f"step limit {s.max_steps} reached", "step_limit")
     _check_budget(state)
     args = {**args, "user_id": state["user_id"]}
     h = _args_hash(name, args)
@@ -129,8 +137,9 @@ async def _tool(state: AgentState, name: str, args: dict) -> dict:
     seen = attempts.get(h, 0)
     attempts[h] = seen + 1
     if seen >= 2:
-        raise GuardStop(f"loop guard: {name} requested 3 times with identical arguments")
+        raise GuardStop(f"loop guard: {name} requested 3 times with identical arguments", "loop_guard")
     if seen == 1:
+        guard_trips.add(1, {"guard": "repeated_call"})
         raise RepeatedCall(f"{name} with identical arguments was already called; step skipped")
     state["step_count"] = state.get("step_count", 0) + 1
     resp = await call_tool(name, args, server=_MCP_SERVER)
@@ -145,6 +154,7 @@ async def _tool(state: AgentState, name: str, args: dict) -> dict:
 
 
 def _track(state: AgentState, r: llm.LLMResult) -> None:
+    state["llm_calls"] = state.get("llm_calls", 0) + 1  # type: ignore[typeddict-unknown-key]
     state["tokens_used"] = state.get("tokens_used", 0) + r.input_tokens + r.output_tokens
     state["cost_usd"] = state.get("cost_usd", 0.0) + r.cost_usd
 
@@ -167,6 +177,8 @@ def guarded(node):
         try:
             return await node(state)
         except GuardStop as e:
+            guard_trips.add(1, {"guard": e.kind})
+            set_task_attribute("guard.last", e.kind)
             state.setdefault("errors", []).append(str(e))
             state.update(status="guard_stop", plan=[])
             return state
@@ -200,6 +212,7 @@ async def classify(state: AgentState) -> AgentState:
         if wf not in planning.WORKFLOW_TOOLS or conf < CLASSIFY_MIN_CONFIDENCE:
             wf = "qa"
         state["workflow"] = wf
+        set_task_attribute("workflow", wf)
         return state
 
 
@@ -570,6 +583,8 @@ async def escalate(state: AgentState) -> AgentState:
     """Hand off to a human: reasons, findings, requirement verdicts and the source text, so they can
     decide without re-reading the documents. Only a human can then call record_decision (via the UI)."""
     with span("node.escalate", reasons=",".join(state["escalation_reasons"])):
+        for reason in state["escalation_reasons"]:
+            escalations.add(1, {"workflow": state["workflow"], "reason": reason})
         cited = {c for f in state.get("findings", []) for c in f.get("chunk_ids", [])}
         cited |= {c for r in state.get("requirements", []) for c in r.get("chunk_ids", [])}
         evidence = [c for c in state.get("evidence", []) if c["chunk_id"] in cited or not cited]
@@ -715,16 +730,41 @@ async def run_task(user_id: str, request: str, filenames: list[str], session_id:
         "escalation": None,
     }
     start = time.perf_counter()
-    with span("agent.task", **{"session.id": state["session_id"], "user.hash": hashlib.sha256(user_id.encode()).hexdigest()[:12],
-                               "autonomy_mode": autonomy_mode}) as sp:
-        state = await _GRAPH.ainvoke(state, {"recursion_limit": 4 * get_settings().max_steps + 10})
-        sp.set_attribute("workflow", state.get("workflow", "unknown"))
+    source = current_source()
+    flags = suspicious(request)
+    for f in flags:
+        injection_flags.add(1, {"source": "request", "pattern": f})
+    with task_context(**{"session.id": state["session_id"], "user_id_hash": user_hash(user_id)}), \
+            span("agent.task", autonomy_mode=autonomy_mode) as sp:
+        if flags:
+            sp.set_attribute("security.injection_suspected", ",".join(flags))
+        try:
+            state = await _GRAPH.ainvoke(state, {"recursion_limit": 4 * get_settings().max_steps + 10})
+        except Exception as e:
+            mark_error(sp, f"crashed: {type(e).__name__}")
+            tasks.add(1, {"workflow": state.get("workflow", "unknown"), "status": "crashed", "source": source,
+                          "model": get_settings().llm_model})
+            LOG.exception("task crashed", extra={"aidoc_session_id": state["session_id"]})
+            raise
+        wf = state.get("workflow", "unknown")
+        sp.set_attribute("workflow", wf)
         sp.set_attribute("task.status", state["status"])
         sp.set_attribute("task.tokens", state.get("tokens_used", 0))
         sp.set_attribute("task.escalated", bool(state.get("escalation")))
-    elapsed = time.perf_counter() - start
-    task_latency.record(elapsed, {"workflow": state.get("workflow", "unknown")})
-    tasks.add(1, {"workflow": state.get("workflow", "unknown"), "status": state["status"]})
+        sp.set_attribute("task.confidence", float(state.get("confidence") or 0.0))
+        sp.set_attribute("task.tool_calls", len(state.get("tool_calls", [])))
+        if state["status"] in ("failed", "guard_stop"):
+            mark_error(sp, f"task {state['status']}: " + "; ".join(state.get("errors", []))[:150])
+        elapsed = time.perf_counter() - start
+        labels = {"workflow": wf, "source": source, "model": get_settings().llm_model}
+        task_latency.record(elapsed, labels)
+        task_confidence.record(float(state.get("confidence") or 0.0), labels)
+        task_tokens.record(int(state.get("tokens_used", 0)), labels)
+        tasks.add(1, {**labels, "status": state["status"]})
+        LOG.info("task %s workflow=%s status=%s escalated=%s latency=%.2fs", state["session_id"], wf, state["status"],
+                 bool(state.get("escalation")), elapsed,
+                 extra={"aidoc_session_id": state["session_id"], "aidoc_workflow": wf, "aidoc_status": state["status"],
+                        "aidoc_source": source})
     state["latency_s"] = round(elapsed, 3)  # type: ignore[typeddict-unknown-key]
     return state
 

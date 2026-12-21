@@ -28,7 +28,7 @@ Missing any one of these four caps the whole project at 50/100, so each gets bui
 
 - [x] `docker compose up` starts everything: app, MCP server, monitoring stack, with no manual steps
 - [ ] Evaluation set committed in the repo (`evaluation/dataset/`)
-- [ ] Traffic simulator runs 300+ sessions with injected faults, and its traffic shows up live in Grafana
+- [ ] Traffic simulator runs 300+ sessions with injected faults, and its traffic shows up live in Grafana. Built Dec 18 (Phase 3, branch `phase-3-observability`): `make simulate` / `docker compose --profile sim run --rm simulator`, verified against the compose `otel-lgtm` with the fake model; tick after the real-model run on the chosen model
 - [ ] No secrets in Git history: `.env` in `.gitignore` from the first commit, `.env.example` only, gitleaks in CI
 
 **Per-criterion caps:**
@@ -275,12 +275,12 @@ We work through these in order; each step ends with something committed to the r
 - [ ] Step 3: C1 use case: baseline timing study plan and 4 scenarios with targets
 - [ ] Step 4: MCP tools with typed schemas, errors, timeouts, retries (C4)
 - [ ] Step 5: LangGraph agent, four workflows, guards, escalation (C5, C13)
-- [ ] Step 6: Synthetic data generator, 60 cases, eval runner, CI gate (C9). Done Dec 18: generator, 40 dev + 20 held-out cases, `make eval`, unseen case, leakage/fuzz/hallucination tests, CI `eval-gate`. Left: 5 runs per case on the real model, LLM judge vs human labels (kappa, Phase 3).
+- [ ] Step 6: Synthetic data generator, 60 cases, eval runner, CI gate (C9). Done Dec 18: generator, 40 dev + 20 held-out cases, `make eval`, unseen case, leakage/fuzz/hallucination tests, CI `eval-gate`. Left: 5 runs per case on the real model, LLM judge vs human labels (kappa). Judge pipeline built Dec 18 (`make judge-sample`, `make judge`, `make kappa`, `evaluation/judge/README.md`); left: sample with the chosen model, both students label blind, compute kappa.
 - [ ] Step 7: Retrieval and recall@k, memory policy (C6). recall@k done Dec 18 (`make recall`): BM25 r@5 0.83; every miss is a chunk without the document's identifier, and title-prefixed chunks reach r@3 1.00 (to confirm on fresh queries). Left: real-embedding hybrid run, memory write/expiry policy.
 - [ ] Step 8: UI with autonomy toggle and confidence; user testing (C3)
 - [ ] Step 9: Model comparison and ADRs (C2). Script done Dec 18 (`make compare-models`). Dec 19: eval hardening merged (PR #19: bounded calls, checkpoint/resume, infrastructure failures reported separately) and smoke-test fixes (PR #20). Development smoke tests only, not benchmark results: qwen2.5:1.5b 1/4 on PR #19, llama3.2:3b 4/4 on PR #20 (DOC_001, DOC_016, DOC_020, DOC_025). The overnight 40-case llama3.2:3b baseline stays at 17.5%. Left: full 40-case dev runs of llama3.2:3b and qwen2.5:3b at one commit, the comparison table, ADRs (commands: `docs/experiments_windows.md`).
-- [ ] Step 10: OTel, dashboards, alerts, simulator, drift, shadow (C10)
-- [ ] Step 11: Learning before/after (C7) and multi-agent ablation (C8). C7 pipeline done Dec 18 (prompt v2 = exemplars + Reflexion lessons from dev failures, `make learning` on held-out); left: build the next prompt version (v3; v1 and v2 stay as they are) from the chosen model's dev failures and run held-out v1 vs v3 on Ollama.
+- [ ] Step 10: OTel, dashboards, alerts, simulator, drift, shadow (C10). Built Dec 18 on `phase-3-observability` (see `docs/phase3_observability.md`): spans per node/tool/LLM call with tokens, latency and versions, logs with trace ids, two-layer PII redaction, 5 dashboards and 4 alerts as code (all 4 fired from simulator scenarios in a local stack run), 300-session simulator with 5 fault kinds and per-user faults, shadow prompt v2 on 20% of sessions, PSI/KS drift phase 1 vs 2. Left: failing-trace export (Phase 4), the same runs on the chosen real model, screenshots for the report.
+- [ ] Step 11: Learning before/after (C7) and multi-agent ablation (C8). C8 harness built Dec 18 (`make ablation`, `agent/multi_agent.py`: Supervisor/Extractor/Verifier sharing state in SQLite; ADR 0003 with the decision rule); left: the real-model ablation run. C7 pipeline done Dec 18 (prompt v2 = exemplars + Reflexion lessons from dev failures, `make learning` on held-out); left: build the next prompt version (v3; v1 and v2 stay as they are) from the chosen model's dev failures and run held-out v1 vs v3 on Ollama.
 - [ ] Step 12: Threat model and red-team before/after (C12)
 - [ ] Step 13: RCAs and prompt versions (C11)
 - [ ] Step 14: Final held-out run, README, demo rehearsal

@@ -1,4 +1,6 @@
 """Central settings, read from environment variables (see .env.example)."""
+import contextvars
+from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path
 
@@ -61,6 +63,8 @@ class Settings(BaseSettings):
     # Fault injection for demos and the traffic simulator ("", "timeout", "error")
     fault_search: str = ""
     fault_parse: str = ""
+    # Extra seconds an injected "timeout" fault sleeps past the tool timeout (the simulator shortens it)
+    fault_timeout_extra_s: float = 5.0
 
     @property
     def db_path(self) -> Path:
@@ -79,3 +83,21 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+# Shadow rollout (Phase 3): one task can run with another prompt version than PROMPT_VERSION without
+# touching the process-wide settings. agent.prompts and every span read the effective version.
+_prompt_override: contextvars.ContextVar[str | None] = contextvars.ContextVar("prompt_override", default=None)
+
+
+def effective_prompt_version() -> str:
+    return _prompt_override.get() or get_settings().prompt_version
+
+
+@contextmanager
+def prompt_version_override(version: str | None):
+    token = _prompt_override.set(version)
+    try:
+        yield
+    finally:
+        _prompt_override.reset(token)

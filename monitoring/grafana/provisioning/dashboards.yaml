@@ -1,0 +1,12 @@
+# Mounted into grafana/otel-lgtm next to its own providers (docker-compose.yml).
+apiVersion: 1
+providers:
+  - name: aidoc
+    folder: AI Doc
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /otel-lgtm/aidoc-dashboards
+      foldersFromFilesStructure: false

@@ -63,5 +63,9 @@ jobs:
             sleep 3
           done
           exit 1
+      # Must-have "traffic simulator": the compose simulator service runs against the mcp service (fake model,
+      # small run here; `make simulate` / the default command runs 300 sessions).
+      - name: compose traffic simulator (20 sessions, faults, shadow)
+        run: docker compose --profile sim run --rm simulator --sessions 20 --fault-rate 0.3 --concurrency 2
       - if: failure()
         run: docker compose logs app mcp

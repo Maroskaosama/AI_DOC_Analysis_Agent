@@ -12,6 +12,7 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 - Phase 0 carry-over: merged (PR #3).
 - Phase 1: steps 1–4 and 6 merged (contracts PR #4, MCP tools PR #5, agent PRs #7/#9/#10, UI PRs #11/#12, use case PR #13). Step 5 evaluation + B8 unseen case in PR #15. C1 human timing baseline moves to the Phase 3 user sessions.
 - Phase 2 (evaluation and experiments): 60 cases with held-out, leakage/fuzz/hallucination tests, recall@k, model comparison, exemplars (prompt v2) and the CI eval gate are built (see `evaluation/README.md`, Phase 2). Eval hardening (PR #19) and smoke-test fixes (PR #20) merged Dec 19; 4-case development smoke tests only (not benchmarks) in `evaluation/README.md`. Left: the full real-model runs on Ollama (`docs/experiments_windows.md`).
+- Phase 3 (observability and traffic): built on branch `phase-3-observability` while the Phase 2 real-model runs finish (not merged; do not merge into main until the user says so). See `docs/phase3_observability.md` for done vs pending. Simulated / fake-model outputs go in `results/simulated/` (`"kind": "simulated"`); real-model results in `results/`.
 - Work now runs in two parallel tracks, see `docs/work_split.md`: track A = agent workflows, UI, use case (`agent/`, `app/`); track B = evaluation (`evaluation/`, `results/`, eval tests). Frozen: `FindingType` names, tool input fields, eval case format.
 - Open items only the team can do: book 5 real user testers (C3, sessions in Phase 3); record the start day in the plan's Step 1; time 3-5 people for the C1 baseline.
 
@@ -24,6 +25,7 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 - Remaining Phase 2 experiments as Windows PowerShell commands: `docs/experiments_windows.md`
 - Break / fix a tool for demos: `make break-search` / `make fix-tools`
 - Switch model: `LLM_MODEL=ollama/llama3.2:3b docker compose up`
+- Phase 3: `make simulate` (300 sessions into Grafana), `make sim-tool-errors|sim-latency|sim-escalations|sim-injection` (fire each alert), `make grafana-check`, `make dashboards`, `make ablation`, `make judge-sample|judge|judge-label|kappa`, `make user-study-template|user-study`; real-model runs, times and resume: `docs/phase3_runbook_windows.md`
 
 ## Architecture
 - `agent/graph.py`: planner-executor in LangGraph: classify → ingest → plan → execute ⇄ inspect → compose → verify → [escalate] → report; all four workflows. `agent/planning.py`: tool allowlists, autonomy policy, plan validation + template fallback. `agent/verify.py`: claim-level checks. Why: `docs/adr/0001-planner-executor.md`.
@@ -33,7 +35,9 @@ Agent that reads invoices, POs, delivery receipts and contracts (PDF/DOCX/XLSX),
 - `mcp_server/`: FastMCP Streamable HTTP server; tool logic lives in `tools.py` as plain functions wrapped by `run_tool` (Pydantic input validation, structured `ToolError`, fault injection via `FAULT_<TOOL>` env or `data/faults.json`).
 - `common/`: settings (env vars), Pydantic schemas, SQLite (`documents`, `chunks`, `findings`, `corrections`, `audit_log`), OTel setup with PII-redacting span processor.
 - `document_processing/`: parsers (PDF with OCR fallback, DOCX, XLSX) and page-aware chunking (chunks never cross pages, so every chunk cites one page). `structured.py` reads the labelled rows and "Label: value" lines deterministically: the fake model, and the grounding check / fallback in `extract_fields`.
-- Compose services: `app` (Streamlit + agent), `mcp`, `ollama`, `ollama-pull` (one-shot model download), `otel-lgtm` (Grafana/Tempo/Loki/Prometheus).
+- Compose services: `app` (Streamlit + agent), `mcp`, `ollama`, `ollama-pull` (one-shot model download), `otel-lgtm` (Grafana/Tempo/Loki/Prometheus, dashboards + alerts provisioned from `monitoring/`), `simulator` (profile `sim`).
+- `common/telemetry.py`: spans/metrics/logs, two-layer PII redaction, task context (`source`, `model` labels separate simulated from real traffic). Why: `docs/adr/0002-observability-stack.md`.
+- `simulator/`: traffic simulator (dev-case templates, per-user faults, shadow prompt) and PSI/KS drift. `agent/multi_agent.py` + `evaluation/ablation.py`: C8 ablation (ADR 0003). `evaluation/llm_judge.py`: judge + kappa.
 
 ## Rules
 - Every SQL query and file path is scoped by `user_id` from the session, never from the LLM.

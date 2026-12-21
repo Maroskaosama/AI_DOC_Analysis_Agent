@@ -100,11 +100,15 @@ def init_db(db_path: Path) -> None:
 
 
 def purge_expired(db_path: Path) -> int:
-    """Expiry policy: documents (and their chunks) after 7 days, corrections after 90."""
+    """Expiry policy: documents (and their chunks) and multi-agent shared state after 7 days, corrections after 90."""
     now = _now().isoformat()
     with connect(db_path) as conn:
         n = conn.execute("DELETE FROM documents WHERE expires_at < ?", (now,)).rowcount
         n += conn.execute("DELETE FROM corrections WHERE expires_at < ?", (now,)).rowcount
+        # Multi-agent shared state (C8 ablation) holds document text: it expires with the documents.
+        if conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='agent_state'").fetchone():
+            cutoff = (_now() - timedelta(days=DOC_TTL_DAYS)).isoformat()
+            n += conn.execute("DELETE FROM agent_state WHERE created_at < ?", (cutoff,)).rowcount
     return n
 
 
