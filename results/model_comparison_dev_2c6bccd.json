@@ -1,0 +1,197 @@
+{
+  "created_at": "2026-12-19T13:39:22+00:00",
+  "split": "dev",
+  "seed": 42,
+  "prompt_version": "v1",
+  "n_cases": 40,
+  "cases": [
+    "DOC_001",
+    "DOC_002",
+    "DOC_003",
+    "DOC_004",
+    "DOC_005",
+    "DOC_006",
+    "DOC_007",
+    "DOC_008",
+    "DOC_009",
+    "DOC_010",
+    "DOC_011",
+    "DOC_012",
+    "DOC_013",
+    "DOC_014",
+    "DOC_015",
+    "DOC_016",
+    "DOC_017",
+    "DOC_018",
+    "DOC_019",
+    "DOC_020",
+    "DOC_021",
+    "DOC_022",
+    "DOC_023",
+    "DOC_024",
+    "DOC_025",
+    "DOC_026",
+    "DOC_027",
+    "DOC_028",
+    "DOC_029",
+    "DOC_030",
+    "DOC_031",
+    "DOC_032",
+    "DOC_033",
+    "DOC_034",
+    "DOC_035",
+    "DOC_036",
+    "DOC_037",
+    "DOC_038",
+    "DOC_039",
+    "DOC_040"
+  ],
+  "cost_note": "local Ollama models: API cost is $0; latency and tokens are the cost",
+  "models": [
+    {
+      "model": "ollama/llama3.2:3b",
+      "run_id": "dev_llama3.2-3b_2c6bccd_20261219_092547",
+      "results_file": "results\\dev_llama3.2-3b_2c6bccd_20261219_092547.json",
+      "git_commit": "2c6bccd78183972154dc30e7f1dc282e2fc0786d",
+      "runs": 1,
+      "pass_rate": 0.7,
+      "task_success": 0.7,
+      "routing_accuracy": 0.9,
+      "tool_recall": 0.8063,
+      "tool_precision": 0.8325,
+      "param_accuracy": 0.7191,
+      "escalation_accuracy": 0.95,
+      "hallucination_rate": 0.0,
+      "latency_p50_s": 139.557,
+      "latency_p95_s": 646.35,
+      "tokens_mean": 2128.85,
+      "cost_usd_mean": 0.0,
+      "infra_failure_rate": 0.05,
+      "pass_rate_when_infra_ok": 0.7368,
+      "requirement_coverage": 1.0,
+      "pass_all_runs": 0.7,
+      "by_scenario": {
+        "extraction": {
+          "n": 8,
+          "task_success": 0.875,
+          "tool_recall": 1.0,
+          "latency_p50_s": 110.903,
+          "tokens_mean": 1986.0
+        },
+        "invoice_comparison": {
+          "n": 16,
+          "task_success": 0.5625,
+          "tool_recall": 0.5156,
+          "latency_p50_s": 284.204,
+          "tokens_mean": 2716.8125
+        },
+        "qa": {
+          "n": 8,
+          "task_success": 0.875,
+          "tool_recall": 1.0,
+          "latency_p50_s": 56.29,
+          "tokens_mean": 889.75
+        },
+        "requirement_check": {
+          "n": 8,
+          "task_success": 0.625,
+          "tool_recall": 1.0,
+          "latency_p50_s": 220.163,
+          "tokens_mean": 2334.875
+        }
+      },
+      "by_tag": {
+        "adversarial": {
+          "n": 5,
+          "task_success": 1.0
+        },
+        "edge": {
+          "n": 10,
+          "task_success": 0.5
+        },
+        "normal": {
+          "n": 25,
+          "task_success": 0.72
+        }
+      },
+      "plan_source": {
+        "model": 20,
+        "template": 18,
+        "none": 2
+      }
+    },
+    {
+      "model": "ollama/qwen2.5:3b",
+      "run_id": "dev_qwen2.5-3b_2c6bccd_20261219_122710",
+      "results_file": "results\\dev_qwen2.5-3b_2c6bccd_20261219_122710.json",
+      "git_commit": "2c6bccd78183972154dc30e7f1dc282e2fc0786d",
+      "runs": 1,
+      "pass_rate": 0.8,
+      "task_success": 0.8,
+      "routing_accuracy": 1.0,
+      "tool_recall": 0.9333,
+      "tool_precision": 0.9775,
+      "param_accuracy": 0.9367,
+      "escalation_accuracy": 1.0,
+      "hallucination_rate": 0.0,
+      "latency_p50_s": 194.062,
+      "latency_p95_s": 603.511,
+      "tokens_mean": 2703.025,
+      "cost_usd_mean": 0.0,
+      "infra_failure_rate": 0.0,
+      "pass_rate_when_infra_ok": 0.8,
+      "requirement_coverage": 1.0,
+      "pass_all_runs": 0.8,
+      "by_scenario": {
+        "extraction": {
+          "n": 8,
+          "task_success": 0.25,
+          "tool_recall": 1.0,
+          "latency_p50_s": 189.564,
+          "tokens_mean": 2757.375
+        },
+        "invoice_comparison": {
+          "n": 16,
+          "task_success": 0.9375,
+          "tool_recall": 0.8333,
+          "latency_p50_s": 278.325,
+          "tokens_mean": 3755.9375
+        },
+        "qa": {
+          "n": 8,
+          "task_success": 1.0,
+          "tool_recall": 1.0,
+          "latency_p50_s": 38.471,
+          "tokens_mean": 927.625
+        },
+        "requirement_check": {
+          "n": 8,
+          "task_success": 0.875,
+          "tool_recall": 1.0,
+          "latency_p50_s": 195.394,
+          "tokens_mean": 2318.25
+        }
+      },
+      "by_tag": {
+        "adversarial": {
+          "n": 5,
+          "task_success": 0.8
+        },
+        "edge": {
+          "n": 10,
+          "task_success": 0.7
+        },
+        "normal": {
+          "n": 25,
+          "task_success": 0.84
+        }
+      },
+      "plan_source": {
+        "model": 20,
+        "template": 19,
+        "none": 1
+      }
+    }
+  ],
+  "command": "python -m evaluation.compare_models --from results\\dev_llama3.2-3b_2c6bccd_20261219_092547.json results\\dev_qwen2.5-3b_2c6bccd_20261219_122710.json"
+}

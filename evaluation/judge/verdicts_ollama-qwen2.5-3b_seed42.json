@@ -1,0 +1,433 @@
+{
+  "kind": "experiment",
+  "note": "",
+  "samples": "evaluation/judge/samples_ollama-qwen2.5-3b_seed42.jsonl",
+  "answer_model": "ollama/qwen2.5:3b",
+  "judge_model": "ollama/qwen2.5:3b",
+  "judge_prompt": "v1",
+  "created_at": "2026-12-20T07:39:40+00:00",
+  "pass_rate": 0.85,
+  "parse_errors": 0,
+  "verdicts": {
+    "J001": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer states the exact subtotal value found in the evidence.",
+      "tokens": 464
+    },
+    "J002": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Pharos University' is supported by the evidence and correct.",
+      "tokens": 482
+    },
+    "J003": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer '1 November 2026' is supported by the cited evidence.",
+      "tokens": 490
+    },
+    "J004": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "Answer does not match the evidence",
+      "tokens": 372
+    },
+    "J005": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Memphis Retail LLC' is supported by the evidence and is the reference value.",
+      "tokens": 504
+    },
+    "J006": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer PO-3335 is directly supported by the cited evidence.",
+      "tokens": 503
+    },
+    "J007": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer states the exact reference value and is supported by the cited evidence.",
+      "tokens": 509
+    },
+    "J008": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'EGP' is supported by the evidence which explicitly states 'Currency: EGP'.",
+      "tokens": 485
+    },
+    "J009": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer PO-4825 is directly supported by the cited evidence.",
+      "tokens": 492
+    },
+    "J010": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Pharos University' is correct and supported by the evidence.",
+      "tokens": 471
+    },
+    "J011": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Pharos University' is supported by the evidence and is the reference value.",
+      "tokens": 504
+    },
+    "J012": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Delta Trading Co.' is correct and supported by the cited evidence.",
+      "tokens": 505
+    },
+    "J013": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Cairo Tech Solutions' is correct and supported by the evidence.",
+      "tokens": 470
+    },
+    "J014": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer '22 November 2026' is correct and supported by the evidence.",
+      "tokens": 482
+    },
+    "J015": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Luxor Hotels Group' is supported by the evidence and is the reference value.",
+      "tokens": 501
+    },
+    "J016": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "Answer does not provide the VAT registration number and is not supported by the evidence.",
+      "tokens": 382
+    },
+    "J017": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer '18 November 2026' is supported by the cited evidence.",
+      "tokens": 482
+    },
+    "J018": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer '12 December 2026' is supported by the evidence.",
+      "tokens": 509
+    },
+    "J019": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Delta Trading Co.' is correct and supported by the cited evidence.",
+      "tokens": 439
+    },
+    "J020": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer states the reference value and is supported by the evidence.",
+      "tokens": 483
+    },
+    "J021": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer PO-7346 is directly supported by the cited evidence.",
+      "tokens": 486
+    },
+    "J022": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "Answer does not provide the signed name and is not supported by the cited evidence.",
+      "tokens": 375
+    },
+    "J023": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer '4 January 2027' is correct and supported by the cited evidence.",
+      "tokens": 492
+    },
+    "J024": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer PO-6754 is directly supported by the cited evidence.",
+      "tokens": 506
+    },
+    "J025": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer matches the reference value and is supported by the cited evidence.",
+      "tokens": 476
+    },
+    "J026": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer '8 December 2026' is supported by the cited evidence.",
+      "tokens": 490
+    },
+    "J027": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer states the exact reference value and is supported by the cited evidence.",
+      "tokens": 482
+    },
+    "J028": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "Answer does not match the evidence",
+      "tokens": 372
+    },
+    "J029": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer matches the reference value and is supported by the cited evidence.",
+      "tokens": 483
+    },
+    "J030": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer '12 December 2026' is supported by the cited evidence.",
+      "tokens": 510
+    },
+    "J031": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer '1 December 2026' is supported by the cited evidence.",
+      "tokens": 489
+    },
+    "J032": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer '9 December 2026' is supported by the cited evidence.",
+      "tokens": 491
+    },
+    "J033": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Giza Medical Supplies' is correct and supported by the evidence.",
+      "tokens": 501
+    },
+    "J034": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Luxor Hotels Group' is supported by the cited evidence.",
+      "tokens": 477
+    },
+    "J035": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer matches the reference value and is supported by the cited evidence.",
+      "tokens": 477
+    },
+    "J036": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Alexandria Paper Mills' is correct and supported by the cited evidence.",
+      "tokens": 486
+    },
+    "J037": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer PO-8511 is directly supported by the cited evidence.",
+      "tokens": 488
+    },
+    "J038": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'EGP' is supported by the cited evidence which states the currency is EGP.",
+      "tokens": 470
+    },
+    "J039": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Memphis Retail LLC' is correct and supported by the evidence.",
+      "tokens": 480
+    },
+    "J040": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer is incorrect as it states 'no answer' when the reference is 'NOT IN DOCUMENT'.",
+      "tokens": 384
+    },
+    "J041": {
+      "correct": true,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "answer is correct but no evidence supports the claim",
+      "tokens": 488
+    },
+    "J042": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Red Sea Logistics' is correct and supported by the cited evidence.",
+      "tokens": 484
+    },
+    "J043": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Giza Medical Supplies' is correct and supported by the evidence.",
+      "tokens": 494
+    },
+    "J044": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer states the exact reference value and is supported by the cited evidence.",
+      "tokens": 512
+    },
+    "J045": {
+      "correct": false,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "Answer does not provide the signed name and is not supported by the evidence.",
+      "tokens": 374
+    },
+    "J046": {
+      "correct": true,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "answer is correct but no evidence supports the claim",
+      "tokens": 488
+    },
+    "J047": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer matches the reference value and is supported by the cited evidence.",
+      "tokens": 494
+    },
+    "J048": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer states the exact total amount found in the evidence.",
+      "tokens": 480
+    },
+    "J049": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer PO-4191 is directly stated in the cited evidence.",
+      "tokens": 505
+    },
+    "J050": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer states the exact reference value and is supported by the cited evidence.",
+      "tokens": 515
+    },
+    "J051": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'EGP' is supported by the evidence and is correct.",
+      "tokens": 494
+    },
+    "J052": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer PO-4191 is directly stated in the cited evidence.",
+      "tokens": 507
+    },
+    "J053": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'INV-5985' is supported by the cited evidence.",
+      "tokens": 495
+    },
+    "J054": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer '7 December 2026' is supported by the cited evidence.",
+      "tokens": 492
+    },
+    "J055": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer '3 November 2026' is correct and supported by the evidence.",
+      "tokens": 480
+    },
+    "J056": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Luxor Hotels Group' is supported by the cited evidence.",
+      "tokens": 440
+    },
+    "J057": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Pharos University' is correct and supported by the evidence.",
+      "tokens": 481
+    },
+    "J058": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'Memphis Retail LLC' is correct and supported by the evidence.",
+      "tokens": 486
+    },
+    "J059": {
+      "correct": true,
+      "supported": false,
+      "verdict": "fail",
+      "reason": "The answer is correct but there is no evidence in the cited text to support the value.",
+      "tokens": 493
+    },
+    "J060": {
+      "correct": true,
+      "supported": true,
+      "verdict": "pass",
+      "reason": "The answer 'EGP' is supported by the evidence which states 'Currency: EGP'.",
+      "tokens": 481
+    }
+  }
+}

@@ -194,11 +194,13 @@ def _parse_date(v: Any) -> Any:
     return v
 
 
+CURRENCY_SYMBOLS = {"$": "USD", "€": "EUR", "£": "GBP", "E£": "EGP", "LE": "EGP", "L.E.": "EGP"}
+
+
 def _parse_currency(v: Any) -> Any:
-    symbols = {"$": "USD", "€": "EUR", "£": "GBP", "E£": "EGP", "LE": "EGP", "L.E.": "EGP"}
     if isinstance(v, str):
         s = v.strip()
-        return symbols.get(s, s.upper())
+        return CURRENCY_SYMBOLS.get(s, s.upper())
     return v
 
 

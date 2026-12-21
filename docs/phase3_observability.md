@@ -66,14 +66,15 @@ item: [`phase3_runbook_windows.md`](phase3_runbook_windows.md). Every run is che
       latency and the shadow result.
 - [ ] Shadow experiment result on the real model (`summary.shadow` of that run; `--shadow-version v3` for a prompt
       built from the chosen model's dev failures).
-- [ ] Multi-agent ablation (runbook 4): `--runs 1` about 3 h, `--runs 3` about 9 h; then fill in ADR 0003.
+- [x] Multi-agent ablation: done Dec 20 on Colab (M5, `--runs 3`), single agent kept, ADR 0003 accepted. Was: runbook 4: `--runs 1` about 3 h, `--runs 3` about 9 h; then fill in ADR 0003.
 - [ ] LLM judge (runbook 5): sample about 1.5 h, two students label blind (30-45 min each), judge about 30 min, kappa.
 - [ ] Final held-out run, 5 runs per case (runbook 7, Phase 5): about 3 h.
 
 ## Pending: needs your laptop, not the model choice
 
 - [ ] Alert screenshots on your stack (runbook 3, fake model, about 15 min).
-- [ ] 5 real user tests + SUS and the C1 timing baseline (runbook 6; team only, 30-40 min per tester).
+- [x] C1 timing baseline: 4 testers, `evaluation/user_study/c1_baseline.csv`, `python -m evaluation.c1_baseline`.
+- [ ] 5 real user tests + SUS (C3; runbook 6; team only, 30-40 min per tester).
 
 ## Pending: not model-dependent, but outside this phase's list
 
@@ -146,7 +147,7 @@ Screenshots of this run (fake model, simulator traffic): `docs/screenshots/phase
 | C3 | Confidence shown | done (Phase 1 badges) |
 | C3 | Graceful failure | done (Phase 1 failure cards; `make break-search`) |
 | C3 | Tested with 5+ users | **pending, team only**: protocol in `docs/user_study.md`; sheets and scorer (`evaluation/user_study.py`) ready |
-| C8 | Agent count justified, single vs multi-agent ablation | harness done and verified (fake); **real-model run pending**, decision rule fixed in ADR 0003 |
+| C8 | Agent count justified, single vs multi-agent ablation | done: real-model ablation (M5), single 96.7% vs multi 55.0% pass, ADR 0003 accepted |
 | C8 | Persistent shared state | done: SQLite `agent_state`, every hand-off saved, scoped by user, expires in 7 days |
 | C9 | 50+ structured cases, 20% edge/adversarial, held-out split | done (Phase 2) |
 | C9 | Tool recall, precision, parameter accuracy | done (Phase 2) |

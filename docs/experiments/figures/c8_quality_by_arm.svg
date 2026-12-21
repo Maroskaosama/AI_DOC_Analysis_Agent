@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="388" viewBox="0 0 760 388" font-family="Inter, Helvetica, Arial, sans-serif" role="img" aria-label="C8 ablation: single agent vs Supervisor / Extractor / Verifier">
+<rect width="760" height="388" fill="#ffffff"/>
+<text x="24" y="30" font-size="17" font-weight="600" fill="#191919">C8 ablation: single agent vs Supervisor / Extractor / Verifier</text>
+<text x="24" y="52" font-size="12.5" fill="#666666">Percent, mean of 3 runs on 40 dev cases; the multi-agent arm loses on escalation, tools are the same</text>
+<rect x="190" y="64" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="205" y="73" font-size="12" fill="#191919">Single agent</text>
+<rect x="298.4" y="64" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="313.4" y="73" font-size="12" fill="#191919">Multi-agent</text>
+<line x1="190.0" y1="86" x2="190.0" y2="320" stroke="#e6e6e6" stroke-width="1"/>
+<text x="190.0" y="336" font-size="11" fill="#666666" text-anchor="middle">0.0</text>
+<line x1="317.5" y1="86" x2="317.5" y2="320" stroke="#e6e6e6" stroke-width="1"/>
+<text x="317.5" y="336" font-size="11" fill="#666666" text-anchor="middle">25.0</text>
+<line x1="445.0" y1="86" x2="445.0" y2="320" stroke="#e6e6e6" stroke-width="1"/>
+<text x="445.0" y="336" font-size="11" fill="#666666" text-anchor="middle">50.0</text>
+<line x1="572.5" y1="86" x2="572.5" y2="320" stroke="#e6e6e6" stroke-width="1"/>
+<text x="572.5" y="336" font-size="11" fill="#666666" text-anchor="middle">75.0</text>
+<line x1="700.0" y1="86" x2="700.0" y2="320" stroke="#e6e6e6" stroke-width="1"/>
+<text x="700.0" y="336" font-size="11" fill="#666666" text-anchor="middle">100.0</text>
+<text x="178" y="111.0" font-size="12.5" fill="#191919" text-anchor="end">Pass rate</text>
+<path d="M190,92 h489.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-489.0 z" fill="#257de0"><title>Pass rate, Single agent: 96.7</title></path>
+<text x="688.0" y="103" font-size="11" fill="#191919">96.7</text>
+<path d="M190,108 h276.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-276.5 z" fill="#f47230"><title>Pass rate, Multi-agent: 55.0</title></path>
+<text x="475.5" y="119" font-size="11" fill="#191919">55.0</text>
+<text x="178" y="159.0" font-size="12.5" fill="#191919" text-anchor="end">Task success</text>
+<path d="M190,140 h489.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-489.0 z" fill="#257de0"><title>Task success, Single agent: 96.7</title></path>
+<text x="688.0" y="151" font-size="11" fill="#191919">96.7</text>
+<path d="M190,156 h429.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-429.5 z" fill="#f47230"><title>Task success, Multi-agent: 85.0</title></path>
+<text x="628.5" y="167" font-size="11" fill="#191919">85.0</text>
+<text x="178" y="207.0" font-size="12.5" fill="#191919" text-anchor="end">Escalation accuracy</text>
+<path d="M190,188 h501.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-501.8 z" fill="#257de0"><title>Escalation accuracy, Single agent: 99.2</title></path>
+<text x="700.8" y="199" font-size="11" fill="#191919">99.2</text>
+<path d="M190,204 h289.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-289.2 z" fill="#f47230"><title>Escalation accuracy, Multi-agent: 57.5</title></path>
+<text x="488.2" y="215" font-size="11" fill="#191919">57.5</text>
+<text x="178" y="255.0" font-size="12.5" fill="#191919" text-anchor="end">Tool recall</text>
+<path d="M190,236 h469.9 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-469.9 z" fill="#257de0"><title>Tool recall, Single agent: 92.9</title></path>
+<text x="668.9" y="247" font-size="11" fill="#191919">92.9</text>
+<path d="M190,252 h471.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-471.0 z" fill="#f47230"><title>Tool recall, Multi-agent: 93.1</title></path>
+<text x="670.0" y="263" font-size="11" fill="#191919">93.1</text>
+<text x="178" y="303.0" font-size="12.5" fill="#191919" text-anchor="end">Tool precision</text>
+<path d="M190,284 h491.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-491.8 z" fill="#257de0"><title>Tool precision, Single agent: 97.2</title></path>
+<text x="690.8" y="295" font-size="11" fill="#191919">97.2</text>
+<path d="M190,300 h492.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-492.0 z" fill="#f47230"><title>Tool precision, Multi-agent: 97.2</title></path>
+<text x="691.0" y="311" font-size="11" fill="#191919">97.2</text>
+<text x="24" y="374" font-size="11" fill="#666666">Source: results/ablation_ollama-qwen2.5-3b_v3_dev_seed42_r3_colab.json (ollama/qwen2.5:3b, prompt v3, dev, 3 runs x 40 cases per arm).</text>
+</svg>

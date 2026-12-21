@@ -36,7 +36,9 @@ def test_a_generated_unseen_case_passes_with_the_fake_model(tmp_path, capsys, sc
     out = capsys.readouterr().out
     assert out.rstrip().splitlines()[-2] == "PASS" and "tool recall 1.00" in out
     (saved,) = (tmp_path / "results").glob("unseen_UNSEEN_777_fake_*.json")
-    assert json.loads(saved.read_text())["result"]["pass"]
+    saved_run = json.loads(saved.read_text())
+    assert saved_run["result"]["pass"]
+    assert saved_run["command"].startswith(f"python -m evaluation.run_case {path} --model fake")
 
 
 def test_a_hand_written_case_with_a_wrong_expectation_fails(tmp_path, capsys):

@@ -55,6 +55,10 @@ class Settings(BaseSettings):
     max_steps: int = 10
     token_budget: int = 30_000
     search_top_k: int = 5
+    # BM25 indexes each chunk with its document's title line ("INVOICE INV-8792") prepended, so a page-2 chunk
+    # still matches the identifier the user asks about (C6: recall@3 0.80 -> 1.00, docs/adr/0004). The returned
+    # chunk text and citations are unchanged. false = plain BM25 (the C6 baseline).
+    retrieval_title_context: bool = True
     # Input/output guards (common/guards.py, Phase 4). off only for the red-team "before" arm.
     guards: bool = True
     # Parse uploads in a child process with a memory and time limit (POSIX only; on in compose)
@@ -64,7 +68,7 @@ class Settings(BaseSettings):
 
     # Versions (attached to every span)
     app_version: str = "0.1.0"
-    prompt_version: str = "v1"
+    prompt_version: str = "v3"
 
     # Fault injection for demos and the traffic simulator ("", "timeout", "error")
     fault_search: str = ""

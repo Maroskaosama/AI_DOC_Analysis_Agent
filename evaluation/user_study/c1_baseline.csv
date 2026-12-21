@@ -1,0 +1,5 @@
+tester,background,task_a_minutes,task_a_found,task_b_minutes,task_b_found,false_alarms,calculator
+T1,Student,3,3,3,2,1,No
+T2,Student,4,3,3,2,0,No
+T3,Doctor,3,3,3,2,0,No
+T4,Parent,3,3,2,2,1,No

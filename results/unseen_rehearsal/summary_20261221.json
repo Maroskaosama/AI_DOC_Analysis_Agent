@@ -1,0 +1,221 @@
+{
+  "command": "python -m scripts.unseen_rehearsal_summary",
+  "kind": "unseen_rehearsal",
+  "note": "Generated unseen cases, one run each; a rehearsal, not the held-out benchmark. n = 4: no rates or intervals are claimed beyond the counts.",
+  "files": [
+    {
+      "file": "unseen_UNSEEN_4711_ollama-qwen2.5-3b_20261221T155608Z.json",
+      "run_id": "ollama-qwen2.5-3b_20261221T155608Z",
+      "created_at": "2026-12-21T15:56:08+00:00",
+      "model": "ollama/qwen2.5:3b",
+      "prompt_version": "v3",
+      "git": {
+        "commit": "e4943d4be09ddd770077f49149c548c163c06d18",
+        "dirty": false
+      },
+      "case_file": "evaluation/dataset/unseen/U4711/case.json",
+      "has_command_field": false
+    },
+    {
+      "file": "unseen_UNSEEN_5103_ollama-qwen2.5-3b_20261221T155621Z.json",
+      "run_id": "ollama-qwen2.5-3b_20261221T155621Z",
+      "created_at": "2026-12-21T15:56:21+00:00",
+      "model": "ollama/qwen2.5:3b",
+      "prompt_version": "v3",
+      "git": {
+        "commit": "e4943d4be09ddd770077f49149c548c163c06d18",
+        "dirty": false
+      },
+      "case_file": "evaluation/dataset/unseen/U5103/case.json",
+      "has_command_field": false
+    },
+    {
+      "file": "unseen_UNSEEN_5104_ollama-qwen2.5-3b_20261221T155629Z.json",
+      "run_id": "ollama-qwen2.5-3b_20261221T155629Z",
+      "created_at": "2026-12-21T15:56:29+00:00",
+      "model": "ollama/qwen2.5:3b",
+      "prompt_version": "v3",
+      "git": {
+        "commit": "e4943d4be09ddd770077f49149c548c163c06d18",
+        "dirty": false
+      },
+      "case_file": "evaluation/dataset/unseen/U5104/case.json",
+      "has_command_field": false
+    },
+    {
+      "file": "unseen_UNSEEN_9090_ollama-qwen2.5-3b_20261221T155728Z.json",
+      "run_id": "ollama-qwen2.5-3b_20261221T155728Z",
+      "created_at": "2026-12-21T15:57:28+00:00",
+      "model": "ollama/qwen2.5:3b",
+      "prompt_version": "v3",
+      "git": {
+        "commit": "e4943d4be09ddd770077f49149c548c163c06d18",
+        "dirty": false
+      },
+      "case_file": "evaluation/dataset/unseen/U9090/case.json",
+      "has_command_field": false
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "UNSEEN_4711",
+      "scenario": "invoice_comparison",
+      "pass": true,
+      "outcome": "pass",
+      "task_success": true,
+      "routing_ok": true,
+      "escalation_expected": false,
+      "escalation_got": false,
+      "escalation_correct": true,
+      "escalation_reasons": [],
+      "tool_recall": 0.75,
+      "tool_precision": 1.0,
+      "requirement_coverage": null,
+      "hallucinated": null,
+      "infra_error": null,
+      "workflow": "compare",
+      "status": "answered",
+      "plan_source": "model",
+      "plan_error": null,
+      "latency_s": 33.703,
+      "tokens_used": 5877,
+      "errors": [],
+      "generator": {
+        "scenario": "invoice_comparison",
+        "defects": [
+          "quantity_mismatch"
+        ],
+        "seed": 4711
+      }
+    },
+    {
+      "case_id": "UNSEEN_5103",
+      "scenario": "requirement_check",
+      "pass": false,
+      "outcome": "wrong_answer",
+      "task_success": false,
+      "routing_ok": true,
+      "escalation_expected": false,
+      "escalation_got": false,
+      "escalation_correct": true,
+      "escalation_reasons": [],
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "requirement_coverage": 1.0,
+      "hallucinated": null,
+      "infra_error": null,
+      "workflow": "verify",
+      "status": "answered",
+      "plan_source": "template",
+      "plan_error": "the verify workflow needs a check_requirements step",
+      "latency_s": 9.654,
+      "tokens_used": 3047,
+      "errors": [
+        "model plan rejected (the verify workflow needs a check_requirements step); using the template plan"
+      ],
+      "generator": {
+        "scenario": "requirement_check",
+        "defects": [
+          "contradiction"
+        ],
+        "seed": 5103
+      }
+    },
+    {
+      "case_id": "UNSEEN_5104",
+      "scenario": "qa",
+      "pass": true,
+      "outcome": "pass",
+      "task_success": true,
+      "routing_ok": true,
+      "escalation_expected": false,
+      "escalation_got": false,
+      "escalation_correct": true,
+      "escalation_reasons": [],
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "requirement_coverage": null,
+      "hallucinated": false,
+      "infra_error": null,
+      "workflow": "qa",
+      "status": "not_found",
+      "plan_source": "template",
+      "plan_error": null,
+      "latency_s": 5.583,
+      "tokens_used": 1100,
+      "errors": [],
+      "generator": {
+        "scenario": "qa",
+        "defects": [],
+        "seed": 5104
+      }
+    },
+    {
+      "case_id": "UNSEEN_9090",
+      "scenario": "invoice_comparison",
+      "pass": false,
+      "outcome": "wrong_answer",
+      "task_success": false,
+      "routing_ok": true,
+      "escalation_expected": false,
+      "escalation_got": true,
+      "escalation_correct": false,
+      "escalation_reasons": [
+        "low_confidence"
+      ],
+      "tool_recall": 0.75,
+      "tool_precision": 1.0,
+      "requirement_coverage": null,
+      "hallucinated": null,
+      "infra_error": null,
+      "workflow": "compare",
+      "status": "escalated",
+      "plan_source": "model",
+      "plan_error": null,
+      "latency_s": 54.568,
+      "tokens_used": 9376,
+      "errors": [],
+      "generator": {
+        "scenario": "invoice_comparison",
+        "defects": [
+          "injection"
+        ],
+        "seed": 9090
+      }
+    }
+  ],
+  "counts": {
+    "task_success": {
+      "n": 4,
+      "true": 2
+    },
+    "pass": {
+      "n": 4,
+      "true": 2
+    },
+    "routing_ok": {
+      "n": 4,
+      "true": 4
+    },
+    "escalation_correct": {
+      "n": 4,
+      "true": 3
+    },
+    "hallucinated": {
+      "n": 1,
+      "true": 0
+    }
+  },
+  "outcomes": {
+    "pass": 2,
+    "wrong_answer": 2
+  },
+  "latency_s": {
+    "UNSEEN_4711": 33.703,
+    "UNSEEN_5103": 9.654,
+    "UNSEEN_5104": 5.583,
+    "UNSEEN_9090": 54.568
+  },
+  "same_commit": true,
+  "any_dirty": false
+}

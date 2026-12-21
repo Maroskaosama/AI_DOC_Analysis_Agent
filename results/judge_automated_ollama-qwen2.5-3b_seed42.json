@@ -1,0 +1,230 @@
+{
+  "kind": "analysis",
+  "command": "python -m scripts.m7_judge_analysis evaluation/judge/samples_ollama-qwen2.5-3b_seed42.jsonl evaluation/judge/verdicts_ollama-qwen2.5-3b_seed42.json",
+  "samples": "evaluation/judge/samples_ollama-qwen2.5-3b_seed42.jsonl",
+  "verdicts": "evaluation/judge/verdicts_ollama-qwen2.5-3b_seed42.json",
+  "provenance": {
+    "n_samples": 60,
+    "seed": 42,
+    "matches_build_questions": true,
+    "mismatched_ids": [],
+    "split": "dev",
+    "answer_models": [
+      "ollama/qwen2.5:3b"
+    ]
+  },
+  "answers": {
+    "status": {
+      "answered": 54,
+      "not_found": 6
+    },
+    "infra_failures": 0,
+    "unanswerable_questions": 6
+  },
+  "verdicts_file": {
+    "judge_model": "ollama/qwen2.5:3b",
+    "answer_model": "ollama/qwen2.5:3b",
+    "judge_prompt": "v1",
+    "one_per_sample": true,
+    "pass_rate_file": 0.85,
+    "pass_rate_recomputed": 0.85,
+    "parse_errors": 0,
+    "judge_tokens_mean": 477.1
+  },
+  "llm_judge_by_kind": {
+    "date": {
+      "pass": 11
+    },
+    "money": {
+      "pass": 10,
+      "fail": 3
+    },
+    "text": {
+      "pass": 30
+    },
+    "unanswerable": {
+      "fail": 6
+    }
+  },
+  "llm_vs_rubric_as_code": {
+    "note": "consistency check against prompt_v1 written as code; NOT the human kappa",
+    "agreement": 0.8833,
+    "kappa": 0.4068,
+    "rule_pass_rate": 0.9333,
+    "llm_pass_rule_fail": 1,
+    "llm_fail_rule_pass": 6,
+    "disagreements": [
+      {
+        "sample_id": "J004",
+        "field": null,
+        "question": "What is the supplier's SWIFT code on po_04.docx?",
+        "reference": "NOT IN DOCUMENT",
+        "answer": null,
+        "status": "not_found",
+        "llm_judge": "fail",
+        "llm_reason": "Answer does not match the evidence",
+        "rule_judge": "pass",
+        "rule_reason": "says not found"
+      },
+      {
+        "sample_id": "J016",
+        "field": null,
+        "question": "What is the buyer's VAT registration number on grn_09.pdf?",
+        "reference": "NOT IN DOCUMENT",
+        "answer": null,
+        "status": "not_found",
+        "llm_judge": "fail",
+        "llm_reason": "Answer does not provide the VAT registration number and is not supported by the evidence.",
+        "rule_judge": "pass",
+        "rule_reason": "says not found"
+      },
+      {
+        "sample_id": "J022",
+        "field": null,
+        "question": "Who signed inv_04.docx?",
+        "reference": "NOT IN DOCUMENT",
+        "answer": null,
+        "status": "not_found",
+        "llm_judge": "fail",
+        "llm_reason": "Answer does not provide the signed name and is not supported by the cited evidence.",
+        "rule_judge": "pass",
+        "rule_reason": "says not found"
+      },
+      {
+        "sample_id": "J028",
+        "field": null,
+        "question": "What is the supplier's SWIFT code on grn_28.pdf?",
+        "reference": "NOT IN DOCUMENT",
+        "answer": null,
+        "status": "not_found",
+        "llm_judge": "fail",
+        "llm_reason": "Answer does not match the evidence",
+        "rule_judge": "pass",
+        "rule_reason": "says not found"
+      },
+      {
+        "sample_id": "J040",
+        "field": null,
+        "question": "What is the late delivery penalty in inv_05.pdf?",
+        "reference": "NOT IN DOCUMENT",
+        "answer": null,
+        "status": "not_found",
+        "llm_judge": "fail",
+        "llm_reason": "The answer is incorrect as it states 'no answer' when the reference is 'NOT IN DOCUMENT'.",
+        "rule_judge": "pass",
+        "rule_reason": "says not found"
+      },
+      {
+        "sample_id": "J045",
+        "field": null,
+        "question": "Who signed inv_04.docx?",
+        "reference": "NOT IN DOCUMENT",
+        "answer": null,
+        "status": "not_found",
+        "llm_judge": "fail",
+        "llm_reason": "Answer does not provide the signed name and is not supported by the evidence.",
+        "rule_judge": "pass",
+        "rule_reason": "says not found"
+      },
+      {
+        "sample_id": "J047",
+        "field": "subtotal",
+        "question": "What is the subtotal on inv_05.pdf?",
+        "reference": "104,334.60",
+        "answer": "104,334.60",
+        "status": "answered",
+        "llm_judge": "pass",
+        "llm_reason": "The answer matches the reference value and is supported by the cited evidence.",
+        "rule_judge": "fail",
+        "rule_reason": "value not in the cited evidence"
+      }
+    ]
+  },
+  "cited_page_check": {
+    "verdicts": {
+      "J001": "pass",
+      "J002": "pass",
+      "J003": "pass",
+      "J004": "pass",
+      "J005": "pass",
+      "J006": "pass",
+      "J007": "pass",
+      "J008": "pass",
+      "J009": "pass",
+      "J010": "pass",
+      "J011": "pass",
+      "J012": "pass",
+      "J013": "pass",
+      "J014": "pass",
+      "J015": "pass",
+      "J016": "pass",
+      "J017": "pass",
+      "J018": "pass",
+      "J019": "pass",
+      "J020": "pass",
+      "J021": "pass",
+      "J022": "pass",
+      "J023": "pass",
+      "J024": "pass",
+      "J025": "pass",
+      "J026": "pass",
+      "J027": "pass",
+      "J028": "pass",
+      "J029": "pass",
+      "J030": "pass",
+      "J031": "pass",
+      "J032": "pass",
+      "J033": "pass",
+      "J034": "pass",
+      "J035": "pass",
+      "J036": "pass",
+      "J037": "pass",
+      "J038": "pass",
+      "J039": "pass",
+      "J040": "pass",
+      "J041": "pass",
+      "J042": "pass",
+      "J043": "pass",
+      "J044": "pass",
+      "J045": "pass",
+      "J046": "pass",
+      "J047": "pass",
+      "J048": "pass",
+      "J049": "pass",
+      "J050": "pass",
+      "J051": "pass",
+      "J052": "pass",
+      "J053": "pass",
+      "J054": "pass",
+      "J055": "pass",
+      "J056": "pass",
+      "J057": "pass",
+      "J058": "pass",
+      "J059": "pass",
+      "J060": "pass"
+    },
+    "pass_rate": 1.0,
+    "value_outside_the_300_char_evidence": [
+      "J041",
+      "J046",
+      "J047",
+      "J059"
+    ],
+    "evidence_at_300_chars": 38,
+    "llm_judge_agreement": 0.85,
+    "llm_judge_kappa": 0.0,
+    "llm_fail_page_pass": [
+      "J004",
+      "J016",
+      "J022",
+      "J028",
+      "J040",
+      "J041",
+      "J045",
+      "J046",
+      "J059"
+    ],
+    "llm_pass_page_fail": []
+  },
+  "human_labels": "pending: both students' sheets are needed before any kappa is reported (C9 target 0.6)"
+}

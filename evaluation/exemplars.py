@@ -190,7 +190,7 @@ def main(argv: list[str] | None = None) -> int:
                          f"omit --version to create the next free one, or pass --overwrite on purpose")
     results = json.loads(a.src.read_text())
     exs = build(results)
-    src = str(a.src.relative_to(ROOT) if a.src.resolve().is_relative_to(ROOT) else a.src)
+    src = str(a.src.resolve().relative_to(ROOT) if a.src.resolve().is_relative_to(ROOT) else a.src)
     dst = write_v2(exs, a.version, f"{src} (model {results.get('model')}, commit {results.get('git', {}).get('commit')})")
     for e in exs:
         print(f"{e['prompt']:18} {e['source_case']}  {e['lesson']}")

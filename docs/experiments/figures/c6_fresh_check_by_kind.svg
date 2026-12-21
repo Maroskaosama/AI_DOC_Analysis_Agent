@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="484" viewBox="0 0 760 484" font-family="Inter, Helvetica, Arial, sans-serif" role="img" aria-label="Fresh-query check: recall@3 by query kind">
+<rect width="760" height="484" fill="#ffffff"/>
+<text x="24" y="30" font-size="17" font-weight="600" fill="#191919">Fresh-query check: recall@3 by query kind</text>
+<text x="24" y="52" font-size="12.5" fill="#666666">264 template-generated queries not used to design BM25 + title (same 47 dev documents)</text>
+<rect x="190" y="64" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="205" y="73" font-size="12" fill="#191919">BM25 (plain)</text>
+<rect x="298.4" y="64" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="313.4" y="73" font-size="12" fill="#191919">BM25 + title</text>
+<line x1="190.0" y1="86" x2="190.0" y2="416" stroke="#e6e6e6" stroke-width="1"/>
+<text x="190.0" y="432" font-size="11" fill="#666666" text-anchor="middle">0.00</text>
+<line x1="317.5" y1="86" x2="317.5" y2="416" stroke="#e6e6e6" stroke-width="1"/>
+<text x="317.5" y="432" font-size="11" fill="#666666" text-anchor="middle">0.25</text>
+<line x1="445.0" y1="86" x2="445.0" y2="416" stroke="#e6e6e6" stroke-width="1"/>
+<text x="445.0" y="432" font-size="11" fill="#666666" text-anchor="middle">0.50</text>
+<line x1="572.5" y1="86" x2="572.5" y2="416" stroke="#e6e6e6" stroke-width="1"/>
+<text x="572.5" y="432" font-size="11" fill="#666666" text-anchor="middle">0.75</text>
+<line x1="700.0" y1="86" x2="700.0" y2="416" stroke="#e6e6e6" stroke-width="1"/>
+<text x="700.0" y="432" font-size="11" fill="#666666" text-anchor="middle">1.00</text>
+<text x="178" y="111.0" font-size="12.5" fill="#191919" text-anchor="end">contract_clause (n=78)</text>
+<path d="M190,92 h414.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-414.5 z" fill="#257de0"><title>contract_clause (n=78), BM25 (plain): 0.82</title></path>
+<text x="613.5" y="103" font-size="11" fill="#191919">0.82</text>
+<path d="M190,108 h506.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-506.0 z" fill="#f47230"><title>contract_clause (n=78), BM25 + title: 1.00</title></path>
+<text x="705.0" y="119" font-size="11" fill="#191919">1.00</text>
+<text x="178" y="159.0" font-size="12.5" fill="#191919" text-anchor="end">invoice_line (n=40)</text>
+<path d="M190,140 h467.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-467.8 z" fill="#257de0"><title>invoice_line (n=40), BM25 (plain): 0.93</title></path>
+<text x="666.8" y="151" font-size="11" fill="#191919">0.93</text>
+<path d="M190,156 h506.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-506.0 z" fill="#f47230"><title>invoice_line (n=40), BM25 + title: 1.00</title></path>
+<text x="705.0" y="167" font-size="11" fill="#191919">1.00</text>
+<text x="178" y="207.0" font-size="12.5" fill="#191919" text-anchor="end">invoice_supplier (n=40)</text>
+<path d="M190,188 h506.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-506.0 z" fill="#257de0"><title>invoice_supplier (n=40), BM25 (plain): 1.00</title></path>
+<text x="705.0" y="199" font-size="11" fill="#191919">1.00</text>
+<path d="M190,204 h506.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-506.0 z" fill="#f47230"><title>invoice_supplier (n=40), BM25 + title: 1.00</title></path>
+<text x="705.0" y="215" font-size="11" fill="#191919">1.00</text>
+<text x="178" y="255.0" font-size="12.5" fill="#191919" text-anchor="end">invoice_vat (n=38)</text>
+<path d="M190,236 h506.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-506.0 z" fill="#257de0"><title>invoice_vat (n=38), BM25 (plain): 1.00</title></path>
+<text x="705.0" y="247" font-size="11" fill="#191919">1.00</text>
+<path d="M190,252 h506.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-506.0 z" fill="#f47230"><title>invoice_vat (n=38), BM25 + title: 1.00</title></path>
+<text x="705.0" y="263" font-size="11" fill="#191919">1.00</text>
+<text x="178" y="303.0" font-size="12.5" fill="#191919" text-anchor="end">po_buyer (n=30)</text>
+<path d="M190,284 h506.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-506.0 z" fill="#257de0"><title>po_buyer (n=30), BM25 (plain): 1.00</title></path>
+<text x="705.0" y="295" font-size="11" fill="#191919">1.00</text>
+<path d="M190,300 h506.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-506.0 z" fill="#f47230"><title>po_buyer (n=30), BM25 + title: 1.00</title></path>
+<text x="705.0" y="311" font-size="11" fill="#191919">1.00</text>
+<text x="178" y="351.0" font-size="12.5" fill="#191919" text-anchor="end">po_line (n=30)</text>
+<path d="M190,332 h370.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-370.0 z" fill="#257de0"><title>po_line (n=30), BM25 (plain): 0.73</title></path>
+<text x="569.0" y="343" font-size="11" fill="#191919">0.73</text>
+<path d="M190,348 h506.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-506.0 z" fill="#f47230"><title>po_line (n=30), BM25 + title: 1.00</title></path>
+<text x="705.0" y="359" font-size="11" fill="#191919">1.00</text>
+<text x="178" y="399.0" font-size="12.5" fill="#191919" text-anchor="end">receipt_supplier (n=8)</text>
+<path d="M190,380 h506.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-506.0 z" fill="#257de0"><title>receipt_supplier (n=8), BM25 (plain): 1.00</title></path>
+<text x="705.0" y="391" font-size="11" fill="#191919">1.00</text>
+<path d="M190,396 h506.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-506.0 z" fill="#f47230"><title>receipt_supplier (n=8), BM25 + title: 1.00</title></path>
+<text x="705.0" y="407" font-size="11" fill="#191919">1.00</text>
+<text x="24" y="470" font-size="11" fill="#666666">Source: results/retrieval_fresh_check.json (python -m scripts.retrieval_fresh_check).</text>
+</svg>

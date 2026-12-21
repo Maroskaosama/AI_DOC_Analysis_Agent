@@ -1,0 +1,49 @@
+{
+  "kind": "human",
+  "note": "Real testers timed by hand (docs/timing_sheet.md). Nothing simulated or imputed.",
+  "n_testers": 4,
+  "testers": [
+    {
+      "tester": "T1",
+      "background": "Student",
+      "calculator": "No"
+    },
+    {
+      "tester": "T2",
+      "background": "Student",
+      "calculator": "No"
+    },
+    {
+      "tester": "T3",
+      "background": "Doctor",
+      "calculator": "No"
+    },
+    {
+      "tester": "T4",
+      "background": "Parent",
+      "calculator": "No"
+    }
+  ],
+  "differences_expected": 20,
+  "differences_found": 20.0,
+  "false_alarms": 2.0,
+  "recall": 1.0,
+  "precision": 0.9091,
+  "f1": 0.9524,
+  "median_minutes_per_task": 3.0,
+  "task_a": {
+    "name": "invoice vs PO (3 differences)",
+    "median_minutes": 3.0,
+    "recall": 1.0
+  },
+  "task_b": {
+    "name": "invoice vs delivery receipt (2 differences)",
+    "median_minutes": 3.0,
+    "recall": 1.0
+  },
+  "calculator_used": 0,
+  "false_alarm_unit": "per tester over tasks A and B together (as recorded)",
+  "source": "evaluation/user_study/c1_baseline.csv",
+  "created_at": "2026-12-19T14:51:44+00:00",
+  "command": "python -m evaluation.c1_baseline"
+}

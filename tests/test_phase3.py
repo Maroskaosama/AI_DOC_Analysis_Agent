@@ -477,3 +477,16 @@ def test_trace_summary_reads_tempo_otlp_json():
     assert s["case_id"] == "DOC_020" and s["fault"] == "tool_timeout" and s["status"] == "failed"
     assert s["failed_tools"] == ["check_requirements"] and s["escalated"] is True
     assert any("tool.check_requirements" in e for e in s["errors"])
+
+
+def test_simulator_warns_about_inherited_long_timeouts(monkeypatch, tmp_path, capsys):
+    """M9: an LLM_TOOL_TIMEOUT_S left in the shell silently replaced the short fake-model timeout."""
+    from simulator import run as sim
+
+    for k in ("TOOL_TIMEOUT_S", "FAULT_TIMEOUT_EXTRA_S", "LLM_API_BASE"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("LLM_TOOL_TIMEOUT_S", "600")
+    sim.configure("fake", "inprocess", tmp_path, True)
+    import os
+    assert os.environ["LLM_TOOL_TIMEOUT_S"] == "600" and os.environ["TOOL_TIMEOUT_S"] == "1"
+    assert "LLM_TOOL_TIMEOUT_S=600" in capsys.readouterr().err

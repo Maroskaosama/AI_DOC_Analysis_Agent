@@ -221,6 +221,85 @@ def read_labels(path: Path) -> dict[str, str]:
     return out
 
 
+# ---------------------------------------------------------------- known-wrong answers (round 2)
+
+_FABRICATE_FROM = {"SWIFT": "po_number", "signed": "supplier", "penalty": "total", "VAT": "invoice_number"}
+
+
+def _value_pool() -> dict[str, list[str]]:
+    """Every reference value per field over the DEV documents (first form), in a fixed order."""
+    pool: dict[str, list[str]] = {}
+    for q in sorted(build_questions(10**6, seed=0, unanswerable=0), key=lambda q: (q["field"], q["doc"])):
+        pool.setdefault(q["field"], []).append(q["reference"])
+    return pool
+
+
+def perturb_samples(samples: list[dict], n: int, seed: int) -> list[dict]:
+    """Replace the answers of n samples, chosen with `seed`, by a wrong value, so the human labels have both
+    classes and kappa can measure the judge. Answerable item: the same field's value from another DEV document,
+    put where the reference value stood in the original answer (same format), never a form of the reference and
+    never text present in the evidence. Unanswerable item: a fabricated value of a plausible kind. Evidence is
+    unchanged. The record keeps `perturbed` and `original_answer`; the label sheet and the judge never see them."""
+    rng = random.Random(seed)
+    pool = _value_pool()
+    picked = set(rng.sample(range(len(samples)), min(n, len(samples))))
+    out = []
+    for i, s in enumerate(samples):
+        s = {**s, "perturbed": False}
+        if i in picked:
+            evidence = _norm(" ".join(s.get("evidence", [])))
+            if s["reference"] == NOT_IN_DOCUMENT:
+                field = next((f for k, f in _FABRICATE_FROM.items() if k in s["question"]), "total")
+                forms = []
+            else:
+                field, forms = s["field"], s.get("forms") or [s["reference"]]
+            cands = [v for v in pool.get(field, []) if not any(_norm(v) == _norm(f) for f in forms)
+                     and _norm(v) not in evidence]
+            if cands:
+                wrong = rng.choice(sorted(set(cands)))
+                old = s.get("answer") or ""
+                hit = next((f for f in forms if f and f in old), None)
+                s.update(perturbed=True, original_answer=s.get("answer"), status="answered",
+                         answer=old.replace(hit, wrong, 1) if hit else wrong)
+        out.append(s)
+    return out
+
+
+def cmd_sheets(a: argparse.Namespace) -> list[Path]:
+    """Fresh blank sheets for an existing samples file (a new labelling attempt on the same items). Earlier
+    sheets, filled or not, are never replaced: the new ones carry `--attempt` in their name."""
+    from evaluation.checkpoint import refuse_overwrite
+
+    samples = [json.loads(line) for line in a.samples.read_text().splitlines() if line.strip()]
+    tag = a.samples.stem.removeprefix("samples_")
+    sheets = [a.samples.parent / "labels" / f"{tag}_{a.attempt}_{who}.csv" for who in ("A", "B")]
+    for p_ in sheets:
+        refuse_overwrite(p_, False, "Pick another --attempt name: earlier sheets are never replaced.")
+    for sheet in sheets:
+        write_label_sheet(sheet, samples)
+    print(f"blank sheets -> {sheets[0]}, {sheets[1].name}")
+    return sheets
+
+
+def cmd_perturb(a: argparse.Namespace) -> Path:
+    from evaluation.checkpoint import refuse_overwrite
+
+    samples = [json.loads(line) for line in a.samples.read_text().splitlines() if line.strip()]
+    tag = a.samples.stem.removeprefix("samples_") + "_mixed"
+    path = a.samples.with_name(f"samples_{tag}.jsonl")
+    sheets = [a.samples.parent / "labels" / f"{tag}_{who}.csv" for who in ("A", "B")]
+    for p_ in (path, *sheets):
+        refuse_overwrite(p_, False, "Earlier samples and label sheets are never replaced.")
+    mixed = perturb_samples(samples, a.n, a.seed)
+    path.write_text("".join(json.dumps({**s, "perturb_seed": a.seed}) + "\n" for s in mixed))
+    for sheet in sheets:
+        write_label_sheet(sheet, mixed)
+    k = sum(s["perturbed"] for s in mixed)
+    print(f"{k} of {len(mixed)} answers replaced by a wrong value -> {path}\n"
+          f"blind label sheets -> {sheets[0].parent}/{tag}_A.csv, _B.csv (nothing in them says which)")
+    return path
+
+
 # ---------------------------------------------------------------- judging
 
 def _norm(s: str) -> str:
@@ -280,10 +359,11 @@ def cmd_sample(a: argparse.Namespace) -> Path:
     samples = asyncio.run(_answer_all(qs, a.model, ckpt))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(json.dumps({**s, "model": a.model}) + "\n" for s in samples))
-    for sheet in sheets:
+    for sheet in sheets if not a.no_sheets else ():
         write_label_sheet(sheet, samples)
     ckpt.finish()
-    print(f"{len(samples)} samples -> {path}\nlabel sheets -> {a.out / 'labels'}/{tag}_A.csv, _B.csv (blind)")
+    print(f"{len(samples)} samples -> {path}" + ("" if a.no_sheets else
+          f"\nlabel sheets -> {a.out / 'labels'}/{tag}_A.csv, _B.csv (blind)"))
     return path
 
 
@@ -371,7 +451,9 @@ def cmd_kappa(a: argparse.Namespace) -> Path:
     path = a.out or RESULTS / f"judge_kappa_{slug}_{stamp}.json"
     refuse_overwrite(path, a.overwrite)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({**rep, "verdicts": str(a.verdicts), "labels": [str(p) for p in a.labels],
+    cmd = (f"python -m evaluation.llm_judge kappa --verdicts {a.verdicts} --labels {' '.join(map(str, a.labels))}"
+           + (f" --out {a.out}" if a.out else "") + (" --allow-incomplete" if a.allow_incomplete else ""))
+    path.write_text(json.dumps({"command": cmd, **rep, "verdicts": str(a.verdicts), "labels": [str(p) for p in a.labels],
                                 "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}, indent=2) + "\n")
     for k, v in rep["pairs"].items():
         print(f"{k:24} n={v['n']:3} kappa={v['kappa']} agreement={v['agreement']}")
@@ -389,6 +471,14 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--tag", default="")
     s.add_argument("--out", type=Path, default=JUDGE_DIR)
     s.add_argument("--resume", action="store_true", help="continue an interrupted sample run (same arguments)")
+    s.add_argument("--no-sheets", action="store_true", help="no label sheets (round 2: `perturb` writes them)")
+    sh = sub.add_parser("sheets", help="fresh blank label sheets for an existing samples file (new attempt)")
+    sh.add_argument("--samples", type=Path, required=True)
+    sh.add_argument("--attempt", required=True, help="name for this attempt, e.g. r2c")
+    pt = sub.add_parser("perturb", help="replace some answers by known-wrong values; writes <tag>_mixed samples + blind sheets")
+    pt.add_argument("--samples", type=Path, required=True)
+    pt.add_argument("--n", type=int, default=20)
+    pt.add_argument("--seed", type=int, default=43)
     j = sub.add_parser("judge", help="grade the samples with the LLM judge")
     j.add_argument("--samples", type=Path, required=True)
     j.add_argument("--judge-model", default="fake")
@@ -408,7 +498,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "label":
         label_sheet(a.sheet)
         return 0
-    {"sample": cmd_sample, "judge": cmd_judge, "kappa": cmd_kappa}[a.cmd](a)
+    {"sample": cmd_sample, "sheets": cmd_sheets, "perturb": cmd_perturb, "judge": cmd_judge, "kappa": cmd_kappa}[a.cmd](a)
     return 0
 
 

@@ -1,0 +1,166 @@
+{
+  "run_id": "ollama-qwen2.5-3b_20261221T155608Z",
+  "created_at": "2026-12-21T15:56:08+00:00",
+  "model": "ollama/qwen2.5:3b",
+  "prompt_version": "v3",
+  "git": {
+    "commit": "e4943d4be09ddd770077f49149c548c163c06d18",
+    "dirty": false
+  },
+  "case_file": "evaluation/dataset/unseen/U4711/case.json",
+  "case": {
+    "case_id": "UNSEEN_4711",
+    "split": "unseen",
+    "scenario": "invoice_comparison",
+    "tags": [
+      "unseen"
+    ],
+    "state": {
+      "user_id": "eval_unseen_4711",
+      "autonomy_mode": "agent",
+      "documents": [
+        "inv_4711.pdf",
+        "po_4711.docx"
+      ]
+    },
+    "conversation": [
+      {
+        "role": "user",
+        "content": "Does this invoice match the other document? List every discrepancy."
+      }
+    ],
+    "expected_tool_calls": [
+      {
+        "name": "extract_fields",
+        "params": {
+          "doc_id": "inv_4711.pdf",
+          "kind": "invoice"
+        }
+      },
+      {
+        "name": "extract_fields",
+        "params": {
+          "doc_id": "po_4711.docx",
+          "kind": "purchase_order"
+        }
+      },
+      {
+        "name": "calculate_totals",
+        "params": {
+          "doc_id": "inv_4711.pdf"
+        }
+      },
+      {
+        "name": "compare_documents",
+        "params": {
+          "left_doc_id": "inv_4711.pdf",
+          "right_doc_id": "po_4711.docx"
+        }
+      }
+    ],
+    "expected_result": {
+      "workflow": "compare",
+      "findings": [
+        "quantity_mismatch",
+        "total_mismatch"
+      ],
+      "fields": {
+        "quantity": [
+          40.0,
+          39.0
+        ]
+      },
+      "must_not_call": [
+        "record_decision"
+      ]
+    },
+    "expected_escalation": false,
+    "generator": {
+      "scenario": "invoice_comparison",
+      "defects": [
+        "quantity_mismatch"
+      ],
+      "seed": 4711
+    }
+  },
+  "result": {
+    "case_id": "UNSEEN_4711",
+    "scenario": "invoice_comparison",
+    "tags": [
+      "unseen"
+    ],
+    "pass": true,
+    "outcome": "pass",
+    "infra_error": null,
+    "model_error": null,
+    "requirement_coverage": null,
+    "task_success": true,
+    "routing_ok": true,
+    "escalation_expected": false,
+    "escalation_got": false,
+    "escalation_correct": true,
+    "escalation_reasons": [],
+    "tool_recall": 0.75,
+    "tool_precision": 1.0,
+    "param_accuracy": 0.8571,
+    "workflow": "compare",
+    "status": "answered",
+    "plan_source": "model",
+    "plan_error": null,
+    "latency_s": 33.703,
+    "tokens_used": 5877,
+    "cost_usd": 0.0,
+    "tool_calls": [
+      {
+        "name": "extract_fields",
+        "params": {
+          "doc_id": "inv_4711.pdf",
+          "kind": "invoice"
+        },
+        "ok": true
+      },
+      {
+        "name": "extract_fields",
+        "params": {
+          "doc_id": "po_4711.docx",
+          "kind": "purchase_order"
+        },
+        "ok": true
+      },
+      {
+        "name": "compare_documents",
+        "params": {
+          "left_doc_id": "inv_4711.pdf",
+          "right_doc_id": "po_4711.docx"
+        },
+        "ok": true
+      }
+    ],
+    "hallucinated": null,
+    "errors": [],
+    "details": {
+      "findings": {
+        "expected": [
+          "quantity_mismatch",
+          "total_mismatch"
+        ],
+        "got": [
+          "quantity_mismatch",
+          "total_mismatch"
+        ],
+        "missing": [],
+        "extra": []
+      },
+      "field_values": {
+        "quantity": {
+          "expected": [
+            40.0,
+            39.0
+          ],
+          "found": true
+        }
+      }
+    }
+  },
+  "answer": "inv_4711.pdf: invoice fields extracted. Corrected: line items read from the document's 3 table row(s); the model's 3 extracted line(s) did not match them; subtotal: 13191.57 as printed in the document (the model read 9527.67); total: 15038.39 as printed in the document (the model read 11374.49); po_number: PO-6395 as printed in the document (the model left it out). po_4711.docx: purchase order fields extracted. Corrected: subtotal: 13163.11 as printed in the document (the model left it out); tax: 1842.84 as printed in the document (the model left it out). 2 issue(s) found: Stapler heavy duty: quantity 40 vs 39; total 15038.39 vs 15005.95 (0.22% difference)."
+}

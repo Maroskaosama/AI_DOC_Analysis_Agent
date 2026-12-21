@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="340" viewBox="0 0 760 340" font-family="Inter, Helvetica, Arial, sans-serif" role="img" aria-label="C8 ablation: escalations on cases that should not escalate">
+<rect width="760" height="340" fill="#ffffff"/>
+<text x="24" y="30" font-size="17" font-weight="600" fill="#191919">C8 ablation: escalations on cases that should not escalate</text>
+<text x="24" y="52" font-size="12.5" fill="#666666">Share of runs ending 'escalated' among cases labelled 'no escalation' (status-based, so DOC_028-030 not counted)</text>
+<rect x="190" y="64" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="205" y="73" font-size="12" fill="#191919">Single agent</text>
+<rect x="298.4" y="64" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="313.4" y="73" font-size="12" fill="#191919">Multi-agent</text>
+<line x1="190.0" y1="86" x2="190.0" y2="272" stroke="#e6e6e6" stroke-width="1"/>
+<text x="190.0" y="288" font-size="11" fill="#666666" text-anchor="middle">0.00</text>
+<line x1="317.5" y1="86" x2="317.5" y2="272" stroke="#e6e6e6" stroke-width="1"/>
+<text x="317.5" y="288" font-size="11" fill="#666666" text-anchor="middle">0.25</text>
+<line x1="445.0" y1="86" x2="445.0" y2="272" stroke="#e6e6e6" stroke-width="1"/>
+<text x="445.0" y="288" font-size="11" fill="#666666" text-anchor="middle">0.50</text>
+<line x1="572.5" y1="86" x2="572.5" y2="272" stroke="#e6e6e6" stroke-width="1"/>
+<text x="572.5" y="288" font-size="11" fill="#666666" text-anchor="middle">0.75</text>
+<line x1="700.0" y1="86" x2="700.0" y2="272" stroke="#e6e6e6" stroke-width="1"/>
+<text x="700.0" y="288" font-size="11" fill="#666666" text-anchor="middle">1.00</text>
+<text x="178" y="111.0" font-size="12.5" fill="#191919" text-anchor="end">Extraction (21 runs)</text>
+<path d="M190,92 h-3.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h3.0 z" fill="#257de0"><title>Extraction (21 runs), Single agent: 0.00</title></path>
+<text x="196.0" y="103" font-size="11" fill="#191919">0.00</text>
+<path d="M190,108 h-3.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h3.0 z" fill="#f47230"><title>Extraction (21 runs), Multi-agent: 0.00</title></path>
+<text x="196.0" y="119" font-size="11" fill="#191919">0.00</text>
+<text x="178" y="159.0" font-size="12.5" fill="#191919" text-anchor="end">Compare (27 runs)</text>
+<path d="M190,140 h14.9 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-14.9 z" fill="#257de0"><title>Compare (27 runs), Single agent: 0.04</title></path>
+<text x="213.9" y="151" font-size="11" fill="#191919">0.04</text>
+<path d="M190,156 h392.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-392.7 z" fill="#f47230"><title>Compare (27 runs), Multi-agent: 0.78</title></path>
+<text x="591.7" y="167" font-size="11" fill="#191919">0.78</text>
+<text x="178" y="207.0" font-size="12.5" fill="#191919" text-anchor="end">Q&amp;A (24 runs)</text>
+<path d="M190,188 h-3.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h3.0 z" fill="#257de0"><title>Q&amp;A (24 runs), Single agent: 0.00</title></path>
+<text x="196.0" y="199" font-size="11" fill="#191919">0.00</text>
+<path d="M190,204 h314.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-314.8 z" fill="#f47230"><title>Q&amp;A (24 runs), Multi-agent: 0.62</title></path>
+<text x="513.8" y="215" font-size="11" fill="#191919">0.62</text>
+<text x="178" y="255.0" font-size="12.5" fill="#191919" text-anchor="end">Requirements (18 runs)</text>
+<path d="M190,236 h-3.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h3.0 z" fill="#257de0"><title>Requirements (18 runs), Single agent: 0.00</title></path>
+<text x="196.0" y="247" font-size="11" fill="#191919">0.00</text>
+<path d="M190,252 h166.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-166.0 z" fill="#f47230"><title>Requirements (18 runs), Multi-agent: 0.33</title></path>
+<text x="365.0" y="263" font-size="11" fill="#191919">0.33</text>
+<text x="24" y="326" font-size="11" fill="#666666">Source: results/ablation_ollama-qwen2.5-3b_v3_dev_seed42_r3_colab.json (ollama/qwen2.5:3b, prompt v3, dev, 3 runs x 40 cases per arm).</text>
+</svg>

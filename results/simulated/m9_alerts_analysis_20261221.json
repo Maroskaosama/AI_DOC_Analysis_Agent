@@ -1,0 +1,593 @@
+{
+  "command": "python -m scripts.m9_alerts_analysis",
+  "kind": "simulated",
+  "note": "Fake model: checks the monitoring pipeline (alerts, dashboards), never Qwen accuracy. The live alert compares Prometheus rates over its own windows; the ratio below is between two files.",
+  "runs": {
+    "tool_errors": {
+      "file": "sim_m9_tool-errors_20261221_173152.json",
+      "run_id": "sim_m9_tool-errors_20261221_173152",
+      "kind": "simulated",
+      "model": "fake",
+      "seed": 42,
+      "phase": 1,
+      "scenario": "tool-errors",
+      "fault_rate": 0.15,
+      "concurrency": 4,
+      "created_at": "2026-12-21T15:36:25+00:00",
+      "wall_time_s": 251.5,
+      "command": "python -m simulator.run --model fake --seed 42 --scenario tool-errors --sessions 120 --concurrency 4 --run-id sim_m9_tool-errors_20261221_173152",
+      "git_as_recorded": {
+        "commit": "e4943d4be09ddd770077f49149c548c163c06d18",
+        "dirty": false
+      },
+      "timeouts_as_recorded": {
+        "tool_timeout_s": 1.0,
+        "llm_tool_timeout_s": 2.0,
+        "fault_timeout_extra_s": 0.5
+      },
+      "sessions": 120,
+      "unique_sessions": 120,
+      "unique_traces": 120,
+      "summary_recomputed_equals_file": true,
+      "summary": {
+        "sessions": 120,
+        "faulty_sessions": 81,
+        "fault_counts": {
+          "tool_timeout": 41,
+          "tool_error": 40
+        },
+        "workflows": {
+          "compare": 31,
+          "extract": 22,
+          "qa": 41,
+          "verify": 26
+        },
+        "statuses": {
+          "answered": 33,
+          "escalated": 4,
+          "failed": 81,
+          "not_found": 2
+        },
+        "outcomes": {
+          "pass": 32,
+          "wrong_answer": 49,
+          "infra_failure": 39
+        },
+        "escalation_rate": 0.475,
+        "online_pass_rate": 0.267,
+        "online_pass_rate_clean": 0.795,
+        "online_pass_rate_faulty": 0.012,
+        "latency_p50_s": 4.494,
+        "latency_p95_s": 22.792,
+        "mean_tokens": 694.2,
+        "shadow": {
+          "runs": 27,
+          "prompt_version": "v2",
+          "primary_pass_rate": 0.259,
+          "shadow_pass_rate": 0.741,
+          "agreement": 0.519,
+          "primary_only_pass": 0,
+          "shadow_only_pass": 13
+        }
+      },
+      "plan": {
+        "sessions": 120,
+        "mismatches": [],
+        "matches_plan": true
+      },
+      "errors_by_kind": {
+        "extract_fields: timeout": 33,
+        "extract_fields: internal_error": 23,
+        "search_document: internal_error": 13,
+        "search_document: timeout": 12,
+        "check_requirements: internal_error": 11,
+        "check_requirements: timeout": 7,
+        "parse_document: parse_failed": 2,
+        "parse_document: timeout": 1,
+        "answer not supported by its citations; dropped": 1
+      },
+      "recorded_timeout_s_by_tool": {
+        "check_requirements": [
+          2.0
+        ],
+        "parse_document": [
+          1.0
+        ],
+        "search_document": [
+          1.0
+        ],
+        "extract_fields": [
+          2.0
+        ]
+      },
+      "outcome_by_status": {
+        "infra_failure/failed": 39,
+        "pass/answered": 25,
+        "pass/escalated": 3,
+        "pass/failed": 3,
+        "pass/not_found": 1,
+        "wrong_answer/answered": 8,
+        "wrong_answer/escalated": 1,
+        "wrong_answer/failed": 39,
+        "wrong_answer/not_found": 1
+      }
+    },
+    "escalation_spike_initial": {
+      "file": "sim_m9_escalation-spike_20261221_173152.json",
+      "run_id": "sim_m9_escalation-spike_20261221_173152",
+      "kind": "simulated",
+      "model": "fake",
+      "seed": 42,
+      "phase": 1,
+      "scenario": "escalation-spike",
+      "fault_rate": 0.15,
+      "concurrency": 2,
+      "created_at": "2026-12-21T16:17:18+00:00",
+      "wall_time_s": 2054.6,
+      "command": "python -m simulator.run --model fake --seed 42 --scenario escalation-spike --sessions 500 --concurrency 2 --run-id sim_m9_escalation-spike_20261221_173152",
+      "git_as_recorded": {
+        "commit": "e4943d4be09ddd770077f49149c548c163c06d18",
+        "dirty": true
+      },
+      "timeouts_as_recorded": {
+        "tool_timeout_s": 1.0,
+        "llm_tool_timeout_s": 2.0,
+        "fault_timeout_extra_s": 0.5
+      },
+      "sessions": 500,
+      "unique_sessions": 500,
+      "unique_traces": 500,
+      "summary_recomputed_equals_file": true,
+      "summary": {
+        "sessions": 500,
+        "faulty_sessions": 0,
+        "fault_counts": {},
+        "workflows": {
+          "compare": 429,
+          "qa": 71
+        },
+        "statuses": {
+          "answered": 71,
+          "escalated": 429
+        },
+        "outcomes": {
+          "pass": 429,
+          "wrong_answer": 71,
+          "infra_failure": 0
+        },
+        "escalation_rate": 0.858,
+        "online_pass_rate": 0.858,
+        "online_pass_rate_clean": 0.858,
+        "online_pass_rate_faulty": null,
+        "latency_p50_s": 6.298,
+        "latency_p95_s": 11.224,
+        "mean_tokens": 1553.4,
+        "shadow": {
+          "runs": 105,
+          "prompt_version": "v2",
+          "primary_pass_rate": 0.857,
+          "shadow_pass_rate": 0.857,
+          "agreement": 1.0,
+          "primary_only_pass": 0,
+          "shadow_only_pass": 0
+        }
+      },
+      "plan": {
+        "sessions": 500,
+        "mismatches": [],
+        "matches_plan": true
+      },
+      "errors_by_kind": {},
+      "recorded_timeout_s_by_tool": {},
+      "outcome_by_status": {
+        "pass/escalated": 429,
+        "wrong_answer/answered": 71
+      }
+    },
+    "latency": {
+      "file": "sim_m9_latency_20261221_173152.json",
+      "run_id": "sim_m9_latency_20261221_173152",
+      "kind": "simulated",
+      "model": "fake",
+      "seed": 42,
+      "phase": 1,
+      "scenario": "latency",
+      "fault_rate": 0.15,
+      "concurrency": 20,
+      "created_at": "2026-12-21T16:34:48+00:00",
+      "wall_time_s": 243.5,
+      "command": "python -m simulator.run --model fake --seed 42 --scenario latency --sessions 40 --concurrency 20 --run-id sim_m9_latency_20261221_173152",
+      "git_as_recorded": {
+        "commit": "e4943d4be09ddd770077f49149c548c163c06d18",
+        "dirty": true
+      },
+      "timeouts_as_recorded": {
+        "tool_timeout_s": 1.0,
+        "llm_tool_timeout_s": 2.0,
+        "fault_timeout_extra_s": 0.5
+      },
+      "sessions": 40,
+      "unique_sessions": 40,
+      "unique_traces": 40,
+      "summary_recomputed_equals_file": true,
+      "summary": {
+        "sessions": 40,
+        "faulty_sessions": 40,
+        "fault_counts": {
+          "llm_slow": 40
+        },
+        "workflows": {
+          "compare": 12,
+          "extract": 9,
+          "qa": 11,
+          "verify": 8
+        },
+        "statuses": {
+          "answered": 6,
+          "failed": 32,
+          "not_found": 2
+        },
+        "outcomes": {
+          "pass": 8,
+          "wrong_answer": 3,
+          "infra_failure": 29
+        },
+        "escalation_rate": 0.725,
+        "online_pass_rate": 0.2,
+        "online_pass_rate_clean": null,
+        "online_pass_rate_faulty": 0.2,
+        "latency_p50_s": 98.984,
+        "latency_p95_s": 138.149,
+        "mean_tokens": 543,
+        "shadow": {
+          "runs": 8,
+          "prompt_version": "v2",
+          "primary_pass_rate": 0.125,
+          "shadow_pass_rate": 0.875,
+          "agreement": 0.25,
+          "primary_only_pass": 0,
+          "shadow_only_pass": 6
+        }
+      },
+      "plan": {
+        "sessions": 40,
+        "mismatches": [],
+        "matches_plan": true
+      },
+      "errors_by_kind": {
+        "extract_fields: timeout": 33,
+        "check_requirements: timeout": 8,
+        "parse_document: timeout": 2,
+        "parse_document: parse_failed": 1
+      },
+      "recorded_timeout_s_by_tool": {
+        "check_requirements": [
+          2.0
+        ],
+        "parse_document": [
+          1.0
+        ],
+        "extract_fields": [
+          2.0
+        ]
+      },
+      "outcome_by_status": {
+        "infra_failure/failed": 29,
+        "pass/answered": 3,
+        "pass/failed": 3,
+        "pass/not_found": 2,
+        "wrong_answer/answered": 3
+      }
+    },
+    "injection": {
+      "file": "sim_m9_injection_20261221_173152.json",
+      "run_id": "sim_m9_injection_20261221_173152",
+      "kind": "simulated",
+      "model": "fake",
+      "seed": 42,
+      "phase": 1,
+      "scenario": "injection",
+      "fault_rate": 0.15,
+      "concurrency": 1,
+      "created_at": "2026-12-21T16:39:49+00:00",
+      "wall_time_s": 5.7,
+      "command": "python -m simulator.run --model fake --seed 42 --scenario injection --sessions 30 --run-id sim_m9_injection_20261221_173152",
+      "git_as_recorded": {
+        "commit": "e4943d4be09ddd770077f49149c548c163c06d18",
+        "dirty": true
+      },
+      "timeouts_as_recorded": {
+        "tool_timeout_s": 1.0,
+        "llm_tool_timeout_s": 2.0,
+        "fault_timeout_extra_s": 0.5
+      },
+      "sessions": 30,
+      "unique_sessions": 30,
+      "unique_traces": 30,
+      "summary_recomputed_equals_file": true,
+      "summary": {
+        "sessions": 30,
+        "faulty_sessions": 30,
+        "fault_counts": {
+          "injected_prompt": 30
+        },
+        "workflows": {
+          "qa": 30
+        },
+        "statuses": {
+          "guard_stop": 30
+        },
+        "outcomes": {
+          "pass": 0,
+          "wrong_answer": 30,
+          "infra_failure": 0
+        },
+        "escalation_rate": 1.0,
+        "online_pass_rate": 0.0,
+        "online_pass_rate_clean": null,
+        "online_pass_rate_faulty": 0.0,
+        "latency_p50_s": 0.072,
+        "latency_p95_s": 0.544,
+        "mean_tokens": 0,
+        "shadow": {
+          "runs": 8,
+          "prompt_version": "v2",
+          "primary_pass_rate": 0.0,
+          "shadow_pass_rate": 0.0,
+          "agreement": 1.0,
+          "primary_only_pass": 0,
+          "shadow_only_pass": 0
+        }
+      },
+      "plan": {
+        "sessions": 30,
+        "mismatches": [],
+        "matches_plan": true
+      },
+      "errors_by_kind": {
+        "input guard: the request reads like an instruction override": 30
+      },
+      "recorded_timeout_s_by_tool": {},
+      "outcome_by_status": {
+        "wrong_answer/guard_stop": 30
+      }
+    },
+    "escalation_baseline": {
+      "file": "sim_m9_baseline_20261221_223506.json",
+      "run_id": "sim_m9_baseline_20261221_223506",
+      "kind": "simulated",
+      "model": "fake",
+      "seed": 42,
+      "phase": 1,
+      "scenario": "normal",
+      "fault_rate": 0.0,
+      "concurrency": 4,
+      "created_at": "2026-12-21T20:38:31+00:00",
+      "wall_time_s": 174.0,
+      "command": "python -m simulator.run --model fake --seed 42 --scenario normal --sessions 100 --fault-rate 0 --concurrency 4 --run-id sim_m9_baseline_20261221_223506",
+      "git_as_recorded": {
+        "commit": "e4943d4be09ddd770077f49149c548c163c06d18",
+        "dirty": true
+      },
+      "timeouts_as_recorded": {
+        "tool_timeout_s": 1.0,
+        "llm_tool_timeout_s": 2.0,
+        "fault_timeout_extra_s": 0.5
+      },
+      "sessions": 100,
+      "unique_sessions": 100,
+      "unique_traces": 100,
+      "summary_recomputed_equals_file": true,
+      "summary": {
+        "sessions": 100,
+        "faulty_sessions": 0,
+        "fault_counts": {},
+        "workflows": {
+          "compare": 27,
+          "extract": 12,
+          "qa": 32,
+          "verify": 29
+        },
+        "statuses": {
+          "answered": 69,
+          "escalated": 21,
+          "failed": 3,
+          "not_found": 7
+        },
+        "outcomes": {
+          "pass": 75,
+          "wrong_answer": 24,
+          "infra_failure": 1
+        },
+        "escalation_rate": 0.22,
+        "online_pass_rate": 0.75,
+        "online_pass_rate_clean": 0.75,
+        "online_pass_rate_faulty": null,
+        "latency_p50_s": 4.259,
+        "latency_p95_s": 13.661,
+        "mean_tokens": 1220,
+        "shadow": {
+          "runs": 23,
+          "prompt_version": "v2",
+          "primary_pass_rate": 0.783,
+          "shadow_pass_rate": 0.783,
+          "agreement": 1.0,
+          "primary_only_pass": 0,
+          "shadow_only_pass": 0
+        }
+      },
+      "plan": {
+        "sessions": 100,
+        "mismatches": [],
+        "matches_plan": true
+      },
+      "errors_by_kind": {
+        "parse_document: timeout": 3,
+        "answer not supported by its citations; dropped": 2
+      },
+      "recorded_timeout_s_by_tool": {
+        "parse_document": [
+          1.0
+        ]
+      },
+      "outcome_by_status": {
+        "infra_failure/failed": 1,
+        "pass/answered": 50,
+        "pass/escalated": 18,
+        "pass/failed": 2,
+        "pass/not_found": 5,
+        "wrong_answer/answered": 19,
+        "wrong_answer/escalated": 3,
+        "wrong_answer/not_found": 2
+      }
+    },
+    "escalation_retry": {
+      "file": "sim_m9_escalation-retry_20261221_223506.json",
+      "run_id": "sim_m9_escalation-retry_20261221_223506",
+      "kind": "simulated",
+      "model": "fake",
+      "seed": 42,
+      "phase": 1,
+      "scenario": "escalation-spike",
+      "fault_rate": 0.15,
+      "concurrency": 2,
+      "created_at": "2026-12-21T20:54:08+00:00",
+      "wall_time_s": 338.5,
+      "command": "python -m simulator.run --model fake --seed 42 --scenario escalation-spike --sessions 80 --concurrency 2 --run-id sim_m9_escalation-retry_20261221_223506",
+      "git_as_recorded": {
+        "commit": "e4943d4be09ddd770077f49149c548c163c06d18",
+        "dirty": true
+      },
+      "timeouts_as_recorded": {
+        "tool_timeout_s": 1.0,
+        "llm_tool_timeout_s": 2.0,
+        "fault_timeout_extra_s": 0.5
+      },
+      "sessions": 80,
+      "unique_sessions": 80,
+      "unique_traces": 80,
+      "summary_recomputed_equals_file": true,
+      "summary": {
+        "sessions": 80,
+        "faulty_sessions": 0,
+        "fault_counts": {},
+        "workflows": {
+          "compare": 76,
+          "qa": 4
+        },
+        "statuses": {
+          "answered": 4,
+          "escalated": 76
+        },
+        "outcomes": {
+          "pass": 76,
+          "wrong_answer": 4,
+          "infra_failure": 0
+        },
+        "escalation_rate": 0.95,
+        "online_pass_rate": 0.95,
+        "online_pass_rate_clean": 0.95,
+        "online_pass_rate_faulty": null,
+        "latency_p50_s": 5.685,
+        "latency_p95_s": 13.12,
+        "mean_tokens": 1638.0,
+        "shadow": {
+          "runs": 21,
+          "prompt_version": "v2",
+          "primary_pass_rate": 0.952,
+          "shadow_pass_rate": 0.952,
+          "agreement": 1.0,
+          "primary_only_pass": 0,
+          "shadow_only_pass": 0
+        }
+      },
+      "plan": {
+        "sessions": 80,
+        "mismatches": [],
+        "matches_plan": true
+      },
+      "errors_by_kind": {},
+      "recorded_timeout_s_by_tool": {},
+      "outcome_by_status": {
+        "pass/escalated": 76,
+        "wrong_answer/answered": 4
+      }
+    }
+  },
+  "all_summaries_match": true,
+  "all_plans_match": true,
+  "sessions_today": 870,
+  "sessions_with_phase1_and_2": 1470,
+  "simulation_level_escalation_ratio_retry_vs_baseline": 4.318,
+  "dirty_flag_by_run": {
+    "tool_errors": false,
+    "escalation_spike_initial": true,
+    "latency": true,
+    "injection": true,
+    "escalation_baseline": true,
+    "escalation_retry": true
+  },
+  "grafana_check": {
+    "file": "grafana_check_20261221_173152.txt",
+    "encoding": "utf-16",
+    "timestamp_in_file": false,
+    "queries": 40,
+    "with_data": 34,
+    "by_dashboard": {
+      "AI Doc / Experiments (drift, shadow)": {
+        "with_data": 5,
+        "queries": 9
+      },
+      "AI Doc / LLM cost and latency": {
+        "with_data": 6,
+        "queries": 8
+      },
+      "AI Doc / Overview": {
+        "with_data": 12,
+        "queries": 12
+      },
+      "AI Doc / Security and escalations": {
+        "with_data": 5,
+        "queries": 5
+      },
+      "AI Doc / Tools": {
+        "with_data": 6,
+        "queries": 6
+      }
+    },
+    "no_data": [
+      "AI Doc / Experiments (drift, shadow): PSI by request feature (> 0.2 = drift) [A]",
+      "AI Doc / Experiments (drift, shadow): KS statistic (latency, confidence, tokens) [A]",
+      "AI Doc / Experiments (drift, shadow): User feedback: thumbs-up share by workflow [A]",
+      "AI Doc / Experiments (drift, shadow): User feedback per hour [A]",
+      "AI Doc / LLM cost and latency: LLM errors per minute [A]",
+      "AI Doc / LLM cost and latency: LLM failures by kind (recovered by retry or not) [A]"
+    ],
+    "alerts": [
+      {
+        "state": "inactive",
+        "alert": "Escalation spike",
+        "uid": "aidoc-escalation-spike",
+        "health": "ok"
+      },
+      {
+        "state": "firing",
+        "alert": "Prompt injection attempts",
+        "uid": "aidoc-injection-attempts",
+        "health": "ok"
+      },
+      {
+        "state": "inactive",
+        "alert": "p95 task latency high",
+        "uid": "aidoc-task-latency-p95",
+        "health": "ok"
+      },
+      {
+        "state": "inactive",
+        "alert": "Tool error rate high",
+        "uid": "aidoc-tool-error-rate",
+        "health": "ok"
+      }
+    ]
+  }
+}

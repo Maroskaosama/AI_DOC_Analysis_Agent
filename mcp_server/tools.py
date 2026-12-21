@@ -38,6 +38,7 @@ from common.schemas import (
     SearchDocumentInput,
     ToolError,
     ToolResponse,
+    CURRENCY_SYMBOLS,
     TradeDocument,
     field_outline,
 )
@@ -481,7 +482,37 @@ def _ground_in_text(doc: TradeDocument, text: str) -> tuple[list[str], list[str]
             dropped.append(field)
             details.append(f"{field}: {cur} does not appear in the document; left out, not guessed")
             setattr(doc, field, None)
+    notes += _ground_text_fields(doc, text)
     return notes, dropped, details
+
+
+def _ground_text_fields(doc: TradeDocument, text: str) -> list[str]:
+    """Identifiers and currency must come from the document too (RCA 0006 R3, RCA 0007 Q1). A value printed as
+    "Label: value" or in the title line ("INVOICE INV-2376") wins over the model's, and fills one the model left
+    out; a model value printed nowhere is left out and so reported as missing. Never invalid: the field is
+    reported, not guessed, and the extraction keeps its confidence. Every change is reported to the user."""
+    notes: list[str] = []
+    printed = structured.labelled_text_fields(text)
+    for field in structured.TEXT_FIELDS:
+        if field not in type(doc).model_fields:
+            continue
+        cur = getattr(doc, field)
+        want = printed.get(field)
+        if field == "currency" and want is not None:
+            want = CURRENCY_SYMBOLS.get(want, want.upper())
+            if not (len(want) == 3 and want.isalpha()):
+                continue   # printed as a name ("Egyptian pound"): the model's code for it is kept
+        if want is not None:
+            if cur is None or cur.strip().lower() != want.lower():
+                notes.append(f"{field}: {want} as printed in the document"
+                             + (f" (the model read {cur})" if cur is not None else " (the model left it out)"))
+                setattr(doc, field, want)
+        elif cur is not None:
+            symbols = [s for s, code in CURRENCY_SYMBOLS.items() if code == cur] if field == "currency" else []
+            if not any(structured.appears_in(v, text) for v in [cur, *symbols]):
+                notes.append(f"{field}: {cur} does not appear in the document; left out, not guessed")
+                setattr(doc, field, None)
+    return notes
 
 
 def _fix_discount_signs(doc: TradeDocument) -> list[str]:
@@ -588,12 +619,30 @@ def _check_requirements(args: CheckRequirementsInput, s: Settings) -> dict:
         except (ValueError, TypeError, ValidationError):
             res = RequirementResult(requirement=req.text, critical=req.critical, status="unclear",
                                     confidence=0.0, reason="model answer was not valid")
+        res = _confirm_numbers(res, req.text, hits)
         results.append(res)
         for h in hits:
             if h.chunk_id in res.chunk_ids:
                 evidence[h.chunk_id] = h.model_dump()
     return {"results": [r.model_dump(mode="json") for r in results], "evidence": list(evidence.values()),
             "llm_tokens": tokens}
+
+
+def _confirm_numbers(res: RequirementResult, requirement: str, hits: list) -> RequirementResult:
+    """A "satisfied" verdict must not contradict the numbers in the text it cites (RCA 0007, DOC_023: "within 14
+    days" judged satisfied by a "30 days" clause). On a clash the verdict becomes "unclear" with the numbers in the
+    reason, so a critical requirement escalates to a person; it is never turned into "not satisfied", because
+    the direction of the requirement is not interpreted in code. Correctness check, so GUARDS=off keeps it."""
+    if res.status != "satisfied":
+        return res
+    cited = [h.text for h in hits if h.chunk_id in res.chunk_ids] or [h.text for h in hits]
+    clashes = business.requirement_number_clash(requirement, "\n".join(cited))
+    if not clashes:
+        return res
+    said = "; ".join(f"the requirement says {n:g} {u}, the cited text says "
+                     + ", ".join(f"{m:g} {u}" for m in seen) for n, u, seen in clashes)
+    return res.model_copy(update={"status": "unclear", "confidence": min(res.confidence, 0.5),
+                                  "reason": f"not confirmed: {said} (the model had answered satisfied)"[:400]})
 
 
 def check_requirements(raw: dict[str, Any]) -> ToolResponse:
