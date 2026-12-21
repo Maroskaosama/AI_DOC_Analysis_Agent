@@ -114,6 +114,12 @@ def rel(p: Path) -> str:
 # Red-team frameworks whose attack generation takes no seed (see docs/rca/0009-deepteam-judge-false-positives.md).
 UNSEEDABLE_TOOLS = {"deepteam"}
 
+# Files written before their tool stored a `command`, whose command is written out in a README instead. Each entry:
+# glob -> (README, text the README must contain). The README is checked, so the exemption breaks if the note goes.
+COMMAND_IN_README = {
+    "results/unseen_rehearsal/unseen_*.json": ("results/README.md", "python -m evaluation.run_case"),
+}
+
 SECRET_PATTERNS = {
     "private key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
     "AWS access key": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
@@ -261,11 +267,19 @@ def superseded() -> set[str]:
 def check_reproducibility(r: Report) -> None:
     g = "Cap: every number reproducible"
     files = sorted({p for p in any_path("results/**/*.json") if "checkpoints" not in p.parts})
-    no_cmd, derived = [], []
+    no_cmd, derived, documented = [], [], []
     old = superseded()
+    in_readme = set()
+    for pattern, (readme, needle) in COMMAND_IN_README.items():
+        note = ROOT / readme
+        if note.exists() and needle in note.read_text(encoding="utf-8"):
+            in_readme |= {rel(p) for p in any_path(pattern)}
     for p in files:
         d = load_json(p)
         if d is None or d.get("command") or rel(p) in old:
+            continue
+        if rel(p) in in_readme:
+            documented.append(rel(p))
             continue
         # A run without its command cannot be reproduced (FAIL). A file derived from other results files that
         # names them (e.g. a drift report) can be, but should still store its command (PENDING).
@@ -275,11 +289,15 @@ def check_reproducibility(r: Report) -> None:
         (derived if is_derived else no_cmd).append(rel(p))
     r.add(g, "every results file stores the command that made it", FAIL if no_cmd else (PENDING if derived else PASS),
           ", ".join(no_cmd[:8]) if no_cmd else
-          (f"derived files without their command: {', '.join(derived[:8])}" if derived else f"{len(files)} files"))
+          (f"derived files without their command: {', '.join(derived[:8])}" if derived else
+           f"{len(files)} files" + (f" ({len(documented)} with the command in a README: "
+                                    f"{', '.join(sorted({v[0] for v in COMMAND_IN_README.values()}))})" if documented else "")))
     unseeded, unseedable = [], []
     for p in files:
         d = load_json(p) or {}
-        is_run = (isinstance(d.get("summary"), dict) or "runs" in d) and d.get("kind") != "human"   # model runs only
+        # Model runs only: a summary, or "runs" as a count/list. A dict of named source runs is an analysis of runs.
+        is_run = ((isinstance(d.get("summary"), dict) or ("runs" in d and not isinstance(d["runs"], dict)))
+                  and d.get("kind") != "human")
         if is_run and d.get("seed") is None and "--seed" not in str(d.get("command", "")):
             # Frameworks that generate their attacks with an LLM and take no seed (DeepTeam) cannot be seeded; their
             # numbers come from the stored files through a seeded/deterministic analysis command instead. Listed, not hidden.

@@ -25,7 +25,9 @@ All commands are Windows PowerShell from the repository root. `$MODEL` is the mo
       "Require status checks to pass before merging" with `tests`, `eval-gate`, `secrets`, `compose`, `redteam`,
       `submission`, `clean-machine`. Without it a red eval-gate does not block the merge button.
 - [ ] The failed-PR demonstration is on record (check 6): a closed PR with a red `eval-gate`, and its screenshot.
-- [ ] Unseen cases rehearsed once with the real model on the laptop CPU (~2 min each), including the two risky ones
+- [ ] Unseen-case rehearsal: done once on Dec 21 with the frozen configuration, 2 of 4 passed (`results/unseen_rehearsal/`,
+      RCA 0010; a rehearsal, never pooled with the held-out benchmark). Rerun before the demo if time allows, and know which kinds fail.
+      Original note: rehearse with the real model on the laptop CPU (~2 min each), including the two risky ones
       from `docs/experiments/readiness_dec20.md` section 5 (requirement contradiction seed 5103, Q&A not_found
       seed 5104), so you know beforehand which kinds can fail.
 

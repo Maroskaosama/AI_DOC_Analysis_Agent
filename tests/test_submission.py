@@ -201,3 +201,23 @@ def test_report_shows_rejected_attempts_and_unmet_targets_not_scores(tmp_path, m
     text = results_report.render()
     assert "rejected: 0 of 20 known-wrong answers failed" in text
     assert "kappa 0.0, target 0.6 not met" in text
+
+
+def test_command_documented_in_a_readme_counts_only_while_the_note_exists(tmp_path, monkeypatch):
+    r = _results_dir(tmp_path)
+    (r / "unseen_rehearsal").mkdir()
+    (r / "unseen_rehearsal" / "unseen_U1_x.json").write_text(json.dumps({"model": "ollama/qwen2.5:3b", "case_file": "c.json"}))
+    (r / "analysis_x.json").write_text(json.dumps({"kind": "simulated", "command": "python -m x", "runs": {"a": {}}}))
+    monkeypatch.setattr(vs, "ROOT", tmp_path)
+    monkeypatch.setattr(vs, "RESULTS", r)
+
+    def checks():
+        rep = vs.Report()
+        vs.check_reproducibility(rep)
+        return {c.name.split(" (")[0]: c for c in rep.checks}
+    assert checks()["every results file stores the command that made it"].status == vs.PENDING
+    (r / "README.md").write_text("their command is `python -m evaluation.run_case <case>`\n")
+    c = checks()
+    assert c["every results file stores the command that made it"].status == vs.PASS
+    assert "README" in c["every results file stores the command that made it"].detail
+    assert c["seeded runs"].status == vs.PASS   # a dict of named source runs is an analysis, not a run
