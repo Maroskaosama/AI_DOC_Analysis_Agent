@@ -275,8 +275,8 @@ numbers: `python -m scripts.m7_kappa_analysis` with the r2c sheets.
 **Follow-up study (Dec 22, separate; does not replace the result above).** A stronger judge (Gemma 3 12B) saw the complete document
 text for 80 new DEV questions, under a protocol fixed beforehand. The computed κ is 0.8936 against each of two label files (95%
 interval 0.777 to 0.9745, agreement 95%), but **the label provenance is not confirmed**. Maro states that two people labelled
-separately. The files conflict with that: their times cannot come from clicking through the labelling page, and an AI tool was used
-to make them. The value is shown for transparency, is not claimed as agreement with people, and does not change C9: **not met**.
+separately. The files conflict with that: their times cannot come from clicking through the labelling page, and by an
+earlier account an AI tool made them. The value is shown for transparency, is not claimed as agreement with people, and does not change C9: **not met**.
 Details: `docs/experiments/m7_followup_protocol.md`, section 10.
 
 ### 3.9e Monitoring under simulated traffic (M9, C10)
