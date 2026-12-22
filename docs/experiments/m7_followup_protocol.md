@@ -298,6 +298,21 @@ minutes for 80 items each. `python -m evaluation.judge_followup provenance --dir
 | Files or times written by a program or by hand | The only explanation found that fits both files. |
 | Who or what chose the 160 labels | **Cannot be determined from the files.** People may have labelled elsewhere and had the files built afterwards; the labels may equally come from the answer key or an AI tool. The declarations inside the files do not settle it. |
 
+**The operator's account (Dec 22, not verified).** Two people, raters 1 and 2, made the labels, and an AI tool then created the
+two JSON files. This fits the timestamps. It does not yet say whether the AI only copied their answers or also chose some, and
+no original record has been received. It also means that:
+- the files are not exports of the rater page, so their times, declarations and item hashes were not recorded by the raters;
+- section 5 (one page per rater, exported by the page, no AI tool) was not followed. The declaration that no AI tool was used
+  "to suggest, check or fill any label" cannot stand as written for files an AI tool filled in.
+
+**What would change the finding.** Each person's own answers from before the AI step, and the AI conversation:
+
+| What arrives | What could be claimed | Must be disclosed |
+| --- | --- | --- |
+| Both original records, made before sealing, matching the files on all items, and a conversation showing only copying | κ from the original records, as human labels copied by an AI tool | the AI step, no page export, no reliable times, at most 14 minutes, provenance resting on the team's records |
+| Records that differ from the files | κ from the original records only, after the attention check; every difference listed | the same, and that the sealed files were wrong |
+| No records, records made afterwards, or an AI tool that saw the items and proposed labels | no judge-human κ from these files | this section |
+
 **What this supports.** Gemma's verdicts agree with the answer key at κ 0.8936. Its four errors are all planted "not found"
 answers that it accepted although the value was in the document. That is a check against known answers, not the C9 metric,
 and no claim about agreement with people is made from it.
