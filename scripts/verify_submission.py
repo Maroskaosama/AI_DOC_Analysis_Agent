@@ -329,8 +329,10 @@ EVIDENCE: list[tuple[str, str, str, tuple[str, ...], str]] = [
      "PR #23 + experiments runbook M1-M2"),
     ("C3", "autonomy toggle, confidence badges, failure cards", "file", ("app/main.py",), "main"),
     ("C3", "5+ user tests (protocol)", "file", ("docs/user_study.md",), "PR #18"),
-    ("C3", "5+ user tests (results)", "user-study", ("results/user_study_*.json",),
+    ("C3", "tested with 5+ users (official rubric)", "user-study", ("results/user_study_*.json",),
      "people: experiments runbook M8 (5 testers)"),
+    ("C3", "internal protocol, not in the rubric: SUS from 5+ users", "user-study-sus", ("results/user_study_*.json",),
+     "docs/user_study.md"),
     ("C4", "typed MCP tools, structured errors, timeout, retries", "file", ("mcp_server/tools.py", "agent/mcp_client.py"), "main"),
     ("C5", "planner-executor, step limit, loop guard, token budget", "file", ("agent/graph.py", "agent/planning.py"), "main"),
     ("C6", "recall@k on 30+ queries (offline retrievers)", "file", ("results/recall_at_k.json",), "main"),
@@ -375,9 +377,14 @@ def check_evidence(r: Report) -> None:
             todo = sum(p.read_text(encoding="utf-8").count("TODO") for p in hits)
             r.add(g, item, PASS if hits and not todo else PENDING, f"{todo} TODO markers left" if todo else "", source)
         elif kind == "user-study":
-            n = max([int((load_json(p) or {}).get("n_testers") or (load_json(p) or {}).get("n") or 0)
-                     for p in any_path(*globs)] or [0])
-            r.add(g, item, PASS if n >= 5 else PENDING, f"{n} testers" if n else "", source)
+            # The rubric asks for "tested with 5+ users" and does not name SUS (rule changed openly on Dec 22,
+            # docs/user_study.md). Only testers who did all five tasks count, not every code in a sheet.
+            n = max([len((load_json(p) or {}).get("testers_with_all_tasks") or []) for p in any_path(*globs)] or [0])
+            r.add(g, item, PASS if n >= 5 else PENDING, f"{n} testers did all five tasks" if n else "", source)
+        elif kind == "user-study-sus":
+            # Shown so the gap stays visible: NOT MET is reported and never blocks, because no rubric line needs it.
+            n = max([len((load_json(p) or {}).get("complete_testers") or []) for p in any_path(*globs)] or [0])
+            r.add(g, item, PASS if n >= 5 else NOT_MET, f"SUS from {n} testers" if n else "SUS not collected", source)
         elif kind == "testers":
             rows = 0
             for p in any_path(*globs):
