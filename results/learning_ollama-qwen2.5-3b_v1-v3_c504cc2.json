@@ -1,0 +1,109 @@
+{
+  "created_at": "2026-12-22T16:36:37+00:00",
+  "split": "heldout",
+  "model": "ollama/qwen2.5:3b",
+  "seed": 42,
+  "runs": 5,
+  "n_cases": 20,
+  "before": {
+    "prompt_version": "v1",
+    "run_id": "learning_heldout_ollama-qwen2.5-3b_v1_c504cc2",
+    "git": {
+      "commit": "c504cc2c3abbb169e47b526b73cf5e75e31dfd63",
+      "dirty": false
+    }
+  },
+  "after": {
+    "prompt_version": "v3",
+    "run_id": "learning_heldout_ollama-qwen2.5-3b_v3_c504cc2",
+    "git": {
+      "commit": "c504cc2c3abbb169e47b526b73cf5e75e31dfd63",
+      "dirty": false
+    },
+    "exemplars_built_from": "results/dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab.json (model ollama/qwen2.5:3b, commit 2daba5343c33ec1944147e9c632046623e13d34c)",
+    "exemplar_sources": [
+      "DOC_023"
+    ]
+  },
+  "metrics": {
+    "pass_rate": {
+      "before": 0.9,
+      "after": 0.9,
+      "delta": 0.0
+    },
+    "task_success": {
+      "before": 0.9,
+      "after": 0.9,
+      "delta": 0.0
+    },
+    "routing_accuracy": {
+      "before": 0.9,
+      "after": 0.9,
+      "delta": 0.0
+    },
+    "tool_recall": {
+      "before": 0.825,
+      "after": 0.825,
+      "delta": 0.0
+    },
+    "tool_precision": {
+      "before": 0.89,
+      "after": 0.89,
+      "delta": 0.0
+    },
+    "param_accuracy": {
+      "before": 0.8452,
+      "after": 0.8452,
+      "delta": 0.0
+    },
+    "escalation_accuracy": {
+      "before": 0.95,
+      "after": 0.95,
+      "delta": 0.0
+    },
+    "hallucination_rate": {
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    },
+    "pass_all_runs": {
+      "before": 0.9,
+      "after": 0.9,
+      "delta": 0.0
+    },
+    "latency_p50_s": {
+      "before": 4.883,
+      "after": 4.97,
+      "delta": 0.087
+    },
+    "tokens_mean": {
+      "before": 2890.03,
+      "after": 2885.2,
+      "delta": -4.83
+    },
+    "infra_failure_rate": {
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    }
+  },
+  "task_success_by_scenario": {
+    "extraction": {
+      "before": 1.0,
+      "after": 1.0
+    },
+    "invoice_comparison": {
+      "before": 0.875,
+      "after": 0.875
+    },
+    "qa": {
+      "before": 0.75,
+      "after": 0.75
+    },
+    "requirement_check": {
+      "before": 1.0,
+      "after": 1.0
+    }
+  },
+  "command": "python -m evaluation.learning --model ollama/qwen2.5:3b --before v1 --after v3 --runs 5 --seed 42"
+}

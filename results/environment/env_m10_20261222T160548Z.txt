@@ -1,0 +1,7 @@
+Tue Dec 22 04:05:48 PM UTC 2026
+Tesla T4, 580.82.07
+ollama version is 0.40.25
+Python 3.12.16
+c504cc2c3abbb169e47b526b73cf5e75e31dfd63
+NAME          ID              SIZE      MODIFIED       
+qwen2.5:3b    357c53fb659c    1.9 GB    41 minutes ago    
