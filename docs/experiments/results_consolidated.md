@@ -1,4 +1,4 @@
-# Consolidated results: C1, C2 and C6, with the rubric status (updated Dec 21 2026)
+# Consolidated results: C1, C2 and C6, with the rubric status (updated Dec 22 2026)
 
 Every number here comes from a committed results file and regenerates from the command stored in it. "Pending"
 means the run has not happened; nothing is estimated in its place.
@@ -117,7 +117,7 @@ document title line on every chunk, no vector index (ADR 0004, accepted; impleme
 plan (documents and chunks expire after 7 days, human-approved corrections after 90, every answer cites chunks).
 Details and limitations: `docs/experiments/c6_retrieval.md`.
 
-## Remaining rubric evidence (Dec 21)
+## Remaining rubric evidence (Dec 22)
 
 | Criterion | Evidence in hand | Still needed | Step |
 | --- | --- | --- | --- |
@@ -125,11 +125,11 @@ Details and limitations: `docs/experiments/c6_retrieval.md`.
 | C2 | 2 models on 40 dev cases, ADR 0005 accepted | — | done |
 | C3 | autonomy toggle, confidence badges, failure cards | 5 testers on the app + SUS | M8 (laptop) |
 | C6 | recall@k with real embeddings, fresh check, ADR 0004 accepted | — | done |
-| C7 | exemplars pipeline, v3 from M3 dev failures, v3 vs v1 on dev verified (39/40 vs 37/40; 38/39 vs 37/39 without DOC_023, p = 1.0) | held-out v1 vs v3 | M10 |
+| C7 | exemplars pipeline, v3 from M3 dev failures, v3 vs v1 on dev verified (39/40 vs 37/40; 38/39 vs 37/39 without DOC_023, p = 1.0); held-out before/after: **M10 done (Dec 22, Colab T4, `c504cc2`, seed 42, 20 held-out cases x 5 runs per arm)**: v1 and v3 both 90% task success, 95% escalation accuracy, 0% hallucination (0/15 scored QA runs: HO_017-HO_019; HO_020 routed to verify, unscored and failed), 0% infrastructure failures; same 18/20 cases pass in all 5 runs in both arms (0 discordant, std 0); **v3 did not improve held-out task success** (`results/learning_ollama-qwen2.5-3b_v1-v3_c504cc2.json`) | — | done (no held-out gain) |
 | C8 | real-model ablation (M5): single 96.7% vs multi 55.0% pass, escalation 0.99 vs 0.58, 1.67x LLM calls; ADR 0003 accepted, single agent kept; shared SQLite state; charts `c8_*.svg` | — | done |
-| C9 | 60 cases, held-out split, fuzz/hallucination tests, CI gate; judge samples + verdicts (`docs/experiments/m7_judge_automated.md`); **M7 executed, κ target not met**: round 1 κ 0.00 (degenerate, all-pass sheets), round 2 attempt 1 rejected (0/20 known-wrong failed), **round 2 r2c accepted** (20/20, 19/20 known-wrong failed): judge κ 0.4753 vs A, 0.4490 vs B, 0.4673 vs consensus, A vs B 0.963; the judge fails 17-18 answers the sheets passed and passes none they failed; labellers Maroska and Marcillino worked separately with no AI (confirmed by Maro on Dec 21; no written procedure notes received) (`docs/experiments/m7_judge_kappa.md` 5c) | 5 runs per case on held-out; C9 κ target stays unmet (reported as is) | M10 |
+| C9 | 60 cases, held-out split, fuzz/hallucination tests, CI gate; judge samples + verdicts (`docs/experiments/m7_judge_automated.md`); **M7 executed, κ target not met**: round 1 κ 0.00 (degenerate, all-pass sheets), round 2 attempt 1 rejected (0/20 known-wrong failed), **round 2 r2c accepted** (20/20, 19/20 known-wrong failed): judge κ 0.4753 vs A, 0.4490 vs B, 0.4673 vs consensus, A vs B 0.963; the judge fails 17-18 answers the sheets passed and passes none they failed; labellers Maroska and Marcillino worked separately with no AI (confirmed by Maro on Dec 21; no written procedure notes received) (`docs/experiments/m7_judge_kappa.md` 5c) ; 5 runs per case on held-out: **M10 done (Dec 22, Colab T4, `c504cc2`, seed 42, 20 held-out cases x 5 runs per arm)**: v1 and v3 both 90% task success, 95% escalation accuracy, 0% hallucination (0/15 scored QA runs: HO_017-HO_019; HO_020 routed to verify, unscored and failed), 0% infrastructure failures; same 18/20 cases pass in all 5 runs in both arms (0 discordant, std 0); **v3 did not improve held-out task success** (tool recall 0.825, precision 0.89, parameter accuracy 0.845) | C9 κ target stays unmet (reported as is) | done (κ not met) |
 | C10 | spans, dashboards and alerts as code; **M9 executed (fake model, 1,470 sessions)**: phase 1 + 2 (Dec 20, 2 × 300, drift detected: PSI workflow 0.439, documents 0.537, length 0.398; KS latency/confidence/tokens significant; inherited 600 s timeout, outcomes unaffected); Dec 21 alert runs (870 sessions, short timeouts): tool error, latency, injection and escalation spike alerts all seen **firing** in screenshots (escalation on the retry; the initial 500-session run did not fire), thresholds unchanged; Grafana check 34/40 queries with data (PSI, KS, feedback, LLM errors without data); `docs/experiments/m9_simulation.md` | optional: alert-list screenshot, PSI/KS panels with data | done (limits stated) |
-| C11 | 8 RCAs, versioned prompts v1-v3, shadow (fake model), M4 before/after on dev with drift check (no drift) | held-out v1 vs v3 | M10 |
+| C11 | 10 RCAs, versioned prompts v1-v3, shadow (fake model), M4 before/after on dev with drift check (no drift); held-out v1 vs v3 (M10): no difference | — | done |
 | C12 | MAESTRO, guards, sandbox; real-model red team (M6): custom suite 0/30 → 0/30, DeepTeam 4 runs reported 35-45% with 0 of 30 failing verdicts supported by the answer (RCA 0009); charts `c12_*.svg` | — | done |
 | C13 | approval gate, escalation thresholds, audit log | — | done |
 

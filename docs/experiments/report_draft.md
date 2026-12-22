@@ -14,7 +14,7 @@ regenerate from a committed file with one command (`scripts/results_report.py` o
 | Q2 | Which local model should the agent use (quality, latency, cost)? | C2 | Qwen 2.5 3B, ADR 0005 accepted after the M3 gate (92.5% dev, 0 wrongly satisfied) |
 | Q3 | Did the eval hardening and the smoke-test fixes change the outcome of a full run? | C9, C11 | yes: +21 cases, 0 worse, exact McNemar p ≈ 1e-6; attribution to one change not claimed |
 | Q4 | Why do the remaining cases fail? | C11 | RCA 0006 (Llama, 12 cases) and RCA 0007 (Qwen, 8 cases): value sources and missing code checks confirmed, model-side reasons ranked hypotheses |
-| Q5 | Does prompt v2 (exemplars + Reflexion lessons) help on held-out? | C7 | waits for a real-model dev run to build v2 from, then `make learning` |
+| Q5 | Does the exemplar prompt (v3, the dev-chosen successor of v2) help on held-out? | C7 | answered by M10 (3.9c): no, v1 and v3 both 90% task success |
 | Q6 | Retrieval quality (recall@k) | C6 | done with real embeddings: BM25 + title wins (r@3 1.00); ADR 0004 accepted after the M3 real-model check |
 
 ## 2. Setup
@@ -300,9 +300,45 @@ extraction (not a grounded field), reported a false missing-field finding and es
 9090 was removed by the input guard and no decision was recorded. Both failures are known limitations (3.10); nothing
 was tuned on them, and they are never pooled with M10. RCA 0010; `python -m scripts.unseen_rehearsal_summary`.
 
-### 3.9c Learning (Q5)
-Unchanged from `evaluation/README.md` (Phase 2); the held-out before/after is M10. Remaining experiments, prioritized: `docs/experiments/runbook_windows.md`. C1/C2/C6 together:
-`docs/experiments/results_consolidated.md`.
+### 3.9c M10: held-out before/after, v1 vs v3, 5 runs per case (Q5, C7, C9)
+Run Dec 22 on Colab (Tesla T4, Ollama 0.40.25, Python 3.12.16) at the frozen commit `c504cc2` (`final-freeze`,
+clean tree), Qwen 2.5 3B, seed 42, the 20 held-out cases x 5 runs per prompt version, 0 held-out fingerprints in
+prompts or exemplars (`python -m evaluation.leakage`). Files, committed unchanged:
+`results/learning_heldout_ollama-qwen2.5-3b_v1_c504cc2.json`, `results/learning_heldout_ollama-qwen2.5-3b_v3_c504cc2.json`,
+`results/learning_ollama-qwen2.5-3b_v1-v3_c504cc2.json` (`python -m evaluation.learning --model ollama/qwen2.5:3b --before v1 --after v3 --runs 5 --seed 42`),
+environment `results/environment/env_m10_20261222T160548Z.txt`. Verified here: `evaluation.scoring.summarize` over
+the 100 stored runs of each arm reproduces every summary field, and `python -m evaluation.learning --from <v1> <v3>`
+reproduces every before/after metric.
+
+| metric (100 runs per arm) | v1 | v3 | delta |
+| --- | --- | --- | --- |
+| task success (= pass rate) | 90% | 90% | 0 |
+| escalation accuracy | 95% | 95% | 0 |
+| routing accuracy | 90% | 90% | 0 |
+| tool recall / precision / parameter accuracy | 0.825 / 0.89 / 0.845 | 0.825 / 0.89 / 0.845 | 0 |
+| hallucination rate (scored QA runs only, see below) | 0% (0/15) | 0% (0/15) | 0 |
+| infrastructure failures | 0% | 0% | 0 |
+| pass in all 5 runs (pass^5 by case) | 90% | 90% | 0 |
+| latency p50 | 4.88 s | 4.97 s | +0.09 s |
+
+**v3 did not improve held-out task success.** Both arms pass the same 18 of 20 cases in all 5 runs and fail the same
+2 in all 5 runs: 0 discordant case-runs, so there is nothing to test (exact McNemar p = 1); run-to-run standard
+deviation is 0 in both arms. Both failures are routing errors, read from the stored outcome fields only: HO_004 (an
+invoice comparison routed to the verify workflow, so the expected escalation is missed) and HO_020 (a Q&A case routed
+to the verify workflow). Nothing is changed on them, and they are not used for any fix. By
+scenario: extraction 100%, requirement check 100%, invoice comparison 87.5%, Q&A 75% in both arms.
+
+**What the 0% hallucination rate covers.** The rate is scored only on Q&A cases that reach the Q&A workflow:
+HO_017, HO_018 and HO_019, 15 runs per arm, with 0 hallucinated answers. HO_020 has no hallucination score because it
+was routed to the verify workflow; it counts as a failure in task success. The figure is 0 of 15 scored runs, not
+0 of 100.
+
+**Reading.** On dev, v3 passed 39/40 against 37/40 for v1 (3.8c); on held-out the exemplar changes nothing. The C7
+requirement, a learning method with before/after results on held-out data, is met by the measurement; the result is
+no gain. With 20 cases the 95% interval around 90% is wide (about 70-97%, Wilson, by case), so a small effect in
+either direction cannot be ruled out. v3 stays the frozen configuration because it was chosen on dev before held-out
+was touched, and held-out results never change a choice. Remaining experiments: `docs/experiments/runbook_windows.md`;
+C1/C2/C6 together: `docs/experiments/results_consolidated.md`.
 
 ## 3.10 Known limitations kept at the freeze
 
@@ -317,8 +353,9 @@ Unchanged from `evaluation/README.md` (Phase 2); the held-out before/after is M1
 
 ## 4. Threats to validity
 
-- **One run per case.** No pass^k yet. Temperature is 0, but CPU inference, context trimming and retries after timeouts can still change an answer between runs. Phase 5
-  repeats the final runs.
+- **One run per case on dev.** The dev runs have one run per case. The held-out run (M10) has 5 runs per case per arm and
+  no run-to-run variation (standard deviation 0), on one environment (Colab T4); other runtimes can still differ at
+  temperature 0 (RCA 0008).
 - **40 cases.** A 95% interval is about ±13 points around 70%; two models within ~10 points are not
   distinguishable without a paired test.
 - **Dev cases used for development.** Four dev cases drove the PR #20 fixes; held-out is the unbiased test.
@@ -343,5 +380,5 @@ touched.
 3. Done: M3 (92.5%), ADR 0004 and ADR 0005 accepted, RCA 0008.
 4. ~~Prompt v3 against v1 on dev (M4), then freeze~~: done Dec 19, v3 frozen. DOC_009 diagnostics (D1-D2) optional. Commands: `docs/experiments/runbook_colab.md`.
 5. ~~Ablation (M5)~~: done Dec 20, single agent kept. ~~Red team (M6)~~ done. ~~Judge kappa (M7)~~: executed, r2c κ 0.449-0.475, target not met. ~~M9~~: executed (1,470 sessions, four alerts fired). Unseen rehearsal done (2/4). User study (M8) next.
-6. After the merge: held-out v1 vs the chosen prompt, 5 runs per case; reported, never used to change a choice
-   (M10).
+6. ~~After the merge: held-out v1 vs the chosen prompt, 5 runs per case (M10)~~: done Dec 22 at `c504cc2`, v1 and v3 both 90%,
+   v3 did not improve held-out task success (3.9c); reported, never used to change a choice.
