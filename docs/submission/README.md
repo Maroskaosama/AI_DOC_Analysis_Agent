@@ -2,6 +2,7 @@
 
 | Document | What it is for |
 |---|---|
+| [`rubric_audit.md`](rubric_audit.md) | Audit of C1-C13, must-haves and caps: status, estimated marks, limitations, remaining work |
 | [`rubric_evidence.md`](rubric_evidence.md) | Every rubric line, must-have, cap and live check mapped to its evidence and status |
 | [`runbook_windows.md`](runbook_windows.md) | Rubric line to experiment step (the one experiments runbook is `docs/experiments/runbook_windows.md`, PR #23), and the Phase 5 checks around the merge |
 | [`demo_checklist.md`](demo_checklist.md) | The 15-minute demo with the five live checks, preparation and fallbacks |
@@ -26,14 +27,14 @@
 CI runs `verify_submission` (job `submission`) and the fake-model clean-machine check (job `clean-machine`) on
 every pull request.
 
-## Status (updated December 19, afternoon)
+## Status (updated December 22)
 
-**Done and verifiable now (on `main` plus this PR):** one-command compose with healthchecks, the committed
+**Done and verifiable now (on `main`):** one-command compose with healthchecks, the committed
 60-case eval set (33% edge/adversarial, held-out split), leakage check, fake-model CI gate, tool, guard,
 hallucination, fuzz and isolation tests, approval gate and audit log, the submission tooling above, and the
 security verification steps.
 
-**Built in other PRs, waiting for Maro's merge:** observability, dashboards, alerts, simulator, PII redaction,
+**Also merged:** observability, dashboards, alerts, simulator, PII redaction,
 LLM judge, multi-agent ablation (PR #18); threat model, guards, red-team suite, RCAs, drift and shadow reports,
 feedback collection (Phase 4 PR #22).
 

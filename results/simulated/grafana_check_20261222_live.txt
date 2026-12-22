@@ -1,0 +1,58 @@
+
+AI Doc / Experiments (drift, shadow)
+  data     PSI by request feature (> 0.2 = drift) [A]
+  data     KS statistic (latency, confidence, tokens) [A]
+  data     Shadow: primary pass rate [A]
+  data     Shadow: shadow pass rate [A]
+  data     Shadow outcomes (primary x shadow) [A]
+  data     Online checker pass rate by fault (simulator) [A]
+  NO DATA  User feedback: thumbs-up share by workflow [A]
+  NO DATA  User feedback per hour [A]
+  data     Task confidence p50 by source [A]
+
+AI Doc / LLM cost and latency
+  data     Tokens per minute by model and direction [A]
+  data     Tokens per task p50 / p95 by model [A]
+  data     Tokens per task p50 / p95 by model [B]
+  data     LLM latency p95 by purpose [A]
+  data     LLM calls per minute by purpose [A]
+  NO DATA  LLM errors per minute [A]
+  NO DATA  LLM failures by kind (recovered by retry or not) [A]
+  data     Cost (USD, range) [A]
+
+AI Doc / Overview
+  data     Tasks (range) [A]
+  data     Task error rate (5m) [A]
+  data     Escalation rate (5m) [A]
+  data     p95 task latency (5m) [A]
+  data     Online task success (simulator, 15m) [A]
+  data     Tokens per task p50 (15m) [A]
+  data     Tasks per minute by workflow [A]
+  data     Tasks per minute by status [A]
+  data     Task latency p50 / p95 / p99 [A]
+  data     Task latency p50 / p95 / p99 [B]
+  data     Task latency p50 / p95 / p99 [C]
+  data     Traffic by source [A]
+
+AI Doc / Security and escalations
+  data     Escalations per minute by reason [A]
+  data     Escalation rate vs 1h baseline [A]
+  NO DATA  Escalation rate vs 1h baseline [B]
+  data     Guard trips per minute by guard [A]
+  data     Prompt-injection text seen (5m increase) [A]
+
+AI Doc / Tools
+  data     Tool runs per minute by tool (MCP server) [A]
+  data     Tool error rate by tool (5m) [A]
+  data     Tool errors by code [A]
+  data     Agent-side retries per minute [A]
+  data     Tool latency p95 by tool [A]
+  data     Failed after retries (agent side) [A]
+
+panels without data: 5 (expected for alerts/faults that have not happened yet)
+
+Alerts
+  inactive  Escalation spike (aidoc-escalation-spike, health ok)
+  firing    Prompt injection attempts (aidoc-injection-attempts, health ok)
+  inactive  p95 task latency high (aidoc-task-latency-p95, health ok)
+  inactive  Tool error rate high (aidoc-tool-error-rate, health ok)
