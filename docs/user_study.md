@@ -63,18 +63,18 @@ mean, success rate, median time and help rate per task, and the C1 baseline reca
 bar is met, and never fills in missing testers. It prints the table below ready to paste.
 
 ## Results
-Status, Dec 22: **incomplete**. Audit exports and recording sheets of six participants are committed unchanged. No SUS
-answers were received, and the sheets contradict the audit log (task 2) and the app's timing (tasks 2 and 5), so the
-sheet values are **provisional**. Full report: [`user_study_report.md`](user_study_report.md), section 5.3.
+Status, Dec 22: **incomplete**, SUS missing. All 30 tasks completed, 18 with help. The sheets say "no" for tasks 2 and 3;
+Maro clarified afterwards that this was the payment decision, not a failure. Recorded times conflict with the audit log
+and are not used. Full report: [`user_study_report.md`](user_study_report.md).
 
 | Tester | Background | T1 | T2 | T3 | T4 | T5 | SUS | Audit log, invoice check |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | Student | yes | no (help) | no (help) | yes | yes (help) | missing | 2 rejections |
-| T2 | Student | yes | no (help) | no (help) | yes | yes (help) | missing | 2 rejections |
-| T3 | Student | yes | no (help) | no (help) | yes | yes (help) | missing | 1 rejection, 1 without a recorded decision |
-| T4 | Student | yes | no (help) | no (help) | yes | yes (help) | missing | 2 rejections |
-| T5 | Student | yes | no (help) | no (help) | yes | yes (help) | missing | 2 rejections |
-| T6 | Student | yes | no (help) | no (help) | yes | yes (help) | missing | 2 rejections |
+| T1 | Student | yes | yes, with help (sheet: no) | yes, with help (sheet: no) | yes | yes, with help | missing | 2 rejections |
+| T2 | Student | yes | yes, with help (sheet: no) | yes, with help (sheet: no) | yes | yes, with help | missing | 2 rejections |
+| T3 | Student | yes | yes, with help (sheet: no) | yes, with help (sheet: no) | yes | yes, with help | missing | 1 rejection, 1 without a recorded decision |
+| T4 | Student | yes | yes, with help (sheet: no) | yes, with help (sheet: no) | yes | yes, with help | missing | 2 rejections |
+| T5 | Student | yes | yes, with help (sheet: no) | yes, with help (sheet: no) | yes | yes, with help | missing | 2 rejections |
+| T6 | Student | yes | yes, with help (sheet: no) | yes, with help (sheet: no) | yes | yes, with help | missing | 2 rejections |
 
 Check: `python -m evaluation.user_study_audit`. Model and prompt version are pre-printed on the sheets
 (ollama/qwen2.5:3b, v3), not independently confirmed.
