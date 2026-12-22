@@ -392,9 +392,40 @@ def read_sheet(path: Path, items: dict[str, dict]) -> dict:
     problems += [f"{k}: label must be pass or fail" for k, v in labels.items() if v.get("label") not in ("pass", "fail")]
     problems += [f"{k}: item text differs from the judge's" for k, v in labels.items()
                  if k in items and v.get("sha") != items[k]["item_sha256"]]
+    problems += timing(d)["problems"]
     if problems:
         raise SystemExit(f"{path}: " + "; ".join(problems[:6]))
     return d
+
+
+MIN_LABELLING_MINUTES = 10   # fixed Dec 22, after the first two sheets and before any new one (protocol, section 10)
+
+
+def timing(sheet: dict) -> dict:
+    """What the label times show. The rater page writes one UTC time per click, starts the clock at the first click
+    and stamps the export when the file is saved, so a sheet it produced from real clicks has none of `problems`."""
+    when = lambda t: datetime.fromisoformat(t.replace("Z", "+00:00"))  # noqa: E731
+    try:
+        times = sorted(when(v["at"]) for v in sheet["labels"].values())
+        start, end = when(sheet["started_at"]), when(sheet["exported_at"])
+    except (KeyError, AttributeError, TypeError, ValueError):
+        return {"problems": ["a start, label or export time is missing or unreadable"]}
+    gaps = Counter((b - a).total_seconds() for a, b in zip(times, times[1:]))
+    minutes = (times[-1] - times[0]).total_seconds() / 60
+    same_gap = gaps.most_common(1)[0][1] / sum(gaps.values()) if gaps else 0
+    problems = []
+    if len(set(times)) < 0.95 * len(times):
+        problems.append(f"only {len(set(times))} different times for {len(times)} labels")
+    if same_gap > 0.5:
+        problems.append(f"{same_gap:.0%} of the labels are exactly {gaps.most_common(1)[0][0]:g} s apart")
+    if sum(t.microsecond == 0 for t in times) > 0.5 * len(times):
+        problems.append("the times are whole seconds; the page records milliseconds")
+    if minutes < MIN_LABELLING_MINUTES:
+        problems.append(f"all labels within {minutes:.1f} minutes (at least {MIN_LABELLING_MINUTES} needed)")
+    if start > times[0] or end <= times[-1]:
+        problems.append("the start or export time does not fit the label times")
+    return {"first_label": times[0].isoformat(), "last_label": times[-1].isoformat(), "different_times": len(set(times)),
+            "minutes": round(minutes, 2), "problems": problems}
 
 
 def acceptance(labels: dict[str, str], key: dict[str, dict]) -> dict:
@@ -437,6 +468,19 @@ def cmd_seal(a: argparse.Namespace) -> None:
                                              "items_sha256": _sha((a.dir / "items.json").read_text(encoding="utf-8")),
                                              "sheets": entries}))
     print("labels sealed; the judge may run now")
+
+
+def cmd_provenance(a: argparse.Namespace) -> None:
+    """Report how the label files of a run folder were timed. Reads only; prints no item, label or key content."""
+    made = _load(a.dir / "items.json")["created_at"]
+    print(f"items created {made}")
+    if (a.dir / "sealed.json").exists():
+        print(f"labels sealed {_load(a.dir / 'sealed.json')['sealed_at']}")
+    for path in sorted(a.dir.glob("labels_rater_*.json")):
+        d = _load(path)
+        print(f"{path.name} sha256 {_sha(path.read_bytes())}\n  started {d.get('started_at')} exported {d.get('exported_at')}")
+        for k, v in timing(d).items():
+            print(f"  {k}: {v}")
 
 
 def load_sealed(folder: Path) -> tuple[dict, list[dict], dict, dict[str, dict[str, str]]]:
@@ -659,13 +703,13 @@ def cmd_diagnose(a: argparse.Namespace) -> None:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    run = {"diagnose": cmd_diagnose, "sample": cmd_sample, "seal": cmd_seal, "judge": cmd_judge, "analyse": cmd_analyse}
+    run = {"diagnose": cmd_diagnose, "sample": cmd_sample, "seal": cmd_seal, "provenance": cmd_provenance, "judge": cmd_judge, "analyse": cmd_analyse}
     for name in run:
         s = sub.add_parser(name)
         if name in ("diagnose", "analyse"):
             s.add_argument("--out", type=Path)
         if name != "diagnose":
-            s.add_argument("--dir", type=Path, required=name in ("sample", "seal", "judge"), default=HOME / "run")
+            s.add_argument("--dir", type=Path, required=name in ("sample", "seal", "judge", "provenance"), default=HOME / "run")
         if name in ("sample", "judge"):
             s.add_argument("--fake", action="store_true", help="offline pipeline check, never a result")
         if name == "seal":

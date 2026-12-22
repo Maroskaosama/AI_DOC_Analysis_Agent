@@ -246,7 +246,7 @@ round would mean a third rubric tuned on the same failure classes, so the result
 judge model) and is named as future work only.
 
 *Added Dec 22:* that future work is a separate study with its own protocol, `docs/experiments/m7_followup_protocol.md`
-(not run yet). It changes nothing above.
+(run Dec 22, no valid human labels, so no κ). It changes nothing above.
 
 ## 6. Limitations
 

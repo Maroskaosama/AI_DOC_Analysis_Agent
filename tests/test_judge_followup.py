@@ -1,6 +1,8 @@
 """M7 follow-up study: fixed plan, no overlap, same information for judge and raters, sealed labels, metrics."""
 import json
+import random
 import re
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -25,13 +27,18 @@ def items(plan):
 
 def sheet(items, plan, rater="1", name="R1", flip=(), **over):
     by_id = {q["id"]: q for q in plan}
-    labels = {}
-    for i in items:
+    labels, start = {}, datetime(2026, 12, 23, 9, 0, 0, 123000, tzinfo=timezone.utc)
+    rng, at = random.Random(1), [start]
+    for _ in items:
+        at.append(at[-1] + timedelta(milliseconds=rng.randint(9_000, 60_000)))
+    stamp = [t.isoformat(timespec="milliseconds").replace("+00:00", "Z") for t in at]
+    for n, i in enumerate(items):
         lab = F.expected_label(by_id[i["id"]], i)
         if i["id"] in flip:
             lab = "pass" if lab == "fail" else "fail"
-        labels[i["id"]] = {"label": lab, "sha": i["item_sha256"], "note": ""}
+        labels[i["id"]] = {"label": lab, "sha": i["item_sha256"], "note": "", "at": stamp[n]}
     return {"rater": rater, "name": name, "protocol_sha256": F.protocol_sha(), "labels": labels,
+            "started_at": stamp[0], "exported_at": stamp[-1],
             "declarations": {k: True for k in F.DECLARATIONS}, **over}
 
 
@@ -173,3 +180,20 @@ def test_colab_notebook_uses_the_fixed_protocol():
     p = F.protocol()
     assert F.protocol_sha() in cells[0] and p["runtime_freeze_commit"] in cells[0]
     assert all(p[k]["model"].removeprefix("ollama/") in cells[0] for k in ("agent", "judge"))
+
+
+def test_label_times_must_look_like_clicks(run_dir, plan, items):
+    good = sheet(items, plan)
+    assert F.timing(good)["problems"] == []
+    same = sheet(items, plan)
+    for v in same["labels"].values():
+        v["at"] = same["started_at"]
+    every_second = sheet(items, plan)
+    for n, v in enumerate(every_second["labels"].values()):
+        v["at"] = f"2026-12-23T09:{n // 60:02d}:{n % 60:02d}.000Z"
+    assert "only 1 different times" in F.timing(same)["problems"][0]
+    assert any("exactly 1 s apart" in p for p in F.timing(every_second)["problems"])
+    del good["labels"]["F001"]["at"]
+    assert "missing" in F.timing(good)["problems"][0]
+    with pytest.raises(SystemExit, match="different times"):
+        seal(run_dir, put(run_dir, "a.json", sheet(items, plan, "2", "R2")), put(run_dir, "b.json", same))

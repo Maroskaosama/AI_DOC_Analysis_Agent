@@ -1,7 +1,8 @@
 # M7 follow-up study: does a stronger judge with complete evidence agree with people? (C9)
 
-Status (Dec 22): **protocol and tools fixed; not run.** No agent answer, human label or judge verdict exists yet, and
-no candidate judge was tried on any item.
+Status (Dec 22): **run once; no valid human labels, so there is no judge-human κ.** The sample, the frozen agent's answers
+and Gemma's 80 verdicts are sound. The two label files do not show people labelling (section 10), so the 0.8936 they give
+is **not** reported as agreement with people and C9 is not marked as met. The M7 result stands: 0.4753 / 0.4490, not met.
 
 ## 1. What this is, and what it is not
 
@@ -251,3 +252,66 @@ Send the whole folder unchanged. It is committed as `evaluation/judge/followup/r
   short synthetic documents, not judging open answers.
 - **Production citations stay cut at 300 characters.** The study gives the judge more than the app shows.
 - **One judge run** at temperature 0; different hardware can change a few verdicts.
+
+## 10. Run of Dec 22: what was verified and why there is no κ
+
+**Evidence.** `M7_followup_evidence.zip`, sha256 `6f8cb82b8656a3ac3b0480084c37a5d2f245695a2e55b4b1926af4789dbc9a3a`, 16 files,
+kept unchanged in the project files, outside this repository. It holds the answer key, and new people may still label these
+items, so it is not committed for now.
+
+**Verified**
+
+| Check | Result |
+| --- | --- |
+| Questions, classes and planted answers against the fixed seed | identical |
+| The 80 items rebuilt from the agent's stored answers | identical |
+| Agent code, protocol and rubric | commit `5564895`, clean; frozen runtime; fingerprint `e82a7eda0a72` |
+| Models | Qwen `357c53fb659c` (the frozen build), Gemma `b92b218582c5`, both fully on a Tesla T4 |
+| Judge verdicts | 80 of 80, no invalid output, run once |
+| Reported analysis | regenerates exactly; a second calculation without project code also gives 0.8936, agreement 95%, 4 false positives, 0 false negatives, interval about [0.78, 0.98] |
+
+**The label files.** Items were created at 22:11:03 UTC and labels sealed at 22:25:26 UTC, so both people had at most 14
+minutes for 80 items each. `python -m evaluation.judge_followup provenance --dir <unzipped evidence>` prints:
+
+| | Rater 1 | Rater 2 |
+| --- | --- | --- |
+| Label times | 80, each exactly 1 s after the last, all on whole seconds | all 80 in the same millisecond |
+| Start and export | 00:20:00.000 and 00:25:00.000 on Dec 23, marked UTC | the same millisecond as the labels |
+| Labels against the answer key | 80 of 80 | 80 of 80 |
+| Notes | none | none |
+
+**Could the rater page have made them?** The original pages were run in a browser, 80 labels each time:
+
+| How the page was used | Different label times | Whole seconds | Export after last label |
+| --- | ---: | ---: | ---: |
+| Mouse clicks as fast as possible, computer set to UTC | 80 | 0 | 152 ms |
+| The same, computer set to Cairo time | 80 | 0 | 132 ms |
+| Key P as fast as possible | 79 | 0 | 175 ms |
+| A script pressing the button (5 runs) | 3 to 5 | 0 | 148 to 157 ms |
+| *Rater 1 file* | *80* | *80* | *220,000 ms* |
+| *Rater 2 file* | *1* | *0* | *0 ms* |
+
+| Explanation | Finding |
+| --- | --- |
+| A fault of the rater page | Ruled out for the unchanged page. It takes a new time in milliseconds for each click. It also always starts the clock at the first label and writes the declarations in one fixed order; the rater 1 file does neither. |
+| Time zone | Does not explain the patterns. 00:20 to 00:25 is 22:20 to 22:25 in UTC if it is Cairo time, which would fit before sealing, so local time marked as UTC can explain the two-hour offset. It cannot explain one-second steps or one shared millisecond. The page writes UTC in any time zone. |
+| Files or times written by a program or by hand | The only explanation found that fits both files. |
+| Who or what chose the 160 labels | **Cannot be determined from the files.** People may have labelled elsewhere and had the files built afterwards; the labels may equally come from the answer key or an AI tool. The declarations inside the files do not settle it. |
+
+**What this supports.** Gemma's verdicts agree with the answer key at κ 0.8936. Its four errors are all planted "not found"
+answers that it accepted although the value was in the document. That is a check against known answers, not the C9 metric,
+and no claim about agreement with people is made from it.
+
+**Gap in the tool.** `seal` checked the declarations, the item text and the attention check, but not the times. Added after this
+run and before any new label exists: a sheet is refused if fewer than 95% of its times differ, if more than half of the gaps
+are equal, if more than half of the times are whole seconds, if all labels fall within 10 minutes, or if start and export do
+not fit. `protocol.json`, `rubric.md`, the sample and the verdicts are unchanged. The Colab notebook is pinned to the tools before this
+change, so any new sheet is checked with the current code.
+
+**If two new people label the same 80 items** (open decision), the verdicts stay as they are and the report must say that:
+- the first two label files were set aside because of their origin, not because of their κ;
+- labels came after the judge had run and its result was known to the operator, against section 5;
+- two raters were replaced, while section 5 allows one;
+- the raters had not seen the results, the evidence or the key, and were not involved in making the first files.
+
+Otherwise the study is reported with the last row of section 8: no valid κ.
