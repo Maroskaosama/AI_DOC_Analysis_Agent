@@ -305,6 +305,19 @@ original records; they have not been received, so nothing has been compared yet.
 - section 5 (one page per rater, exported by the page, no AI tool) was not followed. The declaration that no AI tool was used
   "to suggest, check or fill any label" cannot stand as written for files an AI tool filled in.
 
+**First record received: one screenshot of an AI reply** (sha256 `c65bb7f1755f8824...`, kept with the evidence). It is not a rater's
+prompt. What it shows:
+- a summary "Pass: 48, Fail: 32" and a table headed "Labels (ready for the form)" with id, label and a short reason;
+- 9 of the 80 rows are visible. They follow the item order of rater 2's page, and all 9 labels match the rater 2 file;
+- the reasons compare the answer with the reference or the document, down to the two amounts in one case.
+
+An AI reply that gives a reason per item looks like the AI judging the items, not copying finished labels. It does not prove it,
+because the prompt above it is not shown and a person could have typed those reasons. Nothing has been received for rater 1.
+The operator also states that the raters worked separately and had no answer key; both are recorded as statements. Having no key
+does not settle the question, because the page shows the reference value and the document, which is enough for an AI to label.
+
+**Finding for now: the third row below applies.** The files are not used as human labels.
+
 **What would change the finding.** Each person's own answers from before the AI step, and the AI conversation:
 
 | What arrives | What could be claimed | Must be disclosed |
