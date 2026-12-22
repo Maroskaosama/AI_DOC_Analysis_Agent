@@ -62,17 +62,27 @@ mean, success rate, median time and help rate per task, and the C1 baseline reca
 (codes T1, T2, ... only), e-mails or phone numbers in quotes and out-of-range values, says whether the 5-tester
 bar is met, and never fills in missing testers. It prints the table below ready to paste.
 
-## Results (fill in)
-| Tester | Background | T1 | T2 | T3 | T4 | T5 | SUS | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | | | | | | | | |
-| T2 | | | | | | | | |
-| T3 | | | | | | | | |
-| T4 | | | | | | | | |
-| T5 | | | | | | | | |
-| **Mean** | | | | | | | | |
+## Results
+**Official C3 rubric line "tested with 5+ users": met** with six participants. **Internal protocol: incomplete** (SUS not
+collected, times unreliable). 30 of 30 tasks completed: 12 independently (40%), 18 with help (60%); 80% under the
+facilitator script's criteria. The sheets say "no" for tasks 2 and 3; Maro clarified afterwards that this was the payment
+decision, not a failure. Full report: [`user_study_report.md`](user_study_report.md); scores: `results/user_study_20261222T213353Z.json`.
 
-Model: ollama/qwen2.5:3b  Prompt version: v3  Date: ____
+**Acceptance rule changed on Dec 22, after the sessions:** C3 is judged on the official rubric line, which does not
+name SUS (Maro's decision), not on this protocol. The submission check needs five testers with all five tasks and lists the missing SUS
+separately as NOT MET. The task success criteria above are unchanged.
+
+| Tester | Background | T1 | T2 | T3 | T4 | T5 | SUS | Audit log, invoice check |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | Student | yes | yes, with help (sheet: no) | yes, with help (sheet: no) | yes | yes, with help | not collected | 2 rejections |
+| T2 | Student | yes | yes, with help (sheet: no) | yes, with help (sheet: no) | yes | yes, with help | not collected | 2 rejections |
+| T3 | Student | yes | yes, with help (sheet: no) | yes, with help (sheet: no) | yes | yes, with help | not collected | 1 rejection, 1 without a recorded decision |
+| T4 | Student | yes | yes, with help (sheet: no) | yes, with help (sheet: no) | yes | yes, with help | not collected | 2 rejections |
+| T5 | Student | yes | yes, with help (sheet: no) | yes, with help (sheet: no) | yes | yes, with help | not collected | 2 rejections |
+| T6 | Student | yes | yes, with help (sheet: no) | yes, with help (sheet: no) | yes | yes, with help | not collected | 2 rejections |
+
+Check: `python -m evaluation.user_study_audit`. Model and prompt version are pre-printed on the sheets
+(ollama/qwen2.5:3b, v3), not independently confirmed.
 
 Turn the three most common problems into issues (and, where they come from real traces, into C11 root-cause
 analyses).
