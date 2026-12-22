@@ -64,9 +64,9 @@ code, and that each decision follows an escalation of the same check.
 
 **Recording sheets.** The six PDFs are stored unchanged in
 [`evaluation/user_study/recording_sheets/`](../evaluation/user_study/recording_sheets/) and copied cell by cell into
-`evaluation/user_study/sessions.csv`. One reading was needed: T4 task 4 is written "6..67" and copied as 6.67. The
-files were last edited between 21:07 and 21:18 UTC, after the last session (20:53 UTC). Whether they were typed
-from notes made during the sessions is not recorded.
+`evaluation/user_study/sessions.csv`. One reading was needed: T4 task 4 is written "6..67" and copied as 6.67, confirmed by Maro on Dec 22. The
+files were last edited between 21:07 and 21:18 UTC, after the last session (20:53 UTC). Maro confirmed on Dec 22 that
+they were typed from notes made during the sessions, and that the seconds were taken with a stopwatch.
 
 **Ethics.** The kit provides an information sheet and consent form, and files use codes only. The exports and the
 sheets contain no names, signatures or contact details. Whether all six consent forms were signed is not confirmed here [missing].
@@ -143,7 +143,9 @@ sheets. The usual reference points (68 average, 80+ good) are not applied.
 | Identical pattern | Success and help are the same for all six participants on every task. |
 | Start times | 8:00 to 10:30, every 30 minutes. Read as evening local time (UTC+2), T1-T4 and T6 fit the log. T5 is logged from 20:43 UTC, 13 minutes after T6's recorded start. |
 
-**Consequence.** The recorded times are not reported as completion times: what was timed is unknown. The success rates
+**Consequence.** The recorded times are not reported as completion times. They were taken with a stopwatch
+(confirmed by Maro on Dec 22), but that does not explain the conflicts above, so the start and stop points remain
+unclear. The success rates
 stay provisional until the facilitator confirms what "yes" and "no" stood for. The values were not changed. No
 `results/user_study_*.json` is committed yet, because results files are append-only and these scores may change.
 
@@ -198,11 +200,10 @@ users" stays **pending** in the submission check until at least five participant
 ## 9. What is needed to finish
 
 1. What the success column means for tasks 2 and 3: did participants fail, or was "no" the answer to the question?
-2. What the seconds measure: a stopwatch, the "Time taken" shown by the app, or something else?
-3. Whether the sheets were typed from notes made during the sessions, and that T4 task 4 is 6.67 s.
-4. The ten SUS answers per participant, and the two open answers.
-5. The model and prompt version really used, and what changed before T4 and before T5.
-6. Whether T3 decided on the second escalation, and confirmation that consent forms were signed (keep the forms
+2. When the stopwatch was started and stopped, if anyone remembers. If not, the times stay unusable.
+3. The ten SUS answers per participant, and the two open answers.
+4. The model and prompt version really used, and what changed before T4 and before T5.
+5. Whether T3 decided on the second escalation, and confirmation that consent forms were signed (keep the forms
    themselves out of the repository).
 
 If a value was not written down during the session, it stays blank and is reported as missing. Times cannot be
