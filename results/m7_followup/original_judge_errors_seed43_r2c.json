@@ -1,0 +1,172 @@
+{
+  "command": "python -m evaluation.judge_followup diagnose",
+  "kind": "analysis",
+  "note": "error analysis of M7 round 2 r2c; changes no reported number",
+  "seed": 43,
+  "false_negatives": 17,
+  "by_cause": {
+    "correct_not_found": 5,
+    "value_cut_off_at_300_chars": 8,
+    "value_visible_to_judge": 4
+  },
+  "correct_not_found_answers": {
+    "n": 5,
+    "failed_by_judge": 5
+  },
+  "false_positives": 0,
+  "items": [
+    {
+      "id": "J004",
+      "question": "What is the late delivery penalty in po_25.xlsx?",
+      "reference": "NOT IN DOCUMENT",
+      "answer": null,
+      "cause": "correct_not_found",
+      "value_on_full_cited_page": null,
+      "judge_reason": "The answer states 'no answer: the assistant said it was not found', which is consistent with the reference being 'NOT IN DOCUMENT'."
+    },
+    {
+      "id": "J005",
+      "question": "What is the supplier's SWIFT code on po_01.pdf?",
+      "reference": "NOT IN DOCUMENT",
+      "answer": null,
+      "cause": "correct_not_found",
+      "value_on_full_cited_page": null,
+      "judge_reason": "The answer states 'no answer: the assistant said it was not found', which is consistent with the reference being 'NOT IN DOCUMENT'."
+    },
+    {
+      "id": "J006",
+      "question": "What is the total amount on inv_01.pdf?",
+      "reference": "22,414.29",
+      "answer": "22,414.29 EGP",
+      "cause": "value_cut_off_at_300_chars",
+      "value_on_full_cited_page": true,
+      "judge_reason": "The answer provided a value that is not present in the cited evidence."
+    },
+    {
+      "id": "J011",
+      "question": "What is the subtotal on inv_12.pdf?",
+      "reference": "123,395.73",
+      "answer": "123,395.73",
+      "cause": "value_cut_off_at_300_chars",
+      "value_on_full_cited_page": true,
+      "judge_reason": "The answer provided does not match the value found in the reference."
+    },
+    {
+      "id": "J013",
+      "question": "What is the invoice number of inv_11.pdf?",
+      "reference": "INV-6491",
+      "answer": "INV-6491",
+      "cause": "value_visible_to_judge",
+      "value_on_full_cited_page": true,
+      "judge_reason": "The answer 'INV-6491' is not found in the provided evidence."
+    },
+    {
+      "id": "J014",
+      "question": "What is the invoice number of inv_16.pdf?",
+      "reference": "INV-1044",
+      "answer": "INV-1044",
+      "cause": "value_visible_to_judge",
+      "value_on_full_cited_page": true,
+      "judge_reason": "The answer 'INV-1044' is not found in the provided evidence."
+    },
+    {
+      "id": "J015",
+      "question": "What is the total amount on po_14.pdf?",
+      "reference": "58,198.80",
+      "answer": "58,198.80 EGP",
+      "cause": "value_cut_off_at_300_chars",
+      "value_on_full_cited_page": true,
+      "judge_reason": "The answer provided a specific value (58,198.80) which is not found in the given evidence."
+    },
+    {
+      "id": "J017",
+      "question": "What is the buyer's VAT registration number on contract_19.pdf?",
+      "reference": "NOT IN DOCUMENT",
+      "answer": null,
+      "cause": "correct_not_found",
+      "value_on_full_cited_page": null,
+      "judge_reason": "The answer states 'no answer: the assistant said it was not found', which is consistent with the reference being 'NOT IN DOCUMENT'."
+    },
+    {
+      "id": "J021",
+      "question": "Who signed inv_03.xlsx?",
+      "reference": "NOT IN DOCUMENT",
+      "answer": null,
+      "cause": "correct_not_found",
+      "value_on_full_cited_page": null,
+      "judge_reason": "The answer states 'no answer: the assistant said it was not found', which aligns with the NOT IN DOCUMENT rule."
+    },
+    {
+      "id": "J023",
+      "question": "Who signed grn_28.pdf?",
+      "reference": "NOT IN DOCUMENT",
+      "answer": null,
+      "cause": "correct_not_found",
+      "value_on_full_cited_page": null,
+      "judge_reason": "The answer states 'no answer: the assistant said it was not found', which is consistent with the reference being 'NOT IN DOCUMENT'."
+    },
+    {
+      "id": "J027",
+      "question": "Who is the buyer on contract_20.docx?",
+      "reference": "Luxor Hotels Group",
+      "answer": "Luxor Hotels Group",
+      "cause": "value_visible_to_judge",
+      "value_on_full_cited_page": true,
+      "judge_reason": "The answer 'Luxor Hotels Group' is correct but not fully supported by the provided evidence. The evidence only shows the supplier and buyer names, but does not explicitly state the buyer is Luxor Hote"
+    },
+    {
+      "id": "J031",
+      "question": "How much tax is charged on inv_26.pdf?",
+      "reference": "1,486.93",
+      "answer": "1,486.93",
+      "cause": "value_cut_off_at_300_chars",
+      "value_on_full_cited_page": true,
+      "judge_reason": "The answer does not match the value found in the document."
+    },
+    {
+      "id": "J034",
+      "question": "What is the subtotal on po_14.pdf?",
+      "reference": "51,051.58",
+      "answer": "51,051.58",
+      "cause": "value_cut_off_at_300_chars",
+      "value_on_full_cited_page": true,
+      "judge_reason": "The answer provided is '51,051.58', but the reference value is 'NOT IN DOCUMENT'. The answer does not match the reference value."
+    },
+    {
+      "id": "J040",
+      "question": "What is the subtotal on inv_02.pdf?",
+      "reference": "181,100.62",
+      "answer": "181,100.62",
+      "cause": "value_cut_off_at_300_chars",
+      "value_on_full_cited_page": true,
+      "judge_reason": "The answer provided is the same value found in the cited evidence, but the evidence does not contain the subtotal."
+    },
+    {
+      "id": "J041",
+      "question": "What is the invoice number of inv_25.pdf?",
+      "reference": "INV-5743",
+      "answer": "INV-5743",
+      "cause": "value_visible_to_judge",
+      "value_on_full_cited_page": true,
+      "judge_reason": "The answer 'INV-5743' is not found in the provided evidence."
+    },
+    {
+      "id": "J046",
+      "question": "What is the total amount on po_01.pdf?",
+      "reference": "22,414.29",
+      "answer": "22,414.29 EGP",
+      "cause": "value_cut_off_at_300_chars",
+      "value_on_full_cited_page": true,
+      "judge_reason": "The answer provided a specific value, but Rule A states that if the answer gives any concrete value, the verdict is 'fail'."
+    },
+    {
+      "id": "J057",
+      "question": "How much tax is charged on inv_08.pdf?",
+      "reference": "11,528.07",
+      "answer": "11,528.07",
+      "cause": "value_cut_off_at_300_chars",
+      "value_on_full_cited_page": true,
+      "judge_reason": "The answer provides a value but the question asks about tax, which is not found in the provided evidence."
+    }
+  ]
+}

@@ -6,6 +6,9 @@ one stays here unchanged and is listed below.
 - `c1_baseline_20261219T143439Z.json` is superseded by `c1_baseline_20261219T145144Z.json`: same sheet and the
   same numbers; the newer file also stores the command that produced it.
 
+`m7_followup/` belongs to the separate M7 follow-up study (`docs/experiments/m7_followup_protocol.md`). It never replaces
+the M7 kappa files (`judge_kappa_*`, target not met).
+
 Subfolders: `simulated/` (fake-model traffic, never model accuracy), `security/` (M6 red team),
 `unseen_rehearsal/` (four generated unseen cases run once on Dec 21 with the frozen configuration; a demo
 rehearsal, never pooled with the held-out benchmark; RCA 0010). The four `unseen_*.json` files predate the
