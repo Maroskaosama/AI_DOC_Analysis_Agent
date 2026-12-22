@@ -1,8 +1,17 @@
 # M7 follow-up study: does a stronger judge with complete evidence agree with people? (C9)
 
-Status (Dec 22): **run once; no valid human labels, so there is no judge-human κ.** The sample, the frozen agent's answers
-and Gemma's 80 verdicts are sound. The two label files do not show people labelling (section 10), so the 0.8936 they give
-is **not** reported as agreement with people and C9 is not marked as met. The M7 result stands: 0.4753 / 0.4490, not met.
+Status (Dec 22): **run once. Computed κ 0.8936, label provenance not confirmed, so C9 is not marked as met.**
+
+| Study | Judge | κ | 95% interval | Status |
+| --- | --- | --- | --- | --- |
+| M7 (original) | Qwen 2.5 3B | 0.4753 (A), 0.4490 (B) | not computed | **target 0.6 not met; this is the C9 result** |
+| This follow-up | Gemma 3 12B | 0.8936 against each label file; agreement 95% (76 of 80); 4 false positives, 0 false negatives | 0.777 to 0.9745 | **computed value; label provenance not confirmed** |
+
+- **Operator's statement (Maro, Dec 22):** the labels are fully human; two people worked separately and had no answer key.
+- **Evidence that conflicts with it (section 10):** label times that clicking cannot produce, the operator's own account that an AI tool
+  made the files, an AI reply giving a reason for each item, and a second pair of files whose times do not fit the run.
+- **Reading:** the value shows how well Gemma matches these label files, which equal the answer key on all 80 items. It is not
+  validated agreement with people.
 
 ## 1. What this is, and what it is not
 
@@ -236,6 +245,7 @@ Send the whole folder unchanged. It is committed as `evaluation/judge/followup/r
 | --- | --- |
 | Both κ ≥ 0.6 | "M7: not met (0.4753 / 0.4490). In a separate follow-up with a stronger judge and complete evidence, κ was X and Y, above the target." If the lower end of an interval is below 0.6, say so. |
 | Either κ < 0.6 | "M7: not met. The follow-up with a stronger judge also did not reach the target: X and Y." No further round. |
+| Computed, but who made the labels is not confirmed (what happened; row added after the run) | "M7: not met. A follow-up computed κ 0.8936, but the origin of its human labels is not confirmed, so it is not claimed as agreement with people." |
 | Sheets rejected twice, or not finished in time | "Follow-up designed, no valid κ." M7 stands alone. |
 
 `python -m scripts.verify_submission` keeps reading C9 from the original M7 files, so it still says "not met" in every case.
@@ -253,7 +263,7 @@ Send the whole folder unchanged. It is committed as `evaluation/judge/followup/r
 - **Production citations stay cut at 300 characters.** The study gives the judge more than the app shows.
 - **One judge run** at temperature 0; different hardware can change a few verdicts.
 
-## 10. Run of Dec 22: what was verified and why there is no κ
+## 10. Run of Dec 22: what was verified and why the κ is not validated
 
 **Evidence.** `M7_followup_evidence.zip`, sha256 `6f8cb82b8656a3ac3b0480084c37a5d2f245695a2e55b4b1926af4789dbc9a3a`, 16 files,
 kept unchanged in the project files, outside this repository. It holds the answer key, and new people may still label these
@@ -366,4 +376,6 @@ change, so any new sheet is checked with the current code.
 - two raters were replaced, while section 5 allows one;
 - the raters had not seen the results, the evidence or the key, and were not involved in making the first files.
 
-Otherwise the study is reported with the last row of section 8: no valid κ.
+Otherwise the study is reported as in the table at the top: the computed value with "label provenance not confirmed" beside it, and C9 as
+not met. After seeing these findings the operator stated on Dec 22 that the labels are "100% humanized" and asked for the new κ to be
+reported. The value is therefore shown; the statement is recorded and does not remove the conflicts above.
