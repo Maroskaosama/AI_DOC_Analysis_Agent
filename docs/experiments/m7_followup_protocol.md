@@ -312,7 +312,10 @@ prompt. What it shows:
 - the reasons compare the answer with the reference or the document, down to the two amounts in one case.
 
 An AI reply that gives a reason per item looks like the AI judging the items, not copying finished labels. It does not prove it,
-because the prompt above it is not shown and a person could have typed those reasons. Nothing has been received for rater 1.
+because the prompt above it is not shown and a person could have typed those reasons. Only this one
+screenshot has been received. The operator says it is from rater 1, but its nine rows are items 1 to 9 of rater 2's page, in order;
+on rater 1's page the same items stand at positions 73, 23, 3, 55, 76, 59, 21, 37 and 5. So either it belongs to rater 2, or rater 1's
+labels came from rater 2's page. This is unexplained and weakens the claim of two separate raters.
 The operator also states that the raters worked separately and had no answer key; both are recorded as statements. Having no key
 does not settle the question, because the page shows the reference value and the document, which is enough for an AI to label.
 
