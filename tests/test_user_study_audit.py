@@ -29,20 +29,34 @@ def test_an_edited_export_is_refused(tmp_path):
         A.analyse(folder)
 
 
-def test_incomplete_testers_never_satisfy_the_c3_check(tmp_path, monkeypatch):
+def test_rubric_line_and_internal_sus_protocol_are_checked_apart(tmp_path, monkeypatch):
     (tmp_path / "results").mkdir()
     monkeypatch.setattr(vs, "ROOT", tmp_path)
     monkeypatch.setattr(vs, "RESULTS", tmp_path / "results")
 
-    def status(complete):
+    def status(all_tasks, complete):
         (tmp_path / "results" / "user_study_x.json").write_text(json.dumps(
-            {"kind": "human", "n_testers": 6, "complete_testers": complete}))
+            {"kind": "human", "n_testers": 6, "testers_with_all_tasks": all_tasks, "complete_testers": complete}))
         rep = vs.Report()
         vs.check_evidence(rep)
-        return next(c.status for c in rep.checks if c.name == "5+ user tests (results)")
+        found = {c.name: c.status for c in rep.checks}
+        return (found["tested with 5+ users (official rubric)"],
+                found["internal protocol, not in the rubric: SUS from 5+ users"])
 
-    assert status([]) == vs.PENDING
-    assert status(["T1", "T2", "T3", "T4", "T5"]) == vs.PASS
+    five = ["T1", "T2", "T3", "T4", "T5"]
+    assert status([], []) == (vs.PENDING, vs.NOT_MET)          # six codes in a sheet are not six tested users
+    assert status(five, []) == (vs.PASS, vs.NOT_MET)           # the rubric is met, the SUS gap stays visible
+    assert status(five, five) == (vs.PASS, vs.PASS)
+
+
+def test_committed_sheets_report_help_and_unreliable_times_openly():
+    rep = U.report(U._read(U.STUDY_DIR / "sessions.csv"), U._read(U.STUDY_DIR / "sus.csv"), "conflicts with the log")
+    c = rep["completion"]
+    assert (c["completed"], c["independent"], c["with_help"], c["n"]) == (30, 12, 18, 30)
+    assert c["score_under_script_criteria"] == 0.8
+    assert rep["sus"]["status"] == "not collected" and rep["sus"]["mean"] is None
+    assert rep["app_tasks"]["2"]["median_seconds"] is None and len(rep["app_tasks"]["2"]["recorded_seconds"]) == 6
+    assert rep["meets_rubric_5_users"] and not rep["meets_c3_min_testers"]
 
 
 def test_blank_cells_in_the_sheets_are_refused_not_filled():

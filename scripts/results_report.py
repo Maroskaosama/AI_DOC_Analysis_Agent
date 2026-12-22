@@ -130,12 +130,14 @@ def _recall_table(rows: list[tuple[str, dict]]) -> list[str]:
 
 
 def _human_table(rows: list[tuple[str, dict]]) -> list[str]:
-    keys = ["n_testers", "recall", "precision", "f1", "median_minutes_per_task", "sus_mean", "task_success"]
+    keys = ["n_testers", "recall", "precision", "f1", "median_minutes_per_task", "sus_mean", "task_success", "independent"]
     out = ["| file | " + " | ".join(keys) + " |", "|---|" + "---|" * len(keys)]
     for path, d in rows:
         if "app_tasks" in d:   # evaluation.user_study report: the same columns under its own names
-            d = {**d, "sus_mean": (d.get("sus") or {}).get("mean"), "task_success": d.get("overall_success_rate")}
-        cells = [_f(d.get(k), k in ("recall", "precision", "f1", "task_success")) for k in keys]
+            d = {**d, "sus_mean": (d.get("sus") or {}).get("mean") or "not collected",
+                 "task_success": d.get("overall_success_rate"),
+                 "independent": (d.get("completion") or {}).get("independent_rate")}
+        cells = [_f(d.get(k), k in ("recall", "precision", "f1", "task_success", "independent")) for k in keys]
         out.append(f"| `{path}` | " + " | ".join(cells) + " |")
     return out
 

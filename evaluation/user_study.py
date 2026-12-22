@@ -12,9 +12,11 @@ sessions.csv   tester, background, mode, task, success, seconds, asked_help, fou
 sus.csv        tester, q1 .. q10 (1 = strongly disagree .. 5 = strongly agree)
 
 Checks: tester codes look like T1, T2 ... (no names), quotes and notes contain no e-mail, phone or IBAN (the
-report refuses until they are removed), values are in range. C3 needs 5+ testers with every app task and a SUS
-row; the report says whether that bar is met and never pads missing testers. Results are append-only (a new
-timestamped file per report) and marked "kind": "human".
+report refuses until they are removed), values are in range. Two bars are reported apart and testers are never padded:
+the official C3 rubric line "tested with 5+ users" (5+ testers with every app task) and the team's own protocol,
+which also asks for a SUS row per tester. Completion is split into independent and with help. `--timing-unreliable
+REASON` keeps the recorded seconds but reports no median. Results are append-only (a new timestamped file per
+report) and marked "kind": "human".
 """
 from __future__ import annotations
 
@@ -37,6 +39,8 @@ TASK_NAMES = {"1": "cited Q&A (payment date)", "2": "invoice vs PO, decide to pa
               "3": "switch autonomy to Manual and read the plan", "4": "contract requirement (insurance)",
               "5": "graceful failure (broken search tool)",
               "A": "manual: invoice vs PO (3 differences)", "B": "manual: invoice vs delivery receipt (2 differences)"}
+# docs/user_study_kit/3_facilitator_script.md: a hint makes task 3 "partly", and task 5 is "yes" only without help
+NO_HELP_FOR_YES = ("3", "5")
 MANUAL_KEY = {"A": 3, "B": 2}  # differences in the answer key (docs/timing_sheet.md)
 SESSION_FIELDS = ["tester", "background", "mode", "task", "success", "seconds", "asked_help", "found",
                   "false_alarms", "quote"]
@@ -125,20 +129,39 @@ def _median(xs: list[float]) -> float | None:
     return round(statistics.median(xs), 1) if xs else None
 
 
-def report(sessions: list[dict], sus: list[dict]) -> dict:
+def _helped(r: dict) -> bool:
+    return (r.get("asked_help") or "").strip().lower() == "yes"
+
+
+def completion(rows: list[dict]) -> dict:
+    """Completed tasks split by help, and the score when the facilitator script's no-help rule is applied."""
+    done = [r for r in rows if SUCCESS[r["success"].strip().lower()] == 1.0]
+    n = len(rows)
+    strict = [min(SUCCESS[r["success"].strip().lower()], 0.5) if _helped(r) and r["task"].strip() in NO_HELP_FOR_YES
+              else SUCCESS[r["success"].strip().lower()] for r in rows]
+    return {"n": n, "completed": len(done), "independent": sum(not _helped(r) for r in done),
+            "with_help": sum(_helped(r) for r in done),
+            "independent_rate": round(sum(not _helped(r) for r in done) / n, 3) if n else None,
+            "score_under_script_criteria": round(statistics.mean(strict), 3) if n else None}
+
+
+def report(sessions: list[dict], sus: list[dict], timing_unreliable: str = "") -> dict:
     app = [r for r in sessions if r["mode"].strip().lower() == "app"]
     manual = [r for r in sessions if r["mode"].strip().lower() == "manual"]
     sus_by = {r["tester"].strip(): sus_score([int(r[f"q{k}"]) for k in range(1, 11)]) for r in sus}
     testers = sorted({r["tester"].strip() for r in sessions} | set(sus_by), key=lambda t: int(t[1:]))
     complete = [t for t in testers
                 if {r["task"].strip() for r in app if r["tester"].strip() == t} >= set(APP_TASKS) and t in sus_by]
+    all_tasks = [t for t in testers if {r["task"].strip() for r in app if r["tester"].strip() == t} >= set(APP_TASKS)]
     per_task = {}
     for task in APP_TASKS:
         rows = [r for r in app if r["task"].strip() == task]
         per_task[task] = {
             "name": TASK_NAMES[task], "n": len(rows),
             "success_rate": round(statistics.mean(SUCCESS[r["success"].strip().lower()] for r in rows), 3) if rows else None,
-            "median_seconds": _median([float(r["seconds"]) for r in rows]),
+            "median_seconds": None if timing_unreliable else _median([float(r["seconds"]) for r in rows]),
+            "recorded_seconds": [float(r["seconds"]) for r in rows],
+            "completion": completion(rows),
             "help_rate": round(sum((r.get("asked_help") or "").strip().lower() == "yes" for r in rows) / len(rows), 3) if rows else None,
             "quotes": [r["quote"].strip() for r in rows if (r.get("quote") or "").strip()],
         }
@@ -156,11 +179,15 @@ def report(sessions: list[dict], sus: list[dict]) -> dict:
         "kind": "human",
         "note": "Real testers, facilitator sheets (docs/user_study.md). Nothing simulated or imputed.",
         "testers": testers, "n_testers": len(testers), "complete_testers": complete,
+        "testers_with_all_tasks": all_tasks,
+        "meets_rubric_5_users": len(all_tasks) >= MIN_TESTERS,   # official C3 line; the rubric does not name SUS
         "meets_c3_min_testers": len(complete) >= MIN_TESTERS, "min_testers": MIN_TESTERS,
-        "sus": {"per_tester": sus_by, "mean": round(statistics.mean(sus_vals), 1) if sus_vals else None,
+        "timing": {"reliable": not timing_unreliable, "reason": timing_unreliable or None},
+        "sus": {"status": "collected" if sus_vals else "not collected", "per_tester": sus_by, "mean": round(statistics.mean(sus_vals), 1) if sus_vals else None,
                 "sd": round(statistics.stdev(sus_vals), 1) if len(sus_vals) > 1 else None,
                 "benchmark": "68 = average, 80+ = good"},
         "app_tasks": per_task,
+        "completion": completion(app),
         "overall_success_rate": round(statistics.mean(SUCCESS[r["success"].strip().lower()] for r in app), 3) if app else None,
         "c1_manual_baseline": baseline,
     }
@@ -170,8 +197,15 @@ def markdown(rep: dict) -> str:
     lines = ["| Task | n | Success | Median time (s) | Asked for help |", "| --- | --- | --- | --- | --- |"]
     for k, v in rep["app_tasks"].items():
         lines.append(f"| {k}. {v['name']} | {v['n']} | {v['success_rate']} | {v['median_seconds']} | {v['help_rate']} |")
-    lines.append(f"\nSUS mean {rep['sus']['mean']} (sd {rep['sus']['sd']}), {rep['n_testers']} testers, "
-                 f"{len(rep['complete_testers'])} complete; C3 bar of {rep['min_testers']}: "
+    c = rep["completion"]
+    lines.append(f"\nCompleted {c['completed']}/{c['n']}: {c['independent']} independently, {c['with_help']} with help; "
+                 f"score under the facilitator script's criteria {c['score_under_script_criteria']}")
+    if not rep["timing"]["reliable"]:
+        lines.append(f"Times not reported: {rep['timing']['reason']}")
+    lines.append(f"SUS {rep['sus']['status']}: mean {rep['sus']['mean']} (sd {rep['sus']['sd']})")
+    lines.append(f"Official C3 rubric, 5+ users: {len(rep['testers_with_all_tasks'])} testers with every task: "
+                 f"{'met' if rep['meets_rubric_5_users'] else 'NOT met'}")
+    lines.append(f"Internal protocol, tasks and SUS: {len(rep['complete_testers'])} complete of {rep['min_testers']} needed: "
                  f"{'met' if rep['meets_c3_min_testers'] else 'NOT met'}")
     for k, v in rep["c1_manual_baseline"].items():
         lines.append(f"C1 baseline {k} ({v['name']}): median {v['median_seconds']} s, recall {v['recall']}, "
@@ -203,12 +237,16 @@ def cmd_report(a: argparse.Namespace) -> Path | None:
     errors = validate(sessions, sus)
     if errors:
         raise SystemExit("fix the sheets first:\n  " + "\n  ".join(errors))
-    rep = report(sessions, sus)
+    rep = report(sessions, sus, a.timing_unreliable)
     rep["created_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     rep["model"], rep["prompt_version"] = a.model, a.prompt_version
     rep["sources"] = [str(a.sessions), str(a.sus)]
     rep["command"] = (f"python -m evaluation.user_study report --sessions {a.sessions} --sus {a.sus} "
-                      f"--model {a.model} --prompt-version {a.prompt_version}")
+                      f"--model {a.model} --prompt-version {a.prompt_version}"
+                      + (f" --timing-unreliable \"{a.timing_unreliable}\"" if a.timing_unreliable else "")
+                      + (f" --scoring-note \"{a.scoring_note}\"" if a.scoring_note else ""))
+    if a.scoring_note:
+        rep["scoring_note"] = a.scoring_note
     out = a.out or RESULTS / f"user_study_{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}.json"
     refuse_overwrite(out, False)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -228,6 +266,9 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--sus", type=Path, default=STUDY_DIR / "sus.csv")
     r.add_argument("--model", required=True, help="the model the app ran with during the sessions")
     r.add_argument("--prompt-version", default="v1")
+    r.add_argument("--timing-unreliable", default="", metavar="REASON",
+                   help="keep the recorded seconds but report no median, with this reason")
+    r.add_argument("--scoring-note", default="", help="stored in the results file: anything that explains a score")
     r.add_argument("--out", type=Path, default=None)
     a = p.parse_args(argv)
     {"template": cmd_template, "report": cmd_report}[a.cmd](a)

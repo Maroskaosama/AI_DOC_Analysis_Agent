@@ -7,7 +7,7 @@ one stays here unchanged and is listed below.
   same numbers; the newer file also stores the command that produced it.
 
 `c3_audit_evidence.json` holds what the six C3 audit exports prove (`python -m evaluation.user_study_audit`). It is not a
-user-study result: it has no task success, time, assistance or SUS.
+user-study result: the task scores are in `user_study_*.json`. SUS was not collected and the recorded times are unreliable.
 
 Subfolders: `simulated/` (fake-model traffic, never model accuracy), `security/` (M6 red team),
 `unseen_rehearsal/` (four generated unseen cases run once on Dec 21 with the frozen configuration; a demo

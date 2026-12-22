@@ -1,33 +1,59 @@
 # User study report (C3, milestone M8)
 
-**Status, Dec 22 2026: incomplete.** The audit exports and the facilitator recording sheets of six participants
-(T1-T6) are in the repository. **No SUS answers have been received**, and the recorded times conflict with the audit
-log, so they are not used as completion times (section 5.3). On the sheets, tasks 2 and 3 say "no"; Maro clarified after the
-sessions that this was the participant's payment decision, not a failed task, and they are scored on that basis. The
-original values are shown beside it. Nothing in this document is estimated or filled in.
+**Status, Dec 22 2026: final. The official C3 rubric line is met; the team's own usability protocol is not complete.**
+Six participants (T1-T6) tested the app. SUS was not collected, and the recorded times are unreliable (section 5.3).
+On the sheets, tasks 2 and 3 say "no"; Maro clarified after the sessions that this was the participant's payment
+decision, not a failed task. The original values are shown beside the scores. Nothing here is estimated or filled in.
 
 | Kind of statement | Source | Marked as |
 | --- | --- | --- |
 | Verified | the six audit exports, unchanged, SHA-256 recorded | **[audit]** |
 | As recorded | the six recording sheets, unchanged, SHA-256 recorded | **[sheet]** |
 | Explained afterwards, not visible in the sheets or logs | Maro, Dec 22, after the sessions | **[clarified]** |
-| Not available | SUS forms, quotes, notes, set-up confirmation | **[missing]** |
+| Not collected or not recorded | SUS forms, quotes, notes, set-up confirmation | **[missing]** |
 | Reading of the evidence, not a measurement | the authors | **[interpretation]** |
 
-Regenerate every number: `python -m evaluation.user_study_audit` (audit log, and the check of the
-sheets against it) and `python -m evaluation.user_study report --model ollama/qwen2.5:3b --prompt-version v3 --out <scratch file>`
-(sheet scores).
+Regenerate every number: `python -m evaluation.user_study_audit` (audit log, and the sheets checked against it) and the
+command stored in `results/user_study_20261222T213353Z.json` (task scores).
+
+## Official rubric and internal protocol, kept apart
+
+**Official C3 rubric:** "User controls autonomy; confidence shown; graceful failure; tested with 5+ users."
+
+| Requirement | Met? | Evidence | What to know |
+| --- | --- | --- | --- |
+| User controls autonomy | yes | Manual / Assist / Agent switch in `app/main.py`, policy in `agent/planning.py`; `test_manual_mode_only_plans`, `test_assist_mode_stops_on_a_broken_tool` | All six needed help with this task (task 3) |
+| Confidence shown | yes | confidence badges with reasons on answers, fields, findings and requirements (`app/main.py`, `app/components.py`); `test_badge_thresholds_and_reasons` | No participant feedback on the badges was recorded |
+| Graceful failure | yes | failure card with the failed tool, attempts and next steps; `test_failure_and_guard_stop_details` | All six needed help in this task (task 5) |
+| Tested with 5+ users | yes | six participants, five tasks each: recording sheets, audit exports, `results/user_study_20261222T213353Z.json` | The rubric does not name SUS, times or a success threshold |
+
+This is the team's reading of the evidence; the grade is the examiner's.
+
+**Internal protocol** (`docs/user_study.md`), stricter than the rubric and set by the team:
+
+| Measure | Status |
+| --- | --- |
+| Task success and help, five tasks, 5+ testers | collected, six testers |
+| Task completion times | recorded, unreliable, not reported |
+| SUS questionnaire | **not collected** |
+| Quotes, open questions, session notes | not recorded |
+
+**Acceptance rule changed on Dec 22.** The team's protocol and its scoring script counted a tester as complete only with a
+SUS row, and while this report was being prepared the submission check was set to the same rule. Maro then decided to
+finalise on the official rubric line, because the rubric does not require SUS. The check now needs five testers with
+all five tasks, and lists the missing SUS on its own line as NOT MET. The change was made after it was known that SUS
+was missing. (On `main` the check had counted any five tester codes in a results file.)
 
 ## Abstract
 
-AI Doc checks invoices against purchase orders and sends uncertain results to a person. The study plans
-five tasks in the running app and a usability questionnaire; audit exports from six participants were received. The app's audit log shows that
+AI Doc checks invoices against purchase orders and sends uncertain results to a person. Six participants
+did five tasks in the running app. The app's audit log shows that
 the agent escalated the invoice check 12 times, each time naming both differences the protocol expects, and that
 participants recorded 11 decisions, all rejections; each of the six rejected the incorrect invoice at least once
-[audit]. This supports the approval step of the design. All 30 tasks were
-completed, 18 of them with help [sheet, clarified]; only 12 of 30 (40%) were completed without help. The recorded times
-conflict with the log and are not reported as completion times. Perceived usability is unknown
-[missing].
+[audit]. This supports the approval step of the design. All 30 tasks were completed, but only 12 (40%)
+independently; 18 (60%) needed help [sheet, clarified]. Under the facilitator script's criteria the score is 80%. The
+recorded times conflict with the log and are not reported. Perceived usability was not measured, because SUS was not
+collected.
 
 ## 1. Aim and questions
 
@@ -38,7 +64,7 @@ app is tested with five or more users. The first three are built and tested in c
 | --- | --- | --- |
 | U1. Can people complete the five core tasks? | task success (yes / partly / no) | yes, with the clarification in section 5.2 |
 | U2. How long do the tasks take, and how often is help needed? | seconds, asked-for-help | help yes; times no, section 5.3 |
-| U3. How usable do people find the app? | System Usability Scale (Brooke, 1996) | no [missing] |
+| U3. How usable do people find the app? | System Usability Scale (Brooke, 1996) | no, SUS not collected |
 | U4. When the agent escalates a faulty invoice, what do people decide? | audit log | yes, section 5.1 |
 
 ## 2. Methodology
@@ -122,7 +148,7 @@ so it is not counted as task 3 evidence.
 
 ### 5.2 Task success and assistance [sheet, clarified]
 
-| Task | n | Written on the sheets | Scored | Without help | Asked for help |
+| Task | n | Written on the sheets | Completed | Independently | With help |
 | --- | --- | --- | --- | --- | --- |
 | 1. Payment date with source | 6 | yes, all six | 100% | 100% | 0% |
 | 2. Invoice vs purchase order, decide | 6 | **no**, all six | 100% [clarified] | 0% | 100% |
@@ -136,13 +162,12 @@ invoice cannot be paid, and that participants completed tasks 2 and 3. For task 
 rejected the invoice. For task 3 nothing in the log confirms or contradicts it. `sessions.csv` holds the scored
 values; the sheets keep the original ones.
 
-**A stricter reading.** The facilitator script gives "partly" for task 3 when a hint is needed to find the switch, and
-requires no help for a "yes" in task 5. The sheets do not say what help was given. If every helped attempt at tasks 3
-and 5 counted as "partly", overall success would be 80% (24 of 30). The assistance rate matters more here than the
-100%.
+**Score under the original criteria.** The facilitator script, written before the sessions, gives "partly" for task 3
+when a hint is needed to find the switch, and "yes" for task 5 only without help. The sheets do not say what help was
+given. Counting every helped attempt at tasks 3 and 5 as "partly" gives **80%** (24 of 30). The criteria themselves were
+not changed. The 100% should not be quoted without the 40% independent completion and this 80%.
 
-**SUS: not available.** No questionnaire was received and the "SUS questionnaire handed out" box is empty on all six
-sheets. The usual reference points (68 average, 80+ good) are not applied.
+**SUS: not collected.** No participant filled in the questionnaire that was planned. No score is reported or estimated.
 
 ### 5.3 The sheets against the other evidence
 
@@ -156,9 +181,8 @@ sheets. The usual reference points (68 average, 80+ good) are not applied.
 
 **Consequence.** The recorded times are not reported as completion times. They were taken with a stopwatch
 (confirmed by Maro on Dec 22), but that does not explain the conflicts above, so the start and stop points remain
-unclear. As written, the medians are 14.7, 17.1, 18.9, 6.5 and
-1.9 s for tasks 1 to 5. No `results/user_study_*.json` is committed yet: results files are append-only, and the SUS
-answers are still to come.
+unclear. As written on the sheets, for the record only, the medians are 14.7, 17.1, 18.9, 6.5 and
+1.9 s for tasks 1 to 5. The results file keeps the recorded seconds, reports no median and marks the timing unreliable.
 
 ## 6. Qualitative feedback
 
@@ -180,7 +204,7 @@ open questions are [missing].
 
 ## 7. Limitations
 
-1. **SUS is missing and the times are unusable**, so U3 has no answer and U2 only half of one.
+1. **SUS was not collected and the times are unusable**, so U3 has no answer and U2 only half of one.
 2. **Success depends on a clarification.** The 100% for tasks 2 and 3 rests on a statement made after the sessions,
    supported by the log for task 2 only. All participants have the same score on every task, so success does not
    separate easy from hard tasks; the help column does.
@@ -210,22 +234,16 @@ needed help to check and decide on the invoice, to switch to plan-only mode, and
 are the parts of the app that carry autonomy control and graceful failure, so they are the first to improve
 [interpretation].
 
-M8 is not complete. SUS is absent, and the requirement "tested with 5+
-users" stays **pending** in the submission check until at least five participants have all five tasks and a SUS row.
+**Official rubric:** all four C3 requirements have evidence, with six participants for "tested with 5+ users".
+**Internal protocol:** incomplete, because SUS was not collected and the times are unreliable. The study therefore says
+who could finish the tasks and with how much help. It does not say how fast, or how usable people found the app.
 
-## 9. What is needed to finish
+## 9. What is still unknown
 
-1. The ten SUS answers per participant, filled in by the participants, and the two open answers.
-2. If anyone remembers: when the stopwatch was started and stopped, and what help was given in tasks 2, 3 and 5.
-3. The model and prompt version really used, and what changed before T4 and before T5.
-4. Whether T3 decided on the second escalation, and confirmation that consent forms were signed (keep the forms
-   themselves out of the repository).
-
-If a value was not written down during the session, it stays blank and is reported as missing. Times cannot be
-reconstructed afterwards. A SUS form filled in later by the participant is still their own answer; its date must be
-reported.
-
-Then: `python -m evaluation.user_study report --model <model used> --prompt-version <version used>`.
+1. When the stopwatch was started and stopped, and what help was given in tasks 2, 3 and 5.
+2. The model and prompt version really used, and what changed before T4 and before T5.
+3. Whether T3 decided on the second escalation, and whether all consent forms were signed (the forms themselves stay
+   out of the repository).
 
 ## Reference
 

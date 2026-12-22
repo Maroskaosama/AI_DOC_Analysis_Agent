@@ -31,7 +31,7 @@ only the Phase 5 checks that run before and after the merge, and maps each rubri
 | C12 a rubric-named framework (DeepTeam), guards off and on | M6 (done, PR #23 f0a24d6) | yes: the C12 full-marks text names Garak, PyRIT or DeepTeam |
 | C9 LLM judge vs two students, kappa | M7 | yes |
 | C9 "evals in CI block regressions", shown live | `docs/submission/demo_checklist.md` check 6 (after the merges and branch protection) | yes |
-| C3 user study, 5 testers | M8 (kit: `docs/user_study_kit/`) | yes (people) |
+| C3 user study, 5+ testers | M8 (kit: `docs/user_study_kit/`): done Dec 22 | no |
 | Must-have: 300 sessions live in Grafana, C10 alerts firing | M9 (fake model, just before the demo) | yes |
 | C7 before/after and C9 final numbers on held-out, 5 runs per case | M10 (done Dec 22 at `c504cc2`) | yes |
 | C10/C11 real-model shadow and failing traces | O3, O4 | no (met on the fake model) |
@@ -98,6 +98,6 @@ twice.
 
 | What | Criterion | Where |
 |---|---|---|
-| 5+ user tests with SUS and task success | C3 | M8; `docs/user_study.md` |
+| 5+ user tests | C3 | done (M8, Dec 22, six participants; SUS not collected); `docs/user_study_report.md` |
 | Blind judge labels by both students | C9 | M7 |
 | Two timed demo rehearsals under 15 minutes | all | `docs/submission/demo_checklist.md` |
