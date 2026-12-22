@@ -23,24 +23,26 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+SHEETS = ROOT / "evaluation" / "user_study" / "recording_sheets"
 EXPORTS = ROOT / "evaluation" / "user_study" / "audit_exports"
 OUT = ROOT / "results" / "c3_audit_evidence.json"
 FIELDS = ["ID", "Time (UTC)", "Actor", "Action", "Subject / Summary", "Note / Reasons"]
 SUBJECT = "INV-2041 vs PO-0815"
 # The two planted differences of task 2 (docs/user_study_kit/3_facilitator_script.md)
 EXPECTED = (re.compile(r"unit price 12\.50? vs 12\.00?\b"), re.compile(r"total 256\.50? vs 250\.80?\b"))
+TOOL_BACKOFF_S = 1.5  # agent/mcp_client.py: 0.5 s + 1.0 s between the three attempts on a broken tool
 HUMAN = re.compile(r"^human:(T\d{1,2})$")
 NOT_RECORDED = ["task success as judged by the facilitator (all tasks)", "task completion times",
                 "requests for help", "SUS answers", "participant background", "spoken quotes and open answers",
                 "any evidence about tasks 1, 3, 4 and 5", "model, prompt version and autonomy mode of the session"]
 
 
-def check_hashes(folder: Path) -> dict[str, str]:
+def check_hashes(folder: Path, pattern: str = "*.csv") -> dict[str, str]:
     """File name -> SHA-256, after checking every export against SHA256SUMS."""
     want = {name: h for h, name in (x.split() for x in (folder / "SHA256SUMS").read_text().splitlines() if x.strip())}
-    have = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(folder.glob("*.csv"))}
+    have = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(folder.glob(pattern))}
     if have != want:
-        raise SystemExit(f"audit exports differ from SHA256SUMS: {sorted(set(have.items()) ^ set(want.items()))}")
+        raise SystemExit(f"files in {folder.name} differ from SHA256SUMS: {sorted(set(have.items()) ^ set(want.items()))}")
     return have
 
 
@@ -105,7 +107,7 @@ def analyse(folder: Path = EXPORTS) -> dict:
         "kind": "human",
         "command": "python -m evaluation.user_study_audit --write",
         "note": "Audit log exports of the C3 sessions. Not a user study result: no task success, time, help or SUS.",
-        "status": "partial evidence: facilitator sheets and SUS not received",
+        "status": "partial evidence: the audit log only; recording sheets and SUS are separate evidence",
         "sha256": hashes,
         "n_participant_codes": len(people),
         "participants": people,
@@ -130,6 +132,29 @@ def analyse(folder: Path = EXPORTS) -> dict:
     }
 
 
+def cross_check(rep: dict, sessions: list[dict]) -> list[str]:
+    """Contradictions between the facilitator sheets and the audit log. They are reported, never corrected."""
+    out = []
+    people = {p["tester"]: p for p in rep["participants"]}
+    for r in sessions:
+        t, task, secs = r["tester"], r["task"], float(r["seconds"])
+        if r["mode"] != "app" or t not in people:
+            continue
+        if task == "2":
+            # Every logged decision interval is a part of some run of the check, so if even the shortest one is
+            # longer than the recorded time, no choice of run makes the two agree.
+            shortest = min(d["seconds_after_escalation"] for d in people[t]["decisions"])
+            if secs < shortest:
+                out.append(f"{t} task 2: sheet {secs:g} s, but the shortest logged escalation-to-decision interval is {shortest:g} s")
+            if r["success"] == "no":
+                out.append(f"{t} task 2: sheet says success = no, but the log has a rejection of the faulty invoice on the approval card")
+        if task == "5" and secs < TOOL_BACKOFF_S:
+            out.append(f"{t} task 5: sheet {secs:g} s, but the app waits {TOOL_BACKOFF_S:g} s between its three attempts before it shows the failure")
+        if task == "5" and r["success"] == "yes" and r["asked_help"] == "yes":
+            out.append(f"{t} task 5: success = yes with help = yes, but the protocol's \"yes\" is without help")
+    return out
+
+
 def markdown(rep: dict) -> str:
     lines = ["| Tester | Audit IDs | First to last event (UTC) | Escalations | Decisions | Seconds from escalation to decision | Notes typed |",
              "| --- | --- | --- | --- | --- | --- | --- |"]
@@ -149,6 +174,11 @@ def main(argv: list[str] | None = None) -> int:
     rep = analyse()
     print(markdown(rep))
     print(json.dumps({k: rep[k] for k in ("totals", "escalation_to_decision_seconds", "audit_stores")}, indent=2))
+    check_hashes(SHEETS, "*.pdf")
+    from evaluation.user_study import STUDY_DIR, _read
+
+    print("Sheets against the audit log:")
+    print("\n".join(f"  {x}" for x in cross_check(rep, _read(STUDY_DIR / "sessions.csv"))) or "  no contradiction")
     if a.write:
         from evaluation.run_eval import refuse_overwrite
 

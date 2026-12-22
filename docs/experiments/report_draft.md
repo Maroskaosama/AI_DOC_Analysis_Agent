@@ -16,7 +16,7 @@ regenerate from a committed file with one command (`scripts/results_report.py` o
 | Q4 | Why do the remaining cases fail? | C11 | RCA 0006 (Llama, 12 cases) and RCA 0007 (Qwen, 8 cases): value sources and missing code checks confirmed, model-side reasons ranked hypotheses |
 | Q5 | Does the exemplar prompt (v3, the dev-chosen successor of v2) help on held-out? | C7 | answered by M10 (3.9c): no, v1 and v3 both 90% task success |
 | Q6 | Retrieval quality (recall@k) | C6 | done with real embeddings: BM25 + title wins (r@3 1.00); ADR 0004 accepted after the M3 real-model check |
-| Q7 | Can people use the app (task success, time, help, SUS)? | C3 | open: only audit-log evidence so far (3.9g) |
+| Q7 | Can people use the app (task success, time, help, SUS)? | C3 | open: sheets provisional, SUS missing (3.9g) |
 
 ## 2. Setup
 
@@ -350,9 +350,10 @@ Six participants (T1-T6) used the app on Dec 22. Their audit exports are committ
   T3's second escalation has no recorded decision.
 - The median time from escalation to decision is 21.0 s (11.8 to 233.7, n = 11). This is not a task completion time.
 
-**Not available:** task success, completion times, assistance rate and SUS. The recording sheets and questionnaires
-have not been received, and the audit log cannot replace them. C3's "tested with 5+ users" stays pending. Method,
-limitations and the list of missing items: `docs/user_study_report.md`.
+**Recording sheets, as recorded, provisional:** 60% task success (tasks 1, 4 and 5 100%; tasks 2 and 3 0%) and help on
+60% of tasks. They contradict the audit log, where all six made the expected decision in task 2, and several times are
+shorter than the app's own processing, so times are not reported as completion times. **SUS is missing.** C3's "tested
+with 5+ users" stays pending. Details and open questions: `docs/user_study_report.md` 5.3 and 9.
 
 ## 3.10 Known limitations kept at the freeze
 
@@ -393,6 +394,6 @@ touched.
    on the final code.
 3. Done: M3 (92.5%), ADR 0004 and ADR 0005 accepted, RCA 0008.
 4. ~~Prompt v3 against v1 on dev (M4), then freeze~~: done Dec 19, v3 frozen. DOC_009 diagnostics (D1-D2) optional. Commands: `docs/experiments/runbook_colab.md`.
-5. ~~Ablation (M5)~~: done Dec 20, single agent kept. ~~Red team (M6)~~ done. ~~Judge kappa (M7)~~: executed, r2c κ 0.449-0.475, target not met. ~~M9~~: executed (1,470 sessions, four alerts fired). Unseen rehearsal done (2/4). User study (M8): incomplete, audit evidence verified, sheets and SUS missing (3.9g).
+5. ~~Ablation (M5)~~: done Dec 20, single agent kept. ~~Red team (M6)~~ done. ~~Judge kappa (M7)~~: executed, r2c κ 0.449-0.475, target not met. ~~M9~~: executed (1,470 sessions, four alerts fired). Unseen rehearsal done (2/4). User study (M8): incomplete, audit evidence verified, sheets provisional, SUS missing (3.9g).
 6. ~~After the merge: held-out v1 vs the chosen prompt, 5 runs per case (M10)~~: done Dec 22 at `c504cc2`, v1 and v3 both 90%,
    v3 did not improve held-out task success (3.9c); reported, never used to change a choice.

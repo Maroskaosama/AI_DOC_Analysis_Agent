@@ -63,21 +63,21 @@ mean, success rate, median time and help rate per task, and the C1 baseline reca
 bar is met, and never fills in missing testers. It prints the table below ready to paste.
 
 ## Results
-Status, Dec 22: **incomplete**. The audit exports of six participants (T1-T6) are verified; the recording sheets and
-SUS forms are missing, so no success rate, time, assistance rate or SUS score exists yet. Full report:
-[`user_study_report.md`](user_study_report.md). The table below shows only what the audit log proves.
+Status, Dec 22: **incomplete**. Audit exports and recording sheets of six participants are committed unchanged. No SUS
+answers were received, and the sheets contradict the audit log (task 2) and the app's timing (tasks 2 and 5), so the
+sheet values are **provisional**. Full report: [`user_study_report.md`](user_study_report.md), section 5.3.
 
-| Tester | Background | Tasks 1, 3, 4, 5 | Task 2 (audit log only) | SUS |
-| --- | --- | --- | --- | --- |
-| T1 | missing | missing | 2 escalations, 2 rejections | missing |
-| T2 | missing | missing | 2 escalations, 2 rejections | missing |
-| T3 | missing | missing | 2 escalations, 1 rejection, 1 without a recorded decision | missing |
-| T4 | missing | missing | 2 escalations, 2 rejections | missing |
-| T5 | missing | missing | 2 escalations, 2 rejections | missing |
-| T6 | missing | missing | 2 escalations, 2 rejections | missing |
+| Tester | Background | T1 | T2 | T3 | T4 | T5 | SUS | Audit log, invoice check |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | Student | yes | no (help) | no (help) | yes | yes (help) | missing | 2 rejections |
+| T2 | Student | yes | no (help) | no (help) | yes | yes (help) | missing | 2 rejections |
+| T3 | Student | yes | no (help) | no (help) | yes | yes (help) | missing | 1 rejection, 1 without a recorded decision |
+| T4 | Student | yes | no (help) | no (help) | yes | yes (help) | missing | 2 rejections |
+| T5 | Student | yes | no (help) | no (help) | yes | yes (help) | missing | 2 rejections |
+| T6 | Student | yes | no (help) | no (help) | yes | yes (help) | missing | 2 rejections |
 
-The second escalation of each tester may belong to task 3; the log does not record the mode. Check:
-`python -m evaluation.user_study_audit`. Model and prompt version of the sessions: to be confirmed.
+Check: `python -m evaluation.user_study_audit`. Model and prompt version are pre-printed on the sheets
+(ollama/qwen2.5:3b, v3), not independently confirmed.
 
 Turn the three most common problems into issues (and, where they come from real traces, into C11 root-cause
 analyses).

@@ -50,3 +50,12 @@ def test_blank_cells_in_the_sheets_are_refused_not_filled():
     errors = U.validate(rows, [{"tester": "T1"}])
     assert any("success" in e for e in errors) and any("seconds: missing" in e for e in errors)
     assert any("q1..q10" in e for e in errors)
+
+
+def test_recording_sheets_are_unchanged_and_contradictions_are_reported():
+    assert len(A.check_hashes(A.SHEETS, "*.pdf")) == 6
+    rows = U._read(U.STUDY_DIR / "sessions.csv")
+    found = A.cross_check(A.analyse(), rows)
+    assert [x[:2] for x in found if "task 2: sheet" in x and "interval" in x] == ["T1", "T3", "T4", "T5", "T6"]
+    agreeing = [{"tester": "T2", "mode": "app", "task": "2", "success": "yes", "seconds": "60", "asked_help": "no"}]
+    assert A.cross_check(A.analyse(), agreeing) == []

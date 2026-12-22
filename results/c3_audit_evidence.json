@@ -2,7 +2,7 @@
   "kind": "human",
   "command": "python -m evaluation.user_study_audit --write",
   "note": "Audit log exports of the C3 sessions. Not a user study result: no task success, time, help or SUS.",
-  "status": "partial evidence: facilitator sheets and SUS not received",
+  "status": "partial evidence: the audit log only; recording sheets and SUS are separate evidence",
   "sha256": {
     "2026-12-22T18-45_export.csv": "bce14a283f6567e901226b7542e12d3a0c0fdd12857429a0acb7e1cd2744ae3e",
     "2026-12-22T19-02_export.csv": "dec352a00b8cc3c4fb69f1ea87c8971a4dae90747ef884c4c6b4fad01f825ffc",

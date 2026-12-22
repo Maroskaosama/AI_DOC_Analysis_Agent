@@ -1,16 +1,20 @@
 # User study report (C3, milestone M8)
 
-**Status, Dec 22 2026: incomplete.** The audit exports of six participants (T1-T6) are verified and analysed. The
-facilitator recording sheets and the SUS questionnaires have not been received, so **task success, completion
-times, assistance rates and SUS scores are not reported**. Nothing in this document is estimated or filled in.
+**Status, Dec 22 2026: incomplete.** The audit exports and the facilitator recording sheets of six participants
+(T1-T6) are in the repository. **No SUS answers have been received, and the sheets contradict the audit log and the
+app's own timing** (section 5.3). The sheet values below are therefore reported **as recorded, provisional**, and are
+not used as findings. Nothing in this document is estimated or filled in.
 
 | Kind of statement | Source | Marked as |
 | --- | --- | --- |
 | Verified | the six audit exports, unchanged, SHA-256 recorded | **[audit]** |
-| Not available yet | recording sheets, SUS forms, session set-up notes | **[missing]** |
+| As recorded, provisional | the six recording sheets, unchanged, SHA-256 recorded | **[sheet]** |
+| Not available | SUS forms, quotes, notes, set-up confirmation | **[missing]** |
 | Reading of the evidence, not a measurement | the authors | **[interpretation]** |
 
-Regenerate every number: `python -m evaluation.user_study_audit` (compares with `results/c3_audit_evidence.json`).
+Regenerate every number: `python -m evaluation.user_study_audit` (audit log, and the check of the
+sheets against it) and `python -m evaluation.user_study report --model ollama/qwen2.5:3b --prompt-version v3 --out <scratch file>`
+(sheet scores).
 
 ## Abstract
 
@@ -18,8 +22,10 @@ AI Doc checks invoices against purchase orders and sends uncertain results to a 
 five tasks in the running app and a usability questionnaire; audit exports from six participants were received. The app's audit log shows that
 the agent escalated the invoice check 12 times, each time naming both differences the protocol expects, and that
 participants recorded 11 decisions, all rejections; each of the six rejected the incorrect invoice at least once
-[audit]. This supports the approval step of the design. It does not show whether participants completed the other
-tasks, how long tasks took, whether they needed help, or how usable they found the app [missing].
+[audit]. This supports the approval step of the design. The recording sheets give
+an overall success rate of 60% and help on 60% of tasks, but they disagree with the log on task 2 and hold times that
+are too short to be completion times, so these figures are provisional [sheet]. Perceived usability is unknown
+[missing].
 
 ## 1. Aim and questions
 
@@ -28,8 +34,8 @@ app is tested with five or more users. The first three are built and tested in c
 
 | Question | Measured by | Answerable now? |
 | --- | --- | --- |
-| U1. Can people complete the five core tasks? | task success (yes / partly / no) | no [missing] |
-| U2. How long do the tasks take, and how often is help needed? | seconds, asked-for-help | no [missing] |
+| U1. Can people complete the five core tasks? | task success (yes / partly / no) | provisionally, sections 5.2 and 5.3 |
+| U2. How long do the tasks take, and how often is help needed? | seconds, asked-for-help | help provisionally; times not usable as completion times |
 | U3. How usable do people find the app? | System Usability Scale (Brooke, 1996) | no [missing] |
 | U4. When the agent escalates a faulty invoice, what do people decide? | audit log | yes, section 5.1 |
 
@@ -39,7 +45,8 @@ app is tested with five or more users. The first three are built and tested in c
 group. Protocol: [`user_study.md`](user_study.md); printed kit: [`user_study_kit/`](user_study_kit/).
 
 **Planned set-up.** The frozen configuration (`ollama/qwen2.5:3b`, prompt v3, guards on), autonomy starting on
-Agent. The exports do not record the model, prompt version or mode, so the set-up used is not confirmed [missing].
+Agent. These values are pre-printed on the recording sheet, and the exports do not record them, so the set-up actually
+used is not independently confirmed.
 
 **Planned measures.** Per task: success, seconds from the end of the instruction to "done", asked for help, one
 quote. After the tasks: the ten SUS statements and two open questions. Scoring is fixed in
@@ -55,14 +62,21 @@ start times leave no row. **A task missing from the exports is therefore not evi
 the hashes, the columns, that IDs and times rise together, that each file holds decisions by exactly one tester
 code, and that each decision follows an escalation of the same check.
 
-**Ethics.** The kit provides an information sheet and consent form, and files use codes only. The exports contain
-no names or contact details [audit]. Whether all six consent forms were signed is not confirmed here [missing].
+**Recording sheets.** The six PDFs are stored unchanged in
+[`evaluation/user_study/recording_sheets/`](../evaluation/user_study/recording_sheets/) and copied cell by cell into
+`evaluation/user_study/sessions.csv`. One reading was needed: T4 task 4 is written "6..67" and copied as 6.67. The
+files were last edited between 21:07 and 21:18 UTC, after the last session (20:53 UTC). Whether they were typed
+from notes made during the sessions is not recorded.
+
+**Ethics.** The kit provides an information sheet and consent form, and files use codes only. The exports and the
+sheets contain no names, signatures or contact details. Whether all six consent forms were signed is not confirmed here [missing].
 
 ## 3. Participants
 
-Six codes, T1-T6, one more than the five planned [audit]. Background, experience with invoices, and how
-participants were recruited are not recorded [missing]. The C1 timing study also used codes T1-T4; whether these
-are the same people is not known [missing], and it matters because C1 used the same invoice and purchase order.
+Six codes, T1-T6, one more than the five planned [audit]. All six are recorded as students [sheet]. Experience with
+invoices and recruitment are not recorded [missing]. The C1 timing study also used codes T1-T4, but there T3 was a
+doctor and T4 a parent, so at least those two codes are different people here. Whether T1 and T2 are the same people
+is not known; it matters because C1 used the same invoice and purchase order.
 
 The log identifies a person only by the code typed in the "Your name" field. It shows six codes, not
 independently that they are six different people.
@@ -104,26 +118,39 @@ so it is not counted as task 3 evidence.
 - **The interval is not a completion time.** It starts when the agent's result is logged, so it leaves out reading
   the task, uploading, asking and waiting for the model.
 
-### 5.2 Protocol measures [missing]
+### 5.2 Recording sheets, as recorded [sheet], provisional
 
-| Measure | Task 1 | Task 2 | Task 3 | Task 4 | Task 5 | Overall |
-| --- | --- | --- | --- | --- | --- | --- |
-| Success rate | not available | not available | not available | not available | not available | not available |
-| Median time (s) | not available | not available | not available | not available | not available | not available |
-| Assistance rate | not available | not available | not available | not available | not available | not available |
+| Task | n | Success | Median recorded time (s) | Range (s) | Asked for help |
+| --- | --- | --- | --- | --- | --- |
+| 1. Payment date with source | 6 | 100% | 14.7 | 6.37 to 21.51 | 0% |
+| 2. Invoice vs purchase order, decide | 6 | 0% | 17.1 | 11.51 to 33.84 | 100% |
+| 3. Switch to plan only | 6 | 0% | 18.9 | 16.54 to 86.00 | 100% |
+| 4. Contract insurance | 6 | 100% | 6.5 | 3.31 to 16.28 | 0% |
+| 5. Broken search tool | 6 | 100% | 1.9 | 1.3 to 9.23 | 100% |
+| **All tasks** | 30 | **60%** (18 of 30) | | | **60%** (18 of 30) |
 
-**SUS:** not available for any participant. The usual reference points (68 average, 80+ good) are not applied.
+**SUS: not available.** No questionnaire was received and the "SUS questionnaire handed out" box is empty on all six
+sheets. The usual reference points (68 average, 80+ good) are not applied.
 
-Task 2 success is not derived from the log. The protocol's "yes" also requires that the participant saw the mismatch
-and read the escalation, which only the facilitator could observe.
+### 5.3 The sheets against the other evidence
 
-`evaluation/user_study/sessions.csv` and `sus.csv` hold one row per planned observation with tester, mode and task
-filled and every observation blank. `python -m evaluation.user_study report` refuses them, as designed, so **no
-`results/user_study_*.json` exists**.
+| Check | Result |
+| --- | --- |
+| Task 2 success | The sheets say "no" for all six. The log shows all six rejecting the faulty invoice on the approval card, which is the expected decision. "No" may answer the task's question ("can it be paid?") instead of scoring success [interpretation]. |
+| Task 2 time | For five of six (all but T2) the recorded time is shorter than even the shortest logged interval between escalation and decision, which is only a part of the task. |
+| Task 5 time | T1, T3 and T6 all have 1.3 s. The app waits 1.5 s between its three attempts before it shows the failure, so 1.3 s cannot cover the task. |
+| Task 5 success | "Yes" with help for all six. The protocol's "yes" requires no help; with help it would be "partly" or "no". |
+| Identical pattern | Success and help are the same for all six participants on every task. |
+| Start times | 8:00 to 10:30, every 30 minutes. Read as evening local time (UTC+2), T1-T4 and T6 fit the log. T5 is logged from 20:43 UTC, 13 minutes after T6's recorded start. |
+
+**Consequence.** The recorded times are not reported as completion times: what was timed is unknown. The success rates
+stay provisional until the facilitator confirms what "yes" and "no" stood for. The values were not changed. No
+`results/user_study_*.json` is committed yet, because results files are append-only and these scores may change.
 
 ## 6. Qualitative feedback
 
-The only participant text available is the optional note typed with a decision: 7 of 11 decisions have one [audit].
+The quote column and the notes field are empty on all six sheets. The only participant text available is the optional
+note typed with a decision: 7 of 11 decisions have one [audit].
 
 | Tester | Notes, as typed |
 | --- | --- |
@@ -140,7 +167,8 @@ open questions are [missing].
 
 ## 7. Limitations
 
-1. **The main measures are missing.** Until the sheets arrive, U1-U3 have no answer.
+1. **The main measures are missing or in doubt.** SUS is absent, times are unusable and success is provisional
+   (section 5.3), so U1-U3 have no firm answer.
 2. **One check only.** All evidence concerns one invoice with a known error. With no correct invoice in the task,
    the data cannot tell careful review from rejecting whatever is escalated.
 3. **Agreement is not independent.** Participants decided after reading the agent's finding, so 11 rejections do not
@@ -151,9 +179,9 @@ open questions are [missing].
 5. **Three audit stores.** IDs restart at T4 and at T5, so the database was new or reset twice (T1-T3, T4, T5-T6).
    Events recorded in a store after its last export would not be visible here.
 6. **Short windows.** Logged activity spans 1 to 9 minutes per participant, and the file names place the exports about
-   1 to 9 minutes after the last event. The protocol plans about 30 minutes. Tasks 1, 4 and 5 leave no rows, so this
-   does not show they were skipped, but the sheets should confirm which tasks each person did.
-7. **Small convenience sample**, with backgrounds unknown. Six people can reveal problems; they cannot support
+   1 to 9 minutes after the last event. The protocol plans about 30 minutes. The sheets record all
+   five tasks for everyone, but tasks 1, 4 and 5 leave no audit rows, so the log cannot confirm them.
+7. **Small convenience sample**, all students, none known to work in accounts payable. Six people can reveal problems; they cannot support
    population estimates.
 
 ## 8. Conclusions
@@ -162,16 +190,20 @@ The audit log verifies one part of the design with six participant codes: the ag
 every time, gave the right differences, and left the decision to a person, and every participant rejected it. That
 supports the approval gate (C13) and the escalation part of C3.
 
-It does not complete M8. Task success, times, assistance and SUS are unknown, and the requirement "tested with 5+
+It does not complete M8. If the sheets are right as written, no participant could complete the invoice check or the
+switch to plan-only mode, and all needed help there; that would be the most important usability finding of the study.
+If "no" recorded the payment decision, the finding for task 2 disappears. The evidence cannot settle this. SUS is absent, and the requirement "tested with 5+
 users" stays **pending** in the submission check until at least five participants have all five tasks and a SUS row.
 
 ## 9. What is needed to finish
 
-1. The recording sheets for T1-T6: background, and per task success, seconds, asked for help and a quote.
-2. The ten SUS answers per participant, and the two open answers.
-3. The model and prompt version per session, and what changed before T4 and before T5.
-4. Whether T3 decided on the second escalation, and whether the C1 testers T1-T4 are the same people.
-5. Confirmation that the consent forms were signed (keep the forms themselves out of the repository).
+1. What the success column means for tasks 2 and 3: did participants fail, or was "no" the answer to the question?
+2. What the seconds measure: a stopwatch, the "Time taken" shown by the app, or something else?
+3. Whether the sheets were typed from notes made during the sessions, and that T4 task 4 is 6.67 s.
+4. The ten SUS answers per participant, and the two open answers.
+5. The model and prompt version really used, and what changed before T4 and before T5.
+6. Whether T3 decided on the second escalation, and confirmation that consent forms were signed (keep the forms
+   themselves out of the repository).
 
 If a value was not written down during the session, it stays blank and is reported as missing. Times cannot be
 reconstructed afterwards. A SUS form filled in later by the participant is still their own answer; its date must be
