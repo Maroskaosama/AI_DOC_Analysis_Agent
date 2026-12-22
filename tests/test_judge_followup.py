@@ -184,7 +184,8 @@ def test_colab_notebook_uses_the_fixed_protocol():
 
 def test_label_times_must_look_like_clicks(run_dir, plan, items):
     good = sheet(items, plan)
-    assert F.timing(good)["problems"] == []
+    assert F.timing(good, "2026-12-23T08:59:00+00:00")["problems"] == []
+    assert "80 labels are older" in F.timing(good, "2026-12-24T00:00:00+00:00")["problems"][0]
     same = sheet(items, plan)
     for v in same["labels"].values():
         v["at"] = same["started_at"]

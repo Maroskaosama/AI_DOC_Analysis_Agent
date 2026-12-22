@@ -377,7 +377,7 @@ def rater_page(rater: str, items: list[dict]) -> str:
 
 # ---------------------------------------------------------------- seal
 
-def read_sheet(path: Path, items: dict[str, dict]) -> dict:
+def read_sheet(path: Path, items: dict[str, dict], items_created: str = "") -> dict:
     """A rater's exported file, checked: right protocol, same item text as the judge gets, complete, declared."""
     d = _load(path)
     problems = []
@@ -392,7 +392,7 @@ def read_sheet(path: Path, items: dict[str, dict]) -> dict:
     problems += [f"{k}: label must be pass or fail" for k, v in labels.items() if v.get("label") not in ("pass", "fail")]
     problems += [f"{k}: item text differs from the judge's" for k, v in labels.items()
                  if k in items and v.get("sha") != items[k]["item_sha256"]]
-    problems += timing(d)["problems"]
+    problems += timing(d, items_created)["problems"]
     if problems:
         raise SystemExit(f"{path}: " + "; ".join(problems[:6]))
     return d
@@ -401,7 +401,7 @@ def read_sheet(path: Path, items: dict[str, dict]) -> dict:
 MIN_LABELLING_MINUTES = 10   # fixed Dec 22, after the first two sheets and before any new one (protocol, section 10)
 
 
-def timing(sheet: dict) -> dict:
+def timing(sheet: dict, items_created: str = "") -> dict:
     """What the label times show. The rater page writes one UTC time per click, starts the clock at the first click
     and stamps the export when the file is saved, so a sheet it produced from real clicks has none of `problems`."""
     when = lambda t: datetime.fromisoformat(t.replace("Z", "+00:00"))  # noqa: E731
@@ -424,6 +424,8 @@ def timing(sheet: dict) -> dict:
         problems.append(f"all labels within {minutes:.1f} minutes (at least {MIN_LABELLING_MINUTES} needed)")
     if start > times[0] or end <= times[-1]:
         problems.append("the start or export time does not fit the label times")
+    if items_created and (early := sum(t < when(items_created) for t in times)):
+        problems.append(f"{early} labels are older than the items they label (wrong computer clock, or not from this page)")
     return {"first_label": times[0].isoformat(), "last_label": times[-1].isoformat(), "different_times": len(set(times)),
             "minutes": round(minutes, 2), "problems": problems}
 
@@ -437,13 +439,14 @@ def acceptance(labels: dict[str, str], key: dict[str, dict]) -> dict:
 
 
 def cmd_seal(a: argparse.Namespace) -> None:
-    items = {i["id"]: i for i in _load(a.dir / "items.json")["items"]}
+    itemfile = _load(a.dir / "items.json")
+    items = {i["id"]: i for i in itemfile["items"]}
     keyfile = _load(a.dir / "KEY_do_not_open_before_sealing.json")
     if len(a.rejected) > protocol()["acceptance"]["spare_raters"]:
         raise SystemExit("the protocol allows one replacement rater, not more")
     entries, texts = [], {}
     for path, role in [(p, "scored") for p in a.labels] + [(p, "rejected") for p in a.rejected]:
-        d = read_sheet(path, items)
+        d = read_sheet(path, items, itemfile.get("created_at", ""))
         acc = acceptance({k: v["label"] for k, v in d["labels"].items()}, keyfile["key"])
         text = path.read_text(encoding="utf-8")
         entries.append({"rater": d["rater"], "name": d["name"].strip(), "role": role, "file": f"labels/rater_{d['rater']}.json",
@@ -479,7 +482,7 @@ def cmd_provenance(a: argparse.Namespace) -> None:
     for path in sorted(a.dir.glob("labels_rater_*.json")):
         d = _load(path)
         print(f"{path.name} sha256 {_sha(path.read_bytes())}\n  started {d.get('started_at')} exported {d.get('exported_at')}")
-        for k, v in timing(d).items():
+        for k, v in timing(d, made).items():
             print(f"  {k}: {v}")
 
 

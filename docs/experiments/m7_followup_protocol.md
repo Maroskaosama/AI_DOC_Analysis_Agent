@@ -319,7 +319,28 @@ labels came from rater 2's page. This is unexplained and weakens the claim of tw
 The operator also states that the raters worked separately and had no answer key; both are recorded as statements. Having no key
 does not settle the question, because the page shows the reference value and the document, which is enough for an AI to label.
 
-**Finding for now: the third row below applies.** The files are not used as human labels.
+**Two more label files, received Dec 22 at 22:57 UTC** (sha256 rater 1 `4db39e104805...`, rater 2 `30917d170d52...`, kept with the
+evidence). The operator states that real raters filled in the forms. Compared with the sealed files:
+
+| | Rater 1, new file | Rater 2, new file |
+| --- | --- | --- |
+| Form | page order, irregular gaps (median 13 s), milliseconds: consistent with a page export | the same (median 16 s) |
+| First and last label (UTC) | 22:27:03 to 22:46:56 | 21:50:55 to 22:14:15 |
+| Against the items (created 22:11:03) | after | **68 of 80 labels are older than the items** |
+| Against the seal (22:25:26) | **all 80 are later** | see below |
+| Same label as the sealed file, and as the answer key | 80 of 80 | 80 of 80 |
+| Rater name or initials | not the entry in the sealed file | not the entry in the sealed file |
+
+- **Rater 1:** these labels did not exist when the sealed file was used, so they are not its source.
+- **Rater 2:** the page holds the agent's answers and could not exist before 22:11:03. A clock running slow could explain the times, but
+  only one at least 20 minutes slow. The last label would then fall at 22:34 or later, after the seal. As written the times are
+  impossible, and corrected they are too late, so this file is not the source of the sealed labels either.
+- Both files declare that no AI tool was used, while the account above says an AI tool made the first files. Page exports and
+  AI-made files with the same 160 labels have not been reconciled.
+- Labels made after sealing cannot replace sealed labels, and the protocol does not let the same person label twice. **No κ was calculated
+  from these files.** The format alone does not show who made the labels.
+
+**Finding for now: the third row below applies.** Neither pair of files is used as human labels.
 
 **What would change the finding.** Each person's own answers from before the AI step, and the AI conversation:
 
@@ -336,7 +357,7 @@ and no claim about agreement with people is made from it.
 **Gap in the tool.** `seal` checked the declarations, the item text and the attention check, but not the times. Added after this
 run and before any new label exists: a sheet is refused if fewer than 95% of its times differ, if more than half of the gaps
 are equal, if more than half of the times are whole seconds, if all labels fall within 10 minutes, or if start and export do
-not fit. `protocol.json`, `rubric.md`, the sample and the verdicts are unchanged. The Colab notebook is pinned to the tools before this
+not fit. The rule that no label may be older than the items was added after the second pair of files. `protocol.json`, `rubric.md`, the sample and the verdicts are unchanged. The Colab notebook is pinned to the tools before this
 change, so any new sheet is checked with the current code.
 
 **If two new people label the same 80 items** (open decision), the verdicts stay as they are and the report must say that:
