@@ -20,7 +20,7 @@ records.
 | M9 simulation, drift, alerts | must-have, C10 | **executed**: 1,470 sessions, drift detected, all four alerts seen firing; Grafana 34/40 queries with data | `m9_simulation.md` |
 | Unseen rehearsal | live check | done: 2/4 pass, RCA 0010 (not part of any benchmark) | `results/unseen_rehearsal/` |
 | M10 held-out, v1 vs v3, 5 runs | C7, C9 | **done Dec 22** at `c504cc2`: v1 and v3 both 90% task success, 95% escalation accuracy, 0% hallucination (0/15 scored QA runs), 0% infrastructure failures; v3 did not improve held-out task success | `results/learning_ollama-qwen2.5-3b_v1-v3_c504cc2.json`, report 3.9c |
-| CI blocks a regression | C9 | not started; team opens the demo PR after the merges | section 6 |
+| CI blocks a regression | C9 | demo PR #25 open, `eval-gate` fails as expected (0.700 < 0.75); waiting for branch protection on `main`, then screenshots and close | `docs/submission/ci_regression_evidence.md` |
 
 ## 2. Dec 22 timeline
 
