@@ -115,6 +115,10 @@ key. If a step stops, run the same line again; it continues where it was.
 
 ### 6a. Colab (runtime type: T4 GPU)
 
+**Use the notebook [`m7_followup_colab.ipynb`](m7_followup_colab.ipynb).** It checks out the fixed commit, verifies the frozen
+agent, runs every step below, saves to `MyDrive/M7_followup_private` and skips finished work after a disconnect. Cells 1-5 are
+setup for every session, 6-7 come before human labelling, 8-12 after. The cells below are the same steps by hand.
+
 Cell 1, at the start of every session. `GH_TOKEN` is the Colab secret used for M10.
 
 ```python

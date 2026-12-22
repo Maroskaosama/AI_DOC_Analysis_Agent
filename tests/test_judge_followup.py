@@ -162,3 +162,14 @@ def test_verdict_parsing():
     assert F.parse_verdict('{"reason": "ok", "verdict": "PASS"}')["verdict"] == "pass"
     bad = F.parse_verdict('{"reason": "ok"}')
     assert bad["verdict"] == "fail" and bad["invalid"]
+
+
+def test_colab_notebook_uses_the_fixed_protocol():
+    nb = json.loads((F.ROOT / "docs/experiments/m7_followup_colab.ipynb").read_text(encoding="utf-8"))
+    cells = ["".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code"]
+    for i, src in enumerate(cells, 1):
+        compile(src, f"cell {i}", "exec")
+        assert src.startswith(f"#@title {i}. ")
+    p = F.protocol()
+    assert F.protocol_sha() in cells[0] and p["runtime_freeze_commit"] in cells[0]
+    assert all(p[k]["model"].removeprefix("ollama/") in cells[0] for k in ("agent", "judge"))
