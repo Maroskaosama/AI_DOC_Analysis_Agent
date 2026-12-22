@@ -299,8 +299,8 @@ minutes for 80 items each. `python -m evaluation.judge_followup provenance --dir
 | Who or what chose the 160 labels | **Cannot be determined from the files.** People may have labelled elsewhere and had the files built afterwards; the labels may equally come from the answer key or an AI tool. The declarations inside the files do not settle it. |
 
 **The operator's account (Dec 22, not verified).** Two people, raters 1 and 2, made the labels, and an AI tool then created the
-two JSON files. This fits the timestamps. It does not yet say whether the AI only copied their answers or also chose some, and
-no original record has been received. It also means that:
+two JSON files. They typed their results into the prompt and the AI only filled them in. This fits the timestamps. If so, the two prompts are the
+original records; they have not been received, so nothing has been compared yet. The account also means that:
 - the files are not exports of the rater page, so their times, declarations and item hashes were not recorded by the raters;
 - section 5 (one page per rater, exported by the page, no AI tool) was not followed. The declaration that no AI tool was used
   "to suggest, check or fill any label" cannot stand as written for files an AI tool filled in.
