@@ -121,6 +121,7 @@ The fake model is a deterministic stand-in used by tests and CI. These files pro
 | `results/simulated/ablation_fake.json` | simulated | fake | - | `python -m evaluation.ablation --model fake --runs 1 --seed 42 --quiet` |
 | `results/simulated/drift_fake.json` | simulated | - | - | `-` |
 | `results/simulated/drift_fake_seed42.json` | simulated | fake | - | `python -m simulator.drift --reference results/simulated/sim_normal_phase1_fake_seed42.json --current results/simulated/sim_normal_phase2_fake_seed42.json --out results/simulated/drift_fake_seed42.json` |
+| `results/simulated/failure_candidates_tempo_20261222.json` | simulated | fake | - | `python -m scripts.export_failures --from-tempo --minutes 30` |
 | `results/simulated/m9_alerts_analysis_20261221.json` | simulated | - | - | `python -m scripts.m9_alerts_analysis` |
 | `results/simulated/m9_analysis_20261220_085944.json` | simulated | - | - | `python -m scripts.m9_sim_analysis` |
 | `results/simulated/security/asr_fake_6132317.json` | simulated | fake | - | `python -m security.asr results/simulated/security/redteam_fake_guards-off_6132317.json results/simulated/security/redteam_fake_guards-on_6132317.json --gate` |

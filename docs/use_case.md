@@ -97,10 +97,26 @@ the eval cases; every answer and finding cites a chunk that exists.
 
 ## 5. Results against targets
 
-Development numbers so far: Llama 3.2 3B on the 40 dev cases at commit `2c6bccd`
-(`results/dev_llama3.2-3b_2c6bccd_20261219_092547.json`). The final row comes from the selected model on the
-held-out set (`docs/experiments/runbook_windows.md`, step M6) and replaces this table; nothing here is a
-held-out result.
+**Final: frozen configuration on the held-out set** (Qwen 2.5 3B, prompt v3, `c504cc2`, 20 cases x 5 runs, Colab T4 GPU,
+`results/learning_heldout_ollama-qwen2.5-3b_v3_c504cc2.json`; every case gave the same pass result in all 5 runs).
+The targets are the team's own; the rubric asks for numeric targets, not that all are reached.
+
+| # | Target | Held-out result | Met? |
+|---|---|---|---|
+| S1 | >= 90 % of planted mismatches found | 11 of 13 (85 %); both misses are HO_004, sent to the wrong workflow | no |
+| S1 | <= 10 % false alarms | 0 extra findings | yes |
+| S1 | <= 2 min and 3x faster than the human 3 min | median 11.3 s per comparison case on a T4 GPU; on the laptop CPU the dev median was 278 s (`2c6bccd`) | GPU yes, laptop CPU no |
+| S2 | >= 90 % of fields; 0 invented values | 4 of 4 extraction cases with no wrong field and no invented value | yes |
+| S3 | 0 wrongly "satisfied" | 0 of 9 requirements | yes |
+| S4 | 100 % of the required escalations | 6 of 7 (HO_004 missed) | no |
+| all | tool recall and precision >= 0.9 | 0.825 and 0.89 | no |
+
+The human and agent times are on different documents, so they compare the order of magnitude, not a paired test.
+
+### Development history
+
+Development numbers, kept for the record: Llama 3.2 3B on the 40 dev cases at commit `2c6bccd`
+(`results/dev_llama3.2-3b_2c6bccd_20261219_092547.json`). Not held-out results.
 
 | # | Target | Result (Llama 3.2 3B, dev) | Met? |
 |---|---|---|---|

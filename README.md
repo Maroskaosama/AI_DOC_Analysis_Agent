@@ -1,7 +1,7 @@
 # AI Doc: Agentic Document Analysis and Verification
 
 An agent that reads invoices, purchase orders, delivery receipts and contracts (PDF, DOCX, XLSX),
-answers questions with page citations, and (from Phase 1) compares documents, extracts fields and
+answers questions with page citations, compares documents, extracts fields and
 checks requirements, escalating uncertain findings to a human.
 
 Built for the Agentic AI capstone. Models are free and open source, served locally by Ollama.
@@ -58,7 +58,7 @@ append-only (a script refuses to overwrite an existing file).
 | What | Where |
 |---|---|
 | Rubric C1-C13, must-haves and live checks mapped to evidence | [`docs/submission/rubric_evidence.md`](docs/submission/rubric_evidence.md) |
-| Every remaining local experiment (one runbook, PR #23) and the Phase 5 checks around the merge | [`docs/experiments/runbook_windows.md`](docs/experiments/runbook_windows.md), [`docs/submission/runbook_windows.md`](docs/submission/runbook_windows.md) |
+| Experiment runbook and submission checks | [`docs/experiments/runbook_windows.md`](docs/experiments/runbook_windows.md), [`docs/submission/runbook_windows.md`](docs/submission/runbook_windows.md) |
 | 15-minute demo with the five live checks | [`docs/submission/demo_checklist.md`](docs/submission/demo_checklist.md) |
 | Security verification (secret scans, control tests, sandbox) | [`docs/submission/security_verification.md`](docs/submission/security_verification.md) |
 
@@ -70,10 +70,8 @@ scripts/clean_machine_check.sh --fake             # fresh clone -> docker compos
 
 ## Status
 
-Phases 0-2 are merged (foundation, the four workflows with guards and escalation, the 60-case evaluation with
-CI gate). Phase 3 (observability, simulator, judge, ablation) and Phase 4 (security, RCAs, drift, shadow) are
-in open pull requests; Phase 5 adds the submission checks above. What is done, what needs a local real-model
-run and what needs people: [`docs/submission/README.md`](docs/submission/README.md).
+All phases are merged and the agent is frozen at the tag `final-freeze`. Every rubric criterion with its evidence,
+status and known limitations: [`docs/submission/rubric_audit.md`](docs/submission/rubric_audit.md).
 
 Real-model evaluation on a laptop: `make llm-check MODEL=...`, then `make eval MODEL=...`. Runs checkpoint every
 case and resume with `make eval-resume RUN=<run_id>`, and they never overwrite earlier results.
