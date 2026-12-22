@@ -1,0 +1,2 @@
+# C3 audit exports are evidence: no line-ending conversion on any platform, so their SHA-256 stays valid
+evaluation/user_study/audit_exports/*.csv -text

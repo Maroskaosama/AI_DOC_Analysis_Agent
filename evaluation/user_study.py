@@ -207,6 +207,8 @@ def cmd_report(a: argparse.Namespace) -> Path | None:
     rep["created_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     rep["model"], rep["prompt_version"] = a.model, a.prompt_version
     rep["sources"] = [str(a.sessions), str(a.sus)]
+    rep["command"] = (f"python -m evaluation.user_study report --sessions {a.sessions} --sus {a.sus} "
+                      f"--model {a.model} --prompt-version {a.prompt_version}")
     out = a.out or RESULTS / f"user_study_{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}.json"
     refuse_overwrite(out, False)
     out.parent.mkdir(parents=True, exist_ok=True)

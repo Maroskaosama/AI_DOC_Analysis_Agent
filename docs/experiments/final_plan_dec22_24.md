@@ -16,7 +16,7 @@ records.
 | M5 ablation | C8 | done, single agent kept (ADR 0003) | `results/ablation_*_colab.json` |
 | M6 red team | C12 | done (custom suite 0/30 off and on; DeepTeam reviewed, RCA 0009) | `results/security/` |
 | M7 judge vs humans | C9 | **executed, target not met**: r2c sheets accepted, judge κ 0.4753 (A) / 0.4490 (B), 0.4673 consensus; labellers Maroska and Marcillino, separately, no AI (confirmed by Maro Dec 21; no written procedure notes) | `m7_judge_kappa.md` 5c |
-| M8 user study, 5 testers | C3 | **not started** | section 3 |
+| M8 user study, 5 testers | C3 | **incomplete** (Dec 22): six participants' audit exports verified (12 escalations, 11 decisions, all rejections; `results/c3_audit_evidence.json`); recording sheets and SUS missing, so no task success, times, assistance or SUS | `docs/user_study_report.md` |
 | M9 simulation, drift, alerts | must-have, C10 | **executed**: 1,470 sessions, drift detected, all four alerts seen firing; Grafana 34/40 queries with data | `m9_simulation.md` |
 | Unseen rehearsal | live check | done: 2/4 pass, RCA 0010 (not part of any benchmark) | `results/unseen_rehearsal/` |
 | M10 held-out, v1 vs v3, 5 runs | C7, C9 | **done Dec 22** at `c504cc2`: v1 and v3 both 90% task success, 95% escalation accuracy, 0% hallucination (0/15 scored QA runs), 0% infrastructure failures; v3 did not improve held-out task success | `results/learning_ollama-qwen2.5-3b_v1-v3_c504cc2.json`, report 3.9c |

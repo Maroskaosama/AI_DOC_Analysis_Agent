@@ -71,6 +71,7 @@ Real people (C1 timing baseline, C3 user study, judge labels), measured by hand 
 |---|---|---|---|---|---|---|---|
 | `results/c1_baseline_20261219T143439Z.json` | 4 | 100.0% | 90.9% | 95.2% | 3.00 | - | - |
 | `results/c1_baseline_20261219T145144Z.json` | 4 | 100.0% | 90.9% | 95.2% | 3.00 | - | - |
+| `results/c3_audit_evidence.json` | - | - | - | - | - | - | - |
 
 ## Fake-model and simulated results (infrastructure checks only)
 

@@ -10,6 +10,7 @@
 | [`../experiments/final_plan_dec22_24.md`](../experiments/final_plan_dec22_24.md) (PR #23) | Dec 22-24 plan: remaining runs (M8, M10) and submission steps |
 | [`../experiments/team_handoff_dec20.md`](../experiments/team_handoff_dec20.md) (PR #23) | Team handoff: status, frozen config, remaining commands (M7 r2c, M8, M9, M10) and the files each must produce |
 | [`../user_study_kit/`](../user_study_kit/) (PR #23) | C3 five-user study: consent, task card, facilitator script, recording sheet, SUS |
+| [`../user_study_report.md`](../user_study_report.md) | C3 user study report: verified audit evidence, and what is still missing |
 | [`../results.md`](../results.md) | All numbers, generated from `results/` (real-model and fake/simulated kept apart) |
 
 ## Tools
@@ -44,4 +45,4 @@ Also done: M5 ablation, M6 red team (with DeepTeam), M7 judge (kappa target not 
 
 **Done since (Dec 19 afternoon, PR #23):** C1 human baseline measured (4 testers), Qwen 2.5 3B chosen for C2 (80% vs 70% on 40 dev cases; paired McNemar p = 0.424, so not significant; RCA 0007; ADR 0005 accepted); M3 dev check with title-aware retrieval 92.5%, ADR 0004 accepted, C6 recall@k with real embeddings.
 
-**Needs people / a repository admin:** branch protection on `main` after the merges and the failed-PR demonstration (demo checklist check 6); C3 user study (5+ testers), two timed demo rehearsals.
+**Needs people / a repository admin:** branch protection on `main` after the merges and the failed-PR demonstration (demo checklist check 6); C3 user study: recording sheets and SUS for at least 5 testers (six audit exports verified, [`../user_study_report.md`](../user_study_report.md)); two timed demo rehearsals.

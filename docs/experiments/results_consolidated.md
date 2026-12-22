@@ -123,7 +123,7 @@ Details and limitations: `docs/experiments/c6_retrieval.md`.
 | --- | --- | --- | --- |
 | C1 | human baseline (4 testers), agent vs targets | — | done |
 | C2 | 2 models on 40 dev cases, ADR 0005 accepted | — | done |
-| C3 | autonomy toggle, confidence badges, failure cards | 5 testers on the app + SUS | M8 (laptop) |
+| C3 | autonomy toggle, confidence badges, failure cards; six participants' audit exports verified (12 escalations, 11 decisions, all rejections; `results/c3_audit_evidence.json`); recording sheets and SUS missing, so no task success, times, assistance or SUS | recording sheets and SUS for at least 5 testers (`docs/user_study_report.md` section 9) | M8 (incomplete) |
 | C6 | recall@k with real embeddings, fresh check, ADR 0004 accepted | — | done |
 | C7 | exemplars pipeline, v3 from M3 dev failures, v3 vs v1 on dev verified (39/40 vs 37/40; 38/39 vs 37/39 without DOC_023, p = 1.0); held-out before/after: **M10 done (Dec 22, Colab T4, `c504cc2`, seed 42, 20 held-out cases x 5 runs per arm)**: v1 and v3 both 90% task success, 95% escalation accuracy, 0% hallucination (0/15 scored QA runs: HO_017-HO_019; HO_020 routed to verify, unscored and failed), 0% infrastructure failures; same 18/20 cases pass in all 5 runs in both arms (0 discordant, std 0); **v3 did not improve held-out task success** (`results/learning_ollama-qwen2.5-3b_v1-v3_c504cc2.json`) | — | done (no held-out gain) |
 | C8 | real-model ablation (M5): single 96.7% vs multi 55.0% pass, escalation 0.99 vs 0.58, 1.67x LLM calls; ADR 0003 accepted, single agent kept; shared SQLite state; charts `c8_*.svg` | — | done |

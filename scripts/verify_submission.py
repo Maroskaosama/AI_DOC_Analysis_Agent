@@ -375,9 +375,9 @@ def check_evidence(r: Report) -> None:
             todo = sum(p.read_text(encoding="utf-8").count("TODO") for p in hits)
             r.add(g, item, PASS if hits and not todo else PENDING, f"{todo} TODO markers left" if todo else "", source)
         elif kind == "user-study":
-            n = max([int((load_json(p) or {}).get("n_testers") or (load_json(p) or {}).get("n") or 0)
-                     for p in any_path(*globs)] or [0])
-            r.add(g, item, PASS if n >= 5 else PENDING, f"{n} testers" if n else "", source)
+            # Only testers with all five tasks and a SUS row count, not every code that appears in a sheet.
+            n = max([len((load_json(p) or {}).get("complete_testers") or []) for p in any_path(*globs)] or [0])
+            r.add(g, item, PASS if n >= 5 else PENDING, f"{n} complete testers" if any_path(*globs) else "", source)
         elif kind == "testers":
             rows = 0
             for p in any_path(*globs):

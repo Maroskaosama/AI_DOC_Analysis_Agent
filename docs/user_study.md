@@ -62,17 +62,22 @@ mean, success rate, median time and help rate per task, and the C1 baseline reca
 (codes T1, T2, ... only), e-mails or phone numbers in quotes and out-of-range values, says whether the 5-tester
 bar is met, and never fills in missing testers. It prints the table below ready to paste.
 
-## Results (fill in)
-| Tester | Background | T1 | T2 | T3 | T4 | T5 | SUS | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | | | | | | | | |
-| T2 | | | | | | | | |
-| T3 | | | | | | | | |
-| T4 | | | | | | | | |
-| T5 | | | | | | | | |
-| **Mean** | | | | | | | | |
+## Results
+Status, Dec 22: **incomplete**. The audit exports of six participants (T1-T6) are verified; the recording sheets and
+SUS forms are missing, so no success rate, time, assistance rate or SUS score exists yet. Full report:
+[`user_study_report.md`](user_study_report.md). The table below shows only what the audit log proves.
 
-Model: ollama/qwen2.5:3b  Prompt version: v3  Date: ____
+| Tester | Background | Tasks 1, 3, 4, 5 | Task 2 (audit log only) | SUS |
+| --- | --- | --- | --- | --- |
+| T1 | missing | missing | 2 escalations, 2 rejections | missing |
+| T2 | missing | missing | 2 escalations, 2 rejections | missing |
+| T3 | missing | missing | 2 escalations, 1 rejection, 1 without a recorded decision | missing |
+| T4 | missing | missing | 2 escalations, 2 rejections | missing |
+| T5 | missing | missing | 2 escalations, 2 rejections | missing |
+| T6 | missing | missing | 2 escalations, 2 rejections | missing |
+
+The second escalation of each tester may belong to task 3; the log does not record the mode. Check:
+`python -m evaluation.user_study_audit`. Model and prompt version of the sessions: to be confirmed.
 
 Turn the three most common problems into issues (and, where they come from real traces, into C11 root-cause
 analyses).
