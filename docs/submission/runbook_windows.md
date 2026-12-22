@@ -33,7 +33,7 @@ only the Phase 5 checks that run before and after the merge, and maps each rubri
 | C9 "evals in CI block regressions", shown live | `docs/submission/demo_checklist.md` check 6 (after the merges and branch protection) | yes |
 | C3 user study, 5 testers | M8 (kit: `docs/user_study_kit/`) | yes (people) |
 | Must-have: 300 sessions live in Grafana, C10 alerts firing | M9 (fake model, just before the demo) | yes |
-| C7 before/after and C9 final numbers on held-out, 5 runs per case | M10 (after the merge and the freeze) | yes |
+| C7 before/after and C9 final numbers on held-out, 5 runs per case | M10 (done Dec 22 at `c504cc2`) | yes |
 | C10/C11 real-model shadow and failing traces | O3, O4 | no (met on the fake model) |
 
 ## Decisions made on dev data only (before anything touches held-out)

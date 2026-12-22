@@ -38,8 +38,8 @@ feedback collection (Phase 4 PR #22).
 
 **Configuration frozen on dev (Dec 19, `docs/frozen_config.md`, PR #23):** Qwen 2.5 3B, BM25 + title, prompt v3.
 
-**Needs a real-model run (code ready):** M10, the final held-out run, on any GPU or the laptop CPU (`docs/experiments/runbook_portable.md`, PR #23).
-Done: M5 ablation, M6 red team (with DeepTeam), M7 judge (kappa target not met, reported as is), M9 monitoring (all four alerts seen firing); see the C8-C12 rows of
+**Real-model runs:** all done. M10 done Dec 22 (Colab T4, `c504cc2`, seed 42, 20 held-out x 5 runs per arm): v1 and v3 both 90% task success, 95% escalation accuracy, 0% hallucination (0/15 scored QA runs), 0% infrastructure failures; v3 did not improve held-out task success.
+Also done: M5 ablation, M6 red team (with DeepTeam), M7 judge (kappa target not met, reported as is), M9 monitoring (all four alerts seen firing); see the C8-C12 rows of
 `rubric_evidence.md`. `runbook_windows.md` here maps each rubric line to its step.
 
 **Done since (Dec 19 afternoon, PR #23):** C1 human baseline measured (4 testers), Qwen 2.5 3B chosen for C2 (80% vs 70% on 40 dev cases; paired McNemar p = 0.424, so not significant; RCA 0007; ADR 0005 accepted); M3 dev check with title-aware retrieval 92.5%, ADR 0004 accepted, C6 recall@k with real embeddings.

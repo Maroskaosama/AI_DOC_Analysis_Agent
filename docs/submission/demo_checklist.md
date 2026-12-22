@@ -137,7 +137,7 @@ python -m evaluation.run_eval --split dev --model fake --seed 42 --quiet --out "
 python -m evaluation.recall_at_k --out "$env:TEMP\recall.json"       # equals results\recall_at_k.json
 
 # A real-model number: show its file and command, then rerun two of its cases (~4 min) and compare per case
-$FILE = "results\<the M10 file named in docs\results.md>.json"   # wherever M10 ran (GPU, Colab or laptop CPU), the file stores its command and commit
+$FILE = "results\learning_heldout_ollama-qwen2.5-3b_v3_c504cc2.json"   # M10 v3 arm (Colab T4); stores its command and commit
 python -c "import json,sys; d=json.load(open(sys.argv[1])); print(d['command']); print(d['git']); print(d['summary']['pass_rate'])" $FILE
 python -m evaluation.run_eval --split heldout --model $MODEL --seed 42 --cases HO_001,HO_002 --out "$env:TEMP\repro"
 ```

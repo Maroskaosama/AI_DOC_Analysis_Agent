@@ -36,7 +36,7 @@ file holds the real wall time; scale from it once it is committed.
 | M8 | User study, 5 testers on the app | C3 | **yes** (team) | 30-40 min per tester | freeze |
 | M9 | 300 simulated sessions + 4 alerts firing, screenshots | must-have, C10 | **yes** | ~20 min, fake model | any time |
 | — | Merge PR #18 → #22 → #23 → #21 (after your approval) | — | yes | — | M1-M4 |
-| M10 | Final held-out: v1 and the chosen prompt, 5 runs each | C7, C9 | **yes** | overnight | merge |
+| M10 | Final held-out: v1 and the chosen prompt, 5 runs each | C7, C9 | **yes** (done Dec 22 at `c504cc2`) | overnight | merge |
 | O1-O4 | Optional extras (end of this file) | — | no | — | — |
 
 M5-M8 do not depend on each other; run them in any order, but one real-model job at a time. M8 needs people, not

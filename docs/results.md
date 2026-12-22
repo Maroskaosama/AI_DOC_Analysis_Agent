@@ -16,6 +16,8 @@ Runs on a local Ollama model. These are the numbers to report.
 | `results/dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab.json` | dev | ollama/qwen2.5:3b | v1 | 1 | 40 | 2daba53 | 92.5% | 92.5% | 92.5% | 97.1% | 92.8% | 95.0% | 0.0% | 92.5% | 0.0% | 6.15 | 20.82 | 2804.97 |
 | `results/dev_ollama-qwen2.5-3b_v3_title-on_fc7a9f3_colab.json` | dev | ollama/qwen2.5:3b | v3 | 1 | 40 | fc7a9f3 | 97.5% | 97.5% | 91.5% | 97.8% | 91.9% | 100.0% | 0.0% | 97.5% | 0.0% | 6.10 | 20.79 | 2856.97 |
 | `results/dev_qwen2.5-3b_2c6bccd_20261219_122710.json` | dev | ollama/qwen2.5:3b | v1 | 1 | 40 | 2c6bccd | 80.0% | 80.0% | 93.3% | 97.8% | 93.7% | 100.0% | 0.0% | 80.0% | 0.0% | 194.06 | 603.51 | 2703.03 |
+| `results/learning_heldout_ollama-qwen2.5-3b_v1_c504cc2.json` | heldout | ollama/qwen2.5:3b | v1 | 5 | 100 | c504cc2 | 90.0% | 90.0% | 82.5% | 89.0% | 84.5% | 95.0% | 0.0% | 90.0% | 0.0% | 4.88 | 30.27 | 2890.03 |
+| `results/learning_heldout_ollama-qwen2.5-3b_v3_c504cc2.json` | heldout | ollama/qwen2.5:3b | v3 | 5 | 100 | c504cc2 | 90.0% | 90.0% | 82.5% | 89.0% | 84.5% | 95.0% | 0.0% | 90.0% | 0.0% | 4.97 | 29.53 | 2885.20 |
 | `results/models_dev_ollama-llama3.2-3b.json` | dev | ollama/llama3.2:3b | v1 | 1 | 40 | 8e2aa6d | 17.5% | 17.5% | 25.6% | 27.0% | 31.6% | 65.0% | 0.0% | 17.5% | - | 464.88 | 1312.11 | 638.12 |
 
 ### Model comparisons (C2)
@@ -27,6 +29,12 @@ Runs on a local Ollama model. These are the numbers to report.
 | ollama/llama3.2:3b | 70.0% | 70.0% | 80.6% | 83.2% | 71.9% | 95.0% | 0.0% | 70.0% | 5.0% | 139.56 | 646.35 | 2128.85 |
 | ollama/qwen2.5:3b | 80.0% | 80.0% | 93.3% | 97.8% | 93.7% | 100.0% | 0.0% | 80.0% | 0.0% | 194.06 | 603.51 | 2703.03 |
 
+
+### Before/after on held-out (C7)
+
+| file | model | split | before -> after | pass_rate | task_success | tool_recall | param_accuracy | escalation_accuracy | hallucination_rate |
+|---|---|---|---|---|---|---|---|---|---|
+| `results/learning_ollama-qwen2.5-3b_v1-v3_c504cc2.json` | ollama/qwen2.5:3b | heldout | v1 -> v3 | 90.0% -> 90.0% | 90.0% -> 90.0% | 82.5% -> 82.5% | 84.5% -> 84.5% | 95.0% -> 95.0% | 0.0% -> 0.0% |
 
 ### Other results (simulator, ablation, judge, drift, security)
 
