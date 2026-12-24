@@ -369,8 +369,10 @@ evidence). The operator states that the labelling form is now filled in.
   anyone who runs the study. Whether these raters had seen the result or the key is known only from their declarations.
 - **Second export of the rater 2 session** (sha256 `df657a9aaeff...`, received Dec 24 at 17:13 UTC, exported 17:13:17). All 80 labels and all
   80 label times are identical to the first export of 17:07:30, so it is the same labelling session, not another rater. Two entries
-  were changed: the rater name, and the answer on earlier M7 labelling (yes, now no). Which version is correct is not known, so who
-  labelled this sheet is unconfirmed. Both exports are kept.
+  were changed: the rater name, and the answer on earlier M7 labelling (yes, now no). The operator states (Dec 24) that the name
+  on the second export is correct and the first was wrong; this is recorded as a statement. Which answer on earlier M7 labelling is
+  right was not said. By the operator's Dec 22 account, the person now named is also one of the two who made the first labels, so
+  this would be the same person labelling the same items again, which the protocol does not allow. Both exports are kept.
 - They also do not show who made the sealed files of Dec 22, so the provenance of 0.8936 stays unconfirmed.
 - The labels equal the sealed ones on all 80 items, so scoring them could only repeat 0.8936. It is **not** reported as a second or
   confirming result. At most this is a later, non-blind relabelling of the same items.
