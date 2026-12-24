@@ -379,6 +379,19 @@ evidence). The operator states that the labelling form is now filled in.
 - The labels equal the sealed ones on all 80 items, so scoring them could only repeat 0.8936. It is **not** reported as a second or
   confirming result. At most this is a later, non-blind relabelling of the same items.
 
+**A second evidence zip, received Dec 24 at 17:36 UTC** (sha256 `383f03e782c2...`, kept beside the original zip, which is unchanged and
+stays the evidence of the run). Compared byte for byte with the Dec 22 zip:
+
+| Part | Finding |
+| --- | --- |
+| Items, answer key, rater pages, verdicts (Dec 22, 22:32:15 UTC), analysis | identical; the judge was not run again |
+| Label files | replaced by the Dec 24 labels (rater 2: the second export) |
+| `sealed.json` | replaced: sealed Dec 22 at 22:25:26 UTC, now Dec 24 at 17:35:24 UTC, 43 hours after the verdicts |
+| The 0.8936 shown with it | the Dec 22 analysis file printed again. Cell 11 of the notebook shows an existing analysis without recalculating it, and that file still names the Dec 22 seal |
+| `analyse` on the new folder | stops with "REFUSED: the verdicts are older than the sealed labels" |
+
+So this is not a new result. Replacing a seal after the judge has run is what the sealing rule exists to prevent, and C9 does not change.
+
 **Finding: the third row below applies.** None of the three pairs of files is used as human labels.
 
 **What would change the finding.** Each person's own answers from before the AI step, and the AI conversation:
