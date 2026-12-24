@@ -344,6 +344,8 @@ EVIDENCE: list[tuple[str, str, str, tuple[str, ...], str]] = [
     ("C9", "5 runs per case on the real model (final held-out)", "real-runs5", ("results/final_heldout_*.json", "results/*heldout*.json"),
      "experiments runbook M10 (after the freeze)"),
     ("C9", "LLM judge vs human labels, kappa >= 0.6", "kappa", ("results/judge_kappa_*.json",), "experiments runbook M7 (+ both students' labels)"),
+    ("C9", "retrospective judge-human agreement (labels after the judge; reported separately)", "file",
+     ("results/m7_followup/retrospective_agreement_*.json",), "PR #26"),
     ("C10", "OTel instrumentation, dashboards, alerts as code", "file",
      ("monitoring/grafana/provisioning/alerts.yaml",), "PR #18"),
     ("C10", "PSI/KS drift report", "file", ("results/drift*.json", "results/simulated/drift_*.json"), "PR #18 / Phase 4"),
