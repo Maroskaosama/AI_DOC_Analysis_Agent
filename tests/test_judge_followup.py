@@ -3,6 +3,7 @@ import json
 import random
 import re
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
@@ -198,3 +199,33 @@ def test_label_times_must_look_like_clicks(run_dir, plan, items):
     assert "missing" in F.timing(good)["problems"][0]
     with pytest.raises(SystemExit, match="different times"):
         seal(run_dir, put(run_dir, "a.json", sheet(items, plan, "2", "R2")), put(run_dir, "b.json", same))
+
+
+def test_retrospective_agreement_is_separate_and_gives_nothing_away(run_dir, plan, items):
+    from evaluation import judge_retrospective as R
+    wrong = [q["id"] for q in plan if q["class"] in F.WRONG_CLASSES]
+    a, b = (Path(put(run_dir, f"{n}.json", sheet(items, plan, n, f"Rater {n}"))) for n in "12")
+    truth = {q["id"]: F.expected_label(q, i) for q, i in zip(plan, items)}
+    verdicts = {k: {"verdict": "pass" if k in wrong[:4] else v, "invalid": False} for k, v in truth.items()}
+    stored = {"kind": "experiment", "protocol_sha256": F.protocol_sha(), "created_at": "2026-12-22T22:32:15+00:00",
+              "model": "m", "model_digest": None, "verdicts": verdicts}
+    put(run_dir, "verdicts.json", stored)
+    r = R.evaluate(run_dir, [a, b])
+    assert r["min_judge_kappa"] == 0.8936 and r["numerical_threshold_reached"] and r["pre_registered"] is False
+    assert r["judge_vs_consensus"]["false_positives"] == {"n": 4, "of_human_fails": 32, "rate": 0.125}
+    text = json.dumps(r)
+    assert not re.search(r"F\d{3}", text) and "Rater 1" not in text and "meets_target" not in text
+    again = Path(put(run_dir, "c.json", sheet(items, plan, "2", "Someone Else")))
+    assert R.evaluate(run_dir, [a, b], again)["other_export"]["same_labels_and_times"]
+    put(run_dir, "verdicts.json", stored | {"created_at": "2026-12-24T00:00:00+00:00"})
+    with pytest.raises(SystemExit, match="before the judge ran"):
+        R.evaluate(run_dir, [a, b])
+
+
+def test_committed_retrospective_kappa_follows_from_its_counts():
+    from evaluation.judge_retrospective import plain_kappa
+    r = json.loads((F.OUT_DIR / "retrospective_agreement_seed44.json").read_text(encoding="utf-8"))
+    for name in ("judge_vs_rater_1", "judge_vs_rater_2", "judge_vs_consensus", "rater_vs_rater"):
+        cells = [(j, h) for j, row in r[name]["confusion_rows_judge_columns_human"].items() for h, n in row.items() for _ in range(n)]
+        assert plain_kappa([j for j, _ in cells], [h for _, h in cells]) == r[name]["kappa"]
+    assert r["pre_registered"] is False and "not the pre-registered result" in r["status"]

@@ -273,11 +273,16 @@ Rounds 1 and 2 attempt 1 stay in the record unchanged. Details: `docs/experiment
 numbers: `python -m scripts.m7_kappa_analysis` with the r2c sheets.
 
 **Follow-up study (Dec 22, separate; does not replace the result above).** A stronger judge (Gemma 3 12B) saw the complete document
-text for 80 new DEV questions, under a protocol fixed beforehand. The computed κ is 0.8936 against each of two label files (95%
-interval 0.777 to 0.9745, agreement 95%), but **the label provenance is not confirmed**. Maro states that two people labelled
-separately. The files conflict with that: their times cannot come from clicking through the labelling page, and by an
-earlier account an AI tool made them. The value is shown for transparency, is not claimed as agreement with people, and does not change C9: **not met**.
-Details: `docs/experiments/m7_followup_protocol.md`, section 10.
+text for 80 new DEV questions, under a protocol fixed beforehand. The computed κ was 0.8936, but the origin of those label files is not
+confirmed: their times cannot come from clicking through the labelling page, and by an earlier account an AI tool made them.
+
+**Retrospective agreement evaluation (Dec 24).** Two rater files were then collected and compared with the stored verdicts: κ **0.8936**
+against each rater and against their consensus (95% interval 0.777 to 0.9745), agreement 95%, 100% between the raters, 4 false positives, no
+false negatives, no invalid outputs. **This reaches the rubric's threshold of 0.6 numerically. It is not a pre-registered result:** the labels were
+collected about 42 hours after the judge ran, when the result was known, while our protocol needed them sealed first. That the
+raters worked manually, independently and without AI rests on the team's statement and the raters' declarations. All labels equal the answer
+key. We leave the weight of this limitation to the examiner; the original κ of 0.4753 / 0.4490 stays **not met**.
+Details: `docs/experiments/m7_followup_protocol.md`, sections 10 and 11.
 
 ### 3.9e Monitoring under simulated traffic (M9, C10)
 Two runs of 300 simulated sessions each on the fake model (commit `843a321`, seed 42, 15% injected faults), a

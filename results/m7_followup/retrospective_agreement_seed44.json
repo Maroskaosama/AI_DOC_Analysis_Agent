@@ -1,0 +1,224 @@
+{
+  "command": "python -m evaluation.judge_retrospective --dir <original evidence> --labels <rater 1> <rater 2> --other-export <other export>",
+  "status": "retrospective, labels collected after the judge ran: lowest judge kappa 0.8936, numerical threshold 0.6 reached; not the pre-registered result; the original M7 result (0.4490, not met) is unchanged",
+  "kind": "analysis",
+  "study": "M7 follow-up, retrospective agreement evaluation",
+  "pre_registered": false,
+  "split": "dev",
+  "seed": 44,
+  "judge_model": "ollama/gemma3:12b-it-q4_K_M",
+  "judge_model_digest": "b92b218582c521ba287f38f1d6057dcd3c6cbff036f13cac97b5d861f5e58ec3",
+  "protocol_sha256": "e82a7eda0a7200fa972a7684457d0b56882b1172a303a3fad4a26e8d00be2b10",
+  "items_created_at": "2026-12-22T22:11:03+00:00",
+  "judged_at": "2026-12-22T22:32:15+00:00",
+  "verdicts_sha256": "57edbdbe844153eb3316c5709fad87e7cd61ae12525a46a50c55de58c528ba54",
+  "threshold": 0.6,
+  "min_judge_kappa": 0.8936,
+  "numerical_threshold_reached": true,
+  "judge_vs_rater_1": {
+    "n": 80,
+    "kappa": 0.8936,
+    "kappa_ci95": [
+      0.777,
+      0.9745
+    ],
+    "agreement": 0.95,
+    "expected_agreement": 0.53,
+    "confusion_rows_judge_columns_human": {
+      "pass": {
+        "pass": 48,
+        "fail": 4
+      },
+      "fail": {
+        "pass": 0,
+        "fail": 28
+      }
+    },
+    "false_positives": {
+      "n": 4,
+      "of_human_fails": 32,
+      "rate": 0.125
+    },
+    "false_negatives": {
+      "n": 0,
+      "of_human_passes": 48,
+      "rate": 0.0
+    },
+    "supplementary_not_decision": {
+      "pabak": 0.9,
+      "gwet_ac1": 0.9059
+    },
+    "kappa_second_calculation": 0.8936
+  },
+  "judge_vs_rater_2": {
+    "n": 80,
+    "kappa": 0.8936,
+    "kappa_ci95": [
+      0.777,
+      0.9745
+    ],
+    "agreement": 0.95,
+    "expected_agreement": 0.53,
+    "confusion_rows_judge_columns_human": {
+      "pass": {
+        "pass": 48,
+        "fail": 4
+      },
+      "fail": {
+        "pass": 0,
+        "fail": 28
+      }
+    },
+    "false_positives": {
+      "n": 4,
+      "of_human_fails": 32,
+      "rate": 0.125
+    },
+    "false_negatives": {
+      "n": 0,
+      "of_human_passes": 48,
+      "rate": 0.0
+    },
+    "supplementary_not_decision": {
+      "pabak": 0.9,
+      "gwet_ac1": 0.9059
+    },
+    "kappa_second_calculation": 0.8936
+  },
+  "judge_vs_consensus": {
+    "n": 80,
+    "kappa": 0.8936,
+    "kappa_ci95": [
+      0.777,
+      0.9745
+    ],
+    "agreement": 0.95,
+    "expected_agreement": 0.53,
+    "confusion_rows_judge_columns_human": {
+      "pass": {
+        "pass": 48,
+        "fail": 4
+      },
+      "fail": {
+        "pass": 0,
+        "fail": 28
+      }
+    },
+    "false_positives": {
+      "n": 4,
+      "of_human_fails": 32,
+      "rate": 0.125
+    },
+    "false_negatives": {
+      "n": 0,
+      "of_human_passes": 48,
+      "rate": 0.0
+    },
+    "supplementary_not_decision": {
+      "pabak": 0.9,
+      "gwet_ac1": 0.9059
+    },
+    "kappa_second_calculation": 0.8936
+  },
+  "rater_vs_rater": {
+    "n": 80,
+    "kappa": 1.0,
+    "kappa_ci95": [
+      1.0,
+      1.0
+    ],
+    "agreement": 1.0,
+    "expected_agreement": 0.52,
+    "confusion_rows_judge_columns_human": {
+      "pass": {
+        "pass": 48,
+        "fail": 0
+      },
+      "fail": {
+        "pass": 0,
+        "fail": 32
+      }
+    },
+    "false_positives": {
+      "n": 0,
+      "of_human_fails": 32,
+      "rate": 0.0
+    },
+    "false_negatives": {
+      "n": 0,
+      "of_human_passes": 48,
+      "rate": 0.0
+    },
+    "supplementary_not_decision": {
+      "pabak": 1.0,
+      "gwet_ac1": 1.0
+    },
+    "kappa_second_calculation": 1.0
+  },
+  "invalid_judge_outputs": 0,
+  "same_labels_as": {
+    "note": "how many of the labels are the same",
+    "answer_key": {
+      "rater_1": 80,
+      "rater_2": 80
+    },
+    "first_sealed_files": {
+      "rater_1": 80,
+      "rater_2": 80
+    }
+  },
+  "raters": [
+    {
+      "rater": "1",
+      "sha256": "aea1fe9e6e9753a923a52ac41ac828a28c7bec10c41a0f2a69cd2edef9289f2d",
+      "declarations": {
+        "worked_alone": true,
+        "no_ai": true,
+        "not_seen_key": true,
+        "labelled_m7_before": true
+      },
+      "first_label": "2026-12-24T16:42:03.072000+00:00",
+      "last_label": "2026-12-24T17:00:33.675000+00:00",
+      "exported_at": "2026-12-24T17:01:25.895Z",
+      "minutes": 18.51,
+      "hours_after_judge": 42.2,
+      "attention_check": {
+        "known_wrong_failed": 32,
+        "known_wrong": 32,
+        "pass_labels": 48,
+        "accepted": true
+      }
+    },
+    {
+      "rater": "2",
+      "sha256": "df657a9aaeff79233e57b2fad81cf16d937244fe76974e42339cef999da1ebef",
+      "declarations": {
+        "worked_alone": true,
+        "no_ai": true,
+        "not_seen_key": true,
+        "labelled_m7_before": false
+      },
+      "first_label": "2026-12-24T16:47:38.137000+00:00",
+      "last_label": "2026-12-24T17:07:26.282000+00:00",
+      "exported_at": "2026-12-24T17:13:17.556Z",
+      "minutes": 19.8,
+      "hours_after_judge": 42.3,
+      "attention_check": {
+        "known_wrong_failed": 32,
+        "known_wrong": 32,
+        "pass_labels": 48,
+        "accepted": true
+      }
+    }
+  ],
+  "other_export": {
+    "rater": "2",
+    "sha256": "c815867f5b06a9cf1a62781a905b1545691819bda7d0982d961895fdfbebc4be",
+    "exported_at": "2026-12-24T17:07:30.770Z",
+    "same_labels_and_times": true,
+    "same_name": false,
+    "different_declarations": [
+      "labelled_m7_before"
+    ]
+  }
+}

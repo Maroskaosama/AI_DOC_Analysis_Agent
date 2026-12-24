@@ -1,18 +1,20 @@
 # M7 follow-up study: does a stronger judge with complete evidence agree with people? (C9)
 
-Status (Dec 24): **run once. Computed κ 0.8936, label provenance not confirmed, so C9 is not marked as met.**
+Status (Dec 24): **judge run once (Dec 22). A retrospective evaluation with two rater files from Dec 24 gives κ 0.8936: the rubric's number 0.6 is
+reached, but with labels collected after the judge ran, so this is not the pre-registered result (section 11).**
 
 | Study | Judge | κ | 95% interval | Status |
 | --- | --- | --- | --- | --- |
-| M7 (original) | Qwen 2.5 3B | 0.4753 (A), 0.4490 (B) | not computed | **target 0.6 not met; this is the C9 result** |
-| This follow-up | Gemma 3 12B | 0.8936 against each label file; agreement 95% (76 of 80); 4 false positives, 0 false negatives | 0.777 to 0.9745 | **computed value; label provenance not confirmed** |
+| M7 (original) | Qwen 2.5 3B | 0.4753 (A), 0.4490 (B) | not computed | **target 0.6 not met; the original result, unchanged** |
+| Follow-up as pre-registered (Dec 22 label files) | Gemma 3 12B | 0.8936 against each label file; agreement 95% (76 of 80); 4 false positives, 0 false negatives | 0.777 to 0.9745 | **computed value; label provenance not confirmed** |
+| Retrospective evaluation (Dec 24 label files) | Gemma 3 12B, same stored verdicts | 0.8936 against each rater and the consensus; agreement 95%; raters agree 100% | 0.777 to 0.9745 | **numerical threshold 0.6 reached; labels collected after the judge ran; the examiner decides how to weigh that** |
 
 - **Operator's statement (Maro, Dec 22):** the labels are fully human; two people worked separately and had no answer key.
 - **Evidence that conflicts with it (section 10):** label times that clicking cannot produce, the operator's own account that an AI tool
   made the files, an AI reply giving a reason for each item, and a second pair of files whose times do not fit the run.
-- **Third pair of files (Dec 24):** page exports, made about 42 hours after the judge's result. They do not count for C9 (section 10).
-- **Reading:** the value shows how well Gemma matches these label files, which equal the answer key on all 80 items. It is not
-  validated agreement with people.
+- **Third pair of files (Dec 24):** page exports, made about 42 hours after the judge's result. They cannot be the pre-registered
+  result (section 10) and are reported as a retrospective evaluation (section 11).
+- **Reading:** every label file equals the answer key on all 80 items, which is why each comparison gives the same κ.
 
 ## 1. What this is, and what it is not
 
@@ -247,6 +249,7 @@ Send the whole folder unchanged. It is committed as `evaluation/judge/followup/r
 | Both κ ≥ 0.6 | "M7: not met (0.4753 / 0.4490). In a separate follow-up with a stronger judge and complete evidence, κ was X and Y, above the target." If the lower end of an interval is below 0.6, say so. |
 | Either κ < 0.6 | "M7: not met. The follow-up with a stronger judge also did not reach the target: X and Y." No further round. |
 | Computed, but who made the labels is not confirmed (what happened; row added after the run) | "M7: not met. A follow-up computed κ 0.8936, but the origin of its human labels is not confirmed, so it is not claimed as agreement with people." |
+| Labels collected after the judge ran (what happened on Dec 24; row added then) | The wording in section 11: retrospective, threshold reached numerically, timing disclosed, M7 unchanged. |
 | Sheets rejected twice, or not finished in time | "Follow-up designed, no valid κ." M7 stands alone. |
 
 `python -m scripts.verify_submission` keeps reading C9 from the original M7 files, so it still says "not met" in every case.
@@ -364,7 +367,7 @@ evidence). The operator states that the labelling form is now filled in.
 | Says they labelled in an earlier M7 round | yes (the second file says no) | yes (the second file says no) |
 | Rater name | differs from the earlier files | differs from the earlier files; it resembles the operator's account name, not confirmed either way |
 
-- **These files do not count for C9.** The labels were made after the judge's result was known to the operator and the evidence, with the
+- **These files cannot give the pre-registered result.** The labels were made after the judge's result was known to the operator and the evidence, with the
   answer key, had been shared. Section 5 needs labels sealed before the judge runs, allows one replacement rater, and excludes
   anyone who runs the study. Whether these raters had seen the result or the key is known only from their declarations.
 - **Second export of the rater 2 session** (sha256 `df657a9aaeff...`, received Dec 24 at 17:13 UTC, exported 17:13:17). All 80 labels and all
@@ -376,8 +379,8 @@ evidence). The operator states that the labelling form is now filled in.
 - **Operator's statement (Maro, Dec 24):** people made these labels, not an AI tool. Nothing in the form of the files conflicts with that.
   The reason they do not count is that they came after the judge's result and replace both raters, not a finding that an AI made them.
 - They also do not show who made the sealed files of Dec 22, so the provenance of 0.8936 stays unconfirmed.
-- The labels equal the sealed ones on all 80 items, so scoring them could only repeat 0.8936. It is **not** reported as a second or
-  confirming result. At most this is a later, non-blind relabelling of the same items.
+- The labels equal the sealed ones on all 80 items, so scoring them can only repeat 0.8936. It is **not** a second or
+  confirming result. It is a later relabelling of the same items, reported as such in section 11.
 
 **A second evidence zip, received Dec 24 at 17:36 UTC** (sha256 `383f03e782c2...`, kept beside the original zip, which is unchanged and
 stays the evidence of the run). Compared byte for byte with the Dec 22 zip:
@@ -390,7 +393,7 @@ stays the evidence of the run). Compared byte for byte with the Dec 22 zip:
 | The 0.8936 shown with it | the Dec 22 analysis file printed again. Cell 11 of the notebook shows an existing analysis without recalculating it, and that file still names the Dec 22 seal |
 | `analyse` on the new folder | stops with "REFUSED: the verdicts are older than the sealed labels" |
 
-So this is not a new result. Replacing a seal after the judge has run is what the sealing rule exists to prevent, and C9 does not change.
+So this is not a new result. Replacing a seal after the judge has run is what the sealing rule exists to prevent, and the pre-registered study does not change.
 
 **Finding: the third row below applies.** None of the three pairs of files is used as human labels.
 
@@ -418,6 +421,52 @@ change, so any new sheet is checked with the current code.
 - two raters were replaced, while section 5 allows one;
 - the raters had not seen the results, the evidence or the key, and were not involved in making the first files.
 
-Otherwise the study is reported as in the table at the top: the computed value with "label provenance not confirmed" beside it, and C9 as
-not met. After seeing these findings the operator stated on Dec 22 that the labels are "100% humanized" and asked for the new κ to be
+The Dec 22 value is reported as in the table at the top, with "label provenance not confirmed" beside it. After seeing these findings the operator stated on Dec 22 that the labels are "100% humanized" and asked for the new κ to be
 reported. The value is therefore shown; the statement is recorded and does not remove the conflicts above.
+
+## 11. Retrospective agreement evaluation (Dec 24, not pre-registered)
+
+**What it is.** On Dec 24 the operator asked to report the two latest rater files as a separate retrospective evaluation. It compares
+them with the judge verdicts stored on Dec 22. Nothing was rerun, no seal was used or changed, and `analyse` still refuses these
+labels. This section was written after the result was known.
+
+| Comparison (80 items) | κ | 95% interval | Agreement | False positives | False negatives |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Judge vs rater 1 | 0.8936 | 0.777 to 0.9745 | 95% | 4 of 32 | 0 of 48 |
+| Judge vs rater 2 | 0.8936 | 0.777 to 0.9745 | 95% | 4 of 32 | 0 of 48 |
+| Judge vs consensus | 0.8936 | 0.777 to 0.9745 | 95% | 4 of 32 | 0 of 48 |
+| Rater 1 vs rater 2 | 1.0 | not informative (no disagreement) | 100% | 0 | 0 |
+
+Invalid judge outputs: 0. All four errors are planted "not found" answers that the judge passed. Each κ was calculated twice, by the
+project code and by separate code in exact fractions, with the same result. File: `results/m7_followup/retrospective_agreement_seed44.json`.
+
+```bash
+python -m evaluation.judge_retrospective --dir <Dec 22 evidence, unzipped> --labels <rater 1> <rater 2, second export> --other-export <rater 2, first export>
+```
+
+The evidence is private because it holds the answer key and rater names. Without it, `pytest tests/test_judge_followup.py` recalculates each κ from the
+committed counts.
+
+**The rubric and our protocol ask for different things**
+
+| | Official rubric (C9) | Our stricter protocol |
+| --- | --- | --- |
+| Text | "LLM judge checked against human labels (κ ≥ 0.6)" | sections 5 to 8 |
+| Number | 0.6: **reached retrospectively (0.8936)** | both κ ≥ 0.6: same number |
+| Order of labels and judge | not mentioned | labels sealed first: **not followed** |
+| Replacing raters | not mentioned | one allowed: **two replaced** |
+| Who decides whether this is enough | **the examiner** | already decided: not a pre-registered result |
+
+**Limitations**
+- **Timing.** Labelling started about 42 hours after the judge finished, when the operator knew the result.
+- **Who labelled and how.** That two people worked manually, independently, without AI and without the answer key is the operator's
+  statement and the raters' own declaration. The files look like normal page exports, which fits that but cannot prove it.
+- **Earlier label files.** The Dec 22 files conflict with the same kind of statement (section 10). The Dec 24 files do not resolve that.
+- **Declarations.** Rater 1 declares labelling in an earlier M7 round. Rater 2's session was exported twice with identical labels and
+  times but another name and another answer to that question; the operator says the second name is right.
+- **No independent signal in the match.** All labels equal the answer key and the earlier files, 80 of 80. Raters see the reference value and
+  the document, so full agreement is possible, but κ here measures the judge against the key as much as against people.
+- **Narrow task.** DEV documents only, 32 of 80 answers planted, and a judge, rubric and sample designed after M7 failed.
+
+**Wording to use:** "Original M7: κ 0.4753 / 0.4490, target not met. In a retrospective evaluation with a stronger judge, κ was 0.8936 against two
+raters whose labels were collected after the judge ran. This reaches the rubric's 0.6 numerically; it is not a pre-registered result."
