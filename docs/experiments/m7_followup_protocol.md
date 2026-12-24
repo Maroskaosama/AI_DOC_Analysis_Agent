@@ -1,6 +1,6 @@
 # M7 follow-up study: does a stronger judge with complete evidence agree with people? (C9)
 
-Status (Dec 22): **run once. Computed κ 0.8936, label provenance not confirmed, so C9 is not marked as met.**
+Status (Dec 24): **run once. Computed κ 0.8936, label provenance not confirmed, so C9 is not marked as met.**
 
 | Study | Judge | κ | 95% interval | Status |
 | --- | --- | --- | --- | --- |
@@ -10,6 +10,7 @@ Status (Dec 22): **run once. Computed κ 0.8936, label provenance not confirmed,
 - **Operator's statement (Maro, Dec 22):** the labels are fully human; two people worked separately and had no answer key.
 - **Evidence that conflicts with it (section 10):** label times that clicking cannot produce, the operator's own account that an AI tool
   made the files, an AI reply giving a reason for each item, and a second pair of files whose times do not fit the run.
+- **Third pair of files (Dec 24):** page exports, made about 42 hours after the judge's result. They do not count for C9 (section 10).
 - **Reading:** the value shows how well Gemma matches these label files, which equal the answer key on all 80 items. It is not
   validated agreement with people.
 
@@ -350,7 +351,27 @@ evidence). The operator states that real raters filled in the forms. Compared wi
 - Labels made after sealing cannot replace sealed labels, and the protocol does not let the same person label twice. **No κ was calculated
   from these files.** The format alone does not show who made the labels.
 
-**Finding for now: the third row below applies.** Neither pair of files is used as human labels.
+**A third pair of label files, received Dec 24 at 17:11 UTC** (sha256 rater 1 `aea1fe9e6e97...`, rater 2 `c815867f5b06...`, kept with the
+evidence). The operator states that the labelling form is now filled in.
+
+| | Rater 1, third file | Rater 2, third file |
+| --- | --- | --- |
+| Form | consistent with a page export; passes the file, time and attention checks of the current code | the same |
+| First and last label (Dec 24, UTC) | 16:42:03 to 17:00:33, median gap 6.3 s | 16:47:38 to 17:07:26, median gap 8.0 s |
+| Against the seal and the judge's result (Dec 22) | about 42 hours later | about 42 hours later |
+| Same label as the sealed file, the second file and the answer key | 80 of 80 | 80 of 80 |
+| Page used | the original rater 1 page, not a new-rater page | the original rater 2 page, not a new-rater page |
+| Says they labelled in an earlier M7 round | yes (the second file says no) | yes (the second file says no) |
+| Rater name | differs from the earlier files | differs from the earlier files; it resembles the operator's account name, not confirmed either way |
+
+- **These files do not count for C9.** The labels were made after the judge's result was known to the operator and the evidence, with the
+  answer key, had been shared. Section 5 needs labels sealed before the judge runs, allows one replacement rater, and excludes
+  anyone who runs the study. Whether these raters had seen the result or the key is known only from their declarations.
+- They also do not show who made the sealed files of Dec 22, so the provenance of 0.8936 stays unconfirmed.
+- The labels equal the sealed ones on all 80 items, so scoring them could only repeat 0.8936. It is **not** reported as a second or
+  confirming result. At most this is a later, non-blind relabelling of the same items.
+
+**Finding: the third row below applies.** None of the three pairs of files is used as human labels.
 
 **What would change the finding.** Each person's own answers from before the AI step, and the AI conversation:
 
