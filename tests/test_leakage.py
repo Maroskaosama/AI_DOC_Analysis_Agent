@@ -1,4 +1,4 @@
-"""Task B5 (C9): held-out cases never feed prompts or exemplars (CLAUDE.md rules; plan, Leakage prevention)."""
+"""Task B5 (C9): held-out cases never feed prompts or exemplars (leakage prevention)."""
 import json
 
 from evaluation import leakage

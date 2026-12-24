@@ -1,6 +1,6 @@
 """Score one agent run against one eval case. Pure functions: no model, no I/O.
 
-Metrics (AI Doc capstone plan.md, Evaluation design; work_split.md task B3):
+Metrics (evaluation/README.md):
 - tool recall / precision: multiset of tool names, expected vs called (parse_document excluded: the
   ingest node always calls it once per file, so it says nothing about the plan)
 - parameter accuracy: share of expected parameters the matching call used (file names compared after

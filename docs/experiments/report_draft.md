@@ -25,10 +25,10 @@ flowchart LR
 | --- | --- |
 | Use case, human baseline, targets | `docs/use_case.md` |
 | Design decisions | `docs/adr/` (5 records) |
-| Threat model and guards | `security/threat_model.md`, `docs/submission/security_verification.md` |
+| Threat model and guards | `security/threat_model.md`, `docs/security_verification.md` |
 | Failure analyses | `docs/rca/` (10) |
-| Deployment and hardware | `docs/submission/deployment_evidence.md` |
-| Assessment against the rubric | `docs/submission/rubric_audit.md` |
+| Deployment and hardware | `docs/deployment_evidence.md` |
+| Requirement to evidence map | `README.md`, "Requirements and evidence" |
 
 ## 1. Questions
 
@@ -55,7 +55,7 @@ flowchart LR
 - **Runtime:** Ollama in Docker Compose on the team laptop, CPU only; one request and one model at a time,
   context 8192, generation capped (PR #19). Seed 42, prompt v1.
 - **Reproduce:** `make compare-models MODELS="ollama/qwen2.5:3b ollama/llama3.2:3b"` or one model with
-  `docs/experiments_windows.md`; resumable with `make eval-resume RUN=<run_id>`.
+  `evaluation/README.md`; resumable with `make eval-resume RUN=<run_id>`.
 
 ## 3. Results
 
@@ -80,7 +80,7 @@ Deterministic keyword stand-in for CI: 32/40 dev (80%), tool recall 0.95 (`resul
 regression gate, not a result about any model. The gate blocks regressions in practice: on the deliberate regression PR #25 (quantity and unit-price checks
 switched off) `eval-gate` fails at task success 0.700 against the floor 0.80 - 0.05, and since Dec 24 branch protection on
 `main` requires all seven CI checks with no admin bypass, so the PR could not be merged; it was closed unmerged
-(`docs/submission/ci_regression_evidence.md`, screenshots in `docs/screenshots/ci_regression/`).
+(`docs/ci_regression_evidence.md`, screenshots in `docs/screenshots/ci_regression/`).
 
 ### 3.2 Development smoke tests (4 cases, not benchmarks)
 qwen2.5:1.5b on PR #19 code: 1/4. llama3.2:3b on PR #20 code: 4/4. Used to find failure modes (RCAs 0002-0004),
@@ -292,7 +292,7 @@ correct ones (κ 0.48 against the deterministic reference, not the C9 metric), s
 show the 3B judge below target. A fresh attempt (r2c, Dec 21) passed the acceptance
 check: sheet A failed 20 of 20 known-wrong answers and sheet B 19 of 20, and the sheets agree with each other at
 κ 0.963 (98.33%). Against them the v2 judge reaches **κ 0.4753 (A, 71.67%) and 0.4490 (B, 70.00%)**, 0.4673 against
-the consensus: **M7 executed, C9 target not met.** Every disagreement goes one way: the judge fails 17-18 answers
+the consensus: **this first study did not reach the C9 target.** Every disagreement goes one way: the judge fails 17-18 answers
 the sheets passed (correct "not found" answers and values beyond or inside the 300-character excerpt) and passes
 none they failed, so it is strict rather than noisy. Maro confirmed on Dec 21 that the r2c sheets were labelled by
 team members Maroska and Marcillino, separately and with no AI assistance, so they are reported as independent human
@@ -309,7 +309,8 @@ against each rater and against their consensus (95% interval 0.777 to 0.9745), a
 false negatives, no invalid outputs. **This reaches the rubric's threshold of 0.6 numerically. It is not a pre-registered result:** the labels were
 collected about 42 hours after the judge ran, when the result was known, while our protocol needed them sealed first. That the
 raters worked manually, independently and without AI rests on the team's statement and the raters' declarations. All labels equal the answer
-key. We leave the weight of this limitation to the examiner; the original κ of 0.4753 / 0.4490 stays **not met**.
+key. **The team approved κ 0.8936 on Dec 24 as the C9 value we report**, always with the timing above; the first study's κ of 0.4753 / 0.4490 stays in
+the record. The examiner decides how much weight the timing has.
 Details: `docs/experiments/m7_followup_protocol.md`, sections 10 and 11.
 
 ### 3.9e Monitoring under simulated traffic (M9, C10)
@@ -378,8 +379,7 @@ was routed to the verify workflow; it counts as a failure in task success. The f
 requirement, a learning method with before/after results on held-out data, is met by the measurement; the result is
 no gain. With 20 cases the 95% interval around 90% is wide (about 70-97%, Wilson, by case), so a small effect in
 either direction cannot be ruled out. v3 stays the frozen configuration because it was chosen on dev before held-out
-was touched, and held-out results never change a choice. Remaining experiments: `docs/experiments/runbook_windows.md`;
-C1/C2/C6 together: `docs/experiments/results_consolidated.md`.
+was touched, and held-out results never change a choice. All results together: `docs/results.md`.
 
 ### 3.9g User study (M8, C3)
 Six participants (T1-T6) used the app on Dec 22. Their audit exports are committed unchanged and verified
@@ -406,7 +406,7 @@ without Docker, so they show the agent working there, not the deployment.
 
 **Limitation:** the real-model deployment did not succeed on a second laptop with about 3.675 GiB for Docker. Maro reports inference
 timeouts; the output was not kept, so too little memory is the likely cause, not a confirmed one: three of the four services alone used about 4.3 GiB on the working laptop. The start command (`docker compose up -d --build` in the
-instructions sent) and a first start with the model download were not captured either. Details: `docs/submission/deployment_evidence.md`.
+instructions sent) and a first start with the model download were not captured either. Details: `docs/deployment_evidence.md`.
 
 ## 3.10 Known limitations kept at the freeze
 
@@ -445,4 +445,4 @@ None of this is required by the rubric, and none of it was done.
 - Routing errors HO_004 and HO_020, fixed on new development cases and never on held-out.
 - Simulated traffic and the shadow comparison on the real model.
 - A user study with accounts-payable staff, reliable times and SUS.
-- A simulator time limit that suits the shared tool server (`docs/submission/deployment_evidence.md`, section 6).
+- A simulator time limit that suits the shared tool server (`docs/deployment_evidence.md`, section 6).

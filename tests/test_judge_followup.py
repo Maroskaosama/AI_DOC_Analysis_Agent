@@ -104,7 +104,7 @@ def test_judge_and_raters_get_the_same_complete_information(items):
 def test_original_results_are_untouched():
     d = json.loads((F.ROOT / "results/judge_kappa_analysis_ollama-qwen2.5-3b_seed43_mixed_v2_r2c_final.json").read_text())
     assert [d["pairs"][f"judge_vs_human_{h}"]["kappa"] for h in "AB"] == [0.4753, 0.449]
-    assert not F.OUT_DIR.name.startswith("judge_kappa")  # verify_submission reads C9 from results/judge_kappa_*.json
+    assert not F.OUT_DIR.name.startswith("judge_kappa")  # the first study's files are results/judge_kappa_*.json
 
 
 def test_diagnose_reproduces_the_seventeen_false_negatives():

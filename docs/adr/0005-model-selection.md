@@ -55,7 +55,7 @@ cases gives at best p = 0.125 for a net gain of 4 (4 gained, 0 lost), and larger
 1 lost (p = 0.22). So **a 70% → 80% difference cannot reach p < 0.05 on this set, whatever the case-level
 pattern**. The choice therefore rests on the decision rule above, not on significance, and the report must say
 "Qwen scored higher on dev; the difference is not statistically significant at n = 40" unless the file shows
-something else. The held-out run with 5 repeats (`docs/experiments/runbook_windows.md`, M6) is where the final
+something else. The held-out run with 5 repeats (M10, `docs/results.md`) is where the final
 numbers come from.
 
 ## Paired comparison (done)

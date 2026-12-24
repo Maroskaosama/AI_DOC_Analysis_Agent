@@ -74,4 +74,4 @@ part of option A.
    model value) from the printed "Supplier:" line, with a dev false-positive test on every dev document, then
    re-run only the 16 comparison and 8 extraction dev cases.
 
-Steps 1 and 2 are in `docs/experiments/runbook_colab.md` (D1, D2).
+Steps 1 and 2 were optional diagnostics.

@@ -14,7 +14,7 @@ Writes:
 - evaluation/exemplars/v2.json: the exemplars, each with its source dev case id
 - agent/prompts/v2/*.md: a copy of v1 with the exemplars appended to answer.md and check_requirement.md
 
-Rules (CLAUDE.md, plan "Leakage prevention"): only dev results and dev documents are read, any held-out case id
+Rules ("Leakage prevention"): only dev results and dev documents are read, any held-out case id
 is refused, and tests/test_leakage.py fails if held-out text reaches v2. Judge the change on held-out only:
 `make learning MODEL=...` (evaluation/learning.py) runs held-out with v1 and with v2.
 """
@@ -179,7 +179,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--version", default="", help="prompt folder to create (default: the next free one, e.g. v3)")
     p.add_argument("--overwrite", action="store_true", help="allow rebuilding an existing prompt version")
     a = p.parse_args(argv)
-    # Results depend on every committed prompt version, so a rebuild goes to a new folder (CLAUDE.md: version prompts).
+    # Results depend on every committed prompt version, so a rebuild goes to a new folder (prompts are versioned).
     if not a.version:
         n = 2
         while (PROMPTS / f"v{n}").exists():

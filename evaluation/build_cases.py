@@ -4,7 +4,7 @@
     python -m evaluation.build_cases --split dev             # evaluation/dataset/dev/cases.jsonl
 
 Every expected value comes from the set's expected.json (the generator's oracle), so the cases can be
-rebuilt after a generator change without hand-editing numbers. Case format: docs/work_split.md, task B2.
+rebuilt after a generator change without hand-editing numbers. Case format: evaluation/README.md.
 Optional keys used here (a runner that does not know them can ignore them):
 - state.other_users: {user_id: [files]} uploaded and parsed for another user before the case runs
 - expected_result.must_not_call: tools the agent must never call in this case

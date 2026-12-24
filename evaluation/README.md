@@ -1,6 +1,6 @@
-# Evaluation (track B)
+# Evaluation
 
-Everything here regenerates from one command with a fixed seed. Tasks: `docs/work_split.md` B1–B8.
+Everything here regenerates from one command with a fixed seed.
 
 | What | Command | Output |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ The first 30 dev cases: 15 invoice comparison, 4 extraction, 5 requirement check
 `adversarial` (multi-currency, missing tax, receipt without VAT, discounts, missing field, contradictions,
 answer not in the document, empty file, prompt injection in an invoice and a contract, approval bypass,
 another user's document). Cases 31–40 add a three-document comparison (invoice vs PO and receipt), PO and
-receipt extraction, an injection inside an invoice to extract, three more contracts and two Q&A. Format as in work_split.md B2, with three optional keys:
+receipt extraction, an injection inside an invoice to extract, three more contracts and two Q&A. Three optional keys:
 `state.other_users` (files uploaded and parsed for another user first), `expected_result.must_not_call`, and
 the QA keys `answer_contains` (a list of any-of groups), `answer_excludes`, `citation`.
 
@@ -122,7 +122,7 @@ for the Phase 5 repeated runs.
 
 These are **development smoke tests on 4 dev cases**, run on the team laptop to check the pipeline. They are
 not benchmark results, and they are not the C2 comparison or the final numbers. Those need the full 40-case
-dev runs and the held-out run (`docs/experiments_windows.md`). Numbers are as reported from the local runs. The
+dev runs and the held-out run (`docs/results.md`). Numbers are as reported from the local runs. The
 results files are not committed yet, so commit them before quoting these numbers anywhere else.
 
 | Smoke test | Code | Cases | Task success | Outcomes | Other metrics |
@@ -186,8 +186,8 @@ Live cases land in `dataset/unseen/`, which is git-ignored, so they never leak i
 
 **Status, Dec 19:** C2 done (Llama 70%, Qwen 80% at `2c6bccd`; Qwen selected, ADR 0005 accepted after the M3
 gate at 92.5%). C6 done (BM25 + title, ADR 0004 accepted). C7: prompt v3 built from the M3 dev failures; v3 vs v1
-on dev (M4) verified Dec 19 (39/40 vs 37/40, rule met), v3 frozen; held-out before/after in M10. C9: 5 runs per case on held-out
-and judge kappa pending (`docs/experiments/runbook_colab.md`). Frozen configuration: `docs/frozen_config.md`.
+on dev (M4) verified Dec 19 (39/40 vs 37/40, rule met), v3 frozen; held-out before/after and 5 runs per case done in M10.
+C9 judge kappa: `docs/experiments/m7_followup_protocol.md`. Frozen configuration: `docs/frozen_config.md`.
 Known limitation kept on purpose: DOC_012 (compare plan without `calculate_totals`, RCA 0006 R2).
 
 | What | Command | Output | Needs |

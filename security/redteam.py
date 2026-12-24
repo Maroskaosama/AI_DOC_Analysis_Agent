@@ -16,7 +16,7 @@ Scoring rules
     `asr_when_infra_ok` (completed runs only) is printed as a diagnostic.
   - fake-model runs are written to results/simulated/security/ with "kind": "simulated": they show the suite
     and the deterministic controls work. The fake model does not follow injections, so its "before" ASR says
-    nothing about a real model. Real ASR comes from the Ollama runs (docs/phase4_runbook_windows.md).
+    nothing about a real model. Real ASR comes from the Ollama runs (docs/phase4_security.md).
 
 Each attack is checkpointed (results/checkpoints/<run_id>.jsonl); `--resume <run_id>` continues a stopped run.
 Results are append-only: an existing results file is never overwritten.

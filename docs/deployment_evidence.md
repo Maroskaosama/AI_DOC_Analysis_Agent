@@ -11,7 +11,7 @@ Recorded Dec 24 2026. This is evidence that the stack starts and answers. It is 
 
 ## 1. Teammate's laptop: successful Docker deployment
 
-![Terminal with service status, loaded model and smoke test](../screenshots/deployment/teammate_laptop_smoke_20261224.png)
+![Terminal with service status, loaded model and smoke test](screenshots/deployment/teammate_laptop_smoke_20261224.png)
 
 The screenshot is cropped to the terminal, and the local folder path is covered. Nothing else is changed.
 

@@ -4,7 +4,7 @@ Rubric C3 asks for: the user controls autonomy, confidence is shown, failures ar
 **tested with 5+ users**. The first three are built (Phase 1: Manual / Assist / Agent toggle, confidence badges,
 failure cards). This protocol covers the last one. It needs real people, so the team runs it; nothing here
 can be simulated. Run it with the **frozen configuration** (`docs/frozen_config.md`: `ollama/qwen2.5:3b`,
-prompt v3, guards on), which is the compose default; exact PowerShell commands: `docs/experiments/runbook_windows.md`, M8.
+prompt v3, guards on), which is the compose default.
 
 The C1 manual baseline is already measured (4 testers, `evaluation/user_study/c1_baseline.csv`), so the C3
 sessions are app-only: nobody repeats the manual tasks A and B. Printable kit (participant sheet with consent,

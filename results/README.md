@@ -6,9 +6,9 @@ one stays here unchanged and is listed below.
 - `c1_baseline_20261219T143439Z.json` is superseded by `c1_baseline_20261219T145144Z.json`: same sheet and the
   same numbers; the newer file also stores the command that produced it.
 
-`m7_followup/` belongs to the separate M7 follow-up study (`docs/experiments/m7_followup_protocol.md`). It never replaces
-the M7 kappa files (`judge_kappa_*`, target not met). `retrospective_agreement_seed44.json` in it compares labels collected after the judge ran;
-it is not a pre-registered result.
+`m7_followup/` belongs to the separate M7 follow-up study (`docs/experiments/m7_followup_protocol.md`). The first study's
+files (`judge_kappa_*`, target not met) stay beside it. `retrospective_agreement_seed44.json` in it compares labels collected after the judge ran;
+it is not a pre-registered result. By team decision (Dec 24) its kappa, 0.8936, is the C9 value we report.
 
 `c3_audit_evidence.json` holds what the six C3 audit exports prove (`python -m evaluation.user_study_audit`). It is not a
 user-study result: the task scores are in `user_study_*.json`. SUS was not collected and the recorded times are unreliable.

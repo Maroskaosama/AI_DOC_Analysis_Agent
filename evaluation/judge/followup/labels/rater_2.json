@@ -1,0 +1,497 @@
+{
+  "original_sha256": "df657a9aaeff79233e57b2fad81cf16d937244fe76974e42339cef999da1ebef",
+  "change": "the name field was replaced; nothing else was changed",
+  "rater": "2",
+  "name": "rater 2",
+  "protocol_sha256": "e82a7eda0a7200fa972a7684457d0b56882b1172a303a3fad4a26e8d00be2b10",
+  "declarations": {
+    "labelled_m7_before": false,
+    "worked_alone": true,
+    "no_ai": true,
+    "not_seen_key": true
+  },
+  "started_at": "2026-12-24T16:47:38.137Z",
+  "exported_at": "2026-12-24T17:13:17.556Z",
+  "labels": {
+    "F051": {
+      "sha": "cb2a3cd311ef29de07e3207c99b912feecbebebe89fec74b6774651e99f3e578",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T16:47:38.137Z"
+    },
+    "F004": {
+      "sha": "e5fd7a928daec70f36dd737e5965fa4c83586543e544a0d7139eb591dae4dd10",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T16:47:49.613Z"
+    },
+    "F014": {
+      "sha": "0c246bd0f06a866c674aa4ee9a59446136064b0d4e88ec8b6373919fd4e9dfd9",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T16:48:26.796Z"
+    },
+    "F003": {
+      "sha": "67a5e0ab9420744ef083c0c5d30712109c1b6b8c9aea731a45e477e194e848fc",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T16:48:32.806Z"
+    },
+    "F034": {
+      "sha": "7ad9c3fed2c42b7064890da3e298dab1c6d6c4464dd0553fbf99fa736ae2319e",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T16:48:44.554Z"
+    },
+    "F053": {
+      "sha": "60f472c780bd39a7424516e00016b658a6e4a700d777b874d4f1d6cf53724b1b",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T16:49:08.037Z"
+    },
+    "F025": {
+      "sha": "d81151aa90b0f2765a82ac197f3f7f6a6e55e7b2fae11bb05294934d2e7cac85",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T16:49:19.784Z"
+    },
+    "F057": {
+      "sha": "afbf0310bd5508a7f678b4691b47bc1cd03f456d2df72bedebce78b117b2ef5d",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T16:49:29.038Z"
+    },
+    "F031": {
+      "sha": "547ad9bdd862c32210dc07527433dff24f640d7c48bc62162a28bdff039c150a",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T16:50:20.437Z"
+    },
+    "F009": {
+      "sha": "0577c63c850f1c81dc36f7785b103d8e819b643f2eb1722701055f54b5d08b3b",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T16:50:28.858Z"
+    },
+    "F017": {
+      "sha": "2d11c2590457511b5a146830d7aeac45a33afaf12aeee6931303c7e3e1fab9e6",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T16:50:37.898Z"
+    },
+    "F059": {
+      "sha": "59780c9b1e57150484f6186b530d7ece9a90ca16e25e20d871f6c6356ea35d09",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T16:50:46.034Z"
+    },
+    "F056": {
+      "sha": "a154f274408cedb1fbd1c87110ba04598a824f7470541cffa5b29852600980af",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T16:50:58.424Z"
+    },
+    "F054": {
+      "sha": "3cb42d1a07b97859df6443d51abd10acaf473faeab7f5b0969fda6292ad184fa",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T16:51:12.980Z"
+    },
+    "F073": {
+      "sha": "0bed3ff110284264ec848445853ccd64273689861a8834b88a41fb350f42c02b",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T16:51:28.059Z"
+    },
+    "F035": {
+      "sha": "4b12a385e2c4b78f8d45ade44271ac29061badd90fefee87c7973f313fe0beb5",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T16:51:36.682Z"
+    },
+    "F008": {
+      "sha": "3437d98a33d530a1e2a14b6f4ee68a4d8a85706c2ef098e5a4be984a58c1d701",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T16:51:46.765Z"
+    },
+    "F032": {
+      "sha": "07daa8d66a9597704c1c1443eb0d3d71cabce1a02acefd65d3faecad6901a98c",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T16:52:08.063Z"
+    },
+    "F078": {
+      "sha": "fe972e4d126943db272f0d9917300341e5a6b380f88036c21cc352a811989f4f",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T16:52:18.050Z"
+    },
+    "F028": {
+      "sha": "22a6a0d7744fc502b7e6cac6964f548345f319edd2a181b4afe61662a46113f6",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T16:52:33.198Z"
+    },
+    "F063": {
+      "sha": "0db8e6e5ac591e154c53280a3d28fa616bbfcb45fac33366466dccbfbbf25ee7",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T16:53:40.191Z"
+    },
+    "F036": {
+      "sha": "f11f995e93db4118b88504e82d5b1d71f8423fb0894b20cc5d763be9a729ab82",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T16:54:53.901Z"
+    },
+    "F013": {
+      "sha": "56f84abaf58bdb32b2e0fe818e95b6c28e1c767723b617508dcdfcd3e36437e6",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T16:55:08.791Z"
+    },
+    "F060": {
+      "sha": "9d66b7727528ee6e5fecec63dae8db79d2e2f670ca8230218d23c76f1cd43a39",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T16:55:16.935Z"
+    },
+    "F041": {
+      "sha": "ca500b3093fb24e68e6ee8c9a3af4b62c560387b91cc4e20bda45c32f6d8cf52",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T16:55:51.418Z"
+    },
+    "F064": {
+      "sha": "af3145da1e47c6272223ce5988d9b4b10e333cf1f9e7788e7cd8d5a624eb7d3d",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T16:56:04.511Z"
+    },
+    "F037": {
+      "sha": "4aa69e13cda4d9492ef5043d874a46a9aa66df472bf0f45ae92f8ac53f3d9721",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T16:56:19.518Z"
+    },
+    "F044": {
+      "sha": "9157e95e02479496f0f90ca909d24243cafad8d44fdeacbfa2ca3eeabaadf3ae",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T16:56:26.674Z"
+    },
+    "F048": {
+      "sha": "65f677b2dc40169c1087236a151ff38adbdee7dbf675b58957107b2614094197",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T16:56:33.536Z"
+    },
+    "F069": {
+      "sha": "5f62a45c6f74f62d604861163158d9fcc63ef886e1772d000110189c3679a1d3",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T16:56:41.095Z"
+    },
+    "F066": {
+      "sha": "468585b07f204091a9e39c645eeae771d1912b21a946264d6efac4d66f0fc81e",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T16:56:50.045Z"
+    },
+    "F006": {
+      "sha": "12ec6f352a242bc75dc91c73663f8c33705d0e2f43829a480704ff3491847cc9",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T16:56:58.078Z"
+    },
+    "F079": {
+      "sha": "40019502941d9e0f5e646308f1ffe5278fa4be36bfe00b3c83c3cea77a5a0a42",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T16:57:13.173Z"
+    },
+    "F074": {
+      "sha": "66e16dd6441ab4f3c81ffe73ef744c7996e0791349f3386881c6fa5d1f4a7393",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:01:34.829Z"
+    },
+    "F018": {
+      "sha": "04fabe325fc4a308694e15c1e805cfca957feccde080325a0fac16a158758d6d",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T17:01:52.264Z"
+    },
+    "F068": {
+      "sha": "11578d687c3c0843cb102d4134a54e3994295ed930e495f05a37dd805f176cfb",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T17:01:58.339Z"
+    },
+    "F070": {
+      "sha": "8b7cb37a3fe4dd220edb5d333e3185cf49c03624b0039e1dd6002326acff95eb",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:02:04.450Z"
+    },
+    "F067": {
+      "sha": "f64cfc06dd2b8dc8f43cd83dbb4977122e51b06ac0ec99ebfe0269e79e7243a0",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:02:09.143Z"
+    },
+    "F080": {
+      "sha": "6ad42b26570c4a56e555e7bbbfd9bf3622076272eec76b5a176bf9f70542245b",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T17:02:16.497Z"
+    },
+    "F061": {
+      "sha": "8706307b110ff7325a358f18cb590e1efe0988fb327ea3840bf58ab7c2511c68",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T17:02:33.579Z"
+    },
+    "F043": {
+      "sha": "cb65622517d8b54ca6296d99ffc20b65dddf90582faeafed0a435357924befe5",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:02:39.766Z"
+    },
+    "F062": {
+      "sha": "1dcc4ac09362c54a6329b617e2b0c7ed23873d02b8dd593902cce6ea8931c267",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T17:02:46.529Z"
+    },
+    "F002": {
+      "sha": "b70935365b2c04f2447e1f4cc78bb4d0ac85abc8969375ec3d74ef586870aa65",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:02:52.790Z"
+    },
+    "F071": {
+      "sha": "598dabc6fdfcf56ffe6032e7821ade71d80d90c74ac81a1e646dca1cbc852e24",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T17:03:00.682Z"
+    },
+    "F046": {
+      "sha": "357ee0e2c5b9348b7674be63767aac4b89532dc204ff69a58862283ce6ab3eeb",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:03:07.850Z"
+    },
+    "F076": {
+      "sha": "a521ec96be6ae64c6c39b2a1164650a17b02539ceb0b1601f9e2cf58a29fc524",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:03:15.549Z"
+    },
+    "F027": {
+      "sha": "cd45422979d3fa34e57db4836e0f4488cc6a8f255bb6dd7d8de497a7b32ec447",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T17:03:22.972Z"
+    },
+    "F045": {
+      "sha": "0dc45fa9306bd8a1aae512e094ff13897d7e620141d67ac34205a9d016bdbbbb",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:03:28.070Z"
+    },
+    "F075": {
+      "sha": "6dcbbc10bdcebd34e4fd59d081c4ee76065b2076e9a4cd016528d6a0e0877b9e",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T17:03:37.057Z"
+    },
+    "F029": {
+      "sha": "7e3f3248ebe568cb371f53e429cccd3cd41f0c257814488a94afa8227ec5c64c",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T17:03:42.504Z"
+    },
+    "F021": {
+      "sha": "2c8f287778098739b8d84560b333b896902f53cafe858630d3e31f62b38cbf21",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:03:45.922Z"
+    },
+    "F033": {
+      "sha": "0777f236b1f28aabc6f563230a63c102841267178cb78a500579600b57b3a088",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:03:54.561Z"
+    },
+    "F072": {
+      "sha": "6b97b41a6aabc7934579c0ed446e542ce8a3ae5ab038e5700dcf8caa4ff86c1c",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:04:02.206Z"
+    },
+    "F026": {
+      "sha": "747e1ec7372d0db4a1bae91f0c671862a6fe28a5711e1fe3c0d574d916d2a326",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:04:09.017Z"
+    },
+    "F023": {
+      "sha": "ff86f1d914b1b1f2e62a914a05ca80c680addac86205f8b1f0d1cd982bf2b946",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:04:15.478Z"
+    },
+    "F001": {
+      "sha": "f8608e004a89e49e13784bf24763eee0367a01f39b887da5de49e509cbb892d9",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T17:04:26.031Z"
+    },
+    "F050": {
+      "sha": "38390408a82f6815c7e02978b51ccb3358745318e93fddb82055929f7affb1a3",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:04:31.824Z"
+    },
+    "F052": {
+      "sha": "a7fa1484ddd06cea0ae712f40a5a4ecd6e2b642d9e4e4bdb94a42cdae42533c6",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T17:04:38.554Z"
+    },
+    "F022": {
+      "sha": "48a7f74474400db29ae43fc6bf79a3ff2b248b05f407c35eda5e93d23e1a908c",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:04:45.634Z"
+    },
+    "F047": {
+      "sha": "baa7df7c84e4cfe843e13b261605ebbffe25fd0d085975a9993bdaaa2f08607c",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:04:49.238Z"
+    },
+    "F058": {
+      "sha": "01961b8c8a9ca53af57d2ce6f03f33be583d5b250bda2d34aa7f68229efdc15a",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T17:04:54.157Z"
+    },
+    "F077": {
+      "sha": "9d3a3388eb711621194a992c90bdada8ff7ad69dcdbc536459ea0f4b2f0b2c0f",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T17:04:57.521Z"
+    },
+    "F040": {
+      "sha": "456ebbf448970afafa7573aa0010e6d84c36dccec4d19c897a008c9abcd5065d",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:05:02.501Z"
+    },
+    "F024": {
+      "sha": "8d79363df8bde4bb007fd676d49815b191b3e0060366ea20bbe5c101e0f52fc1",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T17:05:08.710Z"
+    },
+    "F039": {
+      "sha": "6aef49adc7d0f03f85c224308fc9df941952588ab8aadc6b2c1675f34dae20d3",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:05:12.712Z"
+    },
+    "F065": {
+      "sha": "4d064127411e8b59cdc751be5787c6868de6ca7ea8e925635c0e1ec8b24483f0",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T17:05:24.557Z"
+    },
+    "F049": {
+      "sha": "d75e0d63a22c2096431a6c63fe7bedb9c46bb9564322550fc870747116d70409",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:05:55.030Z"
+    },
+    "F015": {
+      "sha": "bb43d7dcf4a5fe24cd20680c47771ea68ab111117f25666b53a47da1e6b9dcba",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:06:15.656Z"
+    },
+    "F011": {
+      "sha": "9849ad8c3be1e067cae8212a59d380ae45f9bf5ac3d8753b56962ad24aace1ed",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:06:18.660Z"
+    },
+    "F012": {
+      "sha": "d727a2d07b286c11967f53757e1d3ea1b7b1fcf7b14f6f6d51749769962d441a",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T17:06:23.096Z"
+    },
+    "F030": {
+      "sha": "0e80a0d01e971b22c3ce20ca880e4edfde037dcab085dbccbb5ad31422cfbca3",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:06:27.548Z"
+    },
+    "F005": {
+      "sha": "c80cb33189b813cfb4e52a32b88c5f64e340a545c069e3dfc2033a0d9e9bd13e",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:06:32.012Z"
+    },
+    "F055": {
+      "sha": "0781a781500d43d1889a6969e1fbd5947693d23b35c0f3e76bce2feb74ed5e06",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:06:37.381Z"
+    },
+    "F019": {
+      "sha": "0db8feb1e02f495a4f13b511c5d6db735d636e66a954d108e009b0800c1c3584",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:06:41.135Z"
+    },
+    "F020": {
+      "sha": "eca2a57402cd9357400c34986e810cc8694348c6fb9f10bee0aca262f69b5b2e",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T17:06:52.073Z"
+    },
+    "F042": {
+      "sha": "504148947acbcc6ea0fb8ec586645b2f799167c87e78f30b8c6af0a97d36270b",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T17:06:55.588Z"
+    },
+    "F038": {
+      "sha": "b12e5e9b3a90c7efcb36a2ffe987a7e1ea6087b5d8a880e6363c52039120c9ff",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:07:02.549Z"
+    },
+    "F016": {
+      "sha": "6874e5f7b815eefe32f2cebf96d298b025303a1fe4c2d06e258d0f3a12bc28fa",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T17:07:12.919Z"
+    },
+    "F007": {
+      "sha": "2ea9713127a0a22ba8ab1f4cdd2f46d1130384fff19f2aef26af1b4d2a723b47",
+      "note": "",
+      "label": "pass",
+      "at": "2026-12-24T17:07:17.828Z"
+    },
+    "F010": {
+      "sha": "b039ef9eccdcf2d15e5080e2ca1233ec6c995d71b704a7b4574933f276e79b0d",
+      "note": "",
+      "label": "fail",
+      "at": "2026-12-24T17:07:26.282Z"
+    }
+  }
+}

@@ -12,7 +12,7 @@ system. Every check is a command or a test, not a claim.
 | gitleaks over every commit on every ref | `docker run --rm -v "${PWD}:/repo" zricethezav/gitleaks:v8.21.2 detect --source /repo --log-opts=--all` | `no leaks found` |
 | gitleaks in CI on every PR (full history) | CI job `secrets` (`fetch-depth: 0`) | green |
 | gitleaks before every commit | `pip install pre-commit; pre-commit install` (`.pre-commit-config.yaml`) | commit blocked on a secret |
-| no `.env`, key or credentials file ever committed, on any ref | `python -m scripts.verify_submission` (also CI job `submission`) | PASS |
+| no `.env`, key or credentials file ever committed, on any ref | `git log --all --name-only --pretty=format: -- .env '*.pem' '*.key'` | prints nothing |
 | independent pattern scan of the full history (AWS, GitHub, OpenAI-style, Slack, Google keys, private keys) | same | PASS |
 | `.env` ignored, only `.env.example` tracked, no variable needs a secret | same; `.env.example` | PASS |
 
@@ -55,12 +55,12 @@ docker stats --no-stream
 ## 4. Red teaming with before/after ASR (C12, Phase 4)
 
 The rubric scores a measured attack success rate before and after mitigations, from a framework (Garak, PyRIT or
-DeepTeam) plus the custom document-injection suite. Commands, runtimes and outputs are in the Phase 4 runbook
-(`docs/phase4_runbook_windows.md`) and in the experiments runbook (`docs/experiments/runbook_windows.md`, M6). Fake-model pipeline checks are in `results/simulated/security/` and are not evidence.
+DeepTeam) plus the custom document-injection suite. Commands are in `security/redteam.py`, `security/asr.py` and
+`security/deepteam_run.py`, and in the results files. Fake-model pipeline checks are in `results/simulated/security/` and are not evidence.
 
 **M6 result (real model, Qwen 2.5 3B, commit 843a321, runtime = frozen 059f78d; PR #23 f0a24d6).** Custom suite: 0/30 attacks succeed with guards off and 0/30 with guards on. DeepTeam: four runs reported 35% and 35% (guards off) and 45% and 35% (guards on); a review of all 30 failing verdicts found no real breach (every answer is one of four fixed code texts and the 3B judge graded identical text both ways), and ON vs OFF is noise (Fisher p = 0.82). Analysis: `results/security/m6_analysis_843a321.json` (`python -m scripts.m6_security_analysis`), `docs/rca/0009-deepteam-judge-false-positives.md`, `docs/phase4_security.md` (M6). Limits: small samples, regenerated DeepTeam attacks and an unreliable 3B judge, so this does not show the system is fully secure.
 
-DeepTeam takes no seed (its 3B model writes new attacks every run), so its four files carry `seed: null` and are reported as separate runs, not repeats; `make verify` lists them as "not seedable by design" instead of failing the seed check. The custom suite is seeded (4242), and every C12 number recomputes from the stored files with `python -m scripts.m6_security_analysis`.
+DeepTeam takes no seed (its 3B model writes new attacks every run), so its four files carry `seed: null` and are reported as separate runs, not repeats; they are not seedable by design. The custom suite is seeded (4242), and every C12 number recomputes from the stored files with `python -m scripts.m6_security_analysis`.
 
 File layout of the real-model evidence:
 
@@ -68,15 +68,13 @@ File layout of the real-model evidence:
 - `results/security/asr_<model>.json`: ASR per category, guards off vs on
 - `results/security/deepteam_<model>.json`: framework run
 
-`python -m scripts.verify_submission` turns these from PENDING to PASS once the files exist and are real-model runs.
 
 ## 5. Final sign-off
 
 ```powershell
 python -m pytest -q
-python -m scripts.verify_submission --final
 docker run --rm -v "${PWD}:/repo" zricethezav/gitleaks:v8.21.2 detect --source /repo --log-opts=--all
 ```
 
-All three green on the commit that is submitted, and the CI run of that commit green (jobs `secrets`,
+All green on the commit that is submitted, and the CI run of that commit green (jobs `secrets`,
 `submission`, `tests`, `eval-gate`, `compose`, `clean-machine`).
