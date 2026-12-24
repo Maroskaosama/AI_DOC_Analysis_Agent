@@ -9,6 +9,7 @@
 | [`demo_checklist.md`](demo_checklist.md) | The 15-minute demo with the five live checks, preparation and fallbacks |
 | [`security_verification.md`](security_verification.md) | Final security pass: secret scans, control tests, sandbox checks, red-team evidence |
 | [`../experiments/readiness_dec20.md`](../experiments/readiness_dec20.md) (PR #23) | Frozen commit, PR readiness, open rubric items, failed-PR and unseen-case rehearsals |
+| [`ci_regression_evidence.md`](ci_regression_evidence.md) | C9 "evals in CI block regressions": demo PR #25, its red eval-gate, and the merge block on `main` |
 | [`../experiments/final_plan_dec22_24.md`](../experiments/final_plan_dec22_24.md) (PR #23) | Dec 22-24 plan: remaining runs (M8, M10) and submission steps |
 | [`../experiments/team_handoff_dec20.md`](../experiments/team_handoff_dec20.md) (PR #23) | Team handoff: status, frozen config, remaining commands (M7 r2c, M8, M9, M10) and the files each must produce |
 | [`../user_study_kit/`](../user_study_kit/) (PR #23) | C3 five-user study: consent, task card, facilitator script, recording sheet, SUS |

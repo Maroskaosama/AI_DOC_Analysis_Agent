@@ -23,7 +23,7 @@ precision, parameter accuracy or hallucination.
 | 10 | Fuzz tests | met | All pass: random input to every tool, truncated, random and damaged files | `tests/test_fuzz.py` | 60 generated examples per property |
 | 11 | LLM judge checked against human labels | met for the check itself | Original M7: 60 answers, two raters, recomputed from the label files | `results/judge_kappa_ollama-qwen2.5-3b_20261221T170329Z.json`, `docs/experiments/m7_judge_kappa.md` | See Kappa |
 | 12 | Kappa >= 0.6 | **original: not met. Retrospective: number reached, method open to the examiner** | 0.4753 and 0.4490; retrospective 0.8936 | See Kappa | See Kappa |
-| 13 | Evals in CI block regressions | **partially met** | The gate fails demo PR #25: task success 0.700, floor 0.75. The merge itself is not blocked | `.github/workflows/ci.yml`, `results/baseline.json`, PR #28 | `main` has no branch protection, so a red check can still be merged. The gate uses the fake model |
+| 13 | Evals in CI block regressions | **met** | The gate fails demo PR #25: task success 0.700, floor 0.75. Since Dec 24, branch protection on `main` requires all 7 checks with no admin bypass, and PR #25 is blocked from merging (GitHub `mergeable_state: blocked`). PR #25 was closed without merging | `.github/workflows/ci.yml`, `results/baseline.json`, `docs/submission/ci_regression_evidence.md`, `docs/screenshots/ci_regression/` | The gate uses the fake model, so it checks the pipeline and the deterministic business logic, not model quality. Protection was turned on after the merges of Dec 21-24, so it protects merges from Dec 24 on |
 
 Held-out: `results/learning_heldout_ollama-qwen2.5-3b_v3_c504cc2.json` (v1 gives the same values).
 Dev: `results/dev_ollama-qwen2.5-3b_v3_title-on_fc7a9f3_colab.json`.
@@ -64,11 +64,11 @@ The rubric scores levels: 15, 11.25, 7.5 or 3.75. This is the team's estimate; t
 
 | Examiner's view | Marks |
 |---|---:|
-| Accepts the retrospective kappa, and branch protection is on | 15 |
+| Accepts the retrospective kappa (branch protection is on since Dec 24) | 15 |
 | **Counts kappa as not met, everything else accepted (our working estimate)** | **11.25** |
-| Also objects to another item, such as merges not being blocked or dev cases without 5 runs | 7.5 |
+| Also objects to another item, such as dev cases without 5 runs | 7.5 |
 
 ## Mandatory work left
 
-1. Turn on branch protection for `main` with the CI checks required, record the blocked PR #25, then close it unmerged.
+1. Done Dec 24: branch protection on `main` (7 required checks, no bypass), PR #25 recorded as blocked and closed unmerged.
 2. Nothing else can be fixed by more runs of the kappa study.
