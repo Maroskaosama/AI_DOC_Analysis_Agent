@@ -8,6 +8,7 @@
 | [`runbook_windows.md`](runbook_windows.md) | Rubric line to experiment step (the one experiments runbook is `docs/experiments/runbook_windows.md`, PR #23), and the Phase 5 checks around the merge |
 | [`demo_checklist.md`](demo_checklist.md) | The 15-minute demo with the five live checks, preparation and fallbacks |
 | [`deployment_evidence.md`](deployment_evidence.md) | Where the stack has run: teammate's laptop, Colab, CI, and the laptop where it did not succeed |
+| [`final_signoff.md`](final_signoff.md) | Phases 0-5, milestones M1-M10, deliverables and how to repeat the checks |
 | [`final_checklist.md`](final_checklist.md) | What is left before submitting and on the demo laptop |
 | [`security_verification.md`](security_verification.md) | Final security pass: secret scans, control tests, sandbox checks, red-team evidence |
 | [`../experiments/readiness_dec20.md`](../experiments/readiness_dec20.md) (PR #23) | Frozen commit, PR readiness, open rubric items, failed-PR and unseen-case rehearsals |

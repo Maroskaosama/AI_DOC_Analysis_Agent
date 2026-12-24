@@ -59,6 +59,9 @@ append-only (a script refuses to overwrite an existing file).
 
 | What | Where |
 |---|---|
+| Technical report | [`docs/experiments/report_draft.md`](docs/experiments/report_draft.md) |
+| Deployment, hardware and troubleshooting | [`docs/submission/deployment_evidence.md`](docs/submission/deployment_evidence.md) |
+| Final sign-off: phases, milestones, deliverables | [`docs/submission/final_signoff.md`](docs/submission/final_signoff.md) |
 | Rubric C1-C13, must-haves and live checks mapped to evidence | [`docs/submission/rubric_evidence.md`](docs/submission/rubric_evidence.md) |
 | Experiment runbook and submission checks | [`docs/experiments/runbook_windows.md`](docs/experiments/runbook_windows.md), [`docs/submission/runbook_windows.md`](docs/submission/runbook_windows.md) |
 | 15-minute demo with the five live checks | [`docs/submission/demo_checklist.md`](docs/submission/demo_checklist.md) |

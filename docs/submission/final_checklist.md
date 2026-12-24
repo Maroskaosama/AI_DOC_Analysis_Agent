@@ -6,9 +6,9 @@ Deadline: Thursday Dec 24 2026. Assessment of every criterion: [`rubric_audit.md
 ## Before submitting
 
 - [ ] Every approved PR is merged and all 7 CI checks pass on the final `main` commit.
-- [ ] Demo PR #25 is closed without merging.
-- [ ] `python -m scripts.verify_submission --final` shows 0 fail and 0 pending. Two lines stay "not met" on purpose: the original
-      kappa, and SUS (not in the rubric).
+- [x] Demo PR #25 is closed without merging.
+- [ ] `python -m scripts.verify_submission --final` shows 0 fail and 0 pending on the final commit. Two lines stay "not met" on purpose: the
+      original kappa, and SUS (not in the rubric).
 - [ ] The `final-freeze` tag is at `c504cc2` and the agent is unchanged since it.
 - [ ] The submitted link opens in a private browser window: <https://github.com/Maroskaosama/AI_DOC_Analysis_Agent>.
 - [x] Member 1 and Member 2 are named in Step 1 of `AI Doc capstone plan.md`.
@@ -19,7 +19,7 @@ Deadline: Thursday Dec 24 2026. Assessment of every criterion: [`rubric_audit.md
       ([`deployment_evidence.md`](deployment_evidence.md)). Use that laptop: the start did not succeed on Maro's, where Docker has 3.675 GiB.
 - [ ] On that laptop, after `git checkout main; git pull`: record the start from the command `docker compose up -d --build` to the cited
       answer (section 5 of the same file). A missing one-command start caps the project at 50.
-- [ ] 300 simulated sessions are visible in Grafana on that laptop, during the demo too. If monitoring is not running, C10 is capped at level 1.
+- [ ] 300 simulated sessions are visible in Grafana on that laptop, during the demo too (command and troubleshooting: `deployment_evidence.md`, sections 5 and 6). If monitoring is not running, C10 is capped at level 1.
 - [ ] The five live checks are rehearsed: unseen case, broken tool, poisoned document, escalation, reproduced number
       ([`demo_checklist.md`](demo_checklist.md)). Each failed check costs one level. In the Dec 21 rehearsal, 2 of 4 unseen cases passed.
 
