@@ -8,9 +8,11 @@ Built for the Agentic AI capstone. Models are free and open source, served local
 
 ## Run it
 
+Give Docker at least 6 GiB of memory for the real model. That is an estimate; it is tested with 9.6 GiB, and it did not succeed on a
+laptop with 3.7 GiB ([deployment evidence](docs/submission/deployment_evidence.md)).
+
 ```bash
-cp .env.example .env      # no API keys needed
-docker compose up         # first start downloads qwen2.5:3b and llama3.2:3b (~4 GB)
+docker compose up         # no API keys and no .env needed; the first start downloads both models (~4 GB)
 ```
 
 | What | Where |
@@ -19,7 +21,7 @@ docker compose up         # first start downloads qwen2.5:3b and llama3.2:3b (~4
 | Grafana (traces, logs, metrics) | http://localhost:3000 (admin / admin) |
 | MCP tool server | http://localhost:8000/mcp (inside compose: `http://mcp:8000/mcp`) |
 
-Switch model: `LLM_MODEL=ollama/llama3.2:3b docker compose up`.
+Switch model: `LLM_MODEL=ollama/llama3.2:3b docker compose up`. To change other settings, copy `.env.example` to `.env`.
 
 ## Develop
 
@@ -57,6 +59,9 @@ append-only (a script refuses to overwrite an existing file).
 
 | What | Where |
 |---|---|
+| Technical report | [`docs/experiments/report_draft.md`](docs/experiments/report_draft.md) |
+| Deployment, hardware and troubleshooting | [`docs/submission/deployment_evidence.md`](docs/submission/deployment_evidence.md) |
+| Final sign-off: phases, milestones, deliverables | [`docs/submission/final_signoff.md`](docs/submission/final_signoff.md) |
 | Rubric C1-C13, must-haves and live checks mapped to evidence | [`docs/submission/rubric_evidence.md`](docs/submission/rubric_evidence.md) |
 | Experiment runbook and submission checks | [`docs/experiments/runbook_windows.md`](docs/experiments/runbook_windows.md), [`docs/submission/runbook_windows.md`](docs/submission/runbook_windows.md) |
 | 15-minute demo with the five live checks | [`docs/submission/demo_checklist.md`](docs/submission/demo_checklist.md) |

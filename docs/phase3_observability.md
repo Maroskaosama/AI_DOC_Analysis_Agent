@@ -1,8 +1,6 @@
 # Phase 3: observability, traffic, judge and ablation
 
-Branch `phase-3-observability`, built Dec 18 2026 while the Phase 2 real-model runs were still going. Nothing
-here depends on the Phase 2 results; everything model-dependent is listed under **Pending** and runs with the
-same commands once the winning model is chosen.
+Built Dec 18 2026, merged Dec 21 (PR #18). The "Pending" lists below are updated to Dec 24.
 
 **Simulated vs real.** Everything run so far uses the **fake model** (deterministic rule-based stand-in) and is
 marked `"kind": "simulated"` in `results/simulated/`. Those files prove the infrastructure works and regenerate
@@ -61,28 +59,27 @@ Alerts evaluate every 30 s; `noDataState: OK`, so a quiet system is not an incid
 Exact Windows PowerShell commands, time estimates (Llama 3.2 3B: about 100 s per task) and resume steps for every
 item: [`phase3_runbook_windows.md`](phase3_runbook_windows.md). Every run is checkpointed and resumable.
 
-- [ ] Simulator on the real model (runbook 1b): 60 sessions about 2 h, 300 sessions about 10 h. The must-have
+- [ ] Optional, not done: simulator on the real model (runbook 1b): 60 sessions about 2 h, 300 sessions about 10 h. The must-have
       (300 sessions with faults into live Grafana) is already met with the fake model; the real-model run adds real
       latency and the shadow result.
-- [ ] Shadow experiment result on the real model (`summary.shadow` of that run; `--shadow-version v3` for a prompt
+- [ ] Optional, not done: shadow experiment result on the real model (`summary.shadow` of that run; `--shadow-version v3` for a prompt
       built from the chosen model's dev failures).
 - [x] Multi-agent ablation: done Dec 20 on Colab (M5, `--runs 3`), single agent kept, ADR 0003 accepted. Was: runbook 4: `--runs 1` about 3 h, `--runs 3` about 9 h; then fill in ADR 0003.
-- [ ] LLM judge (runbook 5): sample about 1.5 h, two students label blind (30-45 min each), judge about 30 min, kappa.
-- [ ] Final held-out run, 5 runs per case (runbook 7, Phase 5): about 3 h.
+- [x] LLM judge: done (M7), kappa target not met; retrospective follow-up in `docs/experiments/m7_followup_protocol.md`.
+- [x] Final held-out run, 5 runs per case: done Dec 22 (M10).
 
 ## Pending: needs your laptop, not the model choice
 
-- [ ] Alert screenshots on your stack (runbook 3, fake model, about 15 min).
+- [x] Alert screenshots: all four, Dec 21 (`docs/screenshots/m9/`).
 - [x] C1 timing baseline: 4 testers, `evaluation/user_study/c1_baseline.csv`, `python -m evaluation.c1_baseline`.
-- [ ] 5 real user tests + SUS (C3; runbook 6; team only, 30-40 min per tester).
+- [x] User tests: six participants, Dec 22 (`docs/user_study_report.md`). SUS was not collected.
 
 ## Pending: not model-dependent, but outside this phase's list
 
 - [x] Failing traces exported to eval candidates (`make export-failures`, Dec 19). Verified on the live stack:
       60 simulator sessions with 40% faults -> 16 failing traces in Tempo -> 16 candidates, each linked to its dev
       case via `sim.case_id`. Promotion to `dev/` stays a human step (`evaluation/dataset/candidates/README.md`).
-- [ ] Blocking input/output guards and attack success rate before/after (Phase 4, C12); injection is only
-      counted for now.
+- [x] Blocking input/output guards and attack success rate before/after: done in Phase 4 (C12).
 
 Screenshots of this run (fake model, simulator traffic): `docs/screenshots/phase3/sim_fake_*.png`.
 

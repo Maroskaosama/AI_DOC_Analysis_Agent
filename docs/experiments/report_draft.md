@@ -1,9 +1,34 @@
-# Experimental report (draft)
+# AI Doc: technical and experimental report
 
-**Status, Dec 19 2026: draft.** Both Llama 3.2 3B dev runs (overnight 17.5% and full 70%) are verified against
-their committed results files; the final report quotes only numbers that
-regenerate from a committed file with one command (`scripts/results_report.py` on the Phase 5 branch builds
-`docs/results.md` from those files). Fake-model and simulated numbers are never presented as model performance.
+**Status, Dec 24 2026: all planned experiments are done.** Every number comes from a committed results file and regenerates with one command
+(`docs/results.md`, built by `python -m scripts.results_report`). Fake-model and simulated numbers are never presented as model performance.
+
+## 0. System in one page
+
+A person uploads documents and asks a question in the app. One planner-executor agent classifies the request, plans, calls typed
+tools, checks every claim against the cited text, and either answers or hands over to a person.
+
+```mermaid
+flowchart LR
+  U[User] --> UI[Streamlit app: autonomy, confidence, approval]
+  UI --> AG[LangGraph agent]
+  SIM[Traffic simulator] --> AG
+  AG -->|MCP over HTTP| MCP[MCP server: typed tools]
+  AG --> LLM[Ollama: Qwen 2.5 3B]
+  MCP --> LLM
+  MCP --> DB[(SQLite: documents, findings, audit log)]
+  AG -.traces, metrics, logs.-> OBS[Grafana, Tempo, Loki, Prometheus]
+  MCP -.-> OBS
+```
+
+| Topic | Where |
+| --- | --- |
+| Use case, human baseline, targets | `docs/use_case.md` |
+| Design decisions | `docs/adr/` (5 records) |
+| Threat model and guards | `security/threat_model.md`, `docs/submission/security_verification.md` |
+| Failure analyses | `docs/rca/` (10) |
+| Deployment and hardware | `docs/submission/deployment_evidence.md` |
+| Assessment against the rubric | `docs/submission/rubric_audit.md` |
 
 ## 1. Questions
 
@@ -184,8 +209,8 @@ Verified against `results/recall_at_k_ollama-nomic-embed-text.json` and recomput
 Every plain-BM25 miss is a page-2 chunk without the document identifier; the title line fixes all of them.
 BM25 + title was designed on these queries, so a fresh-query check (264 template-generated queries not used to
 design it) was added: recall@3 0.91 → 1.00, 25 misses become hits, none the other way. Decision (ADR 0004,
-proposed): BM25 with the title line on every chunk, no vector index; implemented behind
-`RETRIEVAL_TITLE_CONTEXT`, offline-validated, real-model check pending. Charts, limitations (30 queries, one
+accepted): BM25 with the title line on every chunk, no vector index; implemented behind
+`RETRIEVAL_TITLE_CONTEXT`, offline-validated, then checked with the real model in M3 (3.8b). Charts, limitations (30 queries, one
 synthetic template, designed on the test queries, one embedding model):
 `docs/experiments/c6_retrieval.md`.
 
@@ -373,6 +398,16 @@ log supports for task 2. **Times** conflict with the log and are not reported. *
 The official C3 line "tested with 5+ users" is met. The team's own protocol, which also planned SUS and times, is not
 complete. Details, limits and the acceptance-rule change: `docs/user_study_report.md`.
 
+### 3.9h Deployment (must-have: one-command start)
+The full Docker stack ran with the real model on a teammate's laptop on Dec 24 (commit `02c6f22`, CPU, 9.581 GiB for Docker): `app`,
+`mcp`, `ollama` and the Grafana container healthy, and the smoke question answered correctly with a citation in 22.469 s. Maro
+reported a second run of 25.312 s. CI starts a fresh clone with one command on the fake model. The GPU experiments ran on Colab
+without Docker, so they show the agent working there, not the deployment.
+
+**Limitation:** the real-model deployment did not succeed on a second laptop with about 3.675 GiB for Docker. Maro reports inference
+timeouts; the output was not kept, so too little memory is the likely cause, not a confirmed one: three of the four services alone used about 4.3 GiB on the working laptop. The start command (`docker compose up -d --build` in the
+instructions sent) and a first start with the model download were not captured either. Details: `docs/submission/deployment_evidence.md`.
+
 ## 3.10 Known limitations kept at the freeze
 
 - **DOC_012** fails in every run of both models: the compare plan leaves out `calculate_totals`, so the
@@ -401,17 +436,13 @@ complete. Details, limits and the acceptance-rule change: `docs/user_study_repor
 - **Before-run outcomes are retro-classified.** The overnight code did not record outcomes; its 29
   infrastructure failures are read off the recorded error text with today's scorer patterns.
 
-## 5. Next steps
+## 5. Future work
 
-In the order of `docs/experiments/runbook_windows.md`; every system choice is made on dev data before held-out is
-touched.
+None of this is required by the rubric, and none of it was done.
 
-1. Done: Qwen and comparison files committed and verified, paired test, RCA 0007. Team decision: option A.
-2. Decide which confirmed fixes go in before the freeze (RCA 0007: identifier grounding, numeric consistency for
-   "satisfied", compare plans with `calculate_totals`). They go in before M3, because M3 is the dev reference run
-   on the final code.
-3. Done: M3 (92.5%), ADR 0004 and ADR 0005 accepted, RCA 0008.
-4. ~~Prompt v3 against v1 on dev (M4), then freeze~~: done Dec 19, v3 frozen. DOC_009 diagnostics (D1-D2) optional. Commands: `docs/experiments/runbook_colab.md`.
-5. ~~Ablation (M5)~~: done Dec 20, single agent kept. ~~Red team (M6)~~ done. ~~Judge kappa (M7)~~: executed, r2c κ 0.449-0.475, target not met. ~~M9~~: executed (1,470 sessions, four alerts fired). Unseen rehearsal done (2/4). User study (M8): done Dec 22 with six participants (3.9g).
-6. ~~After the merge: held-out v1 vs the chosen prompt, 5 runs per case (M10)~~: done Dec 22 at `c504cc2`, v1 and v3 both 90%,
-   v3 did not improve held-out task success (3.9c); reported, never used to change a choice.
+- Judge validation with labels collected before the judge runs, by raters who saw no earlier result.
+- A larger held-out set: 20 cases give a wide interval, and only 3 questions carry a hallucination score.
+- Routing errors HO_004 and HO_020, fixed on new development cases and never on held-out.
+- Simulated traffic and the shadow comparison on the real model.
+- A user study with accounts-payable staff, reliable times and SUS.
+- A simulator time limit that suits the shared tool server (`docs/submission/deployment_evidence.md`, section 6).

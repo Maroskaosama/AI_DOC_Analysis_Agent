@@ -144,8 +144,8 @@ STAMP := $(shell $(PYTHON) -c "import datetime as d; print(d.datetime.now(d.time
 simulate:      ## C10 must-have: 300 sessions, 15% faults, 20% shadow (prompt v2), phase 1 mix -> Grafana
 	$(SIM) --sessions $(SESSIONS) --fault-rate 0.15 --concurrency 4 --phase 1
 
-simulate-docker: ## same, inside compose against the running mcp service
-	docker compose --profile sim run --rm simulator
+simulate-docker: ## same, inside compose; tools run in the simulator container (docs/submission/deployment_evidence.md, section 6)
+	docker compose --profile sim run --rm --entrypoint python simulator -m simulator.run --seed 42 --quiet --sessions $(SESSIONS) --fault-rate 0.15 --concurrency 4 --out /srv/data/simulated
 
 sim-phase2:    ## drifted mix (more comparisons, longer documents) + PSI/KS drift vs phase 1
 	$(SIM) --sessions $(SESSIONS) --fault-rate 0.15 --concurrency 4 --phase 2 \

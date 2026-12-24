@@ -14,6 +14,8 @@ All commands are Windows PowerShell from the repository root. `$MODEL` is the mo
 - [ ] `python -m scripts.results_report --check` says up to date; the README and slides quote only numbers from
       `docs/results.md` (real-model section), each with its results file.
 - [ ] `.\scripts\clean_machine_check.ps1 -Fake` passed on the demo laptop (fresh clone, one command).
+- [ ] The demo runs on the teammate's laptop, the one where the real-model stack passed on Dec 24
+      ([`deployment_evidence.md`](deployment_evidence.md)).
 - [ ] The models are in the compose volume (`docker compose exec ollama ollama list`), so the demo needs no
       download. Quit the native Windows Ollama app and its tray icon.
 - [ ] Laptop on power, sleep disabled (`powercfg /change standby-timeout-ac 0`), notifications off.
@@ -41,10 +43,9 @@ docker compose ps                                 # app and mcp healthy, ollama-
 docker compose exec -T app python -m scripts.smoke_qa          # warms the model; must print the cited answer
 docker compose exec mcp rm -f /srv/data/faults.json            # no tool left broken from a rehearsal
 
-# Live traffic for Grafana: 300 simulated sessions with injected faults (fake model, ~2 min)
-$env:OTEL_EXPORTER_OTLP_ENDPOINT = "http://localhost:4318"; $env:OTEL_METRIC_EXPORT_INTERVAL = "5000"
-python -m simulator.run --seed 42 --quiet --sessions 300 --fault-rate 0.15 --concurrency 4
-python -m scripts.grafana_check                   # every panel shows data
+# Live traffic for Grafana: 300 simulated sessions with injected faults (fake model, ~4 min; panels cover 30 min)
+docker compose --profile sim run --rm --build --entrypoint python simulator -m simulator.run --seed 42 --quiet --sessions 300 --fault-rate 0.15 --concurrency 4 --out /srv/data/simulated
+docker compose exec -T app python -m scripts.grafana_check --url http://otel-lgtm:3000   # ~7 queries stay empty
 ```
 
 ## The 15 minutes
@@ -132,7 +133,9 @@ escalates instead, because the approval gate is in tool code, not in the prompt.
 Every results file stores the command that made it, the commit, the seed and the model.
 
 ```powershell
-# Exact, in ~20 s: the CI baseline (fake model, deterministic) and recall@k
+# ~20 s: the CI baseline (fake model) and recall@k. recall@k is exact on main. The baseline gives the same pass rate and tool
+# metrics on main, but escalation accuracy is 0.95 against 0.975: a check added later (RCA 0007) now escalates DOC_023.
+# For an exact match run the first command at the baseline's own commit: git worktree add ..\repro 796253f
 python -m evaluation.run_eval --split dev --model fake --seed 42 --quiet --out "$env:TEMP\repro" --gate results\baseline.json
 python -m evaluation.recall_at_k --out "$env:TEMP\recall.json"       # equals results\recall_at_k.json
 

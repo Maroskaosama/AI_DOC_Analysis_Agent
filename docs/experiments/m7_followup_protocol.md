@@ -461,6 +461,8 @@ committed counts.
 - **Timing.** Labelling started about 42 hours after the judge finished, when the operator knew the result.
 - **Who labelled and how.** That two people worked manually, independently, without AI and without the answer key is the operator's
   statement and the raters' own declaration. The files look like normal page exports, which fits that but cannot prove it.
+- **Relation to the team.** "Independently" here means that the raters worked separately. Whether any rater, in these files or the
+  Dec 22 ones, is a member of the project team was not recorded, so they are not claimed to be from outside it.
 - **Earlier label files.** The Dec 22 files conflict with the same kind of statement (section 10). The Dec 24 files do not resolve that.
 - **Declarations.** Rater 1 declares labelling in an earlier M7 round. Rater 2's session was exported twice with identical labels and
   times but another name and another answer to that question; the operator says the second name is right.

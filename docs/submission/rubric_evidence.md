@@ -11,7 +11,7 @@ PENDING / FAIL for each line.
 
 | Must-have | Evidence | Show it | Status |
 |---|---|---|---|
-| One-command `docker compose up` | `docker-compose.yml` (app, mcp, ollama, ollama-pull, otel-lgtm; healthchecks on app and mcp) | `scripts/clean_machine_check.ps1` (fresh clone, `.env.example` only, smoke Q&A); CI jobs `compose` and `clean-machine` | Done |
+| One-command `docker compose up` | `docker-compose.yml` (app, mcp, ollama, ollama-pull, otel-lgtm; healthchecks on app and mcp) | `scripts/clean_machine_check.ps1` (fresh clone, `.env.example` only, smoke Q&A); CI jobs `compose` and `clean-machine`; real model on the teammate's laptop, Dec 24 ([`deployment_evidence.md`](deployment_evidence.md)) | Done |
 | Evaluation set committed | `evaluation/dataset/dev/` (40) and `heldout/` (20) cases + generated documents with `expected.json` | `python -m scripts.verify_submission` (60 cases, 33% edge/adversarial) | Done |
 | Traffic simulator, 300+ sessions with faults, live in Grafana | `simulator/run.py`, compose profile `sim`, 5 dashboards and 4 alerts as code | experiments runbook M9; `python -m scripts.grafana_check` | Done |
 | No secrets in Git | `.gitignore`, `.env.example`, gitleaks pre-commit + CI on full history | `docs/submission/security_verification.md` section 1 | Done |

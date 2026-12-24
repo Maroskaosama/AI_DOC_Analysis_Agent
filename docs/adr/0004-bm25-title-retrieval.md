@@ -70,10 +70,5 @@ documents and never the search, so retrieval is excluded by the code path and th
 is not needed (RCA 0008). The two runs also differ in hardware and in other code, so this is a no-regression
 check, not a measurement of the retrieval change's effect on task success.
 
-## Pending
-1. Team approval: given Dec 19 2026, subject to the real-model regression check. **Done.**
-2. Real-model regression check: all 40 dev cases on Qwen 2.5 3B (ADR 0005) with the change on, compared case by
-   case with the Qwen run at `2c6bccd` (`docs/experiments/runbook_windows.md`, M3). Accept if no case goes from
-   pass to fail and S3 / escalation accuracy are no worse; a pass → fail case is attributed with a title-off run
-   on that case (O1) before anything is concluded.
-3. If accepted, set Status to accepted and record the commit.
+## Follow-up
+Team approval was given on Dec 19 2026, subject to the regression check above. The check passed, so the decision is accepted.
