@@ -329,8 +329,10 @@ EVIDENCE: list[tuple[str, str, str, tuple[str, ...], str]] = [
      "PR #23 + experiments runbook M1-M2"),
     ("C3", "autonomy toggle, confidence badges, failure cards", "file", ("app/main.py",), "main"),
     ("C3", "5+ user tests (protocol)", "file", ("docs/user_study.md",), "PR #18"),
-    ("C3", "5+ user tests (results)", "user-study", ("results/user_study_*.json",),
+    ("C3", "tested with 5+ users (official rubric)", "user-study", ("results/user_study_*.json",),
      "people: experiments runbook M8 (5 testers)"),
+    ("C3", "internal protocol, not in the rubric: SUS from 5+ users", "user-study-sus", ("results/user_study_*.json",),
+     "docs/user_study.md"),
     ("C4", "typed MCP tools, structured errors, timeout, retries", "file", ("mcp_server/tools.py", "agent/mcp_client.py"), "main"),
     ("C5", "planner-executor, step limit, loop guard, token budget", "file", ("agent/graph.py", "agent/planning.py"), "main"),
     ("C6", "recall@k on 30+ queries (offline retrievers)", "file", ("results/recall_at_k.json",), "main"),
@@ -342,12 +344,15 @@ EVIDENCE: list[tuple[str, str, str, tuple[str, ...], str]] = [
     ("C9", "5 runs per case on the real model (final held-out)", "real-runs5", ("results/final_heldout_*.json", "results/*heldout*.json"),
      "experiments runbook M10 (after the freeze)"),
     ("C9", "LLM judge vs human labels, kappa >= 0.6", "kappa", ("results/judge_kappa_*.json",), "experiments runbook M7 (+ both students' labels)"),
+    ("C9", "retrospective judge-human agreement (labels after the judge; reported separately)", "file",
+     ("results/m7_followup/retrospective_agreement_*.json",), "PR #26"),
     ("C10", "OTel instrumentation, dashboards, alerts as code", "file",
      ("monitoring/grafana/provisioning/alerts.yaml",), "PR #18"),
     ("C10", "PSI/KS drift report", "file", ("results/drift*.json", "results/simulated/drift_*.json"), "PR #18 / Phase 4"),
     ("C10", "shadow rollout result", "file", ("results/shadow_*.json", "results/simulated/sim_normal_phase1_*.json"),
      "PR #18 / Phase 4 PR #22 (make shadow-report)"),
-    ("C10", "failing traces exported to eval candidates", "file", ("scripts/export_failures.py",), "PR #18"),
+    ("C10", "failing traces exported to eval candidates (from live Tempo)", "file",
+     ("results/simulated/failure_candidates_tempo_*.json",), "python -m scripts.export_failures --from-tempo"),
     ("C11", "3+ root-cause analyses", "rca", ("docs/rca/*.md",), "Phase 4 PR #22"),
     ("C11", "versioned prompts with before/after", "file", ("agent/prompts/v2/*.md",), "main"),
     ("C11", "user feedback collection", "file", ("common/feedback.py",), "Phase 4 PR #22"),
@@ -375,9 +380,14 @@ def check_evidence(r: Report) -> None:
             todo = sum(p.read_text(encoding="utf-8").count("TODO") for p in hits)
             r.add(g, item, PASS if hits and not todo else PENDING, f"{todo} TODO markers left" if todo else "", source)
         elif kind == "user-study":
-            n = max([int((load_json(p) or {}).get("n_testers") or (load_json(p) or {}).get("n") or 0)
-                     for p in any_path(*globs)] or [0])
-            r.add(g, item, PASS if n >= 5 else PENDING, f"{n} testers" if n else "", source)
+            # The rubric asks for "tested with 5+ users" and does not name SUS (rule changed openly on Dec 22,
+            # docs/user_study.md). Only testers who did all five tasks count, not every code in a sheet.
+            n = max([len((load_json(p) or {}).get("testers_with_all_tasks") or []) for p in any_path(*globs)] or [0])
+            r.add(g, item, PASS if n >= 5 else PENDING, f"{n} testers did all five tasks" if n else "", source)
+        elif kind == "user-study-sus":
+            # Shown so the gap stays visible: NOT MET is reported and never blocks, because no rubric line needs it.
+            n = max([len((load_json(p) or {}).get("complete_testers") or []) for p in any_path(*globs)] or [0])
+            r.add(g, item, PASS if n >= 5 else NOT_MET, f"SUS from {n} testers" if n else "SUS not collected", source)
         elif kind == "testers":
             rows = 0
             for p in any_path(*globs):

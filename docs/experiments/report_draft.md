@@ -16,6 +16,7 @@ regenerate from a committed file with one command (`scripts/results_report.py` o
 | Q4 | Why do the remaining cases fail? | C11 | RCA 0006 (Llama, 12 cases) and RCA 0007 (Qwen, 8 cases): value sources and missing code checks confirmed, model-side reasons ranked hypotheses |
 | Q5 | Does the exemplar prompt (v3, the dev-chosen successor of v2) help on held-out? | C7 | answered by M10 (3.9c): no, v1 and v3 both 90% task success |
 | Q6 | Retrieval quality (recall@k) | C6 | done with real embeddings: BM25 + title wins (r@3 1.00); ADR 0004 accepted after the M3 real-model check |
+| Q7 | Can people use the app (task success, time, help, SUS)? | C3 | answered in part: 30/30 tasks completed, 40% independently; times unreliable, SUS not collected (3.9g) |
 
 ## 2. Setup
 
@@ -271,6 +272,18 @@ labels; no written procedure notes from the labellers were received.
 Rounds 1 and 2 attempt 1 stay in the record unchanged. Details: `docs/experiments/m7_judge_kappa.md` (5c);
 numbers: `python -m scripts.m7_kappa_analysis` with the r2c sheets.
 
+**Follow-up study (Dec 22, separate; does not replace the result above).** A stronger judge (Gemma 3 12B) saw the complete document
+text for 80 new DEV questions, under a protocol fixed beforehand. The computed κ was 0.8936, but the origin of those label files is not
+confirmed: their times cannot come from clicking through the labelling page, and by an earlier account an AI tool made them.
+
+**Retrospective agreement evaluation (Dec 24).** Two rater files were then collected and compared with the stored verdicts: κ **0.8936**
+against each rater and against their consensus (95% interval 0.777 to 0.9745), agreement 95%, 100% between the raters, 4 false positives, no
+false negatives, no invalid outputs. **This reaches the rubric's threshold of 0.6 numerically. It is not a pre-registered result:** the labels were
+collected about 42 hours after the judge ran, when the result was known, while our protocol needed them sealed first. That the
+raters worked manually, independently and without AI rests on the team's statement and the raters' declarations. All labels equal the answer
+key. We leave the weight of this limitation to the examiner; the original κ of 0.4753 / 0.4490 stays **not met**.
+Details: `docs/experiments/m7_followup_protocol.md`, sections 10 and 11.
+
 ### 3.9e Monitoring under simulated traffic (M9, C10)
 Two runs of 300 simulated sessions each on the fake model (commit `843a321`, seed 42, 15% injected faults), a
 reference mix and a deliberately drifted mix. The drift detector flagged the change: PSI 0.439 (workflow mix),
@@ -340,6 +353,23 @@ either direction cannot be ruled out. v3 stays the frozen configuration because 
 was touched, and held-out results never change a choice. Remaining experiments: `docs/experiments/runbook_windows.md`;
 C1/C2/C6 together: `docs/experiments/results_consolidated.md`.
 
+### 3.9g User study (M8, C3)
+Six participants (T1-T6) used the app on Dec 22. Their audit exports are committed unchanged and verified
+(`python -m evaluation.user_study_audit`, `results/c3_audit_evidence.json`):
+
+- The agent escalated the invoice vs purchase order check 12 times, each time with both expected differences.
+- Participants recorded 11 decisions, all rejections; each of the six rejected the faulty invoice at least once.
+  T3's second escalation has no recorded decision.
+- The median time from escalation to decision is 21.0 s (11.8 to 233.7, n = 11). This is not a task completion time.
+
+**Task results** (`results/user_study_20261222T213353Z.json`): all 30 tasks were completed, 12 independently (40%) and 18 with help (60%); 80% under the
+facilitator script's criteria. Tasks 2, 3 and 5 needed help from everyone; tasks 1 and 4 from no one. The sheets say
+"no" for tasks 2 and 3; Maro clarified after the sessions that this was the payment decision, not a failure, which the
+log supports for task 2. **Times** conflict with the log and are not reported. **SUS was not collected.**
+
+The official C3 line "tested with 5+ users" is met. The team's own protocol, which also planned SUS and times, is not
+complete. Details, limits and the acceptance-rule change: `docs/user_study_report.md`.
+
 ## 3.10 Known limitations kept at the freeze
 
 - **DOC_012** fails in every run of both models: the compare plan leaves out `calculate_totals`, so the
@@ -379,6 +409,6 @@ touched.
    on the final code.
 3. Done: M3 (92.5%), ADR 0004 and ADR 0005 accepted, RCA 0008.
 4. ~~Prompt v3 against v1 on dev (M4), then freeze~~: done Dec 19, v3 frozen. DOC_009 diagnostics (D1-D2) optional. Commands: `docs/experiments/runbook_colab.md`.
-5. ~~Ablation (M5)~~: done Dec 20, single agent kept. ~~Red team (M6)~~ done. ~~Judge kappa (M7)~~: executed, r2c κ 0.449-0.475, target not met. ~~M9~~: executed (1,470 sessions, four alerts fired). Unseen rehearsal done (2/4). User study (M8) next.
+5. ~~Ablation (M5)~~: done Dec 20, single agent kept. ~~Red team (M6)~~ done. ~~Judge kappa (M7)~~: executed, r2c κ 0.449-0.475, target not met. ~~M9~~: executed (1,470 sessions, four alerts fired). Unseen rehearsal done (2/4). User study (M8): done Dec 22 with six participants (3.9g).
 6. ~~After the merge: held-out v1 vs the chosen prompt, 5 runs per case (M10)~~: done Dec 22 at `c504cc2`, v1 and v3 both 90%,
    v3 did not improve held-out task success (3.9c); reported, never used to change a choice.

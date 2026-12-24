@@ -146,20 +146,20 @@ Screenshots of this run (fake model, simulator traffic): `docs/screenshots/phase
 | C3 | User controls autonomy | done (Phase 1: Manual / Assist / Agent) |
 | C3 | Confidence shown | done (Phase 1 badges) |
 | C3 | Graceful failure | done (Phase 1 failure cards; `make break-search`) |
-| C3 | Tested with 5+ users | **pending, team only**: protocol in `docs/user_study.md`; sheets and scorer (`evaluation/user_study.py`) ready |
+| C3 | Tested with 5+ users | done (Dec 22, six participants): `docs/user_study_report.md` |
 | C8 | Agent count justified, single vs multi-agent ablation | done: real-model ablation (M5), single 96.7% vs multi 55.0% pass, ADR 0003 accepted |
 | C8 | Persistent shared state | done: SQLite `agent_state`, every hand-off saved, scoped by user, expires in 7 days |
 | C9 | 50+ structured cases, 20% edge/adversarial, held-out split | done (Phase 2) |
 | C9 | Tool recall, precision, parameter accuracy | done (Phase 2) |
-| C9 | 5+ runs per case | **pending**: final held-out run, `--runs 5` (Phase 5) |
+| C9 | 5+ runs per case | done (M10, Dec 22) |
 | C9 | Hallucination and fuzz tests | done (Phase 2) |
-| C9 | LLM judge checked against human labels, kappa >= 0.6 | pipeline and labelling tool done; **pending**: real-model samples, two blind label sheets, kappa |
+| C9 | LLM judge checked against human labels, kappa >= 0.6 | measured, **not met**: kappa 0.4490 (M7) |
 | C9 | Evals in CI block regressions | done (Phase 2 eval gate; still green) |
 | C10 | OTel spans per node, tool, LLM call (tokens, latency, version) into Grafana + Tempo/Loki/Prometheus | done, verified live |
 | C10 | Dashboards as code | done (5), verified live |
-| C10 | 3+ alerts shown firing | done (4 fired, fake-model traffic); real-stack screenshots pending |
-| C10 | Drift test (PSI or KS) | done (both), fake-model traffic; real-model rerun pending |
-| C10 | Shadow or canary rollout | done (shadow v2 on 20%); **real-model result pending** |
+| C10 | 3+ alerts shown firing | done (4 fired, fake-model traffic): `docs/screenshots/m9/` |
+| C10 | Drift test (PSI or KS) | done (both), fake-model traffic |
+| C10 | Shadow or canary rollout | done (shadow v2 on 20%), fake-model traffic; no real-model shadow run |
 | C10 | Failing traces exported to evals | done: `make export-failures` (Tempo + simulator results -> `evaluation/dataset/candidates/`, redacted, human review before promotion to dev), verified live |
 | C10 | PII redacted | done, verified in Tempo and Loki |
-| Must-have | Simulator 300+ sessions with faults into live Grafana | done with the fake model; real-model run pending (overnight on CPU) |
+| Must-have | Simulator 300+ sessions with faults into live Grafana | done with the fake model; no real-model run |

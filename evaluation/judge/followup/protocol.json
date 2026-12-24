@@ -1,0 +1,37 @@
+{
+  "study": "M7 follow-up (new study; the M7 round 1 and round 2 results stay as reported)",
+  "fixed_on": "2026-12-22",
+  "seed": 44,
+  "split": "dev",
+  "runtime_freeze_commit": "c504cc2c3abbb169e47b526b73cf5e75e31dfd63",
+  "agent": {
+    "model": "ollama/qwen2.5:3b",
+    "prompt_version": "v3",
+    "env": {"LLM_TEMPERATURE": "0", "LLM_MAX_TOKENS": "1024", "LLM_NUM_CTX": "8192", "LLM_TIMEOUT_S": "300",
+            "LLM_MAX_RETRIES": "1", "GUARDS": "true", "RETRIEVAL_TITLE_CONTEXT": "true", "SEARCH_TOP_K": "5"}
+  },
+  "judge": {
+    "model": "ollama/gemma3:12b-it-q4_K_M",
+    "rubric": "rubric.md",
+    "env": {"LLM_TEMPERATURE": "0", "LLM_MAX_TOKENS": "1024", "LLM_NUM_CTX": "8192", "LLM_TIMEOUT_S": "600",
+            "LLM_MAX_RETRIES": "1"},
+    "runs": 1
+  },
+  "sample": {
+    "agent_answer": 36,
+    "agent_answer_unanswerable": 12,
+    "wrong_same_document": 8,
+    "wrong_other_document": 7,
+    "wrong_one_digit": 5,
+    "wrong_not_found": 6,
+    "wrong_invented": 6,
+    "max_items_per_document": 3
+  },
+  "acceptance": {"min_known_wrong_failed": 29, "min_pass_labels": 8, "spare_raters": 1},
+  "scoring": {
+    "target_kappa": 0.6,
+    "primary": "lowest of kappa(judge, rater 1) and kappa(judge, rater 2) over all 80 items",
+    "invalid_judge_output": "counts as fail; the target must also hold when it counts as a disagreement with each rater",
+    "bootstrap": {"resamples": 10000, "level": 0.95}
+  }
+}

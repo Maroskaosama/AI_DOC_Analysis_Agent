@@ -11,6 +11,9 @@ without `_final`; the content is the same command's output).
 The judge grades **free-text QA answers only** (findings and extractions are scored exactly by
 `evaluation/scoring.py`). Rubric: [`prompt_v1.md`](prompt_v1.md). Code: `evaluation/llm_judge.py`.
 
+**Follow-up study (separate; Dec 22 κ 0.8936 with label provenance not confirmed; Dec 24 retrospective evaluation κ 0.8936, labels collected after the judge ran, `evaluation/judge_retrospective.py`):** `evaluation/judge_followup.py` with `followup/`; protocol and commands in
+`docs/experiments/m7_followup_protocol.md`. It does not replace the results above.
+
 ## Steps (after the Phase 2 model choice)
 
 ```bash

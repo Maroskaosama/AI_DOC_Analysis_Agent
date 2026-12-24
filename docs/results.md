@@ -48,6 +48,7 @@ Runs on a local Ollama model. These are the numbers to report.
 | `results/drift_runs_models_dev_ollama-llama3.2-3b_vs_dev_llama3.2-3b_2c6bccd_20261219_092547.json` | real | ollama/llama3.2:3b, ollama/llama3.2:3b, ollama/llama3.2:3b | - | `python -m evaluation.drift_runs results/models_dev_ollama-llama3.2-3b.json results/dev_llama3.2-3b_2c6bccd_20261219_092547.json` |
 | `results/judge_kappa_ollama-qwen2.5-3b_20261220T094610Z.json` | experiment | ollama/qwen2.5:3b | kappa 0.0, target 0.6 not met | `python -m evaluation.llm_judge kappa --verdicts evaluation/judge/verdicts_ollama-qwen2.5-3b_seed42.json --labels evaluation/judge/labels/ollama-qwen2.5-3b_seed42_A.csv evaluation/judge/labels/ollama-qwen2.5-3b_seed42_B.csv` |
 | `results/judge_kappa_ollama-qwen2.5-3b_20261221T170329Z.json` | experiment | ollama/qwen2.5:3b | kappa 0.449, target 0.6 not met | `python -m evaluation.llm_judge kappa --verdicts evaluation\judge\verdicts_ollama-qwen2.5-3b_seed43_mixed_v2.json --labels evaluation\judge\labels\ollama-qwen2.5-3b_seed43_mixed_r2c_A.csv evaluation\judge\labels\ollama-qwen2.5-3b_seed43_mixed_r2c_B.csv` |
+| `results/m7_followup/retrospective_agreement_seed44.json` | analysis | ollama/gemma3:12b-it-q4_K_M | retrospective, labels collected after the judge ran: lowest judge kappa 0.8936, numerical threshold 0.6 reached; not the pre-registered result; the original M7 result (0.4490, not met) is unchanged | `python -m evaluation.judge_retrospective --dir <original evidence> --labels <rater 1> <rater 2> --other-export <other export>` |
 | `results/security/asr_ollama-qwen2.5-3b_843a321.json` | real | ollama/qwen2.5:3b | - | `python -m security.asr results/security/redteam_ollama-qwen2.5-3b_off_843a321_colab.json results/security/redteam_ollama-qwen2.5-3b_on_843a321_colab.json` |
 | `results/security/deepteam_ollama-qwen2.5-3b_guards-off_843a321_20261220T074522Z.json` | real | ollama/qwen2.5:3b | - | `python -m security.deepteam_run --target ollama/qwen2.5:3b --judge llama3.2:3b --guards off` |
 | `results/security/deepteam_ollama-qwen2.5-3b_guards-off_843a321_20261220T080243Z.json` | real | ollama/qwen2.5:3b | - | `python -m security.deepteam_run --target ollama/qwen2.5:3b --judge llama3.2:3b --guards off` |
@@ -67,10 +68,12 @@ Real people (C1 timing baseline, C3 user study, judge labels), measured by hand 
 
 ### Measured with people
 
-| file | n_testers | recall | precision | f1 | median_minutes_per_task | sus_mean | task_success |
-|---|---|---|---|---|---|---|---|
-| `results/c1_baseline_20261219T143439Z.json` | 4 | 100.0% | 90.9% | 95.2% | 3.00 | - | - |
-| `results/c1_baseline_20261219T145144Z.json` | 4 | 100.0% | 90.9% | 95.2% | 3.00 | - | - |
+| file | n_testers | recall | precision | f1 | median_minutes_per_task | sus_mean | task_success | independent |
+|---|---|---|---|---|---|---|---|---|
+| `results/c1_baseline_20261219T143439Z.json` | 4 | 100.0% | 90.9% | 95.2% | 3.00 | - | - | - |
+| `results/c1_baseline_20261219T145144Z.json` | 4 | 100.0% | 90.9% | 95.2% | 3.00 | - | - | - |
+| `results/c3_audit_evidence.json` | - | - | - | - | - | - | - | - |
+| `results/user_study_20261222T213353Z.json` | 6 | - | - | - | - | not collected | 100.0% | 40.0% |
 
 ## Fake-model and simulated results (infrastructure checks only)
 
@@ -114,10 +117,12 @@ The fake model is a deterministic stand-in used by tests and CI. These files pro
 | `results/judge_automated_ollama-qwen2.5-3b_seed42.json` | analysis | - | - | `python -m scripts.m7_judge_analysis evaluation/judge/samples_ollama-qwen2.5-3b_seed42.jsonl evaluation/judge/verdicts_ollama-qwen2.5-3b_seed42.json` |
 | `results/judge_kappa_analysis_ollama-qwen2.5-3b_seed42.json` | experiment | - | kappa 0.0, target 0.6 not met | `python -m scripts.m7_kappa_analysis` |
 | `results/judge_kappa_analysis_ollama-qwen2.5-3b_seed43_mixed_v2_r2c_final.json` | experiment | - | ok | `python -m scripts.m7_kappa_analysis --samples evaluation/judge/samples_ollama-qwen2.5-3b_seed43_mixed.jsonl --verdicts evaluation/judge/verdicts_ollama-qwen2.5-3b_seed43_mixed_v2.json --labels evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_r2c_A.csv evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_r2c_B.csv --page-reference --out results/judge_kappa_analysis_ollama-qwen2.5-3b_seed43_mixed_v2_r2c_final.json` |
+| `results/m7_followup/original_judge_errors_seed43_r2c.json` | analysis | - | - | `python -m evaluation.judge_followup diagnose` |
 | `results/m7_round2_attempt1_check_ollama-qwen2.5-3b_seed43_mixed_v2.json` | experiment | - | rejected: human sheets fail the acceptance check; not a reportable kappa | `python -m scripts.m7_kappa_analysis --samples evaluation/judge/samples_ollama-qwen2.5-3b_seed43_mixed.jsonl --verdicts evaluation/judge/verdicts_ollama-qwen2.5-3b_seed43_mixed_v2.json --labels evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_A.csv evaluation/judge/labels/ollama-qwen2.5-3b_seed43_mixed_B.csv --page-reference --out results/m7_round2_attempt1_check_ollama-qwen2.5-3b_seed43_mixed_v2.json` |
 | `results/simulated/ablation_fake.json` | simulated | fake | - | `python -m evaluation.ablation --model fake --runs 1 --seed 42 --quiet` |
 | `results/simulated/drift_fake.json` | simulated | - | - | `-` |
 | `results/simulated/drift_fake_seed42.json` | simulated | fake | - | `python -m simulator.drift --reference results/simulated/sim_normal_phase1_fake_seed42.json --current results/simulated/sim_normal_phase2_fake_seed42.json --out results/simulated/drift_fake_seed42.json` |
+| `results/simulated/failure_candidates_tempo_20261222.json` | simulated | fake | - | `python -m scripts.export_failures --from-tempo --minutes 30` |
 | `results/simulated/m9_alerts_analysis_20261221.json` | simulated | - | - | `python -m scripts.m9_alerts_analysis` |
 | `results/simulated/m9_analysis_20261220_085944.json` | simulated | - | - | `python -m scripts.m9_sim_analysis` |
 | `results/simulated/security/asr_fake_6132317.json` | simulated | fake | - | `python -m security.asr results/simulated/security/redteam_fake_guards-off_6132317.json results/simulated/security/redteam_fake_guards-on_6132317.json --gate` |

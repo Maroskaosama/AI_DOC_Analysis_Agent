@@ -1,0 +1,5 @@
+﻿ID,Time (UTC),Actor,Action,Subject / Summary,Note / Reasons
+4,2026-12-22T20:46:50.111126+00:00,human:T5,decision.reject,INV-2041 vs PO-0815,
+3,2026-12-22T20:46:16.033452+00:00,agent,escalate,1_invoice_INV-2041.pdf: invoice fields extracted. 2_purchase_order_PO-0815.pdf: purchase order fields extracted. 2 issue(s) found: A4 paper boxes: unit price 12.5 vs 12.0; total 256.5 vs 250.8 (2.27% difference). Needs a human decision because the totals differ by more than the tolerance.,total_difference
+2,2026-12-22T20:44:48.339675+00:00,human:T5,decision.reject,INV-2041 vs PO-0815,mismatch
+1,2026-12-22T20:43:40.713204+00:00,agent,escalate,1_invoice_INV-2041.pdf: invoice fields extracted. 2_purchase_order_PO-0815.pdf: purchase order fields extracted. 2 issue(s) found: A4 paper boxes: unit price 12.5 vs 12.0; total 256.5 vs 250.8 (2.27% difference). Needs a human decision because the totals differ by more than the tolerance.,total_difference

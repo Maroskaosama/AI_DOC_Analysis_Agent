@@ -245,6 +245,9 @@ round would mean a third rubric tuned on the same failure classes, so the result
 κ 0.449-0.475, not met. The likely fix is outside the frozen configuration (a longer evidence excerpt or a larger
 judge model) and is named as future work only.
 
+*Added Dec 22:* that future work is a separate study with its own protocol, `docs/experiments/m7_followup_protocol.md`
+(run Dec 22, computed κ 0.8936, label provenance not confirmed). It changes nothing above.
+
 ## 6. Limitations
 
 - One judge model, the same 3B model as the answerer; 60 items; DEV documents; Q&A only.

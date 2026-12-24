@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Answer check: rater __RATER__</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:1040px;margin:0 auto;padding:20px;color:#1b1f24;background:#fff}
+h1{font-size:22px;margin:0 0 8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Consolas,monospace;background:#f5f6f8;border:1px solid #d9dde3;border-radius:6px;padding:14px;margin:12px 0}
+label{display:block;margin:6px 0}
+input[type=text]{font:inherit;padding:7px;border:1px solid #9aa3af;border-radius:6px;width:100%;box-sizing:border-box}
+button{font:inherit;padding:9px 18px;border:1px solid #6b7480;border-radius:6px;background:#fff;cursor:pointer;margin-right:8px}
+button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #93b4f8;outline-offset:1px}
+#bar{position:sticky;top:0;background:#fff;padding:10px 0;border-bottom:1px solid #d9dde3}
+#msg{color:#a11d1d;min-height:1.5em}
+</style></head><body>
+<h1>Answer check: rater __RATER__</h1>
+<p>Decide pass or fail for each of the items below, using only this page. Work alone and use no AI tool. Your work is
+saved in this browser, so you can stop and come back on the same computer.</p>
+<details open><summary>The rule (read this first)</summary><pre>__RUBRIC__</pre></details>
+<div id="bar"><b id="pos"></b> <span id="done"></span></div>
+<pre id="item"></pre>
+<p><button id="pass">Pass (P)</button><button id="fail">Fail (F)</button>
+<button id="prev">Previous</button><button id="next">Next</button><button id="open">First unlabelled</button></p>
+<label>Note, if something was unclear (optional)<input type="text" id="note"></label>
+<h1 style="margin-top:32px">When every item is labelled</h1>
+<label>Your name or initials<input type="text" id="name"></label>
+__CHECKS__
+<p id="msg" role="status"></p>
+<p><button id="save">Save my labels to a file</button></p>
+<script>
+const RATER="__RATER__",PROTOCOL="__PROTOCOL__",ITEMS=__ITEMS__;
+const KEY="m7f-"+RATER+"-"+PROTOCOL.slice(0,12)+"-"+ITEMS[0].sha.slice(0,8),$=i=>document.getElementById(i);
+let st={labels:{},notes:{},name:"",decl:{},started:null};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+let at=Math.max(0,ITEMS.findIndex(x=>!st.labels[x.id]));
+function keep(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){$("msg").textContent="This browser cannot save progress. Finish in one sitting."}}
+function show(){const x=ITEMS[at],l=(st.labels[x.id]||{}).label;$("item").textContent=x.text;
+ $("pos").textContent="Item "+(at+1)+" of "+ITEMS.length+" ("+x.id+")";
+ $("done").textContent="- "+Object.keys(st.labels).length+" labelled";
+ $("pass").className=l=="pass"?"on":"";$("fail").className=l=="fail"?"on":"";$("note").value=st.notes[x.id]||""}
+function go(i){at=Math.min(ITEMS.length-1,Math.max(0,i));show()}
+function mark(l){const now=new Date().toISOString();st.started=st.started||now;st.labels[ITEMS[at].id]={label:l,at:now};keep();go(at+1)}
+$("pass").onclick=()=>mark("pass");$("fail").onclick=()=>mark("fail");
+$("prev").onclick=()=>go(at-1);$("next").onclick=()=>go(at+1);
+$("open").onclick=()=>{const i=ITEMS.findIndex(x=>!st.labels[x.id]);if(i>=0)go(i)};
+$("note").oninput=e=>{st.notes[ITEMS[at].id]=e.target.value;keep()};
+$("name").value=st.name;$("name").oninput=e=>{st.name=e.target.value;keep()};
+document.querySelectorAll("[data-d]").forEach(c=>{c.checked=!!st.decl[c.dataset.d];c.onchange=()=>{st.decl[c.dataset.d]=c.checked;keep()}});
+document.onkeydown=e=>{if(e.target.type=="text"||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(k=="p")mark("pass");if(k=="f")mark("fail")};
+$("save").onclick=()=>{const left=ITEMS.filter(x=>!st.labels[x.id]).length;
+ const need=["worked_alone","no_ai","not_seen_key"].filter(d=>!st.decl[d]).length;
+ if(left||need||!st.name.trim()){$("msg").textContent=left?left+" items are not labelled yet.":!st.name.trim()?"Enter your name or initials.":"Tick the first three statements. If one is not true, tell the person who sent you this page.";return}
+ const labels={};ITEMS.forEach(x=>labels[x.id]=Object.assign({sha:x.sha,note:st.notes[x.id]||""},st.labels[x.id]));
+ const out={rater:RATER,name:st.name.trim(),protocol_sha256:PROTOCOL,declarations:Object.assign({labelled_m7_before:false},st.decl),started_at:st.started,exported_at:new Date().toISOString(),labels};
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)+"\n"],{type:"application/json"}));
+ a.download="labels_rater_"+RATER+".json";a.click();$("msg").textContent="Saved "+a.download+". Send that file back."};
+show();
+</script></body></html>
