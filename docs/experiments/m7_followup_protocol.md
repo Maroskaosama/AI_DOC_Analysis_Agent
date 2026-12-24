@@ -373,6 +373,8 @@ evidence). The operator states that the labelling form is now filled in.
   on the second export is correct and the first was wrong; this is recorded as a statement. Which answer on earlier M7 labelling is
   right was not said. By the operator's Dec 22 account, the person now named is also one of the two who made the first labels, so
   this would be the same person labelling the same items again, which the protocol does not allow. Both exports are kept.
+- **Operator's statement (Maro, Dec 24):** people made these labels, not an AI tool. Nothing in the form of the files conflicts with that.
+  The reasons they do not count are the timing and the repeated labelling, not a finding that an AI made them.
 - They also do not show who made the sealed files of Dec 22, so the provenance of 0.8936 stays unconfirmed.
 - The labels equal the sealed ones on all 80 items, so scoring them could only repeat 0.8936. It is **not** reported as a second or
   confirming result. At most this is a later, non-blind relabelling of the same items.
