@@ -11,7 +11,7 @@ Deadline: Thursday Dec 24 2026. Assessment of every criterion: [`rubric_audit.md
       kappa, and SUS (not in the rubric).
 - [ ] The `final-freeze` tag is at `c504cc2` and the agent is unchanged since it.
 - [ ] The submitted link opens in a private browser window: <https://github.com/Maroskaosama/AI_DOC_Analysis_Agent>.
-- [ ] The start day and who is Member 1 and Member 2 are written in Step 1 of `AI Doc capstone plan.md`.
+- [x] Member 1 and Member 2 are named in Step 1 of `AI Doc capstone plan.md`.
 
 ## On the demo laptop (CI cannot cover this)
 

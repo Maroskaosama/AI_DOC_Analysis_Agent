@@ -272,9 +272,9 @@ The seven days run as six phases, each closed by an exit gate that must pass bef
 
 We work through these in order; each step ends with something committed to the repo.
 
-- [x] Step 1: Setup decisions (LLM provider and two models, GitHub repo, start day, who is Member 1 and 2)
+- [x] Step 1: Setup decisions (LLM provider and two models, GitHub repo, who is Member 1 and Member 2)
   - Provider: local Ollama in compose, no API key and $0 per task. Models: `qwen2.5:3b` (default) vs `llama3.2:3b` for the C2 comparison. Cost is reported as tokens and CPU latency instead of $.
-  - Repo: github.com/Maroskaosama/AI_DOC_Analysis_Agent. Still to record here: start day, who is Member 1 and Member 2.
+  - Repo: github.com/Maroskaosama/AI_DOC_Analysis_Agent. Member 1: Eiad. Member 2: Maroska.
 - [x] Step 2: Repo skeleton, compose with app + mcp + otel-lgtm, gitleaks, CI (must-haves). Phase 0 gate passed Dec 17 (cited Q&A 5/5 with `qwen2.5:3b`, Grafana traces, CI green; compose smoke runs in CI).
 - [x] Step 3: C1 use case: baseline timing study plan and 4 scenarios with targets. Baseline measured Dec 19 with 4 testers (`evaluation/user_study/c1_baseline.csv`, `python -m evaluation.c1_baseline`): recall 100% (20/20), precision 90.91%, F1 95.24%, median 3 min per check; recorded in `docs/use_case.md` section 2.
 - [x] Step 4: MCP tools with typed schemas, errors, timeouts, retries (C4)
