@@ -3,6 +3,7 @@
 | Document | What it is for |
 |---|---|
 | [`rubric_audit.md`](rubric_audit.md) | Audit of C1-C13, must-haves and caps: status, estimated marks, limitations, remaining work |
+| [`c9_checklist.md`](c9_checklist.md) | C9 requirement by requirement: status, evidence, numbers, limitations, estimated marks |
 | [`rubric_evidence.md`](rubric_evidence.md) | Every rubric line, must-have, cap and live check mapped to its evidence and status |
 | [`runbook_windows.md`](runbook_windows.md) | Rubric line to experiment step (the one experiments runbook is `docs/experiments/runbook_windows.md`, PR #23), and the Phase 5 checks around the merge |
 | [`demo_checklist.md`](demo_checklist.md) | The 15-minute demo with the five live checks, preparation and fallbacks |
