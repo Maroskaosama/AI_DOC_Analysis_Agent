@@ -28,6 +28,7 @@ The rubric asks that CI *blocks* the regression. A red check blocks the merge bu
 | state | evidence |
 | --- | --- |
 | Before protection (Dec 22, 21:50 UTC) | `GET /repos/.../branches/main` → `protected: false`; `GET .../rulesets` → `[]`; PR #25 `mergeable_state: unstable`, which means the merge was possible despite the red checks |
+| Re-check (Dec 24, 17:50 UTC) | still `protected: false`, no rulesets (`GET .../rules/branches/main` → `[]`); PR #25 `mergeable_state: unstable`; checks on `2acffb7` unchanged (`eval-gate` and `tests` failure, the other five success). Branch protection and rulesets cannot be written from the automation session (HTTP 403), so the rule is set by the repository owner |
 | After protection | _to be filled in once the rule is enabled: `protected: true`, the required contexts, and PR #25 `mergeable_state: blocked`_ |
 
 Required status checks for `main`: `tests`, `eval-gate`, `secrets`, `compose`, `redteam`, `submission`, `clean-machine`, with "Do not allow bypassing the above settings" turned on so the rule also applies to administrators.
