@@ -184,8 +184,8 @@ Verified against `results/recall_at_k_ollama-nomic-embed-text.json` and recomput
 Every plain-BM25 miss is a page-2 chunk without the document identifier; the title line fixes all of them.
 BM25 + title was designed on these queries, so a fresh-query check (264 template-generated queries not used to
 design it) was added: recall@3 0.91 → 1.00, 25 misses become hits, none the other way. Decision (ADR 0004,
-proposed): BM25 with the title line on every chunk, no vector index; implemented behind
-`RETRIEVAL_TITLE_CONTEXT`, offline-validated, real-model check pending. Charts, limitations (30 queries, one
+accepted): BM25 with the title line on every chunk, no vector index; implemented behind
+`RETRIEVAL_TITLE_CONTEXT`, offline-validated, then checked with the real model in M3 (3.8b). Charts, limitations (30 queries, one
 synthetic template, designed on the test queries, one embedding model):
 `docs/experiments/c6_retrieval.md`.
 
@@ -372,6 +372,16 @@ log supports for task 2. **Times** conflict with the log and are not reported. *
 
 The official C3 line "tested with 5+ users" is met. The team's own protocol, which also planned SUS and times, is not
 complete. Details, limits and the acceptance-rule change: `docs/user_study_report.md`.
+
+### 3.9h Deployment (must-have: one-command start)
+The full Docker stack ran with the real model on a teammate's laptop on Dec 24 (commit `02c6f22`, CPU, 9.581 GiB for Docker): `app`,
+`mcp`, `ollama` and the Grafana container healthy, and the smoke question answered correctly with a citation in 22.469 s. Maro
+reported a second run of 25.312 s. CI starts a fresh clone with one command on the fake model. The GPU experiments ran on Colab
+without Docker, so they show the agent working there, not the deployment.
+
+**Limitation:** the real-model deployment did not succeed on a second laptop with about 3.675 GiB for Docker. Its output was not kept, so
+the cause is not established; three of the four services alone used about 4.3 GiB on the working laptop. The start command (`docker compose up -d --build` in the
+instructions sent) and a first start with the model download were not captured either. Details: `docs/submission/deployment_evidence.md`.
 
 ## 3.10 Known limitations kept at the freeze
 

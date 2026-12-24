@@ -1,6 +1,6 @@
 # Audit against the official rubric (C1-C13)
 
-Audited Dec 22 2026 on `main` at `4e6e899` (PRs #24 and #27 merged). The official text is
+Audited Dec 22 2026 on `main` at `4e6e899` (PRs #24 and #27 merged); updated Dec 24 for PRs #26, #28 and #30 and the Docker deployment. The official text is
 [`agentic_ai_capstone_rubric.md`](../../agentic_ai_capstone_rubric.md). Levels are the team's own estimate; the examiner grades.
 
 **Estimate: 96.25 / 100 if every criterion except C9 is graded at level 4. Cautious: 84.5.** Failed live demo checks
@@ -10,7 +10,7 @@ come off separately, one level of the related criterion each.
 
 | Must-have | Status | Checked in this audit |
 |---|---|---|
-| One-command `docker compose up` | met | Compose config valid; CI `clean-machine` (fresh clone, fake model) and `compose` pass on `ee97178`. The real-model start on the demo laptop is not covered by CI |
+| One-command `docker compose up` | met | Compose config valid; CI `clean-machine` (fresh clone, fake model) and `compose` pass on `ee97178`. The full stack with the real model ran on the teammate's laptop on Dec 24 (`02c6f22`, four services healthy, cited answer); the start command itself was not captured. It did not succeed on a laptop with 3.675 GiB for Docker ([`deployment_evidence.md`](deployment_evidence.md)) |
 | Evaluation set committed | met | 60 cases (40 dev, 20 held-out), 33% edge or adversarial |
 | 300+ sessions with faults, live monitoring | met | Two runs of 300 sessions sent to a live Grafana today, 61 of the first 300 with an injected fault |
 | No secrets in Git | met | gitleaks over all refs: no leaks; pattern scan: no hits |
@@ -21,7 +21,7 @@ come off separately, one level of the related criterion each.
 |---|---|---|
 | Unreproducible numbers (C9 to 2) | not triggered | Section "Numbers" below |
 | Cases leaked into prompts (C9 to 2) | not triggered | Leakage scan: 87 held-out fingerprints, 0 hits |
-| Monitoring not running at the demo (C10 to 1) | depends on the demo | Start the stack and the simulator before the demo |
+| Monitoring not running at the demo (C10 to 1) | depends on the demo | Start the stack and the simulator before the demo. The Grafana container ran healthy beside the real model on the teammate's laptop; dashboards with data there are not recorded yet |
 | Secret in Git history (C12 to 1) | not triggered | As above |
 
 ## Criteria
@@ -96,4 +96,5 @@ HO_004 or HO_020 (this would break the held-out rule).
 | Participant files (recording sheets, exports) | codes only; no names, signatures or contact details |
 | `python -m scripts.verify_submission --final` on `4e6e899` | 51 pass, 0 fail, 0 pending, 2 below target (kappa; SUS, which is internal) |
 
-To repeat on the final commit, after the last approved PR is merged.
+Dec 24, on `main` at `b1a17a2` plus the deployment documents: 495 tests passed, leakage scan 0 hits, no change to the runtime or the dataset since
+`final-freeze`. Repeat `verify_submission --final` on the final commit.

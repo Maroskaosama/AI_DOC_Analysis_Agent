@@ -7,6 +7,8 @@
 | [`rubric_evidence.md`](rubric_evidence.md) | Every rubric line, must-have, cap and live check mapped to its evidence and status |
 | [`runbook_windows.md`](runbook_windows.md) | Rubric line to experiment step (the one experiments runbook is `docs/experiments/runbook_windows.md`, PR #23), and the Phase 5 checks around the merge |
 | [`demo_checklist.md`](demo_checklist.md) | The 15-minute demo with the five live checks, preparation and fallbacks |
+| [`deployment_evidence.md`](deployment_evidence.md) | Where the stack has run: teammate's laptop, Colab, CI, and the laptop where it did not succeed |
+| [`final_checklist.md`](final_checklist.md) | What is left before submitting and on the demo laptop |
 | [`security_verification.md`](security_verification.md) | Final security pass: secret scans, control tests, sandbox checks, red-team evidence |
 | [`../experiments/readiness_dec20.md`](../experiments/readiness_dec20.md) (PR #23) | Frozen commit, PR readiness, open rubric items, failed-PR and unseen-case rehearsals |
 | [`ci_regression_evidence.md`](ci_regression_evidence.md) | C9 "evals in CI block regressions": demo PR #25, its red eval-gate, and the merge block on `main` |
@@ -29,7 +31,7 @@
 CI runs `verify_submission` (job `submission`) and the fake-model clean-machine check (job `clean-machine`) on
 every pull request.
 
-## Status (updated December 22)
+## Status (updated December 24)
 
 **Done and verifiable now (on `main`):** one-command compose with healthchecks, the committed
 60-case eval set (33% edge/adversarial, held-out split), leakage check, fake-model CI gate, tool, guard,
@@ -48,4 +50,6 @@ Also done: M5 ablation, M6 red team (with DeepTeam), M7 judge (kappa target not 
 
 **Done since (Dec 19 afternoon, PR #23):** C1 human baseline measured (4 testers), Qwen 2.5 3B chosen for C2 (80% vs 70% on 40 dev cases; paired McNemar p = 0.424, so not significant; RCA 0007; ADR 0005 accepted); M3 dev check with title-aware retrieval 92.5%, ADR 0004 accepted, C6 recall@k with real embeddings.
 
-**Needs people / a repository admin:** branch protection on `main` after the merges and the failed-PR demonstration (demo checklist check 6); two timed demo rehearsals.
+**Done Dec 24:** branch protection on `main` and the failed-PR demonstration (PR #25); the full Docker stack with the real model on the teammate's laptop.
+
+**Needs people:** the open items in [`final_checklist.md`](final_checklist.md), and two timed demo rehearsals.

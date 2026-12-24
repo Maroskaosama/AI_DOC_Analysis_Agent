@@ -15,9 +15,11 @@ Deadline: Thursday Dec 24 2026. Assessment of every criterion: [`rubric_audit.md
 
 ## On the demo laptop (CI cannot cover this)
 
-- [ ] `git checkout main; git pull`, then `docker compose up -d --build`. All services healthy; the app answers one question with
-      citations. CI proves this only with the fake model, and a missing one-command start caps the project at 50.
-- [ ] 300 simulated sessions are visible in Grafana during the demo. If monitoring is not running, C10 is capped at level 1.
+- [x] The full stack runs with the real model and answers with a citation: teammate's laptop, Dec 24
+      ([`deployment_evidence.md`](deployment_evidence.md)). Use that laptop: the start did not succeed on Maro's, where Docker has 3.675 GiB.
+- [ ] On that laptop, after `git checkout main; git pull`: record the start from the command `docker compose up -d --build` to the cited
+      answer (section 5 of the same file). A missing one-command start caps the project at 50.
+- [ ] 300 simulated sessions are visible in Grafana on that laptop, during the demo too. If monitoring is not running, C10 is capped at level 1.
 - [ ] The five live checks are rehearsed: unseen case, broken tool, poisoned document, escalation, reproduced number
       ([`demo_checklist.md`](demo_checklist.md)). Each failed check costs one level. In the Dec 21 rehearsal, 2 of 4 unseen cases passed.
 
@@ -29,4 +31,5 @@ Deadline: Thursday Dec 24 2026. Assessment of every criterion: [`rubric_audit.md
 | Did learning help? | No: 90% before and after on held-out | `docs/results.md` |
 | Did the guards help? | 0 of 30 attacks succeeded with and without them, so no improvement was measured | `docs/rca/0009-deepteam-judge-false-positives.md` |
 | Did users manage alone? | 40% of tasks without help, 60% with help | `docs/user_study_report.md` |
+| Does it run on any laptop? | No. With the real model it needs about 6 GiB for Docker (our estimate); 9.581 GiB is tested, and it did not succeed with 3.675 GiB | `deployment_evidence.md` |
 | Is the traffic real? | No, simulated with the fake model; it tests the monitoring, not the agent | `docs/experiments/m9_simulation.md` |

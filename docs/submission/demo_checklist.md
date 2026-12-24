@@ -14,6 +14,8 @@ All commands are Windows PowerShell from the repository root. `$MODEL` is the mo
 - [ ] `python -m scripts.results_report --check` says up to date; the README and slides quote only numbers from
       `docs/results.md` (real-model section), each with its results file.
 - [ ] `.\scripts\clean_machine_check.ps1 -Fake` passed on the demo laptop (fresh clone, one command).
+- [ ] The demo runs on the teammate's laptop, the one where the real-model stack passed on Dec 24
+      ([`deployment_evidence.md`](deployment_evidence.md)).
 - [ ] The models are in the compose volume (`docker compose exec ollama ollama list`), so the demo needs no
       download. Quit the native Windows Ollama app and its tray icon.
 - [ ] Laptop on power, sleep disabled (`powercfg /change standby-timeout-ac 0`), notifications off.
