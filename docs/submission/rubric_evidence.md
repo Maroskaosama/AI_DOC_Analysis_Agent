@@ -52,4 +52,4 @@ PENDING / FAIL for each line.
 | Plant a poisoned document | check 3 (dev S14 or a fresh `--defects injection` case) | C12 |
 | Trigger an escalation | check 4 (S02 unit-price mismatch, approval, audit row) | C13 |
 | Reproduce a reported number | check 5 (stored command, exact fake/recall reproduction, real-model subset rerun) | C9 cap |
-| (C9) Evals in CI block regressions | check 6 (closed demo PR with a red `eval-gate`; branch protection on `main`) | C9 |
+| (C9) Evals in CI block regressions | check 6: [PR #25](https://github.com/Maroskaosama/AI_DOC_Analysis_Agent/pull/25), `eval-gate` red (`task_success 0.700 < 0.800 - 0.05`); merge blocked by branch protection on `main` (7 required checks, no bypass, since Dec 24), PR #25 closed unmerged; evidence in `docs/submission/ci_regression_evidence.md` | C9 |

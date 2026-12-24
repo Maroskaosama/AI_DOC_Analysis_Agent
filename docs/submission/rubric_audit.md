@@ -27,7 +27,7 @@ come off separately, one level of the related criterion each.
 ## Criteria
 
 "Cautious" is the mark if the examiner reads the stated limitation strictly.
-C9 could reach 15 only if the examiner accepts the retrospective kappa and branch protection is on.
+C9 could reach 15 only if the examiner accepts the retrospective kappa (branch protection is on since Dec 24).
 
 | Criterion | Marks | Status | Estimate | Cautious |
 |---|---:|---|---:|---:|
@@ -56,7 +56,7 @@ C9 could reach 15 only if the examiner accepts the retrospective kappa and branc
 | C6 | Retrieval measured (recall@k, 30+ queries); write and expiry policy; cited sources | BM25 + title recall@3 1.00 on 30 queries (`results/recall_at_k_ollama-nomic-embed-text.json`); 264 more queries (`results/retrieval_fresh_check.json`); expiry in `common/db.py` | Exactly 30 labelled queries, small collection | none |
 | C7 | Exemplars, Reflexion or fine-tuning, before/after on held-out | Prompt v1 vs v3, 20 cases x 5 runs (`results/learning_ollama-qwen2.5-3b_v1-v3_c504cc2.json`) | No gain: 90% before and after. The rubric asks for the comparison, not a gain | none |
 | C8 | Agent count justified, ablation for top marks; persistent shared state | Single 96.7% vs multi-agent 55.0% (`results/ablation_ollama-qwen2.5-3b_v3_dev_seed42_r3_colab.json`), ADR 0003, SQLite `agent_state` | Dev cases only; multi-agent prompts not tuned | none |
-| C9 | 50+ cases, 20% edge/adversarial, held-out; tool recall, precision, parameter accuracy; 5+ runs per case; hallucination and fuzz tests; judge vs humans kappa >= 0.6; evals in CI block regressions | Item by item in [`c9_checklist.md`](c9_checklist.md). 60 cases; held-out tool recall 0.825, precision 0.89, parameters 0.845; 5 runs per held-out case; CI `eval-gate` fails on demo PR #25 | **Original kappa 0.4753 / 0.4490: not met.** Retrospective evaluation 0.8936 with labels collected after the judge ran: above 0.6, not pre-registered, provenance rests on statements, the examiner decides. 5 runs cover held-out only. **`main` is unprotected, so a red check does not block a merge yet** | Branch protection and the blocked PR #25 |
+| C9 | 50+ cases, 20% edge/adversarial, held-out; tool recall, precision, parameter accuracy; 5+ runs per case; hallucination and fuzz tests; judge vs humans kappa >= 0.6; evals in CI block regressions | Item by item in [`c9_checklist.md`](c9_checklist.md). 60 cases; held-out tool recall 0.825, precision 0.89, parameters 0.845; 5 runs per held-out case; CI `eval-gate` fails on demo PR #25, and branch protection (7 required checks, no bypass) blocks its merge; PR #25 closed unmerged | **Original kappa 0.4753 / 0.4490: not met.** Retrospective evaluation 0.8936 with labels collected after the judge ran: above 0.6, not pre-registered, provenance rests on statements, the examiner decides. 5 runs cover held-out only. | None (CI regression blocking done Dec 24) |
 | C10 | Spans per node, tool and LLM call (tokens, latency, version); dashboards as code; 3+ alerts firing; PSI or KS; shadow or canary; failing traces exported to evals; PII redacted | `common/telemetry.py`, `monitoring/`, four alerts firing in `docs/screenshots/m9/`; PSI and KS on the live dashboard (`docs/screenshots/c10/`); failing traces from live Tempo: `results/simulated/failure_candidates_tempo_20261222.json` | Traffic, drift and shadow use the fake model. Exported candidates are not reviewed or added to dev | Stack running at the demo |
 | C11 | 3+ root-cause analyses; versioned prompts with before/after; one A/B, bandit or shadow experiment | 10 RCAs in `docs/rca/`; prompts v1-v3; shadow v1 vs v2 (`results/simulated/shadow_sim_normal_phase1_fake_seed42.json`) | The shadow run uses the fake model; the v1 vs v3 comparison uses the real one | none |
 | C12 | MAESTRO; Garak, PyRIT or DeepTeam with attack success before/after; input/output guards; least privilege; sandboxing; per-user isolation | `security/threat_model.md`, `common/guards.py`, `results/security/`, `docs/submission/security_verification.md` | Custom suite 0/30 before and after, so the guards show no measured improvement. DeepTeam reported 35-45%; the team's review found no real breach in the 30 failing verdicts (RCA 0009) | none |
@@ -65,7 +65,7 @@ C9 could reach 15 only if the examiner accepts the retrospective kappa and branc
 ## Official, internal and optional
 
 **Official work left**
-1. Branch protection on `main`, then the blocked-merge evidence for PR #25 (C9).
+1. Done Dec 24: branch protection on `main` and the blocked-merge evidence for PR #25 (C9).
 2. Judge kappa of at least 0.6 (C9): no more work planned. The original result is not met; the retrospective evaluation is disclosed for
    the examiner to assess ([`c9_checklist.md`](c9_checklist.md)).
 3. The five live demo checks, with the stack running.

@@ -52,7 +52,10 @@ So the S1 target "≤ 2 min and 3× faster" is not met yet. The human check is s
 
 ### 3.1 Reference: the fake model (not model performance)
 Deterministic keyword stand-in for CI: 32/40 dev (80%), tool recall 0.95 (`results/baseline.json`). It is the
-regression gate, not a result about any model.
+regression gate, not a result about any model. The gate blocks regressions in practice: on the deliberate regression PR #25 (quantity and unit-price checks
+switched off) `eval-gate` fails at task success 0.700 against the floor 0.80 - 0.05, and since Dec 24 branch protection on
+`main` requires all seven CI checks with no admin bypass, so the PR could not be merged; it was closed unmerged
+(`docs/submission/ci_regression_evidence.md`, screenshots in `docs/screenshots/ci_regression/`).
 
 ### 3.2 Development smoke tests (4 cases, not benchmarks)
 qwen2.5:1.5b on PR #19 code: 1/4. llama3.2:3b on PR #20 code: 4/4. Used to find failure modes (RCAs 0002-0004),
