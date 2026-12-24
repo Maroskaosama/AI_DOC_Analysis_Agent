@@ -24,6 +24,9 @@ EVAL_COLS = [("pass_rate", "pass", True), ("task_success", "task success", True)
              ("pass_all_runs", "pass^k", True), ("infra_failure_rate", "infra fail", True),
              ("latency_p50_s", "p50 s", False), ("latency_p95_s", "p95 s", False), ("tokens_mean", "tokens", False)]
 
+# Files written before their tool stored a `command`; the command is written out in a README instead.
+COMMAND_IN_README = {"results/unseen_rehearsal/unseen_*.json": ("results/README.md", "python -m evaluation.run_case")}
+
 
 def _f(v, pct: bool) -> str:
     if v is None or v == "":
@@ -155,7 +158,6 @@ def _status(d: dict) -> str:
 
 
 def _other_table(rows: list[tuple[str, dict]]) -> list[str]:
-    from scripts.verify_submission import COMMAND_IN_README
     import fnmatch
     out = ["| file | kind | model | status | command |", "|---|---|---|---|---|"]
     for path, d in rows:

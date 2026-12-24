@@ -74,7 +74,7 @@ Ranked hypotheses and the test that confirms or rejects each:
   3. if a per-case file of the overnight run is still on the laptop, compare the two with
      `python -m evaluation.drift_runs <overnight.json> <new.json> --allow-different-cases` (outcome PSI, latency KS,
      cases that changed outcome).
-  Commands: `docs/phase4_runbook_windows.md`, section RCA.
+  Command: `python -m scripts.triage_failures <results file>`.
 
 ## Update, Dec 19: the full run on the hardened code
 Results file `results/dev_llama3.2-3b_2c6bccd_20261219_092547.json` (committed): the same model on the team
@@ -140,6 +140,5 @@ old 17.5% was mostly a harness and hardware result, not the model's answers. It 
 trigger: the root cause stays **not established**, with H1 as the leading, untested hypothesis.
 
 ## Open
-- Confirm or reject H1: on the next long run, take the memory log and `docker compose logs ollama`
-  (`docs/phase4_runbook_windows.md` section 3). Until then the write-up says "not established", and memory
+- Confirm or reject H1: on the next long run, take the memory log and `docker compose logs ollama`. Until then the write-up says "not established", and memory
   pressure is only a hypothesis.

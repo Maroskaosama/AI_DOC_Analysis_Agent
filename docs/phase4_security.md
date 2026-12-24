@@ -8,7 +8,7 @@ the guards are code around the model calls, and the fake-model dev eval is ident
 **Simulated vs real.** Every number produced here comes from the fake model and sits in `results/simulated/`
 with `"kind": "simulated"`. The fake model does not follow injected instructions, so its red-team "before" ASR
 (0%) says nothing about a real model. The real ASR, DeepTeam scan, shadow decision and RCA 0001 diagnosis need
-the commands in [`phase4_runbook_windows.md`](phase4_runbook_windows.md).
+the commands in `security/redteam.py`, `security/asr.py` and `security/deepteam_run.py`.
 
 ## Status at a glance
 
@@ -22,7 +22,7 @@ the commands in [`phase4_runbook_windows.md`](phase4_runbook_windows.md).
 | ASR before/after table + CI gate | C12 | yes: `security/asr.py`, CI job `redteam` | **done**: `results/security/asr_ollama-qwen2.5-3b_843a321.json` | |
 | DeepTeam (rubric-named framework) with local Ollama judge | C12 | code done | **done Dec 20 (M6)**: 4 runs, reported ASR 35/35% off, 45/35% on; 0 of 30 failing verdicts supported by the answer (RCA 0009) | |
 | Drift between eval runs (PSI/KS, changed cases) | C10 | yes: `evaluation/drift_runs.py` (Phase 3's traffic drift stays in `simulator/drift.py`) | on real runs | needs two real eval runs |
-| Shadow decision (paired McNemar, bootstrap CI, rule fixed in advance) | C10, C11 | yes: `evaluation/shadow_report.py`; fake result committed | | **needs the real-model simulator run** (Phase 3 runbook) |
+| Shadow decision (paired McNemar, bootstrap CI, rule fixed in advance) | C10, C11 | yes: `evaluation/shadow_report.py`; fake result committed | | **needs the real-model simulator run** (`make simulate`) |
 | Root cause analyses (6, from real failures) | C11 | 0002-0005 written and verified; 0006: 12 failed Llama cases analysed, 3 root causes confirmed, 10 reproduction tests, `make triage` | | **0001: H4 rejected for this run, H1 untested (needs a memory log). 0006: 4 hypotheses need the raw model outputs (a capture re-run after the freeze)** |
 | Feedback: Yes/No + comment under every result, human-approved corrections, metric, export to eval candidates | C10, C11 | yes: `common/feedback.py`, `app/main.py`, `scripts/export_feedback.py`, Experiments dashboard | real user feedback comes with the C3 user study | |
 | Failing-trace export to evals | C10 | done in Phase 3 (`scripts/export_failures.py`) | | |

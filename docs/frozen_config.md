@@ -10,7 +10,7 @@ before any held-out number is reported.
 | Architecture | single planner-executor agent (`agent/graph.py`); the multi-agent arm is an ablation only | ADR 0003, accepted Dec 20 (M5) | `results/ablation_ollama-qwen2.5-3b_v3_dev_seed42_r3_colab.json` |
 | Model | `ollama/qwen2.5:3b` (Ollama model id `357c53fb659c` in M3) | ADR 0005, accepted Dec 19 (option A + M3 gate) | `results/dev_qwen2.5-3b_2c6bccd_20261219_122710.json`, `results/model_comparison_dev_2c6bccd.json`, `results/dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab.json` |
 | Retrieval | BM25 with the document title line on every chunk, no vector index (`RETRIEVAL_TITLE_CONTEXT=true`); `search_top_k=5` for Q&A, 3 per requirement | ADR 0004, accepted Dec 19 (M3 check) | `results/recall_at_k_ollama-nomic-embed-text.json`, `results/retrieval_fresh_check.json`, M3 |
-| Prompt | **v3** (v1 + one `check_requirement` exemplar from DOC_023); `PROMPT_VERSION=v3` in `.env.example`, compose and `common/config.py` | M4 rule in `docs/experiments/runbook_colab.md`, every criterion met (below) | `results/dev_ollama-qwen2.5-3b_v3_title-on_fc7a9f3_colab.json`, `results/drift_runs_dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab_vs_dev_ollama-qwen2.5-3b_v3_title-on_fc7a9f3_colab.json` |
+| Prompt | **v3** (v1 + one `check_requirement` exemplar from DOC_023); `PROMPT_VERSION=v3` in `.env.example`, compose and `common/config.py` | M4 rule, fixed before the run; every criterion met (below) | `results/dev_ollama-qwen2.5-3b_v3_title-on_fc7a9f3_colab.json`, `results/drift_runs_dev_ollama-qwen2.5-3b_v1_title-on_2daba53_colab_vs_dev_ollama-qwen2.5-3b_v3_title-on_fc7a9f3_colab.json` |
 | Code checks | identifier and currency grounding in `extract_fields`; numeric check on "satisfied" verdicts in `check_requirements` (always on) | ADR 0005 option A | RCA 0007, `tests/test_grounding_checks.py` |
 | Guards | on (`GUARDS=true`): input guard on document text, request guard, output guards (PII, action claims, prompt leak) | Phase 4 | `docs/phase4_security.md` |
 | Parsing | sandboxed child process in compose (`PARSE_SANDBOX=true`, 60 s, 2048 MB) | Phase 4 | `document_processing/sandbox.py` |
@@ -19,7 +19,7 @@ before any held-out number is reported.
 | Agent limits | `MAX_STEPS=10`, `TOKEN_BUDGET=30000`, tool timeout 15 s (120 s for tools that call the model), 2 tool retries | Phase 1 | `common/config.py` |
 | Escalation | confidence below 0.7, unverified claims, total difference above 1%, critical requirement unclear, critical supplier mismatch, tool failure, guard stop | Phase 1 / 4 | `agent/graph.py` |
 | Seed and split | seed 42; dev for every decision, held-out only in M10 | plan | — |
-| Runtime for every later model run | Google Colab, Tesla T4, Python 3.12, Ollama as in M3 (record `env/env_*.txt` per session) | M3 | `docs/experiments/runbook_colab.md` |
+| Runtime for every later model run | Google Colab, Tesla T4, Python 3.12, Ollama as in M3 (record `env/env_*.txt` per session) | M3 | `results/environment/` |
 
 Not frozen by this record: the LLM judge's prompt (v1 unless kappa < 0.6, `evaluation/judge/README.md`), which
 grades outputs and changes no system behaviour.
@@ -63,4 +63,4 @@ every path except the prompt. Every number below recomputes from the committed f
 
 ## After the freeze
 `PROMPT_VERSION=v3` is set in `.env.example`, the compose default and `common/config.py`. Tag the merge commit after
-the merge (`docs/merge_order.md`, step 5). M5-M7 and M10 run on this configuration only.
+the merge. M5-M7 and M10 run on this configuration only.

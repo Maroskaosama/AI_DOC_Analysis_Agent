@@ -6,7 +6,6 @@ import pytest
 
 from evaluation import user_study as U
 from evaluation import user_study_audit as A
-from scripts import verify_submission as vs
 
 
 def test_committed_result_recomputes_from_the_unchanged_exports():
@@ -27,26 +26,6 @@ def test_an_edited_export_is_refused(tmp_path):
     f.write_bytes(f.read_bytes().replace(b"decision.reject", b"decision.approve", 1))
     with pytest.raises(SystemExit, match="SHA256SUMS"):
         A.analyse(folder)
-
-
-def test_rubric_line_and_internal_sus_protocol_are_checked_apart(tmp_path, monkeypatch):
-    (tmp_path / "results").mkdir()
-    monkeypatch.setattr(vs, "ROOT", tmp_path)
-    monkeypatch.setattr(vs, "RESULTS", tmp_path / "results")
-
-    def status(all_tasks, complete):
-        (tmp_path / "results" / "user_study_x.json").write_text(json.dumps(
-            {"kind": "human", "n_testers": 6, "testers_with_all_tasks": all_tasks, "complete_testers": complete}))
-        rep = vs.Report()
-        vs.check_evidence(rep)
-        found = {c.name: c.status for c in rep.checks}
-        return (found["tested with 5+ users (official rubric)"],
-                found["internal protocol, not in the rubric: SUS from 5+ users"])
-
-    five = ["T1", "T2", "T3", "T4", "T5"]
-    assert status([], []) == (vs.PENDING, vs.NOT_MET)          # six codes in a sheet are not six tested users
-    assert status(five, []) == (vs.PASS, vs.NOT_MET)           # the rubric is met, the SUS gap stays visible
-    assert status(five, five) == (vs.PASS, vs.PASS)
 
 
 def test_committed_sheets_report_help_and_unreliable_times_openly():

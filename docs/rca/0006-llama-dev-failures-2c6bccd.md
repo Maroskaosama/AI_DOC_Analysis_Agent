@@ -156,8 +156,8 @@ case cannot be closed from the file.
 **Proximate causes confirmed** (from the error messages). **Why** the plan call took over 300 s and why the
 runner connection closed are not established. The leading hypotheses are RCA 0001's H1 (memory pressure: the
 runner restarting would explain both a stalled call and a closed internal connection) and H2 (a long generation
-holding the single request slot). Test: the memory log and `docker compose logs ollama` from
-`docs/phase4_runbook_windows.md` section 3 on the next long run. Both failures count as failed cases in every
+holding the single request slot). Test: the memory log and `docker compose logs ollama` on the
+next long run. Both failures count as failed cases in every
 headline number.
 
 ## Summary by root cause

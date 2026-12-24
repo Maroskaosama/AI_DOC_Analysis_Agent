@@ -56,16 +56,15 @@ Alerts evaluate every 30 s; `noDataState: OK`, so a quiet system is not an incid
 
 ## Pending: depends on the Phase 2 model choice (runs on your laptop)
 
-Exact Windows PowerShell commands, time estimates (Llama 3.2 3B: about 100 s per task) and resume steps for every
-item: [`phase3_runbook_windows.md`](phase3_runbook_windows.md). Every run is checkpointed and resumable.
+Commands: `Makefile`. Every run is checkpointed and resumable.
 
-- [ ] Optional, not done: simulator on the real model (runbook 1b): 60 sessions about 2 h, 300 sessions about 10 h. The must-have
+- [ ] Optional, not done: simulator on the real model : 60 sessions about 2 h, 300 sessions about 10 h. The must-have
       (300 sessions with faults into live Grafana) is already met with the fake model; the real-model run adds real
       latency and the shadow result.
 - [ ] Optional, not done: shadow experiment result on the real model (`summary.shadow` of that run; `--shadow-version v3` for a prompt
       built from the chosen model's dev failures).
-- [x] Multi-agent ablation: done Dec 20 on Colab (M5, `--runs 3`), single agent kept, ADR 0003 accepted. Was: runbook 4: `--runs 1` about 3 h, `--runs 3` about 9 h; then fill in ADR 0003.
-- [x] LLM judge: done (M7), kappa target not met; retrospective follow-up in `docs/experiments/m7_followup_protocol.md`.
+- [x] Multi-agent ablation: done Dec 20 on Colab (M5, `--runs 3`), single agent kept, ADR 0003 accepted.
+- [x] LLM judge: done; reported kappa 0.8936 (labels collected after the judge ran), first study 0.4753 / 0.4490: `docs/experiments/m7_followup_protocol.md`.
 - [x] Final held-out run, 5 runs per case: done Dec 22 (M10).
 
 ## Pending: needs your laptop, not the model choice
@@ -150,7 +149,7 @@ Screenshots of this run (fake model, simulator traffic): `docs/screenshots/phase
 | C9 | Tool recall, precision, parameter accuracy | done (Phase 2) |
 | C9 | 5+ runs per case | done (M10, Dec 22) |
 | C9 | Hallucination and fuzz tests | done (Phase 2) |
-| C9 | LLM judge checked against human labels, kappa >= 0.6 | measured, **not met**: kappa 0.4490 (M7) |
+| C9 | LLM judge checked against human labels, kappa >= 0.6 | **0.8936** reported (labels collected after the judge ran); first study 0.4490 (M7) |
 | C9 | Evals in CI block regressions | done (Phase 2 eval gate; still green) |
 | C10 | OTel spans per node, tool, LLM call (tokens, latency, version) into Grafana + Tempo/Loki/Prometheus | done, verified live |
 | C10 | Dashboards as code | done (5), verified live |

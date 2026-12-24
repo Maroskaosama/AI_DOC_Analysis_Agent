@@ -1,8 +1,7 @@
 # C3 user-study kit (five testers, app only)
 
 Sources of the printable kit. The PDFs, the four app files and the CSV templates are in the project's
-`study_materials/C3_final/` folder; the protocol and scoring are in `docs/user_study.md`, the commands in
-`docs/experiments/runbook_windows.md` (M8).
+`study_materials/C3_final/` folder; the protocol and scoring are in `docs/user_study.md`.
 
 | File | Who gets it | When |
 | --- | --- | --- |

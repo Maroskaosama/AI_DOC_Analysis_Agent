@@ -84,7 +84,7 @@ Where each retriever wins and loses (per-query ranks in the file):
 
 **Still to validate before the final freeze (needs Ollama):** approved by the team on Dec 19 subject to this
 check. All 40 dev cases on Qwen 2.5 3B with the flag on, compared case by case with the Qwen run at `2c6bccd`
-(`docs/experiments/runbook_windows.md`, M3; title-off attribution only for cases that regress, O1). This is the end-to-end check that better retrieval does not change answers for the worse.
+(M3, RCA 0008; title-off attribution only for cases that regress, O1). This is the end-to-end check that better retrieval does not change answers for the worse.
 
 ## 5. Fresh-query check
 

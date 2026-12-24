@@ -58,7 +58,7 @@ beat on the same files, not as the error rate of a real AP team.
 Against the baseline (same files, task A): the single agent run took 77 s against the human median of
 180 s, about 2.3× faster, so the S1 "≤ 2 min" target is met on this run and the "3× faster" target is not.
 The human testers found all 3 task A differences; the agent reported the unit price and the total. One run is
-an example, not a measurement: the dev eval gives the distribution (`docs/experiments/results_consolidated.md`).
+an example, not a measurement: the dev eval gives the distribution (`docs/results.md`).
 
 Known weakness found in the same runs: invoice vs delivery receipt also flags the total, because the
 receipt has no VAT line. That gap is tracked for the eval set, not hidden.

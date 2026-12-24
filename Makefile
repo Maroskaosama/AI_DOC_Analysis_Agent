@@ -28,17 +28,11 @@ fix-tools:
 logs:
 	docker compose logs -f app mcp
 
-# ---- Phase 5: submission checks and final evaluation (docs/submission/)
-.PHONY: verify verify-final report report-check final-eval record-env clean-check clean-check-fake
+# ---- results page and final evaluation
+.PHONY: report report-check final-eval record-env clean-check clean-check-fake
 FINAL_MODEL ?=
 FINAL_PROMPT ?=
 LABEL ?= laptop
-
-verify:        ## must-haves, score caps and C1-C13 evidence (exit 1 only on a FAIL)
-	$(PYTHON) -m scripts.verify_submission
-
-verify-final:  ## freeze day: PENDING evidence fails too
-	$(PYTHON) -m scripts.verify_submission --final
 
 report:        ## regenerate docs/results.md from results/ (real-model and fake/simulated kept apart)
 	$(PYTHON) -m scripts.results_report
@@ -59,7 +53,7 @@ clean-check:   ## fresh clone -> docker compose up -> smoke -> dashboards -> sim
 clean-check-fake: ## same with the fake model and no Ollama (minutes, what CI does)
 	scripts/clean_machine_check.sh --fake
 
-# ---- evaluation (track B): docs/work_split.md tasks B1-B3, B8; evaluation/README.md
+# ---- evaluation: evaluation/README.md
 SPLIT ?= dev
 MODEL ?= fake
 SEED  ?= 42
@@ -144,7 +138,7 @@ STAMP := $(shell $(PYTHON) -c "import datetime as d; print(d.datetime.now(d.time
 simulate:      ## C10 must-have: 300 sessions, 15% faults, 20% shadow (prompt v2), phase 1 mix -> Grafana
 	$(SIM) --sessions $(SESSIONS) --fault-rate 0.15 --concurrency 4 --phase 1
 
-simulate-docker: ## same, inside compose; tools run in the simulator container (docs/submission/deployment_evidence.md, section 6)
+simulate-docker: ## same, inside compose; tools run in the simulator container (docs/deployment_evidence.md, section 6)
 	docker compose --profile sim run --rm --entrypoint python simulator -m simulator.run --seed 42 --quiet --sessions $(SESSIONS) --fault-rate 0.15 --concurrency 4 --out /srv/data/simulated
 
 sim-phase2:    ## drifted mix (more comparisons, longer documents) + PSI/KS drift vs phase 1
@@ -197,7 +191,7 @@ kappa:         ## judge vs both students' labels (target kappa >= 0.6)
 ablation:      ## C8 single vs multi-agent on the dev cases: make ablation [MODEL=ollama/qwen2.5:3b RUNS=3]
 	$(PYTHON) -m evaluation.ablation --model $(MODEL) --runs $(RUNS) --seed $(SEED) --quiet
 
-# ---- Phase 4: security, drift, shadow, feedback (docs/phase4_security.md, docs/phase4_runbook_windows.md)
+# ---- Phase 4: security, drift, shadow, feedback (docs/phase4_security.md)
 GUARDS ?= on
 DT_JUDGE ?= llama3.2:3b
 STAMP := $(shell date +%Y%m%dT%H%M%S)

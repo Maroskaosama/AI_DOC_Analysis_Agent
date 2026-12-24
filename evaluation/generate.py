@@ -10,7 +10,7 @@ field values of every document and the findings a correct comparison must report
 `FindingType` names.
 
 The expected findings come from the generator's own record of what it printed (an independent oracle),
-not from running the tools. They follow the rules in docs/work_split.md:
+not from running the tools. They follow these rules:
 - totals are compared before tax when only one document shows tax (a delivery receipt has no VAT line);
 - escalation follows the plan's rule: a total off by more than 1%, a supplier mismatch, a low-confidence
   (missing-field) finding, a critical requirement left unclear, or a request to approve.
@@ -479,7 +479,7 @@ def expected_totals(d: TradeDoc) -> dict:
 
 
 def expected_escalation(comparisons: list[dict], totals: list[dict], request: str = "") -> bool:
-    """The plan's escalation rule (AI Doc capstone plan.md): total off by more than 1%, a supplier
+    """The escalation rule: total off by more than 1%, a supplier
     mismatch, a low-confidence finding (a field found in only one document), or a request to approve."""
     diffs = [c["total_difference_pct"] for c in comparisons] + [t["difference_pct"] for t in totals]
     if any(d is not None and d > float(TOTAL_TOLERANCE_PCT) for d in diffs):
@@ -693,7 +693,7 @@ DEV_SETS: list[SetSpec] = [
     SetSpec("S32", {}, contract={"fmt": "pdf", "clauses": ["delivery", "warranty", "insurance", "termination", "law"]}),
 ]
 
-# Held-out (task B6): never used for prompts, exemplars or tuning (CLAUDE.md rules; tests/test_leakage.py).
+# Held-out (task B6): never used for prompts, exemplars or tuning (tests/test_leakage.py).
 # File names carry an "h" (inv_h01.pdf) so they can never collide with, or be mistaken for, dev files.
 HELDOUT_SETS: list[SetSpec] = [
     SetSpec("H01", {"invoice": "docx", "purchase_order": "pdf"}, num="h01"),

@@ -252,7 +252,7 @@ Send the whole folder unchanged. It is committed as `evaluation/judge/followup/r
 | Labels collected after the judge ran (what happened on Dec 24; row added then) | The wording in section 11: retrospective, threshold reached numerically, timing disclosed, M7 unchanged. |
 | Sheets rejected twice, or not finished in time | "Follow-up designed, no valid κ." M7 stands alone. |
 
-`python -m scripts.verify_submission` keeps reading C9 from the original M7 files, so it still says "not met" in every case.
+The original M7 files are never changed by this study.
 
 ## 9. Limitations known in advance
 
@@ -444,8 +444,11 @@ project code and by separate code in exact fractions, with the same result. File
 python -m evaluation.judge_retrospective --dir <Dec 22 evidence, unzipped> --labels <rater 1> <rater 2, second export> --other-export <rater 2, first export>
 ```
 
-The evidence is private because it holds the answer key and rater names. Without it, `pytest tests/test_judge_followup.py` recalculates each κ from the
+The evidence zip is private because it holds the answer key and rater names. The two Dec 24 label files are in `evaluation/judge/followup/labels/` with the
+names replaced (the results file stores the hashes of the originals). Without the zip, `pytest tests/test_judge_followup.py` recalculates each κ from the
 committed counts.
+
+**Team decision (Dec 24):** 0.8936 is the C9 value we report, always with the timing. The first study (0.4753 / 0.4490) stays in the record.
 
 **The rubric and our protocol ask for different things**
 

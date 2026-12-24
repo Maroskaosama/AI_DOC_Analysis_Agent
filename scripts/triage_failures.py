@@ -13,7 +13,7 @@ failing stage** in pipeline order:
 That stage is a symptom read off the results file, not a root cause. The root cause comes from the trace
 (`make export-failures`), the case documents and a test that reproduces it, written up from docs/rca/TEMPLATE.md.
 
---out refuses to overwrite an existing file (results are append-only, CLAUDE.md).
+--out refuses to overwrite an existing file (results are append-only).
 """
 from __future__ import annotations
 
