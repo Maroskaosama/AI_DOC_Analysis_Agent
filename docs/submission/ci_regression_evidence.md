@@ -29,12 +29,17 @@ The rubric asks that CI *blocks* the regression. A red check blocks the merge bu
 | --- | --- |
 | Before protection (Dec 22, 21:50 UTC) | `GET /repos/.../branches/main` → `protected: false`; `GET .../rulesets` → `[]`; PR #25 `mergeable_state: unstable`, which means the merge was possible despite the red checks |
 | Re-check (Dec 24, 17:50 UTC) | still `protected: false`, no rulesets (`GET .../rules/branches/main` → `[]`); PR #25 `mergeable_state: unstable`; checks on `2acffb7` unchanged (`eval-gate` and `tests` failure, the other five success). Branch protection and rulesets cannot be written from the automation session (HTTP 403), so the rule is set by the repository owner |
-| After protection | _to be filled in once the rule is enabled: `protected: true`, the required contexts, and PR #25 `mergeable_state: blocked`_ |
+| After protection (Dec 24, 18:20 UTC) | `GET .../branches/main/protection`: required status checks `tests`, `eval-gate`, `secrets`, `compose`, `redteam`, `submission`, `clean-machine` (strict: false); `enforce_admins: true` (no bypass, also for administrators); force pushes and deletions not allowed; no rulesets. PR #25 `mergeable_state: blocked`. Enabled by the repository owner in the GitHub UI |
 
 Required status checks for `main`: `tests`, `eval-gate`, `secrets`, `compose`, `redteam`, `submission`, `clean-machine`, with "Do not allow bypassing the above settings" turned on so the rule also applies to administrators.
 
-Screenshots (in `docs/screenshots/ci_regression/`): the red `eval-gate` on PR #25, and the merge box showing "Merging is blocked" with `eval-gate` as a required failing check.
+Screenshots (Dec 24, taken by the repository owner, cropped to the GitHub page), in `docs/screenshots/ci_regression/`:
+
+- `pr25_checks_and_blocked_merge.png`: PR #25 with "2 failing, 5 successful checks", every check marked **Required**, `eval-gate` and `tests` failing, and the **Merge pull request** button disabled.
+- `pr25_eval_gate_failed_job.png`: the failed `eval-gate` job (run #115) at the step `dev eval vs results/baseline.json`, with `tests` also red.
+
+The bypass setting is not visible in the screenshots; it is verified from the API (`enforce_admins: true`).
 
 ## Closing
 
-After the screenshots, PR #25 is closed without merging. The branch is kept until the presentation and deleted afterwards.
+PR #25 was closed without merging on Dec 24 after the evidence was saved. The branch `demo/ci-blocks-regression` is kept for the presentation and can be deleted afterwards.
