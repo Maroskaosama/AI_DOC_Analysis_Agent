@@ -73,6 +73,7 @@ append-only (a script refuses to overwrite an existing file).
 | C12 Security | [`security/threat_model.md`](security/threat_model.md), `common/guards.py`, [`docs/phase4_security.md`](docs/phase4_security.md), [`docs/security_verification.md`](docs/security_verification.md) |
 | C13 Human-agent | `common/approval.py`, `record_decision` in `mcp_server/tools.py`, escalation rules in `agent/graph.py` |
 
+Presentation: [`docs/presentation/AI_Doc_presentation.pdf`](docs/presentation/AI_Doc_presentation.pdf).
 Technical report: [`docs/experiments/report_draft.md`](docs/experiments/report_draft.md). Deployment and hardware:
 [`docs/deployment_evidence.md`](docs/deployment_evidence.md).
 
