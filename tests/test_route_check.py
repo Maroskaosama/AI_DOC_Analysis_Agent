@@ -10,6 +10,7 @@ import re
 import pytest
 
 from agent import llm, planning
+from agent.verify import complete_unit
 from evaluation import run_eval
 
 CASES = [json.loads(x) for x in (run_eval.DATASET / "dev" / "cases.jsonl").read_text(encoding="utf-8").splitlines() if x]
@@ -79,3 +80,38 @@ def test_a_wrong_first_step_is_repaired_end_to_end(scenario, isolated_settings, 
                         if p == "classify" else real(m, p))
     bad = {r["case_id"]: r["task_success"] for r in (run_eval_case(c, "_misrouted") for c in cases)}
     assert bad == good and any(good.values())
+
+
+# ---------------------------------------------------------------- the unit the model leaves out
+
+PAY = "The buyer shall pay each invoice within 60 days of receipt. Delivery within 14 days of the order date."
+
+
+@pytest.mark.parametrize("answer, question, text, want", [
+    ("60", "Within how many days must invoices be paid under the contract?", PAY, "60 days"),
+    ("60.", "How long does the buyer have to pay?", PAY, "60 days"),
+    ("24", "How long is the warranty?", "All equipment carries a 24 month warranty.", "24 month"),
+    ("60 days", "Within how many days must invoices be paid?", PAY, "60 days"),                 # already complete
+    ("45", "Within how many days must invoices be paid?", PAY, "45"),                           # not in the text
+    ("60", "How many boxes were ordered?", PAY, "60"),                                          # not about time
+    ("30", "How long is the notice?", "Pay in 30 days. The term is 30 months.", "30"),          # two units printed
+    ("60", "How many months is the warranty?", PAY, "60"),                                      # another unit asked
+    ("60", "Within how many days must we pay?", "Total 160 days. Order 1,60 days.", "60"),      # part of a number
+])
+def test_the_unit_comes_from_the_cited_text_or_not_at_all(answer, question, text, want):
+    assert complete_unit(answer, question, [text]) == want
+
+
+def _new_wordings():
+    path = run_eval.ROOT / "evaluation" / "examples" / "route_check_cases.jsonl"
+    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x]
+
+
+@pytest.mark.parametrize("case_id, qwen_said", [("ROUTE_003", "45"), ("ROUTE_004", "21")])
+def test_the_answers_qwen_gave_on_dec_25_now_pass(case_id, qwen_said, isolated_settings, monkeypatch):
+    """Replays the model's real answers (a bare number, the right page) through the code."""
+    case = next(c for c in _new_wordings() if c["case_id"] == case_id)
+    real = llm._fake
+    monkeypatch.setattr(llm, "_fake", lambda m, p: json.dumps({"answer": qwen_said, "citations": ["C1"], "confidence": 0.9})
+                        if p == "answer" else real(m, p))
+    assert run_eval_case(case)["task_success"]

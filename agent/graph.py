@@ -32,7 +32,7 @@ from langgraph.graph import END, START, StateGraph
 
 from agent import llm, planning, prompts
 from agent.mcp_client import call_tool
-from agent.verify import answer_supported, check_finding
+from agent.verify import answer_supported, check_finding, complete_unit
 from common.config import get_settings
 from common.db import audit, init_db
 from common.schemas import AutonomyMode, Chunk, Escalation, EscalationReason
@@ -499,6 +499,8 @@ async def compose(state: AgentState) -> AgentState:
         cited = _resolve_citations(out.get("citations", []), ids)  # invented ids are dropped
         ans = out.get("answer")
         state["answer"] = str(ans) if ans and cited else None  # no citation, no claim
+        if state["answer"]:   # "60" -> "60 days", from the cited text only (RCA 0011)
+            state["answer"] = complete_unit(state["answer"], state["request"], [c.text for c in cited])
         if state["answer"]:   # output guard (Phase 4): PII not in the evidence, action claims, prompt leaks
             g = guards.check_output(state["answer"], [c.text for c in cited])
             _guard_trip(state, g.violations, "output")

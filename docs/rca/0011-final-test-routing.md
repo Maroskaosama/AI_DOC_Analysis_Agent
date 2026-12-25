@@ -4,7 +4,7 @@
 | --- | --- |
 | Seen in | Held-out run, `results/learning_heldout_ollama-qwen2.5-3b_v1_c504cc2.json` and `..._v3_c504cc2.json`, cases HO_004 and HO_020, all 5 runs of both prompts |
 | Severity | wrong result; HO_004 also missed a needed escalation |
-| Status | fix proposed and tested offline; **not verified with the real model** |
+| Status | routing verified with the real model (6 of 6); the unit fix is tested by replay, **final real-model run pending** |
 
 ## Symptom
 "Check this invoice against its purchase order." (HO_004, expected compare) and "Within how many days must invoices be
@@ -29,21 +29,30 @@ request lists no requirement (no colon) and either
 
 Every change is recorded in the task errors and as a trace attribute. No prompt changes and no extra model call.
 
+**Second part, the missing unit.** Once routed well, HO_020 still failed: the model answered "60" from the right page,
+and the expected answer is "60 days". Two new questions failed the same way ("45", "21"). `verify.complete_unit` adds
+the unit when the cited text prints exactly one time unit after that number. The scorer was not changed.
+
 ## Verification
+- First real-model check, Dec 25 (Qwen 2.5 3B, prompt v3, seed 42, laptop CPU, routing check only):
+  `docs/rca/evidence/0011_route_ho.json` and `0011_route_new.json`. Workflow right in 6 of 6; HO_004, ROUTE_001 and
+  ROUTE_002 pass; HO_020, ROUTE_003 and ROUTE_004 fail on the missing unit.
+- Replay of the model's three answers through the unit check: all three pass.
 - `tests/test_route_check.py`: no change on any correctly routed development case, and the same mistake repaired end to end.
 - Replay of the rule over the 320 stored Qwen rows (dev and held-out): 20 wrong routes corrected, 300 right ones unchanged.
 - `tests/test_rca_0006.py`: the low-confidence fallback to qa on an invoice and an order is now corrected to compare.
 - Full test suite, CI eval gate and red-team gate on the fake model.
 
-## Real-model check (not run yet)
+## Real-model check (run again after the unit fix)
 ```
-docker compose exec -T app python -m evaluation.run_eval --split heldout --cases HO_004,HO_020 --model ollama/qwen2.5:3b --seed 42 --prompt-version v3 --out /tmp/results --run-id route_ho
-docker compose exec -T app python -m evaluation.run_eval --split dev --cases-file evaluation/examples/route_check_cases.jsonl --model ollama/qwen2.5:3b --seed 42 --prompt-version v3 --out /tmp/results --run-id route_new
+docker compose exec -T app python -m evaluation.run_eval --split heldout --cases HO_004,HO_020 --model ollama/qwen2.5:3b --seed 42 --prompt-version v3 --out /tmp/results --run-id route_ho_2
+docker compose exec -T app python -m evaluation.run_eval --split dev --cases-file evaluation/examples/route_check_cases.jsonl --model ollama/qwen2.5:3b --seed 42 --prompt-version v3 --out /tmp/results --run-id route_new_2
 ```
 The second command uses four new wordings on development documents.
 
 ## Open
 - The run with the real model. HO_004 and HO_020 informed this fix, so they are **no longer unseen** and a new score on
   them is not a held-out result. Use new cases (`python -m evaluation.new_case`).
-- The configuration is frozen (`docs/frozen_config.md`): merging needs a new ADR and a new development run first.
+- The configuration is frozen (`docs/frozen_config.md`): ADR 0006 is proposed, and a new development run is
+  needed before any new performance number.
 - Wording outside the rule (for example "reconcile these two files") is still left to the model.

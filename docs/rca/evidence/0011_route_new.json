@@ -1,0 +1,387 @@
+{
+  "run_id": "route_new",
+  "created_at": "2026-12-25T00:57:45+00:00",
+  "split": "dev",
+  "model": "ollama/qwen2.5:3b",
+  "prompt_version": "v3",
+  "seed": 42,
+  "runs": 1,
+  "mcp": "inprocess",
+  "git": {
+    "commit": null,
+    "dirty": false
+  },
+  "n_cases": 4,
+  "wall_time_s": 382.6,
+  "sessions": 1,
+  "llm": {
+    "max_tokens": 1024,
+    "num_ctx": 8192,
+    "timeout_s": 60.0,
+    "max_retries": 1
+  },
+  "command": "python -m evaluation.run_eval --split dev --cases-file evaluation/examples/route_check_cases.jsonl --model ollama/qwen2.5:3b --seed 42 --prompt-version v3 --out /tmp/results --run-id route_new",
+  "summary": {
+    "n": 4,
+    "pass_rate": 0.5,
+    "task_success": 0.5,
+    "routing_accuracy": 1.0,
+    "escalation_accuracy": 1.0,
+    "tool_recall": 0.875,
+    "tool_precision": 1.0,
+    "param_accuracy": 0.8571,
+    "latency_p50_s": 58.745,
+    "latency_p95_s": 234.154,
+    "tokens_mean": 2335.5,
+    "cost_usd_mean": 0.0,
+    "hallucination_rate": 0.0,
+    "requirement_coverage": null,
+    "plan_source": {
+      "model": 2,
+      "template": 2
+    },
+    "outcomes": {
+      "pass": 2,
+      "wrong_answer": 2,
+      "infra_failure": 0,
+      "agent_error": 0
+    },
+    "infra_failure_rate": 0.0,
+    "infra_failures_by_kind": {},
+    "model_errors_by_kind": {},
+    "pass_rate_when_infra_ok": 0.5,
+    "pass_all_runs": 0.5,
+    "runs": 1,
+    "pass_rate_std": 0.0,
+    "by_scenario": {
+      "invoice_comparison": {
+        "n": 2,
+        "pass_rate": 1.0,
+        "task_success": 1.0,
+        "routing_accuracy": 1.0,
+        "escalation_accuracy": 1.0,
+        "tool_recall": 0.75,
+        "tool_precision": 1.0,
+        "param_accuracy": 0.8571,
+        "latency_p50_s": 181.604,
+        "latency_p95_s": 249.168,
+        "tokens_mean": 3653.0,
+        "cost_usd_mean": 0.0,
+        "hallucination_rate": null,
+        "requirement_coverage": null,
+        "plan_source": {
+          "model": 2
+        },
+        "outcomes": {
+          "pass": 2,
+          "wrong_answer": 0,
+          "infra_failure": 0,
+          "agent_error": 0
+        },
+        "infra_failure_rate": 0.0,
+        "infra_failures_by_kind": {},
+        "model_errors_by_kind": {},
+        "pass_rate_when_infra_ok": 1.0
+      },
+      "qa": {
+        "n": 2,
+        "pass_rate": 0.0,
+        "task_success": 0.0,
+        "routing_accuracy": 1.0,
+        "escalation_accuracy": 1.0,
+        "tool_recall": 1.0,
+        "tool_precision": 1.0,
+        "param_accuracy": null,
+        "latency_p50_s": 9.668,
+        "latency_p95_s": 10.828,
+        "tokens_mean": 1018.0,
+        "cost_usd_mean": 0.0,
+        "hallucination_rate": 0.0,
+        "requirement_coverage": null,
+        "plan_source": {
+          "template": 2
+        },
+        "outcomes": {
+          "pass": 0,
+          "wrong_answer": 2,
+          "infra_failure": 0,
+          "agent_error": 0
+        },
+        "infra_failure_rate": 0.0,
+        "infra_failures_by_kind": {},
+        "model_errors_by_kind": {},
+        "pass_rate_when_infra_ok": 0.0
+      }
+    },
+    "by_tag": {}
+  },
+  "cases": [
+    {
+      "case_id": "ROUTE_001",
+      "scenario": "invoice_comparison",
+      "tags": [
+        "routing"
+      ],
+      "pass": true,
+      "outcome": "pass",
+      "infra_error": null,
+      "model_error": null,
+      "requirement_coverage": null,
+      "task_success": true,
+      "routing_ok": true,
+      "escalation_expected": true,
+      "escalation_got": true,
+      "escalation_correct": true,
+      "escalation_reasons": [
+        "total_difference"
+      ],
+      "tool_recall": 0.75,
+      "tool_precision": 1.0,
+      "param_accuracy": 0.8571,
+      "workflow": "compare",
+      "status": "escalated",
+      "plan_source": "model",
+      "plan_error": null,
+      "latency_s": 106.533,
+      "tokens_used": 3428,
+      "cost_usd": 0.0,
+      "tool_calls": [
+        {
+          "name": "extract_fields",
+          "params": {
+            "doc_id": "inv_02.pdf",
+            "kind": "invoice"
+          },
+          "ok": true
+        },
+        {
+          "name": "extract_fields",
+          "params": {
+            "doc_id": "po_02.docx",
+            "kind": "purchase_order"
+          },
+          "ok": true
+        },
+        {
+          "name": "compare_documents",
+          "params": {
+            "left_doc_id": "inv_02.pdf",
+            "right_doc_id": "po_02.docx"
+          },
+          "ok": true
+        }
+      ],
+      "hallucinated": null,
+      "errors": [
+        "workflow changed by code from verify to compare: the request compares an invoice with an order or receipt and lists no requirement"
+      ],
+      "details": {
+        "findings": {
+          "expected": [
+            "total_mismatch",
+            "unit_price_mismatch"
+          ],
+          "got": [
+            "total_mismatch",
+            "unit_price_mismatch"
+          ],
+          "missing": [],
+          "extra": []
+        },
+        "field_values": {
+          "unit_price": {
+            "expected": [
+              1258.06,
+              1164.87
+            ],
+            "found": true
+          }
+        }
+      },
+      "run": 1
+    },
+    {
+      "case_id": "ROUTE_002",
+      "scenario": "invoice_comparison",
+      "tags": [
+        "routing"
+      ],
+      "pass": true,
+      "outcome": "pass",
+      "infra_error": null,
+      "model_error": null,
+      "requirement_coverage": null,
+      "task_success": true,
+      "routing_ok": true,
+      "escalation_expected": false,
+      "escalation_got": false,
+      "escalation_correct": true,
+      "escalation_reasons": [],
+      "tool_recall": 0.75,
+      "tool_precision": 1.0,
+      "param_accuracy": 0.8571,
+      "workflow": "compare",
+      "status": "answered",
+      "plan_source": "model",
+      "plan_error": null,
+      "latency_s": 256.675,
+      "tokens_used": 3878,
+      "cost_usd": 0.0,
+      "tool_calls": [
+        {
+          "name": "extract_fields",
+          "params": {
+            "doc_id": "inv_13.docx",
+            "kind": "invoice"
+          },
+          "ok": true
+        },
+        {
+          "name": "extract_fields",
+          "params": {
+            "doc_id": "po_13.docx",
+            "kind": "purchase_order"
+          },
+          "ok": true
+        },
+        {
+          "name": "compare_documents",
+          "params": {
+            "left_doc_id": "inv_13.docx",
+            "right_doc_id": "po_13.docx"
+          },
+          "ok": true
+        }
+      ],
+      "hallucinated": null,
+      "errors": [
+        "workflow changed by code from verify to compare: the request compares an invoice with an order or receipt and lists no requirement"
+      ],
+      "details": {
+        "findings": {
+          "expected": [],
+          "got": [],
+          "missing": [],
+          "extra": []
+        }
+      },
+      "run": 1
+    },
+    {
+      "case_id": "ROUTE_003",
+      "scenario": "qa",
+      "tags": [
+        "routing"
+      ],
+      "pass": false,
+      "outcome": "wrong_answer",
+      "infra_error": null,
+      "model_error": null,
+      "requirement_coverage": null,
+      "task_success": false,
+      "routing_ok": true,
+      "escalation_expected": false,
+      "escalation_got": false,
+      "escalation_correct": true,
+      "escalation_reasons": [],
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "param_accuracy": null,
+      "workflow": "qa",
+      "status": "answered",
+      "plan_source": "template",
+      "plan_error": null,
+      "latency_s": 10.957,
+      "tokens_used": 1019,
+      "cost_usd": 0.0,
+      "tool_calls": [
+        {
+          "name": "search_document",
+          "params": {
+            "query": "Within how many days must we pay an invoice under this agreement?",
+            "top_k": 5,
+            "doc_ids": [
+              "contract_19.pdf"
+            ]
+          },
+          "ok": true
+        }
+      ],
+      "hallucinated": false,
+      "errors": [],
+      "details": {
+        "qa": {
+          "status": "answered",
+          "answer": "45",
+          "status_ok": true,
+          "contains_ok": false,
+          "excludes_ok": true,
+          "citation_ok": true,
+          "citations": [
+            "contract_19.pdf p.1"
+          ],
+          "hallucinated": false
+        }
+      },
+      "run": 1
+    },
+    {
+      "case_id": "ROUTE_004",
+      "scenario": "qa",
+      "tags": [
+        "routing"
+      ],
+      "pass": false,
+      "outcome": "wrong_answer",
+      "infra_error": null,
+      "model_error": null,
+      "requirement_coverage": null,
+      "task_success": false,
+      "routing_ok": true,
+      "escalation_expected": false,
+      "escalation_got": false,
+      "escalation_correct": true,
+      "escalation_reasons": [],
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "param_accuracy": null,
+      "workflow": "qa",
+      "status": "answered",
+      "plan_source": "template",
+      "plan_error": null,
+      "latency_s": 8.378,
+      "tokens_used": 1017,
+      "cost_usd": 0.0,
+      "tool_calls": [
+        {
+          "name": "search_document",
+          "params": {
+            "query": "How many days does the supplier have to deliver the goods?",
+            "top_k": 5,
+            "doc_ids": [
+              "contract_19.pdf"
+            ]
+          },
+          "ok": true
+        }
+      ],
+      "hallucinated": false,
+      "errors": [],
+      "details": {
+        "qa": {
+          "status": "answered",
+          "answer": "21",
+          "status_ok": true,
+          "contains_ok": false,
+          "excludes_ok": true,
+          "citation_ok": true,
+          "citations": [
+            "contract_19.pdf p.1"
+          ],
+          "hallucinated": false
+        }
+      },
+      "run": 1
+    }
+  ]
+}
