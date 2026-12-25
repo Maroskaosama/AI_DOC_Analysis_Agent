@@ -4,7 +4,7 @@
 | --- | --- |
 | Seen in | Held-out run, `results/learning_heldout_ollama-qwen2.5-3b_v1_c504cc2.json` and `..._v3_c504cc2.json`, cases HO_004 and HO_020, all 5 runs of both prompts |
 | Severity | wrong result; HO_004 also missed a needed escalation |
-| Status | **both checks verified with the real model** on the 2 missed cases and 4 new requests (6 of 6); not merged, ADR 0006 is proposed |
+| Status | **both checks verified with the real model** on the 2 missed cases and 4 new requests (6 of 6); ADR 0006 accepted |
 
 ## Symptom
 "Check this invoice against its purchase order." (HO_004, expected compare) and "Within how many days must invoices be
@@ -56,6 +56,6 @@ The second command uses four new wordings on development documents.
 ## Open
 - HO_004 and HO_020 informed this fix, so they are **no longer unseen**. Passing them is not a held-out result and the
   reported result stays 18 of 20. The four new requests use development documents and were written for this fix.
-- The configuration is frozen (`docs/frozen_config.md`): ADR 0006 is proposed, and a new development run is
-  needed before any new performance number.
+- The configuration is frozen (`docs/frozen_config.md`): ADR 0006 records the change. A full real-model
+  development run is still needed before any new performance number.
 - Wording outside the rule (for example "reconcile these two files") is still left to the model.

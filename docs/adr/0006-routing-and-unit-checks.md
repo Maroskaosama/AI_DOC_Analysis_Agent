@@ -1,7 +1,6 @@
 # ADR 0006: two code checks for questions and comparisons sent the wrong way
 
-Status: **proposed** (Dec 25 2026). The condition set for accepting it is met: the real-model check in RCA 0011 passed on
-all six cases. The team accepts it when it merges.
+Status: **accepted** (Dec 25 2026), after the real-model check in RCA 0011 passed on all six cases.
 
 ## Context
 The held-out run passed 18 of 20 cases. Both failures (HO_004, HO_020) started with a wrong workflow. A first
@@ -24,6 +23,6 @@ No prompt, model, retrieval or scoring change, and no extra model call.
 ## Consequences
 - The frozen configuration changes (`docs/frozen_config.md`). The reported held-out result stays 18 of 20 at `c504cc2`.
   HO_004 and HO_020 informed these checks, so passing them now is not a held-out result.
-- The fake-model development score rises from 0.800 to 0.825. `results/baseline.json` still says 0.800, so any check
-  that expects the exact stored baseline must use the baseline's own commit or a new baseline file.
+- The fake-model development score rises from 0.800 to 0.825. The old file `results/baseline.json` is kept
+  unchanged and CI still gates against it; the exact numbers of the new code are in `results/baseline_adr0006.json`.
 - A full development run with the real model is still needed before any new performance number is reported.
