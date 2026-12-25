@@ -35,6 +35,13 @@ Every change is recorded in the task errors and as a trace attribute. No prompt 
 - `tests/test_rca_0006.py`: the low-confidence fallback to qa on an invoice and an order is now corrected to compare.
 - Full test suite, CI eval gate and red-team gate on the fake model.
 
+## Real-model check (not run yet)
+```
+docker compose exec -T app python -m evaluation.run_eval --split heldout --cases HO_004,HO_020 --model ollama/qwen2.5:3b --seed 42 --prompt-version v3 --out /tmp/results --run-id route_ho
+docker compose exec -T app python -m evaluation.run_eval --split dev --cases-file evaluation/examples/route_check_cases.jsonl --model ollama/qwen2.5:3b --seed 42 --prompt-version v3 --out /tmp/results --run-id route_new
+```
+The second command uses four new wordings on development documents.
+
 ## Open
 - The run with the real model. HO_004 and HO_020 informed this fix, so they are **no longer unseen** and a new score on
   them is not a held-out result. Use new cases (`python -m evaluation.new_case`).
