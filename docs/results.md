@@ -84,6 +84,7 @@ The fake model is a deterministic stand-in used by tests and CI. These files pro
 | file | split | model | prompt | runs | n | commit | pass | task success | tool recall | tool prec. | param acc. | escalation acc. | halluc. | pass^k | infra fail | p50 s | p95 s | tokens |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `results/baseline.json` | dev | fake | v1 | 1 | 40 | 796253f | 80.0% | 80.0% | 95.0% | 95.0% | 91.7% | 97.5% | 12.5% | 80.0% | - | 0.22 | 0.53 | 1249.70 |
+| `results/baseline_adr0006.json` | dev | fake | v3 | 1 | 40 | c3e42f3 | 82.5% | 82.5% | 97.5% | 97.5% | 95.8% | 97.5% | 12.5% | 82.5% | 0.0% | 0.22 | 0.61 | 1328.92 |
 | `results/learning_heldout_fake_v1.json` | heldout | fake | v1 | 1 | 20 | 796253f+dirty | 65.0% | 65.0% | 80.0% | 80.0% | 66.7% | 85.0% | 0.0% | 65.0% | - | 0.25 | 0.48 | 1062.75 |
 | `results/learning_heldout_fake_v2.json` | heldout | fake | v2 | 1 | 20 | 796253f+dirty | 65.0% | 65.0% | 80.0% | 80.0% | 66.7% | 85.0% | 0.0% | 65.0% | - | 0.24 | 0.50 | 1170.05 |
 
