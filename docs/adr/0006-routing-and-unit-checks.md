@@ -1,6 +1,7 @@
 # ADR 0006: two code checks for questions and comparisons sent the wrong way
 
-Status: **proposed** (Dec 25 2026). Accept only after the real-model check in RCA 0011 passes on all six cases.
+Status: **proposed** (Dec 25 2026). The condition set for accepting it is met: the real-model check in RCA 0011 passed on
+all six cases. The team accepts it when it merges.
 
 ## Context
 The held-out run passed 18 of 20 cases. Both failures (HO_004, HO_020) started with a wrong workflow. A first
