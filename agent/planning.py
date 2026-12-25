@@ -75,6 +75,44 @@ def guess_kind(filename: str, preview: str = "") -> str:
     return "invoice"
 
 
+_OPEN_QUESTION = re.compile(r"^\W*(?:(?:within|by|on|in|for|to|from)\s+)?(?:what|when|who|whom|where|which|how)\b", re.I)
+_COMPARE_WORDS = re.compile(r"\b(?:match(?:es|ed)?|against|compare[ds]?|differ(?:s|ent|ences?)?|discrepanc(?:y|ies))\b", re.I)
+
+
+def _heading_kind(doc: dict) -> str | None:
+    """Kind stated by the document's own heading, or by its file name when nothing was read yet. None when neither
+    says it (a contract, a letter), unlike guess_kind, which must always return a kind."""
+    head = doc.get("preview", "")[:60].lower()
+    for kind, words in (("purchase_order", ("purchase order",)),
+                        ("delivery_receipt", ("delivery receipt", "delivery note", "goods received")),
+                        ("invoice", ("invoice",))):
+        if any(w in head for w in words):
+            return kind
+    if head:
+        return None
+    name = doc["filename"].lower()
+    if re.search(r"(?:^|[\W_\d])inv(?:oice)?[\W_\d]", name):
+        return "invoice"
+    kind = guess_kind(name)
+    return kind if kind != "invoice" else None
+
+
+def check_route(workflow: str, request: str, docs: list[dict]) -> tuple[str, str | None]:
+    """Second look at the workflow the model chose, now that the documents have been read (RCA 0011).
+    Changes it only when the request and the documents contradict the choice; otherwise the model decides.
+    Returns (workflow, note) with note None when nothing changed."""
+    if workflow not in ("verify", "qa") or ":" in request:   # a listed requirement check, or already compare/extract
+        return workflow, None
+    if _OPEN_QUESTION.match(request):
+        if workflow == "verify":
+            return "qa", "the request is an open question and lists no requirement"
+        return workflow, None
+    kinds = {_heading_kind(d) for d in docs}
+    if "invoice" in kinds and kinds & {"purchase_order", "delivery_receipt"} and _COMPARE_WORDS.search(request):
+        return "compare", "the request compares an invoice with an order or receipt and lists no requirement"
+    return workflow, None
+
+
 def parse_requirements(request: str) -> list[dict]:
     """Requirements listed in the request: after the first colon, one per line, bullet or semicolon."""
     body = request.split(":", 1)[1] if ":" in request else request

@@ -54,17 +54,18 @@ def _override(monkeypatch, purpose: str, answer):
 # ---------------------------------------------------------------- DOC_003/005/007/013: routed to qa
 
 @pytest.mark.anyio
-async def test_a_compare_request_with_low_classifier_confidence_runs_as_qa_on_an_invoice_and_po(
+async def test_a_compare_request_with_low_classifier_confidence_is_corrected_on_an_invoice_and_po(
         isolated_settings, monkeypatch, inprocess):
-    """Mechanism H-R2: below CLASSIFY_MIN_CONFIDENCE the agent falls back to qa, whatever was uploaded."""
+    """Mechanism H-R2: below CLASSIFY_MIN_CONFIDENCE the agent falls back to qa. Since the routing check
+    (RCA 0011) the uploaded invoice and order correct that fallback, so the comparison runs."""
     _upload("u3", "S03/inv_03.xlsx")
     _upload("u3", "S03/po_03.pdf")
     _override(monkeypatch, "classify", {"workflow": "compare", "confidence": graph.CLASSIFY_MIN_CONFIDENCE - 0.1})
     state = await graph.run_task("u3", "Do the quantities and prices on the invoice match the PO?",
                                  ["inv_03.xlsx", "po_03.pdf"], autonomy_mode="agent")
-    assert state["workflow"] == "qa"
-    assert [c["tool"] for c in state["tool_calls"] if c["tool"] != "parse_document"] == ["search_document"]
-    assert state.get("findings", []) == []       # no comparison ran, so no finding and no escalation
+    assert state["workflow"] == "compare"
+    assert "compare_documents" in [c["tool"] for c in state["tool_calls"]]
+    assert any("workflow changed by code from qa to compare" in e for e in state["errors"])
 
 
 # ---------------------------------------------------------------- DOC_012: calculate_totals left out

@@ -69,7 +69,7 @@ append-only (a script refuses to overwrite an existing file).
 | C8 Multi-agent | `agent/multi_agent.py`, [ADR 0003](docs/adr/0003-single-vs-multi-agent.md) |
 | C9 Validation | [`evaluation/`](evaluation/README.md) (60 cases), `tests/test_hallucination.py`, `tests/test_fuzz.py`, [CI blocks a regression](docs/ci_regression_evidence.md). Judge against human labels: kappa 0.8936, labels collected after the judge ran; first study 0.4753 / 0.4490 ([protocol](docs/experiments/m7_followup_protocol.md), [first study](docs/experiments/m7_judge_kappa.md)) |
 | C10 Monitoring | `common/telemetry.py`, `monitoring/`, `simulator/`, [`docs/phase3_observability.md`](docs/phase3_observability.md), [`docs/experiments/m9_simulation.md`](docs/experiments/m9_simulation.md) |
-| C11 Improvement | [`docs/rca/`](docs/rca/README.md) (10 analyses), `agent/prompts/v1` to `v3`, `evaluation/shadow_report.py` |
+| C11 Improvement | [`docs/rca/`](docs/rca/README.md) (11 analyses), `agent/prompts/v1` to `v3`, `evaluation/shadow_report.py` |
 | C12 Security | [`security/threat_model.md`](security/threat_model.md), `common/guards.py`, [`docs/phase4_security.md`](docs/phase4_security.md), [`docs/security_verification.md`](docs/security_verification.md) |
 | C13 Human-agent | `common/approval.py`, `record_decision` in `mcp_server/tools.py`, escalation rules in `agent/graph.py` |
 
@@ -84,7 +84,8 @@ scripts/clean_machine_check.sh --fake             # fresh clone -> docker compos
 
 ## Status
 
-The agent is frozen at the tag `final-freeze`.
+The agent was frozen at the tag `final-freeze` for the final test (18 of 20 held-out cases). Two code checks were added
+after it, for the two missed cases: [ADR 0006](docs/adr/0006-routing-and-unit-checks.md).
 
 Real-model evaluation on a laptop: `make llm-check MODEL=...`, then `make eval MODEL=...`. Runs checkpoint every
 case and resume with `make eval-resume RUN=<run_id>`, and they never overwrite earlier results.

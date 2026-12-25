@@ -1,5 +1,8 @@
 # Frozen system configuration (before the held-out run)
 
+> **Changed after the final test (Dec 25, ADR 0006):** two code checks were added, `planning.check_route` and
+> `verify.complete_unit`. Every held-out number was measured before them, at `c504cc2`.
+
 Status: **frozen Dec 19** (prompt v3 confirmed by the M4 results file, verified against the predefined rule; see "Prompt").
 Every choice below was made on dev data only; the held-out split has not been read, run or inspected for any of
 them. After the freeze, M5-M7 and M10 only measure. A change after this point needs a new ADR and a new dev run

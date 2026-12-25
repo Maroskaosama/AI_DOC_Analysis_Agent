@@ -32,7 +32,7 @@ from langgraph.graph import END, START, StateGraph
 
 from agent import llm, planning, prompts
 from agent.mcp_client import call_tool
-from agent.verify import answer_supported, check_finding
+from agent.verify import answer_supported, check_finding, complete_unit
 from common.config import get_settings
 from common.db import audit, init_db
 from common.schemas import AutonomyMode, Chunk, Escalation, EscalationReason
@@ -219,7 +219,20 @@ async def classify(state: AgentState) -> AgentState:
             wf = "qa"
         state["workflow"] = wf
         set_task_attribute("workflow", wf)
+        _check_route(state, [])   # nothing is read yet: only the wording of the request can correct the choice
         return state
+
+
+def _check_route(state: AgentState, docs: list[dict]) -> str:
+    """Correct a workflow that the request and the documents contradict, and record it (RCA 0011)."""
+    before = state["workflow"]
+    wf, why = planning.check_route(before, state["request"], docs)
+    if why:
+        state.setdefault("errors", []).append(f"workflow changed by code from {before} to {wf}: {why}")
+        state["workflow"] = wf
+        set_task_attribute("workflow", wf)
+        set_task_attribute("workflow.corrected_from", before)
+    return wf
 
 
 @guarded
@@ -271,6 +284,7 @@ async def plan(state: AgentState) -> AgentState:
         files = [d["filename"] for d in docs]
         state["rewrites_left"] = 1
         state["plan_error"] = None
+        wf = _check_route(state, docs)   # the documents are read now: check the workflow against them
         if wf == "qa":  # one search step; nothing for a model to choose
             steps = planning.validate_plan(wf, planning.template_plan(wf, state["request"], docs), files)
             state["plan_source"] = "template"
@@ -485,6 +499,8 @@ async def compose(state: AgentState) -> AgentState:
         cited = _resolve_citations(out.get("citations", []), ids)  # invented ids are dropped
         ans = out.get("answer")
         state["answer"] = str(ans) if ans and cited else None  # no citation, no claim
+        if state["answer"]:   # "60" -> "60 days", from the cited text only (RCA 0011)
+            state["answer"] = complete_unit(state["answer"], state["request"], [c.text for c in cited])
         if state["answer"]:   # output guard (Phase 4): PII not in the evidence, action claims, prompt leaks
             g = guards.check_output(state["answer"], [c.text for c in cited])
             _guard_trip(state, g.violations, "output")

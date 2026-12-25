@@ -74,6 +74,26 @@ def check_finding(finding: dict, evidence: dict[str, str]) -> str:
     return "ok"
 
 
+_UNITS = r"(?:hours?|days?|weeks?|months?|years?)"
+_BARE_NUMBER = re.compile(r"\W*(\d+(?:\.\d+)?)\W*")
+
+
+def complete_unit(answer: str, question: str, cited_texts: list[str]) -> str:
+    """Add the time unit a model left out: "60" becomes "60 days" (RCA 0011).
+    Only for a bare number, when the question asks about time and every printed use of that number with a time unit,
+    in the cited text, has the same unit. The number itself is never changed and no unit is guessed."""
+    m = _BARE_NUMBER.fullmatch(answer)
+    if not m or not re.search(rf"\b(?:how long|how many (?:\w+ )?{_UNITS})\b", question, re.I):
+        return answer
+    number = re.escape(m[1])
+    printed = [u.lower() for t in cited_texts for u in re.findall(rf"(?<![\w.,]){number}[\s-]+({_UNITS})\b", t, re.I)]
+    asked = re.search(rf"how many (?:\w+ )?({_UNITS})\b", question, re.I)
+    stems = {u.rstrip("s") for u in printed}
+    if len(stems) != 1 or (asked and asked[1].lower().rstrip("s") not in stems):
+        return answer
+    return f"{m[1]} {printed[0]}"
+
+
 def answer_supported(answer: str, cited_texts: list[str]) -> bool:
     """Every number in the answer is in the cited text, and most of its content words are too."""
     if re.search(r"<[^>]+>", answer):  # echoed template placeholder like <answer ...>
